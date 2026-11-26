@@ -1,0 +1,21 @@
+{
+  "name": "tally.observe.tw",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Replay and compare timestamped election tally displays from Taiwanese broadcasters and the Central Election Commission.",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://tally.observe.tw",
+  "repository": { "type": "git", "url": "git+https://github.com/skyhong2002/tally.observe.tw.git" },
+  "bugs": { "url": "https://github.com/skyhong2002/tally.observe.tw/issues" },
+  "keywords": ["taiwan", "elections", "open-data", "data-journalism", "typescript"],
+  "engines": { "node": ">=22.18.0" },
+  "scripts": {
+    "build": "node scripts/build.ts",
+    "start": "npm run build && node scripts/serve.ts",
+    "record": "node scripts/record.ts",
+    "sample": "node scripts/sample.ts",
+    "test": "tsc --noEmit && node --test test/*.test.ts"
+  },
+  "devDependencies": { "@types/node": "^22.0.0", "typescript": "5.9.3" }
+}

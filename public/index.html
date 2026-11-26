@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="逐格回查台視、中視與中選會當時顯示的臺北市長開票票數。">
+  <title>開票畫面回放 Tally Observe</title>
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./assets/site.js"></script>
+</head>
+<body>
+  <header class="masthead"><span>TALLY / OBSERVE</span><a href="https://github.com/skyhong2002/tally.observe.tw">原始碼與方法 ↗</a></header>
+  <main>
+    <section class="intro">
+      <p class="eyebrow">回放實驗 01 ／ 臺灣地方選舉</p>
+      <h1>開票畫面回放</h1>
+      <p id="scope">讀取回放資料中…</p>
+      <p>比較各來源在畫面上顯示的票數。領先、延遲或差異，不等於灌票，也不能用來推定實際開出每張選票的時間。</p>
+    </section>
+    <section class="card" aria-labelledby="curve-title">
+      <div class="heading"><div><p class="eyebrow">01 ／ 票數曲線</p><h2 id="curve-title">各來源的顯示票數</h2></div><label>候選人 <select id="candidate"></select></label></div>
+      <p id="coverage" aria-live="polite"></p>
+      <div id="legend" class="legend"></div>
+      <div id="chart"></div>
+      <p class="caption">橫軸為畫面時鐘（臺灣時間）；只顯示到分鐘的來源以該分鐘起點定位。不補零、不跨缺口連線；線段不代表中間每一刻的票數。點擊取樣點可回看影片。</p>
+    </section>
+    <section class="card" aria-labelledby="evidence-title">
+      <div class="heading"><div><p class="eyebrow">02 ／ 可回查的原始畫面</p><h2 id="evidence-title">取樣與缺漏</h2></div><label>來源 <select id="source"><option value="">全部來源</option></select></label></div>
+      <p>每五分鐘安排一次取樣；只在票數欄本身標示目標選區時收錄票數。</p>
+      <div class="table-wrap"><table><caption>每個來源 × 目標時間的取樣結果</caption><thead><tr><th scope="col">目標</th><th scope="col">來源／影片位置</th><th scope="col">畫面時間</th><th scope="col">票數欄標籤</th><th scope="col">狀態</th><th scope="col">當時顯示</th></tr></thead><tbody id="evidence"></tbody></table></div>
+    </section>
+    <noscript><p>請啟用 JavaScript，或<a href="./replay.json">下載原始資料</a>。</p></noscript>
+  </main>
+  <footer>非官方選舉結果・人工轉錄 POC <a href="./replay.json">下載取樣資料 JSON ↗</a></footer>
+</body>
+</html>
