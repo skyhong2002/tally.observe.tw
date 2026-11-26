@@ -1,36 +1,112 @@
 <!doctype html>
-<html lang="zh-Hant">
+<html lang="zh-Hant-TW">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="逐格回查台視、中視與中選會當時顯示的臺北市長開票票數。">
-  <title>開票畫面回放 Tally Observe</title>
+  <meta name="description" content="逐格回查臺灣開票夜各家媒體與中選會顯示的票數，並追蹤 2026 開票畫面採集準備。">
+  <title>開票畫面觀測站｜tally.observe.tw</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./assets/site.js"></script>
 </head>
 <body>
-  <header class="masthead"><span>TALLY / OBSERVE</span><a href="https://github.com/skyhong2002/tally.observe.tw">原始碼與方法 ↗</a></header>
-  <main>
-    <section class="intro">
-      <p class="eyebrow">回放實驗 01 ／ 臺灣地方選舉</p>
-      <h1>開票畫面回放</h1>
-      <p id="scope">讀取回放資料中…</p>
-      <p>比較各來源在畫面上顯示的票數。領先、延遲或差異，不等於灌票，也不能用來推定實際開出每張選票的時間。</p>
+  <a class="skip" href="#observation">跳至資料瀏覽</a>
+  <div class="front">
+    <header class="masthead wrap">
+      <a class="wordmark" href="https://observe.tw/">observe.tw <span>／ 觀測站群</span></a>
+      <nav aria-label="站內導覽">
+        <a href="#sources">畫面索引</a>
+        <a href="#evidence-section">取樣紀錄</a>
+        <a href="#methods">觀測方法</a>
+      </nav>
+    </header>
+    <div class="hero wrap">
+      <div class="hero-copy">
+        <p class="kicker">臺灣地方選舉・開票影像紀錄</p>
+        <h1>開票畫面<br>觀測站</h1>
+        <p class="deck">同一場開票，各家在什麼時候顯示了多少票？並排比對，回到畫面確認。</p>
+      </div>
+      <figure class="index-plate" id="index-plate" aria-labelledby="plate-title">
+        <figcaption><strong id="plate-title">開票夜取樣索引</strong><span id="plate-date"></span></figcaption>
+        <div id="plate" role="status">讀取回放資料中…</div>
+      </figure>
+    </div>
+  </div>
+
+  <main id="observation" class="wrap">
+    <section class="edition-bar" aria-label="年度">
+      <button type="button" data-year="2022" aria-pressed="true" disabled>
+        <span class="year">2022</span><span class="edition-name">開票回放</span><span class="edition-state" id="state-2022">歷史回放</span>
+      </button>
+      <button type="button" data-year="2026" aria-pressed="false" disabled>
+        <span class="year">2026</span><span class="edition-name">開票採集</span><span class="edition-state" id="state-2026">專案準備</span>
+      </button>
     </section>
-    <section class="card" aria-labelledby="curve-title">
-      <div class="heading"><div><p class="eyebrow">01 ／ 票數曲線</p><h2 id="curve-title">各來源的顯示票數</h2></div><label>候選人 <select id="candidate"></select></label></div>
-      <p id="coverage" aria-live="polite"></p>
+
+    <section class="workspace" aria-labelledby="scope-title">
+      <div class="section-head">
+        <div><p id="scope-kicker" class="kicker"></p><h2 id="scope-title">讀取回放資料中…</h2></div>
+        <p id="scope-time" class="scope-time"></p>
+      </div>
+      <p id="edition-note" class="edition-note" hidden></p>
+      <p id="load-status" class="notice" role="status" hidden></p>
+      <div class="filters">
+        <label>選區與選舉<select id="district" disabled><option>載入中</option></select></label>
+        <label>候選人<select id="candidate" disabled><option>載入中</option></select></label>
+        <label>來源<select id="source" disabled><option>載入中</option></select></label>
+      </div>
+      <p id="coverage" class="coverage" aria-live="polite"></p>
+    </section>
+
+    <section id="sources" class="chapter" aria-labelledby="sources-title">
+      <div class="section-head"><h2 id="sources-title">畫面索引</h2><p>依來源找原頁、回放與最近可回查的一格。</p></div>
+      <div id="source-groups"></div>
+    </section>
+
+    <section class="chapter" aria-labelledby="curve-title">
+      <div class="section-head">
+        <div><h2 id="curve-title">各來源顯示的票數</h2><p id="chart-context"></p></div>
+        <label class="metric">圖表指標<select id="metric">
+          <option value="total">累計顯示票數</option><option value="change">每五分鐘淨變化</option>
+        </select></label>
+      </div>
       <div id="legend" class="legend"></div>
       <div id="chart"></div>
-      <p class="caption">橫軸為畫面時鐘（臺灣時間）；只顯示到分鐘的來源以該分鐘起點定位。不補零、不跨缺口連線；線段不代表中間每一刻的票數。點擊取樣點可回看影片。</p>
+      <p id="chart-caption" class="caption"></p>
     </section>
-    <section class="card" aria-labelledby="evidence-title">
-      <div class="heading"><div><p class="eyebrow">02 ／ 可回查的原始畫面</p><h2 id="evidence-title">取樣與缺漏</h2></div><label>來源 <select id="source"><option value="">全部來源</option></select></label></div>
-      <p>每五分鐘安排一次取樣；只在票數欄本身標示目標選區時收錄票數。</p>
-      <div class="table-wrap"><table><caption>每個來源 × 目標時間的取樣結果</caption><thead><tr><th scope="col">目標</th><th scope="col">來源／影片位置</th><th scope="col">畫面時間</th><th scope="col">票數欄標籤</th><th scope="col">狀態</th><th scope="col">當時顯示</th></tr></thead><tbody id="evidence"></tbody></table></div>
+
+    <section id="evidence-section" class="chapter" aria-labelledby="evidence-title">
+      <div class="section-head"><h2 id="evidence-title">取樣與缺漏</h2><p>在紀錄中核對時間、票數與原始畫面。</p></div>
+      <p id="evidence-empty" class="empty" hidden></p>
+      <div id="table-wrap" class="table-wrap" role="region" aria-label="觀測證據表" tabindex="0" hidden>
+        <table>
+          <caption class="sr-only">每個來源與目標時段的取樣結果，依目標時間排列</caption>
+          <thead><tr>
+            <th scope="col">目標</th><th scope="col">來源／證據</th><th scope="col">畫面時間</th>
+            <th scope="col">我方觀測</th><th scope="col">票數欄與狀態</th><th scope="col">累計顯示票數</th>
+            <th scope="col" id="change-column">五分鐘淨變化</th>
+          </tr></thead>
+          <tbody id="evidence"></tbody>
+        </table>
+      </div>
     </section>
-    <noscript><p>請啟用 JavaScript，或<a href="./replay.json">下載原始資料</a>。</p></noscript>
+
+    <section id="methods" class="chapter methods" aria-labelledby="methods-title">
+      <h2 id="methods-title">怎麼讀這份紀錄</h2>
+      <dl>
+        <div><dt>畫面時間</dt><dd>來源畫面上的時鐘。只顯示到分鐘時保留原來的精度。</dd></div>
+        <div><dt>回放定位</dt><dd>影片從起點算起的分秒，可跳回一格畫面。輪播切換時可能需要前後挪動一兩秒。</dd></div>
+        <div><dt>我方觀測</dt><dd>我們看到或採集畫面的時間，以臺灣時間顯示。歷史回放若沒有紀錄這個時間會留空。</dd></div>
+        <div><dt>五分鐘淨變化</dt><dd>同來源、同選區及同一候選人的相鄰五分鐘取樣相減。保留下修，缺一筆就留白。</dd></div>
+      </dl>
+      <p>畫面票數和更新差異無法用來推定各開票所的唱票時間、判定選舉結果或認定舞弊。正式結果以選務機關公布為準。</p>
+      <p><a href="https://github.com/skyhong2002/tally.observe.tw#readme">採集與複核方法 ↗</a></p>
+    </section>
+
+    <noscript><p>請啟用 JavaScript，或<a href="./replay.json">下載 2022 回放取樣資料</a>。</p></noscript>
   </main>
-  <footer>非官方選舉結果・人工轉錄 POC <a href="./replay.json">下載取樣資料 JSON ↗</a></footer>
+  <footer class="wrap">
+    <span>tally.observe.tw</span>
+    <div><a href="./replay.json">2022 原始取樣 JSON ↗</a><a id="research-download" href="./research.json" hidden>研究資料 JSON ↗</a></div>
+  </footer>
 </body>
 </html>

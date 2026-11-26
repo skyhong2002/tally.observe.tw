@@ -1,126 +1,485 @@
-import { screenSeconds, seconds, segments, statusNames, targets, timestamp, validate } from './replay.ts';
-import type { Replay } from './replay.ts';
+import { segments, statusNames, targets, timestamp, validate } from './replay.ts';
+import type { Observation, Replay, Source, SourceKind } from './replay.ts';
+import {
+  assembleEditions, availabilityNames, evidenceLink, fiveMinuteChanges, kinds, phases,
+  readEditions, sourceAvailability, sourceKind, sourceLink,
+} from './research.ts';
+import type { District, Edition, Year } from './research.ts';
 
-const selectCandidate = document.querySelector<HTMLSelectElement>('#candidate')!;
-const selectSource = document.querySelector<HTMLSelectElement>('#source')!;
-const chart = document.querySelector('#chart')!;
-const evidence = document.querySelector('#evidence')!;
-const format = new Intl.NumberFormat('zh-TW');
-
-function svg(tag: string, attributes: Record<string, string | number> = {}, text?: string) {
-  const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, String(value));
-  if (text) element.textContent = text;
-  return element;
+function byId<T extends HTMLElement = HTMLElement>(id: string) {
+  return document.getElementById(id) as T;
 }
 
-function draw(replay: Replay) {
-  const candidate = selectCandidate.value;
-  const series = replay.sources.map(source => ({ source, groups: segments(replay, source.id, candidate) }));
-  const counts = series.flatMap(({ groups }) => groups.flat().map(entry => entry.votes![candidate]));
-  chart.replaceChildren();
-  if (!counts.length) {
-    chart.textContent = '目前沒有這位候選人的可回查取樣。';
+const districtSelect = byId<HTMLSelectElement>('district');
+const candidateSelect = byId<HTMLSelectElement>('candidate');
+const sourceSelect = byId<HTMLSelectElement>('source');
+const metricSelect = byId<HTMLSelectElement>('metric');
+const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-year]'));
+const format = new Intl.NumberFormat('zh-TW');
+const signed = new Intl.NumberFormat('zh-TW', { signDisplay: 'exceptZero' });
+const taiwanTime = new Intl.DateTimeFormat('zh-TW', {
+  timeZone: 'Asia/Taipei', year: 'numeric', month: '2-digit', day: '2-digit',
+  hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+});
+
+function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, className?: string) {
+  const node = document.createElement(tag);
+  if (text) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+
+function svg(tag: string, attributes: Record<string, string | number> = {}, text?: string) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, String(value));
+  if (text) node.textContent = text;
+  return node;
+}
+
+function external(url: string, label: string) {
+  const link = element('a', label);
+  link.href = url;
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
+  return link;
+}
+
+function offsetLabel(offset: number) {
+  const minute = Math.floor(offset / 60);
+  const secs = String(offset % 60).padStart(2, '0');
+  return minute < 60 ? `${minute}:${secs}` : `${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, '0')}:${secs}`;
+}
+
+function capturedLabel(value: string | undefined) {
+  return value === undefined ? '未記錄' : taiwanTime.format(new Date(value));
+}
+
+function shortTime(value: string) {
+  return value.endsWith(':00') ? value.slice(0, 5) : value;
+}
+
+function observationId(source: string, target: string) {
+  return `frame-${source}-${target.replaceAll(':', '')}`;
+}
+
+function field(label: string, value: string) {
+  const item = element('div');
+  item.append(element('dt', label), element('dd', value));
+  return item;
+}
+
+function archiveIndex(replay: Replay | undefined) {
+  const plate = byId('plate');
+  byId('plate-date').textContent = replay?.date ?? '';
+  if (!replay) {
+    plate.textContent = '目前無法顯示 2022 歷史取樣索引。';
     return;
   }
-  const board = svg('svg', { viewBox: '0 0 800 310', role: 'group', 'aria-label': `${candidate}畫面票數曲線` });
-  const left = 76, right = 776, top = 24, bottom = 266;
   const grid = targets(replay);
-  const start = Math.min(seconds(replay.start), ...series.flatMap(({ groups }) => groups.flat().map(entry => screenSeconds(entry.screenTime!))));
-  const end = Math.max(start + 1, seconds(replay.end), ...series.flatMap(({ groups }) => groups.flat().map(entry => screenSeconds(entry.screenTime!))));
-  const rawStep = Math.max(1, Math.max(...counts) / 4);
-  const magnitude = 10 ** Math.floor(Math.log10(rawStep));
-  const step = ([1, 2, 5, 10].find(value => value * magnitude >= rawStep) ?? 10) * magnitude;
-  const max = Math.max(1, Math.ceil(Math.max(...counts) / step)) * step;
-  const x = (time: number) => left + (time - start) / (end - start) * (right - left);
-  const y = (votes: number) => bottom - votes / max * (bottom - top);
-  for (let votes = 0; votes <= max; votes += step) {
-    board.append(svg('line', { x1: left, x2: right, y1: y(votes), y2: y(votes), class: 'grid' }),
-      svg('text', { x: left - 8, y: y(votes) + 4, 'text-anchor': 'end' }, format.format(votes)));
+  const rows = new Map(replay.observations.map(entry => [observationId(entry.source, entry.target), entry]));
+  const film = element('div', undefined, 'film');
+  for (const source of replay.sources) {
+    const strip = element('div', undefined, 'film-row');
+    const cells = element('div', undefined, 'film-cells');
+    for (const target of grid) {
+      const entry = rows.get(observationId(source.id, target));
+      const url = entry && evidenceLink(source, entry);
+      const chip = url ? external(url, '') : element('span');
+      const label = `${source.name} ${shortTime(target)} ${statusNames[entry?.status ?? 'pending']}`;
+      chip.className = `film-cell ${entry?.status === 'observed' ? 'observed' : url ? 'verified-gap' : 'no-frame'}`;
+      chip.title = label;
+      if (url) chip.setAttribute('aria-label', `${label}，回看畫面`);
+      cells.append(chip);
+    }
+    cells.style.setProperty('--slots', String(grid.length));
+    strip.append(element('span', source.name, 'film-source'), cells);
+    film.append(strip);
   }
-  grid.filter((_, index) => index % Math.max(1, Math.ceil(grid.length / 7)) === 0 || index === grid.length - 1).forEach(time => {
-    board.append(svg('text', { x: x(seconds(time)), y: bottom + 25, 'text-anchor': 'middle' }, time.slice(0, 5)));
+  const scale = element('div', undefined, 'film-scale');
+  scale.append(element('span', shortTime(replay.start)), element('span', shortTime(replay.end)));
+  const key = element('div', undefined, 'film-key');
+  for (const [status, label] of [['observed', '讀到票數'], ['other-district', '已查畫面／無目標票數'], ['pending', '無可定位畫面']]) {
+    const item = element('span', label);
+    item.className = status;
+    key.append(item);
+  }
+  plate.replaceChildren(element('p', `${replay.district}長・每五分鐘一格`, 'film-scope'), film, scale, key);
+  plate.removeAttribute('role');
+}
+
+function showPlayer(source: Source, entry: Observation) {
+  const details = element('details', undefined, 'player');
+  details.append(element('summary', '在此播放這一格'));
+  details.addEventListener('toggle', () => {
+    if (!details.open || details.querySelector('iframe')) return;
+    const frame = element('iframe');
+    const url = new URL(`https://www.youtube-nocookie.com/embed/${source.videoId}`);
+    url.searchParams.set('start', String(entry.offsetSeconds));
+    frame.src = url.href;
+    frame.title = `${source.name}回放 ${offsetLabel(entry.offsetSeconds!)}`;
+    frame.referrerPolicy = 'strict-origin-when-cross-origin';
+    frame.allowFullscreen = true;
+    details.append(frame, element('p', '若播放受限，可用上方連結開啟原始回放。', 'caption'));
+  });
+  return details;
+}
+
+function sourceCard(source: Source, replay: Replay | undefined, candidate: string) {
+  const card = element('article', undefined, 'source-card');
+  const title = element('div', undefined, 'source-title');
+  const availability = sourceAvailability(source);
+  title.append(element('h4', source.name), element('span', availabilityNames[availability], `source-state ${availability}`));
+  card.append(title);
+  if (source.checkedAt) card.append(element('p', `可用狀態確認於 ${capturedLabel(source.checkedAt)}`, 'checked'));
+  if (source.note) card.append(element('p', source.note, 'source-note'));
+  const entries = replay?.observations.filter(entry => entry.source === source.id)
+    .sort((a, b) => b.target.localeCompare(a.target)) ?? [];
+  const checked = entries[0];
+  const readable = entries.find(entry => entry.status === 'observed' && (!candidate || Object.hasOwn(entry.votes!, candidate))) ??
+    entries.find(entry => entry.status === 'observed');
+  const frame = readable ?? entries.find(entry => evidenceLink(source, entry));
+  const panel = element('div', undefined, 'source-frame');
+  if (frame) {
+    const clocks = element('dl', undefined, 'frame-clocks');
+    clocks.append(field('畫面時間', frame.screenTime ?? '未顯示'),
+      field('回放定位', frame.offsetSeconds === undefined ? '—' : offsetLabel(frame.offsetSeconds)),
+      field('我方觀測', capturedLabel(frame.capturedAt)));
+    panel.append(element('p', readable ? '最近可讀的畫面' : '最近可回查的畫面', 'frame-label'), clocks);
+    if (frame.votes) {
+      const votes = element('ul', undefined, 'frame-votes');
+      for (const [name, count] of Object.entries(frame.votes)) {
+        const item = element('li');
+        if (name === candidate) item.className = 'current-candidate';
+        const label = `${name} ${format.format(count)}`;
+        item.append(external(evidenceLink(source, frame, name)!, label));
+        votes.append(item);
+      }
+      panel.append(votes);
+    }
+    if (checked && checked !== frame) {
+      const update = element('p', `最新取樣紀錄 ${shortTime(checked.target)}・${statusNames[checked.status]} `, 'frame-update');
+      const link = evidenceLink(source, checked);
+      if (link) update.append(external(link, '回查 ↗'));
+      panel.append(update);
+    }
+  } else {
+    panel.append(element('p', checked ? `${shortTime(checked.target)}・${statusNames[checked.status]}` : '所選選區尚無可回查的畫面。', 'frame-label'));
+    if (checked?.screenTime || checked?.capturedAt) {
+      const clocks = element('dl', undefined, 'frame-clocks');
+      clocks.append(field('畫面時間', checked.screenTime ?? '未顯示'), field('我方觀測', capturedLabel(checked.capturedAt)));
+      panel.append(clocks);
+    }
+    if (checked?.note) panel.append(element('p', checked.note));
+  }
+  card.append(panel);
+  const links = element('div', undefined, 'source-links');
+  const original = sourceLink(source);
+  if (original) links.append(external(original, '來源原頁 ↗'));
+  const proof = frame && evidenceLink(source, frame);
+  if (proof) links.append(external(proof, frame.evidenceUrl ? '查看當次證據 ↗' : '跳至回放畫面 ↗'));
+  if (links.childElementCount) card.append(links);
+  if (source.videoId && frame?.offsetSeconds !== undefined) card.append(showPlayer(source, frame));
+  return card;
+}
+
+function listSources(sources: Source[], replay: Replay | undefined, candidate: string, filtered: boolean) {
+  const groups = byId('source-groups');
+  groups.replaceChildren();
+  const categories: (SourceKind | undefined)[] = ['media-web', 'tv-live', 'official'];
+  if (sources.some(source => sourceKind(source) === undefined)) categories.push(undefined);
+  for (const category of categories) {
+    const matching = sources.filter(source => sourceKind(source) === category);
+    if (filtered && !matching.length) continue;
+    const section = element('div', undefined, 'source-group');
+    section.append(element('h3', category === undefined ? '來源類型待確認' : kinds[category]));
+    if (!matching.length) {
+      section.append(element('p', '這個年度尚無公開來源。', 'group-empty'));
+    } else {
+      const cards = element('div', undefined, 'source-cards');
+      for (const source of matching) cards.append(sourceCard(source, replay, candidate));
+      section.append(cards);
+    }
+    groups.append(section);
+  }
+}
+
+function scaleFor(values: number[]) {
+  const min = Math.min(0, ...values);
+  const max = Math.max(0, ...values);
+  const raw = Math.max(1, (max - min) / 5);
+  const magnitude = 10 ** Math.floor(Math.log10(raw));
+  const step = ([1, 2, 5, 10].find(value => value * magnitude >= raw) ?? 10) * magnitude;
+  return { step, lower: Math.floor(min / step) * step, upper: Math.max(max === min ? step : 0, Math.ceil(max / step) * step) };
+}
+
+function draw(replay: Replay | undefined, sources: Source[], candidate: string, changes: boolean) {
+  const chart = byId('chart');
+  chart.className = '';
+  chart.removeAttribute('tabindex');
+  chart.removeAttribute('aria-label');
+  chart.removeAttribute('role');
+  chart.replaceChildren();
+  byId('legend').replaceChildren();
+  byId('curve-title').textContent = changes ? '每五分鐘票數淨變化' : '各來源顯示的累計票數';
+  byId('chart-context').textContent = candidate ? `${candidate}・依取樣目標時刻排列` : '';
+  byId('chart-caption').textContent = '';
+  if (!replay || !candidate) {
+    chart.append(element('p', '這個選區尚無可繪製的票數資料。', 'empty'));
+    return;
+  }
+  if (changes && replay.intervalSeconds !== 300) {
+    chart.append(element('p', '這份資料使用其他取樣間隔，沒有相鄰五分鐘取樣可比較。', 'empty'));
+    return;
+  }
+  const series = sources.map(source => ({
+    source,
+    groups: changes
+      ? fiveMinuteChanges(replay, source.id, candidate).map(({ entry, change }) => [{ entry, count: change }])
+      : segments(replay, source.id, candidate).map(group => group.map(entry => ({ entry, count: entry.votes![candidate] }))),
+  }));
+  const values = series.flatMap(({ groups }) => groups.flat().map(point => point.count));
+  if (!values.length) {
+    chart.append(element('p', changes ? '所選候選人與來源沒有連續兩筆可比較的五分鐘取樣。'
+      : '所選候選人與來源沒有已辨讀的票數。', 'empty'));
+    return;
+  }
+  for (const { source, groups } of series) {
+    const item = element('span', undefined, groups.length ? undefined : 'no-series');
+    const swatch = svg('svg', { viewBox: '0 0 28 14', 'aria-hidden': 'true' });
+    swatch.append(svg('line', { x1: 0, x2: 28, y1: 7, y2: 7, stroke: source.color, 'stroke-width': 3, 'stroke-dasharray': source.dash }));
+    item.append(swatch, source.name, groups.length ? '' : '（無資料點）');
+    byId('legend').append(item);
+  }
+
+  const board = svg('svg', { viewBox: '0 0 960 322', role: 'group', 'aria-label': `${candidate}・${byId('curve-title').textContent}` });
+  const left = 92, right = 908, top = 23, bottom = 270;
+  const grid = targets(replay);
+  const indices = new Map(grid.map((target, index) => [target, index]));
+  const { step, lower, upper } = scaleFor(values);
+  const x = (index: number) => grid.length === 1 ? (left + right) / 2 : left + index / (grid.length - 1) * (right - left);
+  const y = (votes: number) => bottom - (votes - lower) / (upper - lower) * (bottom - top);
+  for (let votes = lower; votes <= upper; votes += step) {
+    board.append(svg('line', { x1: left, x2: right, y1: y(votes), y2: y(votes), class: votes === 0 ? 'zero' : 'grid' }),
+      svg('text', { x: left - 12, y: y(votes) + 5, 'text-anchor': 'end' }, (changes ? signed : format).format(votes)));
+  }
+  const tick = Math.ceil((grid.length - 1) / 6) || 1;
+  grid.forEach((target, index) => {
+    if (index === grid.length - 1 || (index % tick === 0 && index < grid.length - tick / 2 - 1)) {
+      board.append(svg('text', { x: x(index), y: bottom + 29, 'text-anchor': 'middle' }, shortTime(target)));
+    }
   });
   for (const { source, groups } of series) for (const group of groups) {
-    const points = group.map(entry => ({ entry, votes: entry.votes![candidate], x: x(screenSeconds(entry.screenTime!)), y: y(entry.votes![candidate]) }));
-    if (points.length > 1) board.append(svg('polyline', { points: points.map(point => `${point.x},${point.y}`).join(' '), fill: 'none', stroke: source.color, 'stroke-width': 2, 'stroke-dasharray': source.dash }));
+    const points = group.map(({ entry, count }) => ({ entry, count, x: x(indices.get(entry.target)!), y: y(count) }));
+    const stroke = { stroke: source.color, 'stroke-width': 2, 'stroke-dasharray': source.dash };
+    if (points.length > 1) board.append(svg('polyline', { points: points.map(point => `${point.x},${point.y}`).join(' '), fill: 'none', ...stroke }));
     for (const point of points) {
-      const label = `${source.name} ${point.entry.screenTime}：${format.format(point.votes)} 票（回看影片）`;
-      const link = svg('a', { href: timestamp(source, point.entry.voteOffsets?.[candidate] ?? point.entry.offsetSeconds), target: '_blank', rel: 'noopener noreferrer', 'aria-label': label });
-      link.append(svg('title', {}, label), svg('circle', { cx: point.x, cy: point.y, r: 4.5, fill: source.color }));
+      if (changes) board.append(svg('line', { x1: point.x, x2: point.x, y1: y(0), y2: point.y, ...stroke, opacity: 0.55 }));
+      const label = `${source.name}・目標 ${shortTime(point.entry.target)}・${(changes ? signed : format).format(point.count)} 票・${changes ? '核對前後兩格' : '回查畫面'}`;
+      const href = changes ? `#${observationId(source.id, point.entry.target)}` : evidenceLink(source, point.entry, candidate)!;
+      const link = svg('a', { href, 'aria-label': label });
+      if (!changes) {
+        link.setAttribute('target', '_blank');
+        link.setAttribute('rel', 'noopener noreferrer');
+      }
+      link.append(svg('title', {}, label), svg('circle', { cx: point.x, cy: point.y, r: 5.2, fill: source.color }));
       board.append(link);
     }
   }
+  chart.className = 'plot-scroll';
+  chart.setAttribute('role', 'region');
+  chart.setAttribute('aria-label', '取樣圖表，可水平捲動');
+  chart.tabIndex = 0;
   chart.append(board);
+  byId('chart-caption').textContent = changes
+    ? '相鄰的兩次五分鐘取樣相減，保留負值。點資料點可核對前後兩格；空白表示沒有可比較的取樣。'
+    : '橫軸是各來源共用的取樣目標時間。點資料點可回查實際畫面；取樣之間不補值，缺漏處斷線。';
 }
 
-function listEvidence(replay: Replay) {
-  const rows = new Map(replay.observations.map(entry => [`${entry.source}/${entry.target}`, entry]));
-  evidence.replaceChildren();
-  for (const target of targets(replay)) for (const source of replay.sources) {
-    if (selectSource.value && selectSource.value !== source.id) continue;
-    const entry = rows.get(`${source.id}/${target}`);
-    const row = document.createElement('tr');
-    const time = document.createElement('th');
+function listEvidence(replay: Replay | undefined, sources: Source[], candidate: string) {
+  const body = byId('evidence');
+  const empty = byId('evidence-empty');
+  const wrap = byId('table-wrap');
+  body.replaceChildren();
+  const available = sources.filter(source => replay?.sources.some(item => item.id === source.id));
+  wrap.hidden = !replay || !available.length;
+  empty.hidden = !wrap.hidden;
+  if (!replay || !available.length) {
+    empty.textContent = '所選選區與來源尚無公開取樣紀錄。';
+    return;
+  }
+
+  const rows = new Map(replay.observations.map(entry => [observationId(entry.source, entry.target), entry]));
+  const deltas = new Map(available.flatMap(source => fiveMinuteChanges(replay, source.id, candidate)
+    .map(delta => [observationId(source.id, delta.entry.target), delta] as const)));
+  byId('change-column').hidden = replay.intervalSeconds !== 300 || !candidate;
+
+  for (const target of targets(replay)) for (const source of available) {
+    const id = observationId(source.id, target);
+    const entry = rows.get(id);
+    const row = element('tr');
+    row.id = id;
+    row.tabIndex = -1;
+    const time = element('th', shortTime(target));
     time.scope = 'row';
-    time.textContent = target.slice(0, 5);
     row.append(time);
-    const link = document.createElement('a');
-    link.href = timestamp(source, entry?.offsetSeconds);
-    link.target = '_blank';
-    link.rel = 'noopener noreferrer';
-    const offset = entry?.offsetSeconds;
-    link.textContent = offset === undefined ? source.name : `${source.name} ${Math.floor(offset / 60)}:${String(offset % 60).padStart(2, '0')}`;
-    row.insertCell().append(link);
-    row.insertCell().textContent = entry?.screenTime ?? '—';
-    row.insertCell().textContent = entry?.panelLabel ?? '—';
-    const status = row.insertCell();
-    status.textContent = statusNames[entry?.status ?? 'pending'];
-    if (entry?.note) {
-      const note = document.createElement('small');
-      note.textContent = entry.note;
-      status.append(note);
+    const ref = row.insertCell();
+    ref.append(element('strong', source.name));
+    const link = entry && evidenceLink(source, entry);
+    if (link) {
+      ref.append(external(link, entry.evidenceUrl ? '取樣證據 ↗' : `回放 ${offsetLabel(entry.offsetSeconds!)} ↗`));
     }
+    row.insertCell().textContent = entry?.screenTime ?? '—';
+    row.insertCell().textContent = entry?.capturedAt === undefined ? '—' : capturedLabel(entry.capturedAt);
+    const status = row.insertCell();
+    status.append(element('strong', statusNames[entry?.status ?? 'pending']));
+    if (entry?.panelLabel) status.append(element('small', entry.panelLabel));
+    if (entry?.note) status.append(element('small', entry.note));
     const votes = row.insertCell();
     if (!entry?.votes) votes.textContent = '—';
-    else Object.entries(entry.votes).forEach(([name, count], index) => {
-      if (index) votes.append('、');
-      const label = `${name} ${format.format(count)}`;
-      const candidateOffset = entry.voteOffsets?.[name];
-      if (candidateOffset === undefined) votes.append(label);
-      else {
-        const alternate = link.cloneNode() as HTMLAnchorElement;
-        alternate.href = timestamp(source, candidateOffset);
-        alternate.textContent = label;
-        votes.append(alternate);
-      }
-    });
-    evidence.append(row);
+    else for (const [name, count] of Object.entries(entry.votes)) {
+      const item = external(evidenceLink(source, entry, name)!, `${name} ${format.format(count)}`);
+      if (name === candidate) item.className = 'current-candidate';
+      votes.append(item);
+    }
+    const deltaCell = row.insertCell();
+    deltaCell.hidden = byId('change-column').hidden;
+    const delta = deltas.get(id);
+    if (!delta) deltaCell.textContent = '—';
+    else {
+      deltaCell.append(element('strong', signed.format(delta.change), delta.change < 0 ? 'negative' : undefined),
+        external(evidenceLink(source, delta.previous, candidate)!, '前一格 ↗'),
+        external(evidenceLink(source, delta.entry, candidate)!, '這一格 ↗'));
+    }
+    body.append(row);
   }
 }
 
-try {
+function setOptions(select: HTMLSelectElement, options: [string, string][], selected: string, placeholder: string) {
+  select.replaceChildren(...options.map(([value, name]) => new Option(name, value)));
+  select.disabled = options.length === 0;
+  if (!options.length) select.add(new Option(placeholder, ''));
+  if (options.some(([value]) => value === selected)) select.value = selected;
+}
+
+function sourcesFor(edition: Edition, replay: Replay | undefined) {
+  const catalog = new Map((edition.sources ?? []).map(source => [source.id, source]));
+  for (const source of replay?.sources ?? []) catalog.set(source.id, { ...catalog.get(source.id), ...source });
+  return [...catalog.values()];
+}
+
+function scope(edition: Edition, district?: District) {
+  const replay = district?.replay;
+  byId('scope-kicker').textContent = `${edition.year} 地方選舉・${phases[edition.phase!]}`;
+  byId('scope-title').textContent = district?.name ?? (edition.year === 2022 ? '歷史回放' : '採集進度');
+  byId('scope-time').textContent = replay
+    ? `${replay.date}・${shortTime(replay.start)}–${shortTime(replay.end)}（臺灣時間）`
+    : edition.year === 2026 ? '2026-11-28・地方選舉' : '';
+  const note = byId('edition-note');
+  const fallback = edition.year === 2026 && !edition.updatedAt && !edition.sources?.length && edition.phase === 'preparation'
+    ? '目前沒有公開的採集進度紀錄。已確認的來源、選區與證據會在這裡列出。' : '';
+  note.textContent = [edition.note ?? fallback, edition.updatedAt ? `進度更新於 ${capturedLabel(edition.updatedAt)}（臺灣時間）` : '']
+    .filter(Boolean).join(' ');
+  note.hidden = !note.textContent;
+}
+
+async function loadLegacy(): Promise<Replay> {
   const response = await fetch('./replay.json');
-  if (!response.ok) throw new Error(`HTTP ${response.status}`);
+  if (!response.ok) throw new Error(`Replay HTTP ${response.status}`);
   const replay: Replay = await response.json();
   validate(replay);
-  document.querySelector('#scope')!.textContent = `${replay.date}・${replay.district}・${replay.election}・${replay.start.slice(0, 5)}–${replay.end.slice(0, 5)}（${replay.timezone}）`;
-  document.querySelector('#coverage')!.textContent = `${replay.observations.filter(entry => entry.status === 'observed').length} 筆票數畫面 ／ ${replay.observations.length} 個已記錄時段 ／ ${targets(replay).length * replay.sources.length} 個預定時段`;
-  for (const candidate of replay.candidates) selectCandidate.add(new Option(candidate, candidate));
-  selectCandidate.value = replay.candidates.find(candidate => replay.sources.some(source => segments(replay, source.id, candidate).length)) ?? replay.candidates[0];
-  for (const source of replay.sources) {
-    selectSource.add(new Option(source.name, source.id));
-    const label = document.createElement('span');
-    const swatch = svg('svg', { viewBox: '0 0 32 16', 'aria-hidden': 'true' });
-    swatch.append(svg('line', { x1: 0, x2: 32, y1: 8, y2: 8, stroke: source.color, 'stroke-width': 3, 'stroke-dasharray': source.dash }));
-    label.append(swatch, source.name);
-    document.querySelector('#legend')!.append(label);
-  }
-  selectCandidate.addEventListener('change', () => draw(replay));
-  selectSource.addEventListener('change', () => listEvidence(replay));
-  draw(replay);
-  listEvidence(replay);
-} catch (error) {
-  document.querySelector('#scope')!.textContent = '無法讀取回放資料。請重新整理後再試。';
-  console.error(error);
+  return replay;
 }
+
+async function loadResearch() {
+  const response = await fetch('./research.json');
+  if (response.status === 404) return;
+  if (!response.ok) throw new Error(`Research HTTP ${response.status}`);
+  return readEditions(await response.json());
+}
+
+const [legacyResult, researchResult] = await Promise.allSettled([loadLegacy(), loadResearch()]);
+const messages: string[] = [];
+if (legacyResult.status === 'rejected') messages.push('2022 原始回放暫時無法載入。');
+if (researchResult.status === 'rejected') messages.push('擴充研究資料暫時無法載入。');
+const alert = byId('load-status');
+alert.textContent = messages.join(' ');
+alert.hidden = !messages.length;
+const legacy = legacyResult.status === 'fulfilled' ? legacyResult.value : undefined;
+const research = researchResult.status === 'fulfilled' ? researchResult.value : undefined;
+byId('research-download').hidden = !research;
+archiveIndex(legacy);
+
+const editions = assembleEditions(legacy, research ?? []);
+const params = new URL(location.href).searchParams;
+let year: Year = params.get('year') === '2026' ? 2026 : 2022;
+let activeDistrict = params.get('district') ?? '';
+let activeCandidate = params.get('candidate') ?? '';
+let activeSource = params.get('source') ?? '';
+metricSelect.value = params.get('metric') === 'change' ? 'change' : 'total';
+
+function render(persist = true) {
+  const edition = editions.find(item => item.year === year)!;
+  const districts = edition.districts ?? [];
+  for (const button of yearButtons) {
+    button.disabled = false;
+    button.setAttribute('aria-pressed', String(button.dataset.year === String(year)));
+    const item = editions.find(current => String(current.year) === button.dataset.year)!;
+    byId(`state-${item.year}`).textContent = item.year === 2022 && item.phase === 'archive' ? '歷史回放' : phases[item.phase!];
+  }
+  const defaultDistrict = districts.find(district => district.replay?.observations.some(entry => entry.status === 'observed'));
+  const preferredDistrict = districts.some(district => district.id === activeDistrict) ? activeDistrict : defaultDistrict?.id ?? '';
+  setOptions(districtSelect, districts.map(district => [district.id, `${district.name}・${district.election}`]), preferredDistrict, '尚無公開選區');
+  activeDistrict = districtSelect.value;
+  const district = districts.find(item => item.id === activeDistrict);
+  const replay = district?.replay;
+  const allSources = sourcesFor(edition, replay);
+  const candidates = [...new Set([...(district?.candidates ?? []), ...(replay?.candidates ?? [])])];
+  const firstReadable = replay?.candidates.find(candidate => replay.observations.some(entry => Object.hasOwn(entry.votes ?? {}, candidate)));
+  setOptions(candidateSelect, candidates.map(candidate => [candidate, candidate]), activeCandidate || firstReadable || '', '尚無候選人資料');
+  activeCandidate = candidateSelect.value;
+  setOptions(sourceSelect, allSources.length ? [['', '所有來源'], ...allSources.map(source => [source.id, source.name] as [string, string])] : [],
+    activeSource, '尚無公開來源');
+  activeSource = sourceSelect.value;
+  const sources = activeSource ? allSources.filter(source => source.id === activeSource) : allSources;
+  scope(edition, district);
+
+  const coverage = byId('coverage');
+  const selectedReplaySources = new Set(replay?.sources.filter(source => !activeSource || source.id === activeSource).map(source => source.id));
+  if (replay && selectedReplaySources.size) {
+    const slots = targets(replay).length * selectedReplaySources.size;
+    const records = replay.observations.filter(entry => selectedReplaySources.has(entry.source));
+    const read = records.filter(entry => entry.status === 'observed').length;
+    coverage.textContent = `${read} 筆讀到選區票數 ／ ${records.length} 筆有紀錄 ／ ${slots} 個預定時段`;
+  } else {
+    coverage.textContent = district ? '此選區所選來源尚無公開回放取樣。' : '此年度尚無公開的選區取樣。';
+  }
+  listSources(sources, replay, activeCandidate, Boolean(activeSource));
+  draw(replay, sources, activeCandidate, metricSelect.value === 'change');
+  listEvidence(replay, sources, activeCandidate);
+  if (persist) {
+    const url = new URL(location.href);
+    for (const [key, value] of Object.entries({ year, district: activeDistrict, candidate: activeCandidate, source: activeSource, metric: metricSelect.value })) {
+      if (value) url.searchParams.set(key, String(value));
+      else url.searchParams.delete(key);
+    }
+    if (url.hash.startsWith('#frame-') && !document.getElementById(url.hash.slice(1))) url.hash = '';
+    history.replaceState(null, '', url);
+  }
+}
+
+for (const button of yearButtons) button.addEventListener('click', () => {
+  if (String(year) === button.dataset.year) return;
+  year = button.dataset.year === '2026' ? 2026 : 2022;
+  activeDistrict = activeCandidate = activeSource = '';
+  render();
+});
+districtSelect.addEventListener('change', () => {
+  activeDistrict = districtSelect.value;
+  activeCandidate = activeSource = '';
+  render();
+});
+candidateSelect.addEventListener('change', () => { activeCandidate = candidateSelect.value; render(); });
+sourceSelect.addEventListener('change', () => { activeSource = sourceSelect.value; render(); });
+metricSelect.addEventListener('change', () => render());
+render(false);
+if (location.hash.startsWith('#frame-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();

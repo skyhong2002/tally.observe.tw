@@ -4,7 +4,9 @@ import { readFile } from 'node:fs/promises';
 const assets = new Map([
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']], ['/replay.json', ['replay.json', 'application/json']],
+  ['/research.json', ['research.json', 'application/json']],
   ['/assets/site.js', ['assets/site.js', 'text/javascript']], ['/assets/replay.js', ['assets/replay.js', 'text/javascript']],
+  ['/assets/research.js', ['assets/research.js', 'text/javascript']],
 ]);
 const port = Number(process.env.PORT ?? 4173);
 
@@ -19,7 +21,8 @@ createServer(async (request, response) => {
     const body = await readFile(`dist/${file}`);
     response.writeHead(200, { 'Content-Type': `${contentType}; charset=utf-8`, 'X-Content-Type-Options': 'nosniff' });
     response.end(request.method === 'HEAD' ? undefined : body);
-  } catch {
-    response.writeHead(500).end('Build assets unavailable');
+  } catch (error) {
+    const missingResearch = file === 'research.json' && (error as NodeJS.ErrnoException).code === 'ENOENT';
+    response.writeHead(missingResearch ? 404 : 500).end(missingResearch ? 'Not found' : 'Build assets unavailable');
   }
 }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}`));

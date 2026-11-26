@@ -1,11 +1,19 @@
 export type Status = 'observed' | 'other-district' | 'no-panel' | 'unreadable' | 'unaligned' | 'unavailable';
-export type Source = { id: string; name: string; videoId: string; color: string; dash: string };
+export type SourceKind = 'media-web' | 'tv-live' | 'official';
+export type Availability = 'available' | 'replay-only' | 'preparation' | 'unverified' | 'unavailable' | 'interrupted';
+export type Source = {
+  id: string; name: string; color: string; dash: string;
+  videoId?: string; url?: string; kind?: SourceKind; availability?: Availability;
+  checkedAt?: string; note?: string;
+};
 export type Observation = {
   source: string;
   target: string;
   status: Status;
   screenTime?: string;
+  capturedAt?: string;
   offsetSeconds?: number;
+  evidenceUrl?: string;
   panelLabel?: string;
   note?: string;
   votes?: Record<string, number>;
@@ -42,32 +50,58 @@ export function targets(replay: Replay): string[] {
 }
 
 export function timestamp(source: Source, offset?: number): string {
+  if (!source.videoId) {
+    if (offset !== undefined || !publicUrl(source.url)) throw new Error('Source has no replay location');
+    return source.url!;
+  }
   const url = new URL('https://www.youtube.com/watch');
   url.searchParams.set('v', source.videoId);
   if (offset !== undefined) url.searchParams.set('t', `${offset}s`);
   return url.href;
 }
 
+export function publicUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  try {
+    const url = new URL(value);
+    return ['https:', 'http:'].includes(url.protocol) && !url.username && !url.password;
+  } catch {
+    return false;
+  }
+}
+
+export function isInstant(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value) &&
+    Number.isFinite(Date.parse(value));
+}
+
 export function validate(replay: Replay): void {
   const grid = new Set(targets(replay));
-  const sources = new Set(replay.sources.map(source => source.id));
+  const sources = new Map(replay.sources.map(source => [source.id, source]));
   const seen = new Set<string>();
-  if (sources.size !== replay.sources.length || replay.sources.some(source => !/^[\w-]{11}$/.test(source.videoId))) {
+  if (sources.size !== replay.sources.length || replay.sources.some(source =>
+    (source.videoId !== undefined && (typeof source.videoId !== 'string' || !/^[\w-]{11}$/.test(source.videoId))) ||
+    (source.url !== undefined && !publicUrl(source.url)) || (!source.videoId && !source.url))) {
     throw new Error('Invalid replay sources');
   }
   for (const entry of replay.observations) {
     const key = `${entry.source}/${entry.target}`;
-    if (!sources.has(entry.source) || !grid.has(entry.target) || seen.has(key)) throw new Error(`Invalid or duplicate slot: ${key}`);
+    const source = sources.get(entry.source);
+    if (!source || !grid.has(entry.target) || seen.has(key)) throw new Error(`Invalid or duplicate slot: ${key}`);
     seen.add(key);
     if (!Object.hasOwn(statusNames, entry.status) || String(entry.status) === 'pending') throw new Error(`Invalid status: ${key}`);
-    if (entry.offsetSeconds !== undefined && (!Number.isSafeInteger(entry.offsetSeconds) || entry.offsetSeconds < 0)) throw new Error(`Invalid offset: ${key}`);
+    if (entry.offsetSeconds !== undefined && (!source.videoId || !Number.isSafeInteger(entry.offsetSeconds) || entry.offsetSeconds < 0)) throw new Error(`Invalid offset: ${key}`);
+    if (entry.evidenceUrl !== undefined && !publicUrl(entry.evidenceUrl)) throw new Error(`Invalid evidence URL: ${key}`);
+    if (entry.capturedAt !== undefined && !isInstant(entry.capturedAt)) throw new Error(`Invalid capture time: ${key}`);
     if (entry.screenTime !== undefined) {
       const delta = screenSeconds(entry.screenTime) - seconds(entry.target);
       const uncertainty = entry.screenTime.length === 5 ? 59 : 0;
       if (delta < -replay.intervalSeconds / 2 || delta + uncertainty >= replay.intervalSeconds / 2) throw new Error(`Screen clock outside slot: ${key}`);
     }
+    const hasEvidence = entry.evidenceUrl !== undefined || entry.offsetSeconds !== undefined;
+    const hasTime = entry.screenTime !== undefined || (entry.evidenceUrl !== undefined && entry.capturedAt !== undefined);
     if (['observed', 'other-district', 'no-panel', 'unreadable'].includes(entry.status) &&
-      (entry.offsetSeconds === undefined || entry.screenTime === undefined || !entry.panelLabel?.trim())) {
+      (!hasEvidence || !hasTime || !entry.panelLabel?.trim())) {
       throw new Error(`Missing frame provenance: ${key}`);
     }
     if (entry.status !== 'observed') {
@@ -80,7 +114,7 @@ export function validate(replay: Replay): void {
       throw new Error(`Invalid candidate votes: ${key}`);
     }
     if (Object.entries(entry.voteOffsets ?? {}).some(([name, offset]) =>
-      !Object.hasOwn(entry.votes ?? {}, name) || !Number.isSafeInteger(offset) || offset < 0)) throw new Error(`Invalid candidate evidence: ${key}`);
+      !source.videoId || !Object.hasOwn(entry.votes ?? {}, name) || !Number.isSafeInteger(offset) || offset < 0)) throw new Error(`Invalid candidate evidence: ${key}`);
   }
 }
 

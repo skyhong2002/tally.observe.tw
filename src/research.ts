@@ -1,0 +1,148 @@
+import { isInstant, publicUrl, segments, timestamp, validate } from './replay.ts';
+import type { Availability, Observation, Replay, Source, SourceKind } from './replay.ts';
+
+export type Year = 2022 | 2026;
+type Phase = 'preparation' | 'collecting' | 'archive';
+
+export type District = {
+  id: string; name: string; election: string; candidates?: string[]; replay?: Replay;
+};
+
+export type Edition = {
+  year: Year; phase?: Phase; note?: string; updatedAt?: string;
+  sources?: Source[]; districts?: District[];
+};
+
+export const phases: Record<Phase, string> = {
+  preparation: '採集準備中', collecting: '採集中', archive: '已封存',
+};
+
+export const kinds: Record<SourceKind, string> = {
+  'media-web': '媒體網頁', 'tv-live': '新聞台直播', official: '官方資料',
+};
+
+export const availabilityNames: Record<Availability, string> = {
+  available: '已確認可用', 'replay-only': '已存回放連結', preparation: '準備中',
+  unverified: '尚未確認', unavailable: '目前無法取用', interrupted: '採集中斷',
+};
+
+const legacySources: Record<string, { videoId: string; kind: SourceKind }> = {
+  ttv: { videoId: 'rXkRzKwTW5A', kind: 'tv-live' },
+  ctv: { videoId: 'yqafxxoylIg', kind: 'tv-live' },
+  cec: { videoId: 'mBxCcwCju1M', kind: 'official' },
+};
+
+function archivedSource(source: Source) {
+  if (!Object.hasOwn(legacySources, source.id)) return;
+  const archived = legacySources[source.id];
+  if (archived.videoId === source.videoId) return archived;
+}
+
+export function sourceKind(source: Source) {
+  return source.kind ?? archivedSource(source)?.kind;
+}
+
+export function sourceAvailability(source: Source): Availability {
+  return source.availability ?? (archivedSource(source) ? 'replay-only' : 'unverified');
+}
+
+export function sourceLink(source: Source) {
+  return source.url ?? (source.videoId ? timestamp(source) : undefined);
+}
+
+export function evidenceLink(source: Source, entry: Observation, candidate?: string) {
+  const candidateOffset = candidate === undefined ? undefined : entry.voteOffsets?.[candidate];
+  if (candidateOffset !== undefined) return timestamp(source, candidateOffset);
+  return entry.evidenceUrl ?? (entry.offsetSeconds === undefined ? undefined : timestamp(source, entry.offsetSeconds));
+}
+
+export function fiveMinuteChanges(replay: Replay, sourceId: string, candidate: string) {
+  if (replay.intervalSeconds !== 300) return [];
+  return segments(replay, sourceId, candidate).flatMap(group => group.slice(1).map((entry, index) => {
+    const previous = group[index];
+    return { entry, previous, change: entry.votes![candidate] - previous.votes![candidate] };
+  }));
+}
+
+function uniqueIds(items: { id: string }[]) {
+  return new Set(items.map(item => item.id)).size === items.length;
+}
+
+function validText(value: unknown): value is string {
+  return typeof value === 'string' && value.trim().length > 0;
+}
+
+function optionalText(value: unknown) {
+  return value === undefined || validText(value);
+}
+
+function validateSources(sources: Source[]) {
+  if (!Array.isArray(sources) || !uniqueIds(sources) || sources.some(source =>
+    typeof source.id !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/i.test(source.id) || !validText(source.name) ||
+    typeof source.color !== 'string' || !/^#[\da-f]{6}$/i.test(source.color) ||
+    typeof source.dash !== 'string' || !/^(?:\d+(?: \d+)*)?$/.test(source.dash) ||
+    (source.kind !== undefined && !Object.hasOwn(kinds, source.kind)) ||
+    (source.availability !== undefined && !Object.hasOwn(availabilityNames, source.availability)) ||
+    (source.checkedAt !== undefined && !isInstant(source.checkedAt)) ||
+    (source.url !== undefined && !publicUrl(source.url)) || !optionalText(source.note) ||
+    (source.videoId !== undefined && (typeof source.videoId !== 'string' || !/^[\w-]{11}$/.test(source.videoId))))) {
+    throw new Error('Invalid source catalogue');
+  }
+}
+
+function validTextList(values: unknown): values is string[] {
+  return Array.isArray(values) && values.every(validText) && new Set(values).size === values.length;
+}
+
+export function readEditions(payload: unknown): Edition[] {
+  const manifest = payload as { version: unknown; editions: Edition[] };
+  if (manifest?.version !== 1 || !Array.isArray(manifest.editions) ||
+    new Set(manifest.editions.map(edition => edition.year)).size !== manifest.editions.length) {
+    throw new Error('Invalid research manifest');
+  }
+  for (const edition of manifest.editions) {
+    if (![2022, 2026].includes(edition.year) || (edition.phase !== undefined && !Object.hasOwn(phases, edition.phase)) ||
+      (edition.updatedAt !== undefined && !isInstant(edition.updatedAt)) || !optionalText(edition.note)) {
+      throw new Error('Invalid election edition');
+    }
+    if (edition.sources !== undefined) validateSources(edition.sources);
+    if (edition.districts === undefined) continue;
+    if (!Array.isArray(edition.districts) || !uniqueIds(edition.districts)) throw new Error('Invalid district catalogue');
+    for (const district of edition.districts) {
+      if (typeof district.id !== 'string' || !/^[a-z0-9][a-z0-9_-]*$/i.test(district.id) ||
+        !validText(district.name) || !validText(district.election) ||
+        (district.candidates !== undefined && !validTextList(district.candidates))) {
+        throw new Error('Invalid district listing');
+      }
+      if (district.replay === undefined) continue;
+      const replay = district.replay;
+      if (replay.district !== district.name || typeof replay.date !== 'string' ||
+        !new RegExp(`^${edition.year}-\\d{2}-\\d{2}$`).test(replay.date) || replay.timezone !== 'Asia/Taipei' ||
+        replay.utcOffset !== '+08:00' || !validText(replay.election) || !validTextList(replay.candidates) ||
+        !validTextList(replay.panelLabels) || !Array.isArray(replay.observations) ||
+        replay.observations.some(entry => !optionalText(entry.panelLabel) || !optionalText(entry.note))) {
+        throw new Error('Invalid district replay');
+      }
+      validateSources(replay.sources);
+      validate(replay);
+    }
+  }
+  return manifest.editions;
+}
+
+export function assembleEditions(legacy: Replay | undefined, editions: Edition[]): Edition[] {
+  return ([2022, 2026] as const).map(year => {
+    const edition: Edition = editions.find(item => item.year === year) ?? { year };
+    const districts = [...(edition.districts ?? [])];
+    if (year === 2022 && legacy) {
+      const index = districts.findIndex(district => district.id === 'taipei-mayor' ||
+        (district.name === legacy.district && district.election === legacy.election));
+      if (index === -1) {
+        districts.unshift({ id: 'taipei-mayor', name: legacy.district, election: legacy.election, replay: legacy });
+      } else if (!districts[index].replay) {
+        districts[index] = { ...districts[index], replay: legacy };
+      }
+    }
+    return { ...edition, phase: edition.phase ?? (year === 2022 ? 'archive' : 'preparation'), districts };
+  });
+}
