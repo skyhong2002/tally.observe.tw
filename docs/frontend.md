@@ -4,7 +4,7 @@
 
 `data/replay.json` 經建置後仍以 `replay.json` 提供。它保留 2022 年臺北市長回放、台視與中視直播、中選會直播，以及兩個分頁票數的個別時間戳。站首的取樣索引取自這份歷史資料。
 
-擴充資料的入口是可選的 `public/research.json`。建置會將它複製到 `dist/research.json`。`src/research.ts` 定義與驗證格式。串接官方選區名冊或採集產物時，先轉換成這份公開資料，再進行靜態建置。只放已核對且可以公開的欄位。
+`scripts/build-research.ts` 由官方選區清冊、公開回放與選前來源清冊產生 `dist/research.json`。`src/research.ts` 定義與驗證格式。需公開新增觀測時，先核對證據，更新建置使用的公開輸入。本機採集的 `scratch/` 不會納入建置。
 
 ### 年度與選區
 
