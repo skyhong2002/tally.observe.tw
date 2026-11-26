@@ -1,0 +1,41 @@
+{
+  "schema": "tally-live-config/1",
+  "election": "2026-11-28",
+  "timezone": "Asia/Taipei",
+  "intervalSeconds": 30,
+  "window": { "start": "15:45:00", "end": "25:30:00" },
+  "note": "Resolve options are tried in order at every (re)connect. channel-streams only accepts a stream that is live AND whose title matches; channel-live is the channel's current main live, which may be a 24h news feed rather than the election special. Video ids below were seen as is_upcoming on 2026-11-27 and may change; replace freely.",
+  "sources": [
+    { "id": "cec", "name": "中選會", "kind": "official-stream", "resolve": [
+      { "type": "channel-streams", "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA", "match": "開票|選情|計票" },
+      { "type": "channel-live", "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA" } ],
+      "note": "2026-11-27 時中選會頻道尚無預排直播；選舉專區 info.cec.gov.tw/vote2026 有「選情中心直播」頁（contentJson/live-center.json 尚為 404）。" },
+    { "id": "ttv", "name": "台視", "kind": "tv-news-stream", "resolve": [
+      { "type": "channel-streams", "channelId": "UC8ROUUjHzEQm-ndb69CX8Ww", "match": "開票|九合一" },
+      { "type": "channel-live", "channelId": "UC8ROUUjHzEQm-ndb69CX8Ww" } ] },
+    { "id": "ctv", "name": "中視", "kind": "tv-news-stream", "resolve": [
+      { "type": "channel-streams", "channelId": "UCO3bfz4KY6zGT5IOaFJuxpA", "match": "開票|九合一" },
+      { "type": "video", "videoId": "baDV1O5EBP0" } ], "note": "baDV1O5EBP0 為 24 小時新聞台。" },
+    { "id": "cts", "name": "華視", "kind": "tv-news-stream", "resolve": [
+      { "type": "channel-streams", "channelId": "UCDCJyLpbfgeVE9iZiEam-Kg", "match": "開票|九合一" },
+      { "type": "video", "videoId": "wM0g8EoUZ_E" } ] },
+    { "id": "pts", "name": "公視", "kind": "tv-news-stream", "resolve": [
+      { "type": "channel-streams", "channelId": "UCexpzYDEnfmAvPSfG4xbcjA", "match": "開票|九合一" },
+      { "type": "channel-streams", "channelId": "UCXgIO9jJVsX5_2ideiSkfvA", "match": "開票|九合一" },
+      { "type": "video", "videoId": "hg4nYb3jE9A" } ] },
+    { "id": "setn", "name": "三立", "kind": "tv-news-stream", "resolve": [
+      { "type": "video", "videoId": "4kZz3X9iPmM" },
+      { "type": "channel-streams", "channelId": "UC2TuODJhC03pLgd6MpWP0iw", "match": "開票|九合一" } ] },
+    { "id": "setn-board", "name": "三立（無廣告開票）", "kind": "tv-news-stream", "resolve": [
+      { "type": "video", "videoId": "D1RW7XAsA0k" } ], "note": "標題「無廣告直播中 開票看三立」，預期為純票數畫面。" },
+    { "id": "tvbs", "name": "TVBS", "kind": "tv-news-stream", "resolve": [
+      { "type": "video", "videoId": "zGjhnaqCN28" },
+      { "type": "channel-streams", "channelId": "UC5nwNW4KdC0SzrhF9BXEYOQ", "match": "開票" } ] },
+    { "id": "ebc", "name": "東森", "kind": "tv-news-stream", "resolve": [
+      { "type": "video", "videoId": "dXgdX7jZytI" } ], "note": "東森新聞 CH51「60小時不斷線」，2022 年未找到完整存檔。" },
+    { "id": "ctinews", "name": "中天", "kind": "online-media-stream", "resolve": [
+      { "type": "channel-streams", "channelId": "UCpu3bemTQwAU8PqM4kJdoEQ", "match": "開票|九合一" } ] },
+    { "id": "cec-site", "name": "中選會選舉專區（網站）", "kind": "website", "url": "https://info.cec.gov.tw/vote2026/static/contentJson/live-center.json",
+      "note": "網站快照與影片分開保存；只記錄回應與雜湊，不解析、不當成票數證據。" }
+  ]
+}

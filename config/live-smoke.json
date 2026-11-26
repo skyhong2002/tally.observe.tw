@@ -1,0 +1,14 @@
+{
+  "schema": "tally-live-config/1",
+  "election": "2026-11-28",
+  "timezone": "Asia/Taipei",
+  "intervalSeconds": 20,
+  "window": { "start": "00:00:00", "end": "00:00:00" },
+  "note": "Smoke test for the live pipeline (run with --duration). Uses 24h news streams that are live today plus a replay simulation of the 2022 CEC stream; neither shows 2026 tallies.",
+  "sources": [
+    { "id": "ctv-24h", "name": "中視 24h", "kind": "tv-news-stream", "resolve": [ { "type": "video", "videoId": "baDV1O5EBP0" } ] },
+    { "id": "pnn-24h", "name": "公視新聞 24h", "kind": "tv-news-stream", "resolve": [ { "type": "channel-streams", "channelId": "UCexpzYDEnfmAvPSfG4xbcjA", "match": "24" }, { "type": "video", "videoId": "hg4nYb3jE9A" } ] },
+    { "id": "cec-2022-sim", "name": "中選會 2022 回放模擬", "kind": "official-stream", "replay": { "videoId": "mBxCcwCju1M", "startOffset": 9360 } },
+    { "id": "cec-site", "name": "中選會選舉專區（網站）", "kind": "website", "url": "https://info.cec.gov.tw/vote2026/static/contentJson/live-center.json" }
+  ]
+}

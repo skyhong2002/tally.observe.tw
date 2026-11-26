@@ -15,7 +15,20 @@
     "start": "npm run build && node scripts/serve.ts",
     "record": "node scripts/record.ts",
     "sample": "node scripts/sample.ts",
-    "test": "tsc --noEmit && node --test test/*.test.ts"
+    "test": "tsc --noEmit && node --test test/*.test.ts",
+    "research:population": "node scripts/research/population.ts",
+    "research:population-2026": "node scripts/research/population-2026.ts",
+    "research:catalog": "node scripts/research/catalog.ts",
+    "research:capture": "node scripts/research/capture.ts",
+    "research:ocr": "node scripts/research/ocr.ts",
+    "research:analyze": "node scripts/research/analyze.ts",
+    "research:review": "node scripts/research/reviews.ts",
+    "research:sample-review": "node scripts/research/sample-review.ts",
+    "research:sensitivity": "node scripts/research/sensitivity.ts",
+    "research:validate-poc": "node scripts/research/validate-poc.ts",
+    "research:report": "node scripts/research/report-tables.ts",
+    "live:capture": "node scripts/research/live.ts",
+    "live:analyze": "node scripts/research/live-analyze.ts"
   },
   "devDependencies": { "@types/node": "^22.0.0", "typescript": "5.9.3" }
 }

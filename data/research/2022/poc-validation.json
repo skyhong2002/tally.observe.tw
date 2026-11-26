@@ -1,0 +1,897 @@
+{
+ "schema": "tally-poc-validation/1",
+ "generatedAt": "2026-11-26T22:06:39.726Z",
+ "groundTruth": "data/replay.json (hand transcription)",
+ "summary": {
+  "cells": 39,
+  "humanObserved": 16,
+  "taipeiPanelDetectedWhenHumanObserved": 15,
+  "taipeiPanelDetectedWhenHumanSaidNotTaipei": 1,
+  "humanNotTaipeiCells": 23,
+  "clockCompared": 39,
+  "clockAgrees": 39,
+  "candidateVotesCompared": 36,
+  "candidateVotesOcrExact": 16,
+  "candidateVotesOcrMissing": 7,
+  "candidateVotesOcrWrong": 13
+ },
+ "rows": [
+  {
+   "source": "ttv",
+   "offsetSeconds": 879,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:09:57",
+   "humanPanelLabel": "台北市",
+   "ocrScreenClock": "16:09:57",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C1-67_000",
+    "2022-C1-64_000",
+    "2022-C2-10_008"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 557,
+     "ocr": 2279,
+     "match": false
+    },
+    {
+     "name": "黃珊珊",
+     "human": 479,
+     "ocr": null,
+     "match": false
+    },
+    {
+     "name": "蔣萬安",
+     "human": 516,
+     "ocr": 30,
+     "match": false
+    }
+   ]
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 1179,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:14:57",
+   "humanPanelLabel": "桃園市／台中市",
+   "ocrScreenClock": "16:14:57",
+   "ocrTaipeiStatus": "mention-only",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C2-10_004"
+   ],
+   "votes": []
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 1479,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:19:57",
+   "humanPanelLabel": "桃園市／台中市",
+   "ocrScreenClock": "16:19:57",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C2-10_007",
+    "2022-C2-10_008",
+    "2022-C2-10_009",
+    "2022-C2-10_010"
+   ],
+   "votes": []
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 1779,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:24:57",
+   "humanPanelLabel": "桃園市／台中市",
+   "ocrScreenClock": "16:24:57",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C2-10_016",
+    "2022-C2-09_020"
+   ],
+   "votes": []
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 2079,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:29:57",
+   "humanPanelLabel": "桃園市／台中市",
+   "ocrScreenClock": "16:29:57",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C2-09_007",
+    "2022-C2-09_020"
+   ],
+   "votes": []
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 2379,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:34:58",
+   "humanPanelLabel": "桃園市／台中市",
+   "ocrScreenClock": "16:34:57",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C2-10_016",
+    "2022-C2-09_020"
+   ],
+   "votes": []
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 2679,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:39:58",
+   "humanPanelLabel": "桃園市／台中市",
+   "ocrScreenClock": "16:39:57",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C2-10_016",
+    "2022-C2-09_007",
+    "2022-C2-10_018"
+   ],
+   "votes": []
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 2979,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:44:58",
+   "humanPanelLabel": "桃園市／台中市",
+   "ocrScreenClock": "16:44:57",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C2-10_005",
+    "2022-C2-10_016",
+    "2022-C2-09_020"
+   ],
+   "votes": []
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 3279,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:49",
+   "humanPanelLabel": "台南市／高雄市",
+   "ocrScreenClock": "16:49",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-67_000",
+    "2022-C1-64_000",
+    "2022-C2-10_004",
+    "2022-C2-10_005",
+    "2022-C2-10_018"
+   ],
+   "votes": []
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 3527,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:54:05",
+   "humanPanelLabel": "台南市／高雄市",
+   "ocrScreenClock": "16:54:05",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-67_000",
+    "2022-C1-64_000",
+    "2022-C2-10_007",
+    "2022-C2-10_008",
+    "2022-C2-10_009",
+    "2022-C2-10_010"
+   ],
+   "votes": []
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 3879,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:59:57",
+   "humanPanelLabel": "台北市",
+   "ocrScreenClock": "16:59:57",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C1-67_000",
+    "2022-C1-64_000",
+    "2022-C2-10_016",
+    "2022-C2-09_020",
+    "2022-C2-10_018"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 164185,
+     "ocr": 164185,
+     "match": true
+    },
+    {
+     "name": "黃珊珊",
+     "human": 138268,
+     "ocr": null,
+     "match": false
+    },
+    {
+     "name": "蔣萬安",
+     "human": 176712,
+     "ocr": 320838,
+     "match": false
+    }
+   ]
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 4220,
+   "humanStatus": "observed",
+   "humanScreenTime": "17:05:38",
+   "humanPanelLabel": "台北市",
+   "ocrScreenClock": "17:05:38",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-66_000",
+    "2022-C1-67_000",
+    "2022-C1-64_000",
+    "2022-C2-10_016",
+    "2022-C2-09_020"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 198764,
+     "ocr": 198764,
+     "match": true
+    },
+    {
+     "name": "黃珊珊",
+     "human": 179136,
+     "ocr": 11283,
+     "match": false
+    },
+    {
+     "name": "蔣萬安",
+     "human": 210499,
+     "ocr": 36,
+     "match": false
+    }
+   ]
+  },
+  {
+   "source": "ttv",
+   "offsetSeconds": 4479,
+   "humanStatus": "other-district",
+   "humanScreenTime": "17:09:58",
+   "humanPanelLabel": "桃園市／台中市",
+   "ocrScreenClock": "17:09:57",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C2-10_016",
+    "2022-C2-09_020"
+   ],
+   "votes": []
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 905,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:10",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "16:10",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C1-67_000",
+    "2022-C1-64_000",
+    "2022-C2-10_004",
+    "2022-C2-10_018"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 165,
+     "ocr": 165,
+     "match": true
+    },
+    {
+     "name": "蔣萬安",
+     "human": 155,
+     "ocr": 155,
+     "match": true
+    }
+   ]
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 1205,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:15",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "16:15",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C1-64_000",
+    "2022-C2-10_009",
+    "2022-C2-10_010",
+    "2022-C2-10_013"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 6021,
+     "ocr": 6021,
+     "match": true
+    },
+    {
+     "name": "蔣萬安",
+     "human": 5647,
+     "ocr": 5647,
+     "match": true
+    }
+   ]
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 1505,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:20",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "16:20",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C1-67_000",
+    "2022-C1-64_000",
+    "2022-C2-10_009",
+    "2022-C2-10_010",
+    "2022-C2-10_013"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 12084,
+     "ocr": 2084,
+     "match": false
+    },
+    {
+     "name": "蔣萬安",
+     "human": 12136,
+     "ocr": 2136,
+     "match": false
+    }
+   ]
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 1805,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:25",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "16:25",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C1-64_000",
+    "2022-C2-10_002"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 36309,
+     "ocr": 6309,
+     "match": false
+    },
+    {
+     "name": "蔣萬安",
+     "human": 35845,
+     "ocr": 5845,
+     "match": false
+    }
+   ]
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 1910,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:31",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "16:31",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C1-64_000",
+    "2022-C2-10_009",
+    "2022-C2-10_010",
+    "2022-C2-10_013"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 67961,
+     "ocr": 7961,
+     "match": false
+    },
+    {
+     "name": "蔣萬安",
+     "human": 72174,
+     "ocr": 2174,
+     "match": false
+    }
+   ]
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 2105,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:34",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "16:34",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-66_000",
+    "2022-C1-64_000",
+    "2022-C2-10_005",
+    "2022-C2-10_007",
+    "2022-C2-10_008"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 84645,
+     "ocr": null,
+     "match": false
+    },
+    {
+     "name": "蔣萬安",
+     "human": 87606,
+     "ocr": 7606,
+     "match": false
+    }
+   ]
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 2405,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:39",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "16:39",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C1-64_000",
+    "2022-C2-10_005",
+    "2022-C2-10_007",
+    "2022-C2-10_008"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 102356,
+     "ocr": 102356,
+     "match": true
+    },
+    {
+     "name": "蔣萬安",
+     "human": 106469,
+     "ocr": 106469,
+     "match": true
+    }
+   ]
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 2550,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:45",
+   "humanPanelLabel": "雲林／屏東／宜蘭等",
+   "ocrScreenClock": "16:45",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C2-10_002",
+    "2022-C2-10_009",
+    "2022-C2-10_010",
+    "2022-C2-10_013",
+    "2022-C2-10_016",
+    "2022-C2-09_007"
+   ],
+   "votes": []
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 2805,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:50",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "16:50",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-68_000",
+    "2022-C1-66_000",
+    "2022-C1-64_000",
+    "2022-C2-10_004",
+    "2022-C2-10_018"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 175297,
+     "ocr": 175297,
+     "match": true
+    },
+    {
+     "name": "蔣萬安",
+     "human": 185502,
+     "ocr": 185502,
+     "match": true
+    }
+   ]
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 3005,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:53",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "16:53",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-66_000",
+    "2022-C1-64_000",
+    "2022-C2-10_004",
+    "2022-C2-10_018"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 183142,
+     "ocr": 183142,
+     "match": true
+    },
+    {
+     "name": "蔣萬安",
+     "human": 193741,
+     "ocr": 3741,
+     "match": false
+    }
+   ]
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 3155,
+   "humanStatus": "observed",
+   "humanScreenTime": "17:00",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "17:00",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-66_000",
+    "2022-C1-64_000",
+    "2022-C2-10_016",
+    "2022-C2-09_007"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 224854,
+     "ocr": null,
+     "match": false
+    },
+    {
+     "name": "蔣萬安",
+     "human": 242592,
+     "ocr": 242592,
+     "match": true
+    }
+   ]
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 3470,
+   "humanStatus": "observed",
+   "humanScreenTime": "17:05",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "17:05",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-66_000",
+    "2022-C1-64_000",
+    "2022-C2-10_005",
+    "2022-C2-10_009",
+    "2022-C2-10_010",
+    "2022-C2-10_013"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 242617,
+     "ocr": 242617,
+     "match": true
+    },
+    {
+     "name": "蔣萬安",
+     "human": 269174,
+     "ocr": 269174,
+     "match": true
+    }
+   ]
+  },
+  {
+   "source": "ctv",
+   "offsetSeconds": 3750,
+   "humanStatus": "observed",
+   "humanScreenTime": "17:10",
+   "humanPanelLabel": "台北",
+   "ocrScreenClock": "17:10",
+   "ocrTaipeiStatus": "panel-detected",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000",
+    "2022-C1-66_000",
+    "2022-C1-64_000",
+    "2022-C2-10_002"
+   ],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 262482,
+     "ocr": 262482,
+     "match": true
+    },
+    {
+     "name": "蔣萬安",
+     "human": 304188,
+     "ocr": 304188,
+     "match": true
+    }
+   ]
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 635,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:10",
+   "humanPanelLabel": "新竹市",
+   "ocrScreenClock": "16:10",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C2-10_018"
+   ],
+   "votes": []
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 935,
+   "humanStatus": "no-panel",
+   "humanScreenTime": "16:15",
+   "humanPanelLabel": "開票結果送達情形",
+   "ocrScreenClock": "16:15",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [],
+   "votes": []
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 1235,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:20",
+   "humanPanelLabel": "臺中市",
+   "ocrScreenClock": "16:20",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [],
+   "votes": []
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 1535,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:25",
+   "humanPanelLabel": "彰化縣",
+   "ocrScreenClock": "16:25",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [],
+   "votes": []
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 1835,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:30",
+   "humanPanelLabel": "花蓮縣",
+   "ocrScreenClock": "16:30",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [],
+   "votes": []
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 2135,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:35",
+   "humanPanelLabel": "連江縣",
+   "ocrScreenClock": "16:35",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [],
+   "votes": []
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 2435,
+   "humanStatus": "observed",
+   "humanScreenTime": "16:40",
+   "humanPanelLabel": "臺北市",
+   "ocrScreenClock": "16:40",
+   "ocrTaipeiStatus": "mention-only",
+   "clockAgrees": true,
+   "otherRacesDetected": [],
+   "votes": [
+    {
+     "name": "陳時中",
+     "human": 0,
+     "ocr": null,
+     "match": false
+    },
+    {
+     "name": "黃珊珊",
+     "human": 0,
+     "ocr": null,
+     "match": false
+    },
+    {
+     "name": "蔣萬安",
+     "human": 0,
+     "ocr": null,
+     "match": false
+    }
+   ]
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 2735,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:45",
+   "humanPanelLabel": "高雄市",
+   "ocrScreenClock": "16:45",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [],
+   "votes": []
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 3035,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:50",
+   "humanPanelLabel": "嘉義縣",
+   "ocrScreenClock": "16:50",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [],
+   "votes": []
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 3335,
+   "humanStatus": "other-district",
+   "humanScreenTime": "16:55",
+   "humanPanelLabel": "基隆市",
+   "ocrScreenClock": "16:55",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [],
+   "votes": []
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 3635,
+   "humanStatus": "no-panel",
+   "humanScreenTime": "17:00",
+   "humanPanelLabel": "開票結果送達情形",
+   "ocrScreenClock": "17:00",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [],
+   "votes": []
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 3935,
+   "humanStatus": "other-district",
+   "humanScreenTime": "17:05",
+   "humanPanelLabel": "新北市",
+   "ocrScreenClock": "17:05",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [
+    "2022-C1-65_000"
+   ],
+   "votes": []
+  },
+  {
+   "source": "cec",
+   "offsetSeconds": 4235,
+   "humanStatus": "other-district",
+   "humanScreenTime": "17:10",
+   "humanPanelLabel": "苗栗縣",
+   "ocrScreenClock": "17:10",
+   "ocrTaipeiStatus": "none",
+   "clockAgrees": true,
+   "otherRacesDetected": [],
+   "votes": []
+  }
+ ]
+}

@@ -42,6 +42,24 @@ npm run record -- scratch/review.json --replace
 
 `sample` 只列出某個來源的估計跳轉連結；遇到跳段須換錨點。`record` 是互動式本機 CLI：不顯示的候選人留空，若確實看到零則填 `0`；修改已存在的取樣要明確加 `--replace`。採集時只改 `scratch/`，複核後才把可公開的資料合併至 `data/replay.json`。正式部署只上傳 `dist/`，不含 CLI、草稿、截圖或憑證。
 
+## 2022 跨來源自動採集研究
+
+在上面的人工臺北回放之外，第二階段把 10 個 2022 開票直播回放（中選會、台視、中視、華視、公視、三立、TVBS、年代、壹電視、中天）以 60 秒間隔自動擷取完整開票時段，用 OCR 找出畫面上出現的每個直轄市長、縣市長與議員選區，再以可重現的抽樣做複核。完整報告見 [`docs/research-2022.md`](docs/research-2022.md)，資料欄位見 [`docs/data-schema.md`](docs/data-schema.md)，2026 開票夜流程見 [`docs/capture-2026.md`](docs/capture-2026.md)。
+
+- 母體來自中選會選舉資料庫：22 個首長選舉（21 個 11/26 投票；嘉義市長因候選人過世停止選舉，12/18 重行選舉）與 215 個議員選區（910 席）。
+- OCR 結果只是**候補**。只有複核紀錄（`data/research/2022/reviews.json`，標明人工或模型）能把畫面變成確認的證據；OCR 讀到的票數不當作證據發佈。
+- 影片、截圖、OCR 原文都只存在本機 `scratch/`（gitignore）。repo 只放 JSON 結果、雜湊與可點回原影片的時間戳。
+
+```sh
+npm run research:population                     # 中選會母體 -> data/research/2022/population.json
+npm run research:catalog -- config/sources-2022.json data/research/2022/sources.json
+npm run research:capture -- --concurrency 6     # 需要 yt-dlp、ffmpeg（見 docs/capture-2026.md 第 0 節）
+TALLY_OCR_THREADS=4 npm run research:ocr        # RapidOCR（PP-OCRv3）+ OpenCC，本機 venv
+npm run research:analyze                        # -> frames.json、coverage.json
+npm run research:sample-review                  # 固定亂數種子的複核樣本
+npm run research:review -- import decisions.json --reviewer human:<名字>
+```
+
 ### 2026-11-28 接續採集
 
-先把 `data/replay.json` 複製到 `scratch/2026.json`，填入新日期、選舉、選區、候選人與確認過的直播 ID，把 `observations` 清空。每個來源分開觀測，優先抄畫面時鐘與標籤。若直播尚不能取得重播 offset，把直播 URL、觀測時間及時區放在本機工作筆記；重播可用後補對齊並核對畫面，再透過 CLI 登錄。若始終無法對齊，標記 `unaligned`，不發佈其票數。這個流程尚未包含自動擷取、OCR 或全天候錄影。
+先把 `data/replay.json` 複製到 `scratch/2026.json`，填入新日期、選舉、選區、候選人與確認過的直播 ID，把 `observations` 清空。每個來源分開觀測，優先抄畫面時鐘與標籤。若直播尚不能取得重播 offset，把直播 URL、觀測時間及時區放在本機工作筆記；重播可用後補對齊並核對畫面，再透過 CLI 登錄。若始終無法對齊，標記 `unaligned`，不發佈其票數。這一節是人工流程；自動擷取、OCR 與斷線重連的直播採集見 [`docs/capture-2026.md`](docs/capture-2026.md)。

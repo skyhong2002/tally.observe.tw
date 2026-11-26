@@ -11,7 +11,9 @@ const assets = new Map([
 const port = Number(process.env.PORT ?? 4173);
 
 createServer(async (request, response) => {
-  const asset = assets.get(request.url?.split('?')[0] ?? '');
+  const path = request.url?.split('?')[0] ?? '';
+  const research = /^\/research\/20\d\d\/[\w-]+\.json$/.test(path) ? [path.slice(1), 'application/json'] : undefined;
+  const asset = assets.get(path) ?? research;
   if (!asset || !['GET', 'HEAD'].includes(request.method ?? '')) {
     response.writeHead(404).end('Not found');
     return;

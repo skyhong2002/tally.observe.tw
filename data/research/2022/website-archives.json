@@ -1,0 +1,218 @@
+{
+ "schema": "tally-website-archives/1",
+ "generatedAt": "2026-11-26T21:32:36.328Z",
+ "window": {
+  "fromUtc": "20221126080000",
+  "toUtc": "20221126160000",
+  "note": "16:00–24:00 Asia/Taipei"
+ },
+ "results": [
+  {
+   "id": "udn-vote2022",
+   "publisher": "聯合新聞網",
+   "pattern": "udn.com/vote2022/*",
+   "query": "https://web.archive.org/cdx/search/cdx?url=udn.com%2Fvote2022%2F*&from=20221126080000&to=20221126160000&output=json&limit=5000&fl=timestamp,original,statuscode,mimetype",
+   "captures": 592,
+   "byMime": {
+    "application/json": 23,
+    "text/html": 446,
+    "text/css": 41,
+    "warc/revisit": 36,
+    "image/png": 12,
+    "application/javascript": 34
+   },
+   "jsonCaptures": [
+    {
+     "timestamp": "20221126145530",
+     "original": "https://udn.com/vote2022/api/district_votecounting?city=ntpc&project=member",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126145530id_/https://udn.com/vote2022/api/district_votecounting?city=ntpc&project=member"
+    },
+    {
+     "timestamp": "20221126144500",
+     "original": "https://udn.com/vote2022/api/embed_city",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126144500id_/https://udn.com/vote2022/api/embed_city"
+    },
+    {
+     "timestamp": "20221126144500",
+     "original": "https://udn.com/vote2022/api/embed_municipality",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126144500id_/https://udn.com/vote2022/api/embed_municipality"
+    },
+    {
+     "timestamp": "20221126091136",
+     "original": "https://udn.com/vote2022/api/setting",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126091136id_/https://udn.com/vote2022/api/setting"
+    },
+    {
+     "timestamp": "20221126122758",
+     "original": "https://udn.com/vote2022/api/setting",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126122758id_/https://udn.com/vote2022/api/setting"
+    },
+    {
+     "timestamp": "20221126144459",
+     "original": "https://udn.com/vote2022/api/setting",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126144459id_/https://udn.com/vote2022/api/setting"
+    },
+    {
+     "timestamp": "20221126091136",
+     "original": "https://udn.com/vote2022/api/votecounting?sort=count",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126091136id_/https://udn.com/vote2022/api/votecounting?sort=count"
+    },
+    {
+     "timestamp": "20221126122758",
+     "original": "https://udn.com/vote2022/api/votecounting?sort=count",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126122758id_/https://udn.com/vote2022/api/votecounting?sort=count"
+    },
+    {
+     "timestamp": "20221126091137",
+     "original": "https://udn.com/vote2022/api/votecounting_first",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126091137id_/https://udn.com/vote2022/api/votecounting_first"
+    },
+    {
+     "timestamp": "20221126145531",
+     "original": "https://udn.com/vote2022/api/votecounting_member?city=ntpc&sort=count",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126145531id_/https://udn.com/vote2022/api/votecounting_member?city=ntpc&sort=count"
+    },
+    {
+     "timestamp": "20221126100513",
+     "original": "https://udn.com/vote2022/more/cate/%E9%81%B8%E6%83%85%E8%A9%95%E8%AB%96?tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126100513id_/https://udn.com/vote2022/more/cate/%E9%81%B8%E6%83%85%E8%A9%95%E8%AB%96?tab=1"
+    },
+    {
+     "timestamp": "20221126100513",
+     "original": "https://udn.com/vote2022/more/cate/%E9%81%B8%E6%B0%91%E8%AB%96%E6%88%B0?tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126100513id_/https://udn.com/vote2022/more/cate/%E9%81%B8%E6%B0%91%E8%AB%96%E6%88%B0?tab=1"
+    },
+    {
+     "timestamp": "20221126100704",
+     "original": "https://udn.com/vote2022/more/cities?city=tpc&tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126100704id_/https://udn.com/vote2022/more/cities?city=tpc&tab=1"
+    },
+    {
+     "timestamp": "20221126145729",
+     "original": "https://udn.com/vote2022/more/cities?city=tpc&tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126145729id_/https://udn.com/vote2022/more/cities?city=tpc&tab=1"
+    },
+    {
+     "timestamp": "20221126100704",
+     "original": "https://udn.com/vote2022/more/municipalities/%E5%8F%B0%E5%8C%97%E5%B8%82%E9%95%B7%2C%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%2C%E6%A1%83%E5%9C%92%E5%B8%82%E9%95%B7%2C%E5%8F%B0%E4%B8%AD%E5%B8%82%E9%95%B7%2C%E5%8F%B0%E5%8D%97%E5%B8%82%E9%95%B7%2C%E9%AB%98%E9%9B%84%E5%B8%82%E9%95%B7?tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126100704id_/https://udn.com/vote2022/more/municipalities/%E5%8F%B0%E5%8C%97%E5%B8%82%E9%95%B7%2C%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%2C%E6%A1%83%E5%9C%92%E5%B8%82%E9%95%B7%2C%E5%8F%B0%E4%B8%AD%E5%B8%82%E9%95%B7%2C%E5%8F%B0%E5%8D%97%E5%B8%82%E9%95%B7%2C%E9%AB%98%E9%9B%84%E5%B8%82%E9%95%B7?tab=1"
+    },
+    {
+     "timestamp": "20221126145729",
+     "original": "https://udn.com/vote2022/more/municipalities/%E5%8F%B0%E5%8C%97%E5%B8%82%E9%95%B7%2C%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%2C%E6%A1%83%E5%9C%92%E5%B8%82%E9%95%B7%2C%E5%8F%B0%E4%B8%AD%E5%B8%82%E9%95%B7%2C%E5%8F%B0%E5%8D%97%E5%B8%82%E9%95%B7%2C%E9%AB%98%E9%9B%84%E5%B8%82%E9%95%B7?tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126145729id_/https://udn.com/vote2022/more/municipalities/%E5%8F%B0%E5%8C%97%E5%B8%82%E9%95%B7%2C%E6%96%B0%E5%8C%97%E5%B8%82%E9%95%B7%2C%E6%A1%83%E5%9C%92%E5%B8%82%E9%95%B7%2C%E5%8F%B0%E4%B8%AD%E5%B8%82%E9%95%B7%2C%E5%8F%B0%E5%8D%97%E5%B8%82%E9%95%B7%2C%E9%AB%98%E9%9B%84%E5%B8%82%E9%95%B7?tab=1"
+    },
+    {
+     "timestamp": "20221126100601",
+     "original": "https://udn.com/vote2022/more/relate/%E4%BE%AF%E5%8F%8B%E5%AE%9C%2C%E9%83%AD%E5%8F%B0%E9%8A%98%2C%E9%81%B8%E6%83%85%E8%A9%95%E8%AB%96?tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126100601id_/https://udn.com/vote2022/more/relate/%E4%BE%AF%E5%8F%8B%E5%AE%9C%2C%E9%83%AD%E5%8F%B0%E9%8A%98%2C%E9%81%B8%E6%83%85%E8%A9%95%E8%AB%96?tab=1"
+    },
+    {
+     "timestamp": "20221126144805",
+     "original": "https://udn.com/vote2022/more/relate/%E6%8A%95%E7%A5%A8%2C%E5%98%89%E7%BE%A9%E5%B8%82%E9%81%B8%E8%88%89%2C%E8%AD%B0%E5%93%A1?tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126144805id_/https://udn.com/vote2022/more/relate/%E6%8A%95%E7%A5%A8%2C%E5%98%89%E7%BE%A9%E5%B8%82%E9%81%B8%E8%88%89%2C%E8%AD%B0%E5%93%A1?tab=1"
+    },
+    {
+     "timestamp": "20221126100619",
+     "original": "https://udn.com/vote2022/more/relate/%E6%8A%95%E7%A5%A8%2C%E6%96%B0%E7%AB%B9%E5%B8%82%E9%81%B8%E8%88%89%2C%E6%B2%88%E6%85%A7%E8%99%B9%2C%E6%B0%91%E9%80%B2%E9%BB%A8%2C%E9%AB%98%E8%99%B9%E5%AE%89?tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126100619id_/https://udn.com/vote2022/more/relate/%E6%8A%95%E7%A5%A8%2C%E6%96%B0%E7%AB%B9%E5%B8%82%E9%81%B8%E8%88%89%2C%E6%B2%88%E6%85%A7%E8%99%B9%2C%E6%B0%91%E9%80%B2%E9%BB%A8%2C%E9%AB%98%E8%99%B9%E5%AE%89?tab=1"
+    },
+    {
+     "timestamp": "20221126123125",
+     "original": "https://udn.com/vote2022/more/relate/%E6%8A%95%E7%A5%A8%2C%E6%96%B0%E7%AB%B9%E5%B8%82%E9%81%B8%E8%88%89%2C%E9%AB%98%E8%99%B9%E5%AE%89%2C%E6%B0%91%E7%9C%BE%E9%BB%A8?tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126123125id_/https://udn.com/vote2022/more/relate/%E6%8A%95%E7%A5%A8%2C%E6%96%B0%E7%AB%B9%E5%B8%82%E9%81%B8%E8%88%89%2C%E9%AB%98%E8%99%B9%E5%AE%89%2C%E6%B0%91%E7%9C%BE%E9%BB%A8?tab=1"
+    },
+    {
+     "timestamp": "20221126141230",
+     "original": "https://udn.com/vote2022/more/relate/%E6%8A%95%E7%A5%A8%2C%E8%94%A1%E8%8B%B1%E6%96%87%2C%E6%B0%91%E9%80%B2%E9%BB%A8?tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126141230id_/https://udn.com/vote2022/more/relate/%E6%8A%95%E7%A5%A8%2C%E8%94%A1%E8%8B%B1%E6%96%87%2C%E6%B0%91%E9%80%B2%E9%BB%A8?tab=1"
+    },
+    {
+     "timestamp": "20221126100559",
+     "original": "https://udn.com/vote2022/more/relate/%E9%81%B8%E6%83%85%E8%A9%95%E8%AB%96?tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126100559id_/https://udn.com/vote2022/more/relate/%E9%81%B8%E6%83%85%E8%A9%95%E8%AB%96?tab=1"
+    },
+    {
+     "timestamp": "20221126122658",
+     "original": "https://udn.com/vote2022/more/relate/18%E6%AD%B2%E5%85%AC%E6%B0%91%E6%AC%8A%2C%E6%8A%95%E7%A5%A8%2C%E5%85%AC%E6%8A%95?tab=1",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126122658id_/https://udn.com/vote2022/more/relate/18%E6%AD%B2%E5%85%AC%E6%B0%91%E6%AC%8A%2C%E6%8A%95%E7%A5%A8%2C%E5%85%AC%E6%8A%95?tab=1"
+    }
+   ]
+  },
+  {
+   "id": "ltn-election2022",
+   "publisher": "自由時報",
+   "pattern": "election.ltn.com.tw/2022/*",
+   "query": "https://web.archive.org/cdx/search/cdx?url=election.ltn.com.tw%2F2022%2F*&from=20221126080000&to=20221126160000&output=json&limit=5000&fl=timestamp,original,statuscode,mimetype",
+   "captures": 128,
+   "byMime": {
+    "text/html": 44,
+    "text/css": 8,
+    "warc/revisit": 44,
+    "image/jpeg": 1,
+    "image/svg+xml": 6,
+    "image/png": 2,
+    "application/javascript": 23
+   },
+   "jsonCaptures": []
+  },
+  {
+   "id": "cec-www",
+   "publisher": "中央選舉委員會",
+   "pattern": "www.cec.gov.tw/*",
+   "query": "https://web.archive.org/cdx/search/cdx?url=www.cec.gov.tw%2F*&from=20221126080000&to=20221126160000&output=json&limit=5000&fl=timestamp,original,statuscode,mimetype",
+   "captures": 124,
+   "byMime": {
+    "text/html": 19,
+    "text/css": 9,
+    "font/woff": 3,
+    "font/woff2": 3,
+    "warc/revisit": 9,
+    "image/png": 1,
+    "image/gif": 66,
+    "application/javascript": 13,
+    "application/json": 1
+   },
+   "jsonCaptures": [
+    {
+     "timestamp": "20221126094708",
+     "original": "https://www.cec.gov.tw/_assets/js/tree-compiled.min.json",
+     "status": "200",
+     "replay": "https://web.archive.org/web/20221126094708id_/https://www.cec.gov.tw/_assets/js/tree-compiled.min.json"
+    }
+   ]
+  },
+  {
+   "id": "setn-election2022",
+   "publisher": "三立新聞網",
+   "pattern": "www.setn.com/Election/2022/*",
+   "query": "https://web.archive.org/cdx/search/cdx?url=www.setn.com%2FElection%2F2022%2F*&from=20221126080000&to=20221126160000&output=json&limit=5000&fl=timestamp,original,statuscode,mimetype",
+   "captures": 0,
+   "byMime": {},
+   "jsonCaptures": []
+  }
+ ]
+}

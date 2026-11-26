@@ -1,0 +1,3722 @@
+{
+ "schema": "tally-reviews/1",
+ "reviews": [
+  {
+   "id": "r00001",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cec/mBxCcwCju1M/5340",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_013",
+   "panelLabel": "屏東縣 縣長選舉",
+   "screenClock": "17:28",
+   "votes": {
+    "周春米": 120,
+    "蘇清泉": 68,
+    "詹智鈞": 5
+   },
+   "note": "中選會表格，三位候選人全列。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00002",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cec/mBxCcwCju1M/11460",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市 市長選舉",
+   "screenClock": "19:10",
+   "votes": {
+    "高虹安": 36308,
+    "沈慧虹": 30011,
+    "林耕仁": 15575,
+    "李驥羣": 429,
+    "黃源甫": 380,
+    "龔偉綸": 208
+   },
+   "note": "中選會表格，六位候選人全列。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00003",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cec/mBxCcwCju1M/9960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_016",
+   "panelLabel": "澎湖縣 縣長選舉",
+   "screenClock": "18:45",
+   "votes": {
+    "陳光復": 4855,
+    "賴峰偉": 4537,
+    "葉竹林": 3958
+   },
+   "note": "OCR 漏讀賴峰偉 4,537。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00004",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cec/mBxCcwCju1M/1320",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-09_020",
+   "panelLabel": "金門縣 縣長選舉",
+   "screenClock": "16:21",
+   "votes": {
+    "李應文": 0,
+    "朱紀瑋": 0,
+    "林志錦": 0,
+    "楊鎮浯": 0,
+    "陳福海": 0,
+    "洪志恒": 0
+   },
+   "note": "OCR 未偵測：票數全為畫面顯示的 0（單一數字 0 未被 OCR 讀出）。0 是畫面值，不代表開票所未開票。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00005",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/4620",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北市",
+   "votes": {
+    "蔣萬安": 301256,
+    "陳時中": 244852,
+    "黃珊珊": 214727
+   },
+   "note": "票數來源：中天報票中心",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00006",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/4620",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北市",
+   "votes": {
+    "侯友宜": 467371,
+    "林佳龍": 292641
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00007",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/4620",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園市",
+   "votes": {
+    "張善政": 258996,
+    "鄭運鵬": 184370
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00008",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/4620",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中市",
+   "votes": {
+    "盧秀燕": 293810,
+    "蔡其昌": 191334
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00009",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/4620",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "黃偉哲": 108506,
+    "謝龍介": 94421
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00010",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/4620",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 282984,
+    "柯志恩": 206564
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00011",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/4620",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_014",
+   "panelLabel": "台東縣",
+   "votes": {
+    "饒慶鈴": 20197,
+    "劉櫂豪": 13985
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00012",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/4620",
+   "action": "reject",
+   "raceId": "2022-T2-T1-10_004-08",
+   "note": "跑馬燈「竹縣8（應選6席）」只露出姓名與政黨，沒有這些候選人的票數；OCR 把高雄柯志恩的 6564 配給林若宸。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00013",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/10920",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_004",
+   "panelLabel": "新竹縣",
+   "votes": {
+    "楊文科": 125662,
+    "周江杰": 64570
+   },
+   "note": "票數來源：報票中心＋國民黨",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00014",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/10920",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_005",
+   "panelLabel": "苗栗縣",
+   "votes": {
+    "鍾東錦": 103651,
+    "徐定禎": 72523
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00015",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/10920",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_007",
+   "panelLabel": "彰化縣",
+   "votes": {
+    "王惠美": 250501,
+    "黃秀芳": 183907
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00016",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/10920",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_008",
+   "panelLabel": "南投縣",
+   "votes": {
+    "許淑華": 110653,
+    "蔡培慧": 85847
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00017",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/10920",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市",
+   "votes": {
+    "高虹安": 55066,
+    "沈慧虹": 42445
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00018",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/10920",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_017",
+   "panelLabel": "基隆市",
+   "votes": {
+    "謝國樑": 92375,
+    "蔡適應": 68377
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00019",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/10920",
+   "action": "reject",
+   "raceId": "2022-T2-T1-10_004-03",
+   "note": "跑馬燈標籤為「竹縣4（應選2席）」，但同時露出的何智達、徐勝凌屬新竹縣第03選舉區；標籤與姓名不一致（換區中），不採用。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00020",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/14400",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 728605,
+    "柯志恩": 502287
+   },
+   "note": "票數來源：報票中心＋國民黨",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00021",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/14400",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_005",
+   "panelLabel": "苗栗縣",
+   "votes": {
+    "鍾東錦": 114643,
+    "徐定禎": 81909
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00022",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/14400",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_009",
+   "panelLabel": "雲林縣",
+   "votes": {
+    "張麗善": 186192,
+    "劉建國": 136324
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00023",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/14400",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_010",
+   "panelLabel": "嘉義縣",
+   "votes": {
+    "翁章梁": 127145,
+    "王育敏": 76477
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00024",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/14400",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_013",
+   "panelLabel": "屏東縣",
+   "votes": {
+    "周春米": 180448,
+    "蘇清泉": 172716
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00025",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/14400",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_016",
+   "panelLabel": "澎湖縣",
+   "votes": {
+    "陳光復": 18805,
+    "賴峰偉": 17008
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00026",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/14400",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市",
+   "votes": {
+    "高虹安": 69634,
+    "沈慧虹": 55413
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00027",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/14400",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_016-01",
+   "panelLabel": "澎湖1（應選11席）",
+   "votes": {
+    "陳文謙": 365,
+    "歐修智": 333,
+    "盧長在": 308
+   },
+   "note": "OCR 漏偵測；跑馬燈只露出部分候選人。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00028",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北市",
+   "screenClock": "15:58",
+   "votes": {
+    "侯友宜": 0,
+    "林佳龍": 0
+   },
+   "note": "開票倒數 00:01:10 時的畫面，0 是畫面值。OCR 漏偵測（單一 0）。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00029",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北市",
+   "votes": {
+    "蔣萬安": 0,
+    "陳時中": 0
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00030",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園市",
+   "votes": {
+    "張善政": 0,
+    "鄭運鵬": 0
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00031",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中市",
+   "votes": {
+    "盧秀燕": 0,
+    "蔡其昌": 0
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00032",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "謝龍介": 0,
+    "黃偉哲": 0
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00033",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctinews/hvDyrIOothY/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "柯志恩": 0,
+    "陳其邁": 0
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00034",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/0",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中市",
+   "votes": {
+    "盧秀燕": 734447,
+    "蔡其昌": 482570
+   },
+   "note": "票數來源：華視計票",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00035",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/0",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "黃偉哲": 421898,
+    "謝龍介": 376360
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00036",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/0",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 737146,
+    "柯志恩": 508591
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00037",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/0",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_005",
+   "panelLabel": "苗栗縣",
+   "votes": {
+    "鍾東錦": 110740,
+    "徐定禎": 79036,
+    "宋國鼎": 33570
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00038",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/0",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_007",
+   "panelLabel": "彰化縣",
+   "votes": {
+    "王惠美": 280001,
+    "黃秀芳": 191002
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00039",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/0",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_008",
+   "panelLabel": "南投縣",
+   "votes": {
+    "許淑華": 100015,
+    "蔡培慧": 80092
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00040",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/0",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_009",
+   "panelLabel": "雲林縣",
+   "votes": {
+    "張麗善": 180862,
+    "劉建國": 131814
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00041",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/0",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_010",
+   "panelLabel": "嘉義縣",
+   "votes": {
+    "翁章梁": 132876,
+    "王育敏": 78554
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00042",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/0",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-64_000-04",
+   "panelLabel": "議員 高雄市04",
+   "votes": {
+    "黃文志": 14911,
+    "李眉蓁": 14197,
+    "李雅芬": 13807,
+    "李雅慧": 11849
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00043",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/3600",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園市",
+   "votes": {
+    "張善政": 527706,
+    "鄭運鵬": 405064,
+    "賴香伶": 51921
+   },
+   "note": "票數來源：華視計票",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00044",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/3600",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中市",
+   "votes": {
+    "盧秀燕": 797474,
+    "蔡其昌": 523173
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00045",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/3600",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "黃偉哲": 433684,
+    "謝龍介": 387731
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00046",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/3600",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 765948,
+    "柯志恩": 529294
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00047",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/3600",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_004",
+   "panelLabel": "新竹縣",
+   "votes": {
+    "楊文科": 130654,
+    "周江杰": 65418
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00048",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/3600",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市",
+   "votes": {
+    "高虹安": 94160,
+    "沈慧虹": 74587
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00049",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/3600",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_005",
+   "panelLabel": "苗栗縣",
+   "votes": {
+    "鍾東錦": 112914,
+    "徐定禎": 82492
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00050",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/3600",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_020-01",
+   "panelLabel": "議員 嘉義市01",
+   "votes": {
+    "張敏琪": 3438,
+    "郭定緯": 3404,
+    "戴寧": 3382,
+    "張榮藏": 2892
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00051",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/1500",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北市",
+   "votes": {
+    "侯友宜": 1107108,
+    "林佳龍": 668595
+   },
+   "note": "票數來源：華視計票",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00052",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/1500",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "竹市",
+   "votes": {
+    "高虹安": 79127,
+    "沈慧虹": 63842,
+    "林耕仁": 32572
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00053",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/1500",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-66_000-11",
+   "panelLabel": "議員 台中市11",
+   "votes": {
+    "羅廷瑋": 25381,
+    "李中": 14736,
+    "鄭功進": 11803,
+    "陳雅惠": 11420
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00054",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/3480",
+   "action": "not-a-panel",
+   "note": "非選舉畫面：財經節目「鈔錢部署」插播，無票數欄。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00055",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/5640",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北市",
+   "votes": {
+    "侯友宜": 1152555,
+    "林佳龍": 693976
+   },
+   "note": "票數來源：華視計票",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00056",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/5640",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_007",
+   "panelLabel": "彰化縣",
+   "votes": {
+    "王惠美": 355164,
+    "黃秀芳": 261892
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00057",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/5640",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_008",
+   "panelLabel": "南投縣",
+   "votes": {
+    "許淑華": 149079,
+    "蔡培慧": 114256
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00058",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/5640",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_009",
+   "panelLabel": "雲林縣",
+   "votes": {
+    "張麗善": 204907,
+    "劉建國": 151167
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00059",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/5640",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_010",
+   "panelLabel": "嘉義縣",
+   "votes": {
+    "翁章梁": 168187,
+    "王育敏": 99456
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00060",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/5640",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_010-02",
+   "panelLabel": "議員 嘉義縣02",
+   "votes": {
+    "陳文忠": 5604,
+    "林秀琴": 5190,
+    "林淑完": 4700
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00061",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/4380",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北市",
+   "votes": {
+    "侯友宜": 1152127,
+    "林佳龍": 693782
+   },
+   "note": "票數來源：華視計票",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00062",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/4380",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_007",
+   "panelLabel": "彰化縣",
+   "votes": {
+    "王惠美": 341935,
+    "黃秀芳": 251748
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00063",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/4380",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_008",
+   "panelLabel": "南投縣",
+   "votes": {
+    "許淑華": 142783,
+    "蔡培慧": 109563
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00064",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/4380",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_009",
+   "panelLabel": "雲林縣",
+   "votes": {
+    "張麗善": 200954,
+    "劉建國": 148289
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00065",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/4380",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_010",
+   "panelLabel": "嘉義縣",
+   "votes": {
+    "翁章梁": 164761,
+    "王育敏": 96997
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00066",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/UkeLZMHNJpA/4380",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_016-03",
+   "panelLabel": "議員 澎湖縣03",
+   "votes": {
+    "宋昀芝": 2615,
+    "魏睿宏": 2120
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00067",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/4740",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中市",
+   "votes": {
+    "盧秀燕": 144112,
+    "蔡其昌": 98350
+   },
+   "note": "票數來源：華視計票",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00068",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/4740",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "黃偉哲": 45612,
+    "謝龍介": 43100
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00069",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/4740",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 114642,
+    "柯志恩": 76706
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00070",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/4740",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_002",
+   "panelLabel": "宜蘭縣",
+   "votes": {
+    "林姿妙": 9912,
+    "江聰淵": 7808
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00071",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/4740",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_005",
+   "panelLabel": "苗栗縣",
+   "votes": {
+    "鍾東錦": 20175,
+    "徐定禎": 13967,
+    "宋國鼎": 6644
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00072",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/4740",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_015",
+   "panelLabel": "花蓮縣",
+   "votes": {
+    "徐榛蔚": 33012,
+    "谷辣斯．尤達卡 Kolas Yotaka": 17444
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00073",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/4740",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_014",
+   "panelLabel": "台東縣",
+   "votes": {
+    "饒慶鈴": 22347,
+    "劉櫂豪": 14171
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00074",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/4740",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_013-04",
+   "panelLabel": "議員 屏東縣04",
+   "votes": {
+    "洪志明": 0,
+    "鄭張常敏": 0,
+    "周典論": 0,
+    "呂少麒": 0
+   },
+   "note": "畫面顯示 0；OCR 把別欄的 7808、14171 配給這區候選人。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00075",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北市",
+   "votes": {
+    "蔣萬安": 554,
+    "黃珊珊": 479
+   },
+   "note": "華視此卡只列蔣萬安、黃珊珊兩人，未列陳時中；不補。票數來源：華視計票",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00076",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北市",
+   "votes": {
+    "侯友宜": 20587,
+    "林佳龍": 12877
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00077",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市",
+   "votes": {
+    "高虹安": 2204,
+    "沈慧虹": 1491,
+    "林耕仁": 892
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00078",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_017",
+   "panelLabel": "基隆市",
+   "votes": {
+    "謝國樑": 409,
+    "蔡適應": 397
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00079",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園市",
+   "votes": {
+    "張善政": 2117,
+    "鄭運鵬": 1896
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00080",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "cts/gyweyg2wr4E/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_013-04",
+   "panelLabel": "議員 屏東縣04",
+   "votes": {
+    "林蔡鳯梅": 0,
+    "方文正": 0,
+    "許展維": 0,
+    "劉孟君": 0
+   },
+   "note": "畫面顯示 0。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00081",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/10680",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北",
+   "votes": {
+    "蔣萬安": 411507,
+    "陳時中": 318625
+   },
+   "note": "中視只列兩位；標示「自行計票」。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00082",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/10680",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北",
+   "votes": {
+    "侯友宜": 996383,
+    "林佳龍": 601760
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00083",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/10680",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園",
+   "votes": {
+    "張善政": 481890,
+    "鄭運鵬": 361871
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00084",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/10680",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中",
+   "votes": {
+    "盧秀燕": 634835,
+    "蔡其昌": 416349
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00085",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/10680",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南",
+   "votes": {
+    "黃偉哲": 383776,
+    "謝龍介": 340947
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00086",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/10680",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄",
+   "votes": {
+    "陳其邁": 675346,
+    "柯志恩": 463013
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00087",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/10680",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_002",
+   "panelLabel": "宜蘭",
+   "votes": {
+    "林姿妙": 80182,
+    "江聰淵": 66244
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00088",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/10680",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_015",
+   "panelLabel": "花蓮",
+   "votes": {
+    "徐榛蔚": 85085,
+    "谷辣斯．尤達卡 Kolas Yotaka": 44069
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00089",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/10680",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_014",
+   "panelLabel": "台東",
+   "votes": {
+    "饒慶鈴": 55335,
+    "劉櫂豪": 34312
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00090",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/10680",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_004-04",
+   "panelLabel": "竹縣 4",
+   "votes": {
+    "徐瑜新": 2130,
+    "羅仕琦": 1732,
+    "吳發勝": 981
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00091",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16620",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中",
+   "votes": {
+    "盧秀燕": 799107,
+    "蔡其昌": 524224
+   },
+   "note": "標示「自行計票」。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00092",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16620",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南",
+   "votes": {
+    "黃偉哲": 433684,
+    "謝龍介": 387731
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00093",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16620",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄",
+   "votes": {
+    "陳其邁": 766147,
+    "柯志恩": 529607
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00094",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16620",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_008",
+   "panelLabel": "南投",
+   "votes": {
+    "許淑華": 153499,
+    "蔡培慧": 117272,
+    "王永慶": 3232
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00095",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16620",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_008-04",
+   "panelLabel": "南投 4（竹山 鹿谷）應選5席",
+   "votes": {
+    "游顥": 7765,
+    "何勝豐": 7048,
+    "蔡孟娥": 5716,
+    "吳瑞芳": 5673,
+    "陳玉鈴": 5028,
+    "黃東灝": 4621,
+    "李廣演": 3300
+   },
+   "note": "括號內是選區所轄鄉鎮，選區為南投縣第04選舉區。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00096",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16920",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北",
+   "votes": {
+    "蔣萬安": 575590,
+    "陳時中": 434558
+   },
+   "note": "標示「自行計票」。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00097",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16920",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北",
+   "votes": {
+    "侯友宜": 1152555,
+    "林佳龍": 693976
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00098",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16920",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園",
+   "votes": {
+    "張善政": 551821,
+    "鄭運鵬": 424636
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00099",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16920",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中",
+   "votes": {
+    "盧秀燕": 799107,
+    "蔡其昌": 524224
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00100",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16920",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南",
+   "votes": {
+    "黃偉哲": 433684,
+    "謝龍介": 387731
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00101",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16920",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄",
+   "votes": {
+    "陳其邁": 766147,
+    "柯志恩": 529607,
+    "曾尹儷": 14585
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00102",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/16920",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T2-10_015-07",
+   "panelLabel": "花蓮 7（平地原住民）應選2席",
+   "votes": {
+    "林玉芬": 1541,
+    "哈尼．噶照 Hani Kacaw": 1215,
+    "陳建忠": 1200,
+    "葉微琪": 1173,
+    "陳德仁": 529
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00103",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北",
+   "screenClock": "16:04",
+   "votes": {
+    "蔣萬安": 1,
+    "陳時中": 1
+   },
+   "note": "OCR 未偵測此畫面任何選舉（單位數票數）。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00104",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北",
+   "votes": {
+    "侯友宜": 8,
+    "林佳龍": 7
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00105",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園",
+   "votes": {
+    "張善政": 0,
+    "鄭運鵬": 0
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00106",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中",
+   "votes": {
+    "蔡其昌": 0,
+    "盧秀燕": 0
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00107",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南",
+   "votes": {
+    "謝龍介": 0,
+    "黃偉哲": 0
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00108",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄",
+   "votes": {
+    "柯志恩": 11,
+    "陳其邁": 8
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00109",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_009",
+   "panelLabel": "雲林",
+   "votes": {
+    "張麗善": 0,
+    "劉建國": 0
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00110",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_010",
+   "panelLabel": "嘉縣",
+   "votes": {
+    "王育敏": 0,
+    "翁章梁": 0
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00111",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ctv/yqafxxoylIg/540",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_013",
+   "panelLabel": "屏東",
+   "votes": {
+    "蘇清泉": 0,
+    "周春米": 0
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00112",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/180",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北",
+   "votes": {
+    "蔣萬安": 0,
+    "陳時中": 0,
+    "黃珊珊": 0
+   },
+   "note": "畫面顯示 0 票。OCR 把旁邊「2018 桃園市」歷史面板的 40萬7234 配給陳時中——歷史數字不是當晚票數。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00113",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/180",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "竹市",
+   "votes": {
+    "林耕仁": 0,
+    "沈慧虹": 0,
+    "高虹安": 0
+   },
+   "note": "畫面顯示 0。OCR 把 2018 歷史面板的 55萬2330 配給沈慧虹。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00114",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/180",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園",
+   "votes": {
+    "張善政": 0,
+    "鄭運鵬": 0
+   },
+   "note": "OCR 漏偵測（0）。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00115",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/180",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中",
+   "votes": {
+    "蔡其昌": 0,
+    "盧秀燕": 0
+   },
+   "note": "OCR 漏偵測（0）。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00116",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/180",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北",
+   "votes": {
+    "林佳龍": 0,
+    "侯友宜": 0
+   },
+   "note": "OCR 漏偵測（0）。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00117",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/180",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄",
+   "votes": {
+    "柯志恩": 0,
+    "陳其邁": 0
+   },
+   "note": "OCR 漏偵測（0）。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00118",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/3780",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北",
+   "votes": {
+    "蔣萬安": 285239,
+    "黃珊珊": 277014,
+    "陳時中": 275034
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00119",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/3780",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北",
+   "votes": {
+    "侯友宜": 441740,
+    "林佳龍": 295119
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00120",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/3780",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園",
+   "votes": {
+    "張善政": 214534,
+    "鄭運鵬": 162912
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00121",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/3780",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中",
+   "votes": {
+    "盧秀燕": 257134,
+    "蔡其昌": 167063
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00122",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/3780",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南",
+   "votes": {
+    "黃偉哲": 93720,
+    "謝龍介": 84874
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00123",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/3780",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄",
+   "votes": {
+    "陳其邁": 278336,
+    "柯志恩": 200226
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00124",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/3780",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_009",
+   "panelLabel": "雲林",
+   "votes": {
+    "張麗善": 57560,
+    "劉建國": 42750
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00125",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/3780",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_010",
+   "panelLabel": "嘉縣",
+   "votes": {
+    "翁章梁": 39031,
+    "王育敏": 23074
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00126",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/3780",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_013",
+   "panelLabel": "屏東",
+   "votes": {
+    "周春米": 44779,
+    "蘇清泉": 43215
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00127",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/3780",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "竹市",
+   "votes": {
+    "高虹安": 39176,
+    "沈慧虹": 30808,
+    "林耕仁": 15661
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00128",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/9960",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北",
+   "votes": {
+    "蔣萬安": 380745,
+    "陳時中": 353818,
+    "黃珊珊": 277181
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00129",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/9960",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北",
+   "votes": {
+    "侯友宜": 813666,
+    "林佳龍": 502119
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00130",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/9960",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園",
+   "votes": {
+    "張善政": 425908,
+    "鄭運鵬": 324741
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00131",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/9960",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中",
+   "votes": {
+    "盧秀燕": 495383,
+    "蔡其昌": 326470
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00132",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/9960",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄",
+   "votes": {
+    "陳其邁": 493141,
+    "柯志恩": 295568
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00133",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/9960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_016",
+   "panelLabel": "澎湖",
+   "votes": {
+    "陳光復": 17142,
+    "賴峰偉": 15947
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00134",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/9960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-09_020",
+   "panelLabel": "金門",
+   "votes": {
+    "陳福海": 21937,
+    "楊鎮浯": 18275
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00135",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/9960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "竹市",
+   "votes": {
+    "高虹安": 59508,
+    "沈慧虹": 40954,
+    "林耕仁": 20732
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00136",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/9960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-09_007",
+   "panelLabel": "連江",
+   "votes": {
+    "王忠銘": 4281,
+    "曹爾元": 3535
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00137",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/9960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_017",
+   "panelLabel": "基隆",
+   "votes": {
+    "謝國樑": 89014,
+    "蔡適應": 63139
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00138",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "era/f28CEi0N8Go/10200",
+   "action": "not-a-panel",
+   "note": "歷史資料圖「桃園歷年得票率」（2009/2014/2018，資料來源:中選會），不是當晚開票票數。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00139",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北市長",
+   "votes": {
+    "蔣萬安": 16841,
+    "陳時中": 15985,
+    "黃珊珊": 15412
+   },
+   "note": "OCR 漏掉「1萬」前綴（讀成 6841 等）。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00140",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市長",
+   "votes": {
+    "高虹安": 4275,
+    "沈慧虹": 3025,
+    "林耕仁": 1768
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00141",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_015",
+   "panelLabel": "花蓮",
+   "votes": {
+    "徐榛蔚": 1475,
+    "谷辣斯．尤達卡 Kolas Yotaka": 526
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00142",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_016",
+   "panelLabel": "澎湖",
+   "votes": {
+    "陳光復": 530,
+    "賴峰偉": 450
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00143",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-09_020",
+   "panelLabel": "金門",
+   "votes": {
+    "陳福海": 740,
+    "楊鎮浯": 735
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00144",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_014",
+   "panelLabel": "台東",
+   "votes": {
+    "饒慶鈴": 1563,
+    "劉櫂豪": 1105
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00145",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/1680",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-09_007",
+   "panelLabel": "連江",
+   "votes": {
+    "王忠銘": 75,
+    "曹爾元": 60
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00146",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/7500",
+   "action": "set-clock",
+   "screenClock": "18:03",
+   "note": "畫面右下時鐘 18:03，OCR 未讀出。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00147",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/7500",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北",
+   "votes": {
+    "蔣萬安": 384571,
+    "陳時中": 357378
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00148",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/7500",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北",
+   "votes": {
+    "侯友宜": 610836,
+    "林佳龍": 381275
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00149",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/7500",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園",
+   "votes": {
+    "張善政": 290130,
+    "鄭運鵬": 215637
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00150",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/7500",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中",
+   "votes": {
+    "盧秀燕": 320297,
+    "蔡其昌": 210336
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00151",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/7500",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南",
+   "votes": {
+    "黃偉哲": 135162,
+    "謝龍介": 109733
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00152",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/7500",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄",
+   "votes": {
+    "陳其邁": 498122,
+    "柯志恩": 252662
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00153",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/7500",
+   "action": "reject",
+   "raceId": "2022-C2-10_018",
+   "note": "只有跑馬燈標題「新竹市開票中!高虹安領先 沈慧虹.林耕仁緊追在後」，沒有新竹市票數；OCR 配到的是基隆市數字。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00154",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/7500",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_017",
+   "panelLabel": "基隆市",
+   "votes": {
+    "謝國樑": 88033,
+    "蔡適應": 63004
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00155",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/7500",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-66_000-08",
+   "panelLabel": "六都議員 台中8",
+   "votes": {
+    "沈佑蓮": 3537,
+    "陳成添": 2289,
+    "曾朝榮": 2698
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00156",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/7500",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T2-10_004-11",
+   "panelLabel": "縣市議員 竹縣11",
+   "votes": {
+    "法隆伊佑": 0,
+    "林秉君 kaying．kuying．kalang": 3
+   },
+   "note": "OCR 漏偵測；平地原住民選區。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00157",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/11700",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北市長",
+   "votes": {
+    "蔣萬安": 384591,
+    "陳時中": 357392,
+    "黃珊珊": 279981
+   },
+   "note": "標題「天玉里開票結束!蔣1873票…」是單一里，不是選舉票數欄。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00158",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/11700",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北",
+   "votes": {
+    "侯友宜": 893390,
+    "林佳龍": 546913
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00159",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/11700",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_016",
+   "panelLabel": "澎湖",
+   "votes": {
+    "陳光復": 17731,
+    "賴峰偉": 16269
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00160",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/11700",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市長",
+   "votes": {
+    "高虹安": 64988,
+    "沈慧虹": 49885,
+    "林耕仁": 25681
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00161",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/11700",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_014",
+   "panelLabel": "台東",
+   "votes": {
+    "饒慶鈴": 51819,
+    "劉櫂豪": 31613
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00162",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/11700",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-09_020",
+   "panelLabel": "金門",
+   "votes": {
+    "陳福海": 23180,
+    "楊鎮浯": 19365
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00163",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/11700",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-09_007",
+   "panelLabel": "連江",
+   "votes": {
+    "王忠銘": 4324,
+    "曹爾元": 3571
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00164",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/11700",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-66_000-03",
+   "panelLabel": "六都議員 台中3",
+   "votes": {
+    "魏嘉慶": 2784,
+    "楊文元": 233,
+    "吳瓊華": 14094
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00165",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/11700",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_013-03",
+   "panelLabel": "縣市議員 屏東3",
+   "votes": {
+    "曾德正": 43
+   },
+   "note": "OCR 漏偵測；跑馬燈只露出一位。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00166",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/420",
+   "action": "not-a-panel",
+   "note": "主播畫面，只有「全台有投票權 1923萬9392人」，無候選人票數。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00167",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北",
+   "votes": {
+    "蔣萬安": 435035,
+    "陳時中": 357392
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00168",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北",
+   "votes": {
+    "侯友宜": 993148,
+    "林佳龍": 608046
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00169",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園",
+   "votes": {
+    "張善政": 497852,
+    "鄭運鵬": 379051
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00170",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中",
+   "votes": {
+    "盧秀燕": 681302,
+    "蔡其昌": 446961
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00171",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南",
+   "votes": {
+    "黃偉哲": 400608,
+    "謝龍介": 355823
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00172",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄",
+   "votes": {
+    "陳其邁": 702426,
+    "柯志恩": 481084
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00173",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_017",
+   "panelLabel": "基隆",
+   "votes": {
+    "謝國樑": 89913,
+    "蔡適應": 63777
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00174",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "竹市",
+   "votes": {
+    "高虹安": 72022,
+    "沈慧虹": 57142
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00175",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_004",
+   "panelLabel": "竹縣",
+   "votes": {
+    "楊文科": 115551,
+    "周江杰": 59277
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00176",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_005",
+   "panelLabel": "苗栗",
+   "votes": {
+    "鍾東錦": 103649,
+    "徐定禎": 68780
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00177",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_007",
+   "panelLabel": "彰化",
+   "votes": {
+    "王惠美": 271401,
+    "黃秀芳": 200182
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00178",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-65_000-06",
+   "panelLabel": "六都議員 新北6",
+   "votes": {
+    "金瑞龍": 25100,
+    "李正皓": 11605,
+    "游輝宂": 20168
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00179",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/13260",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T3-10_004-13",
+   "panelLabel": "縣市議員 竹縣13",
+   "votes": {
+    "張益生": 303,
+    "張雁萍": 197
+   },
+   "note": "山地原住民選區。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00180",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/5880",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北市長",
+   "votes": {
+    "蔣萬安": 380031,
+    "陳時中": 356852,
+    "黃珊珊": 279912
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00181",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/5880",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市長",
+   "votes": {
+    "高虹安": 52771,
+    "沈慧虹": 39118,
+    "林耕仁": 19433
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00182",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/5880",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南",
+   "votes": {
+    "黃偉哲": 119778,
+    "謝龍介": 102071
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00183",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/5880",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄",
+   "votes": {
+    "陳其邁": 407287,
+    "柯志恩": 233554
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00184",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/5880",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_017",
+   "panelLabel": "基隆",
+   "votes": {
+    "謝國樑": 77002,
+    "蔡適應": 56910
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00185",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/5880",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_004",
+   "panelLabel": "竹縣",
+   "votes": {
+    "楊文科": 59421,
+    "周江杰": 29317
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00186",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/5880",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_005",
+   "panelLabel": "苗栗",
+   "votes": {
+    "鍾東錦": 50718,
+    "徐定禎": 33190
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00187",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/5880",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-67_000-03",
+   "panelLabel": "六都議員 台南3",
+   "votes": {
+    "姜雨良": 35,
+    "郭秀珠": 704,
+    "吳通龍": 876
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00188",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/5880",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_020-02",
+   "panelLabel": "縣市議員 嘉市2",
+   "votes": {
+    "張秀華": 40,
+    "孫貫志": 7,
+    "林雪峰": 12
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00189",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/10500",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北市長",
+   "votes": {
+    "蔣萬安": 384591,
+    "陳時中": 357392,
+    "黃珊珊": 279981
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00190",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/10500",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市長",
+   "votes": {
+    "高虹安": 63460,
+    "沈慧虹": 42929,
+    "林耕仁": 22386
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00191",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/10500",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄",
+   "votes": {
+    "陳其邁": 498122,
+    "柯志恩": 319808
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00192",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/10500",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_017",
+   "panelLabel": "基隆",
+   "votes": {
+    "謝國樑": 89913,
+    "蔡適應": 63777
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00193",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/10500",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_004",
+   "panelLabel": "竹縣",
+   "votes": {
+    "楊文科": 115551,
+    "周江杰": 59277
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00194",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/10500",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_005",
+   "panelLabel": "苗栗",
+   "votes": {
+    "鍾東錦": 91012,
+    "徐定禎": 63500
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00195",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/10500",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_007",
+   "panelLabel": "彰化",
+   "votes": {
+    "王惠美": 256973,
+    "黃秀芳": 182915
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00196",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/10500",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-64_000-10",
+   "panelLabel": "六都議員 高雄10",
+   "votes": {
+    "李順進": 6564,
+    "蔡媽福": 236
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00197",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "nexttv/QZErAm8xmjc/10500",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_005-04",
+   "panelLabel": "縣市議員 苗栗4",
+   "votes": {
+    "徐明傑": 31,
+    "陳碧華": 325,
+    "蕭國清": 145
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00198",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/4320",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北市",
+   "votes": {
+    "侯友宜": 1164,
+    "林佳龍": 663
+   },
+   "note": "公視畫面無時鐘，時段只能用平台推算。同畫面台北、桃園、苗栗、彰化只列姓名沒有票數，不算票數欄。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00199",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/4320",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_008",
+   "panelLabel": "南投縣",
+   "votes": {
+    "許淑華": 24,
+    "蔡培慧": 2,
+    "王永慶": 1
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00200",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/5580",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中市",
+   "votes": {
+    "盧秀燕": 7608,
+    "蔡其昌": 5720,
+    "陳美妃": 220
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00201",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/5580",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "黃偉哲": 13469,
+    "謝龍介": 11826,
+    "許忠信": 1041
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00202",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/5580",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 21841,
+    "柯志恩": 14590,
+    "曾尹儷": 478
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00203",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/5580",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_017",
+   "panelLabel": "基隆市",
+   "votes": {
+    "謝國樑": 370,
+    "蔡適應": 322,
+    "陳薇仲": 36
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00204",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/5580",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市",
+   "votes": {
+    "沈慧虹": 273,
+    "高虹安": 244,
+    "林耕仁": 100
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00205",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/5580",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_004",
+   "panelLabel": "新竹縣",
+   "votes": {
+    "楊文科": 75,
+    "周江杰": 3,
+    "劉復嵐": 2
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00206",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/10020",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中市",
+   "votes": {
+    "盧秀燕": 361210,
+    "蔡其昌": 237910,
+    "陳美妃": 10173
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00207",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/10020",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "黃偉哲": 258524,
+    "謝龍介": 225341,
+    "許忠信": 22642
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00208",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/10020",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 452647,
+    "柯志恩": 309559,
+    "曾尹儷": 8610
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00209",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/10020",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_005",
+   "panelLabel": "苗栗縣長（跑馬燈）",
+   "votes": {
+    "鍾東錦": 14565,
+    "徐定禎": 10908,
+    "謝福弘": 4272,
+    "宋國鼎": 3560
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00210",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/10020",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_009",
+   "panelLabel": "雲林縣",
+   "votes": {
+    "張麗善": 40692,
+    "劉建國": 31478,
+    "林佳瑜": 1281
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00211",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/10020",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_010",
+   "panelLabel": "嘉義縣",
+   "votes": {
+    "翁章梁": 34941,
+    "王育敏": 20135
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00212",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/10020",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_013",
+   "panelLabel": "屏東縣",
+   "votes": {
+    "周春米": 33266,
+    "蘇清泉": 30675,
+    "詹智鈞": 2651
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00213",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/8520",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中市",
+   "votes": {
+    "盧秀燕": 167447,
+    "蔡其昌": 111344,
+    "陳美妃": 4659
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00214",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/8520",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "黃偉哲": 150599,
+    "謝龍介": 129486,
+    "許忠信": 12885
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00215",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/8520",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 261623,
+    "柯志恩": 173699,
+    "曾尹儷": 5040
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00216",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/8520",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_009",
+   "panelLabel": "雲林縣",
+   "votes": {
+    "張麗善": 11474,
+    "劉建國": 9254,
+    "林佳瑜": 359
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00217",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/8520",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_010",
+   "panelLabel": "嘉義縣",
+   "votes": {
+    "翁章梁": 12794,
+    "王育敏": 7110
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00218",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/8520",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_013",
+   "panelLabel": "屏東縣",
+   "votes": {
+    "蘇清泉": 8153,
+    "周春米": 7933,
+    "詹智鈞": 649
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00219",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/8520",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "2022新竹市長選舉比較",
+   "votes": {
+    "高虹安": 5628,
+    "沈慧虹": 5080,
+    "林耕仁": 2812
+   },
+   "note": "「選舉比較」圖卡上的 2022 票數；無法從單一畫面判斷是否即時更新。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00220",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/8520",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-09_020",
+   "panelLabel": "金門縣長（跑馬燈）",
+   "votes": {
+    "陳福海": 3367,
+    "楊鎮浯": 2920
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00221",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/8520",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-67_000-05",
+   "panelLabel": "台南市議員▶第05選區",
+   "votes": {
+    "林全忠": 3046,
+    "廖俊道": 2908,
+    "王清崎": 2130,
+    "洪岳銘": 1022
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00222",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "pts/hk7WrZEtko0/540",
+   "action": "not-a-panel",
+   "note": "記者現場畫面，無票數欄。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00223",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/28080",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "台北市",
+   "votes": {
+    "陳時中": 15102,
+    "蔣萬安": 14987,
+    "黃珊珊": 11057
+   },
+   "note": "票數來源：三立計票中心。OCR 漏掉「1萬」前綴。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00224",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/28080",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園市",
+   "votes": {
+    "張善政": 24617,
+    "鄭運鵬": 15608,
+    "賴香伶": 412
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00225",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/28080",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市",
+   "votes": {
+    "沈慧虹": 5247,
+    "高虹安": 5012,
+    "林耕仁": 2459
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00226",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/28080",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "黃偉哲": 11458,
+    "謝龍介": 10782
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00227",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/28080",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 40258,
+    "柯志恩": 33658
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00228",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/28080",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_013",
+   "panelLabel": "屏東縣",
+   "votes": {
+    "周春米": 6144,
+    "蘇清泉": 4787
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00229",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/28080",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_002",
+   "panelLabel": "宜蘭縣",
+   "votes": {
+    "林姿妙": 1171,
+    "江聰淵": 894
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00230",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/28080",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-63_000-03",
+   "panelLabel": "議員 北市03",
+   "votes": {
+    "郭榮先": 0,
+    "張文潔": 0,
+    "許家蓓": 0
+   },
+   "note": "OCR 漏偵測；畫面顯示 0 票。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00231",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/33960",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-65_000",
+   "panelLabel": "新北市",
+   "votes": {
+    "侯友宜": 535698,
+    "林佳龍": 337889
+   },
+   "note": "此時票數來源標示改為「中選會」。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00232",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/33960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_005",
+   "panelLabel": "苗栗縣",
+   "votes": {
+    "鍾東錦": 60294,
+    "徐定禎": 43899
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00233",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/33960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_008",
+   "panelLabel": "南投縣（右上欄）",
+   "votes": {
+    "許淑華": 67732,
+    "蔡培慧": 52796
+   },
+   "note": "同一畫面下方南投縣欄顯示許淑華 67,794、蔡培慧 52,836，兩欄數字不同；兩者都照錄，不擇一。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00234",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/33960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_016",
+   "panelLabel": "澎湖縣",
+   "votes": {
+    "陳光復": 14586,
+    "賴峰偉": 13492
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00235",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/33960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_007",
+   "panelLabel": "彰化縣",
+   "votes": {
+    "王惠美": 162031,
+    "黃秀芳": 125221
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00236",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/33960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_009",
+   "panelLabel": "雲林縣",
+   "votes": {
+    "張麗善": 86735,
+    "劉建國": 68402
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00237",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/33960",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_010",
+   "panelLabel": "嘉義縣",
+   "votes": {
+    "翁章梁": 62187,
+    "王育敏": 34163
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00238",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/33960",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-63_000-02",
+   "panelLabel": "議員 北市02",
+   "votes": {
+    "陳宥丞": 357,
+    "王孝維": 323,
+    "李明賢": 315
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00239",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/35160",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "黃偉哲": 225801,
+    "謝龍介": 209975
+   },
+   "note": "票數來源：中選會（畫面標示）。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00240",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/35160",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_008",
+   "panelLabel": "南投縣",
+   "votes": {
+    "許淑華": 84253,
+    "蔡培慧": 64039
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00241",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/35160",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_009",
+   "panelLabel": "雲林縣",
+   "votes": {
+    "張麗善": 160250,
+    "劉建國": 117532
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00242",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/35160",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_010",
+   "panelLabel": "嘉義縣",
+   "votes": {
+    "翁章梁": 75409,
+    "王育敏": 42711
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00243",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/35160",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_005",
+   "panelLabel": "苗栗縣",
+   "votes": {
+    "鍾東錦": 76852,
+    "徐定禎": 54529
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00244",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/35160",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T2-63_000-07",
+   "panelLabel": "議員 北市07",
+   "votes": {
+    "李芳儒": 194,
+    "吳郁瑾 Sawmah Kawlo": 97
+   },
+   "note": "OCR 漏偵測；臺北市第07選舉區為平地原住民選區。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00245",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "setn/tmbzKj6ILT4/34200",
+   "action": "not-a-panel",
+   "note": "插入的非當下片段：社會新聞，畫面左下「投票倒數 14:13:24」，與推算的 18:00 前後不符。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00246",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/10560",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中市",
+   "votes": {
+    "盧秀燕": 542709,
+    "蔡其昌": 363127
+   },
+   "note": "票數來源：國民黨中央、各競選總部、中選會。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00247",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/10560",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "黃偉哲": 269870,
+    "謝龍介": 235934
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00248",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/10560",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 468052,
+    "柯志恩": 319808
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00249",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/14640",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "北市",
+   "votes": {
+    "蔣萬安": 504496,
+    "陳時中": 376948
+   },
+   "note": "票數來源：國民黨中央、中選會。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00250",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/14640",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "votes": {
+    "黃偉哲": 427821,
+    "謝龍介": 381907
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00251",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/14640",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 747671,
+    "柯志恩": 515375
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00252",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/14640",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_017-02",
+   "panelLabel": "基隆02",
+   "votes": {
+    "韓世昱": 5666,
+    "陳宜": 2847,
+    "何淑萍": 2768
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00253",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/25080",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_008",
+   "panelLabel": "南投",
+   "votes": {
+    "許淑華": 154256,
+    "蔡培慧": 117993
+   },
+   "note": "票數來源：中選會。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00254",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/25080",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-68_000-07",
+   "panelLabel": "桃園⑦ 領先 11人",
+   "votes": {
+    "彭俊豪": 21667,
+    "邱奕勝": 18129,
+    "魏筠": 16042,
+    "梁為超": 12597,
+    "葉明月": 12066,
+    "謝美英": 11751
+   },
+   "note": "畫面只列前六名。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00255",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/25080",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-66_000-06",
+   "panelLabel": "台中⑥ 領先 5人",
+   "votes": {
+    "楊大鋐": 22864,
+    "陳淑華": 18274,
+    "黃馨慧": 18190,
+    "林祈烽": 17065,
+    "張廖乃綸": 11560
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00256",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/25080",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-66_000-01",
+   "panelLabel": "台中01",
+   "votes": {
+    "楊啓邦": 19654,
+    "施志昌": 18367,
+    "李文傑": 15214
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00257",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "ttv/rXkRzKwTW5A/16920",
+   "action": "not-a-panel",
+   "note": "國民黨中央記者會場，無票數欄。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00258",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/11340",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 316369,
+    "柯志恩": 229310
+   },
+   "note": "票數來源：投開票所。棚內螢幕另有台中市票數，標籤被遮，不採用。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00259",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/11340",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_004",
+   "panelLabel": "新竹縣",
+   "votes": {
+    "楊文科": 95747,
+    "周江杰": 48774
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00260",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/11340",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-64_000-04",
+   "panelLabel": "議員 高雄市(四) 楠梓 左營 應選9席",
+   "votes": {
+    "李雅芬": 2313,
+    "陳麗珍": 2099,
+    "黃偵琳": 1992,
+    "李雅慧": 1978,
+    "陳玫娟": 1959
+   },
+   "note": "括號內為選區編號（四），其後是所轄區名。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00261",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/15360",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 615027,
+    "柯志恩": 422492
+   },
+   "note": "票數來源：投開票所。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00262",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/15360",
+   "action": "reject",
+   "raceId": "2022-C2-10_018",
+   "note": "只有標題「落後高虹安逾萬票 沈慧虹哽咽謝選民支持」，沒有新竹市票數欄。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00263",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/15360",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_015",
+   "panelLabel": "花蓮縣",
+   "votes": {
+    "徐榛蔚": 61332,
+    "谷辣斯．尤達卡 Kolas Yotaka": 30011
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00264",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/15360",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-65_000-03",
+   "panelLabel": "議員 新北市(三) 新莊 應選7席",
+   "votes": {
+    "鍾宏仁": 8034,
+    "陳世軒": 7356,
+    "陳科名": 5929,
+    "黃聖超": 5531,
+    "吳香君": 5143
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00265",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/19260",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 762356,
+    "柯志恩": 526599
+   },
+   "note": "票數來源：投開票所。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00266",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/19260",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_015",
+   "panelLabel": "花蓮縣",
+   "votes": {
+    "徐榛蔚": 71934,
+    "谷辣斯．尤達卡 Kolas Yotaka": 36368
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00267",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/19260",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-65_000-09",
+   "panelLabel": "議員 新北市(九) 新店 坪林 等 應選5席",
+   "votes": {
+    "黃心華": 30733,
+    "陳乃瑜": 29512,
+    "劉哲彰": 27866,
+    "陳儀君": 25639,
+    "陳永福": 22919
+   },
+   "note": "OCR 漏偵測。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00268",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/14520",
+   "action": "reject",
+   "raceId": "2022-C1-63_000",
+   "note": "只有標題「陳時中上台談話」，沒有臺北市票數欄；OCR 配到嘉義縣數字。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00269",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/14520",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 547031,
+    "柯志恩": 375374
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00270",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/14520",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_010",
+   "panelLabel": "嘉義縣",
+   "votes": {
+    "翁章梁": 84255,
+    "王育敏": 48735
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00271",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/14520",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T3-66_000-16",
+   "panelLabel": "議員 台中市(十六) 山地原住民 應選1席",
+   "votes": {
+    "古秀英": 998,
+    "林榮進": 682,
+    "劉新仁": 78
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00272",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/9540",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "votes": {
+    "陳其邁": 306913,
+    "柯志恩": 223209
+   },
+   "note": "票數來源：投開票所。",
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00273",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/9540",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_004",
+   "panelLabel": "新竹縣",
+   "votes": {
+    "楊文科": 52334,
+    "周江杰": 30926
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00274",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/9540",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-66_000-11",
+   "panelLabel": "議員 台中市(十一) 東區 南區 應選5席",
+   "votes": {
+    "羅廷瑋": 286,
+    "李中": 206,
+    "鄭功進": 199,
+    "何昆霖": 188,
+    "林霈涵": 176
+   },
+   "reviewer": "model:claude-opus-5-5"
+  },
+  {
+   "id": "r00275",
+   "at": "2026-11-26T22:05:55.476Z",
+   "frameId": "tvbs/FNoZAiCCi4s/11940",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_017",
+   "panelLabel": "基隆市",
+   "votes": {
+    "謝國樑": 92022,
+    "蔡適應": 68377
+   },
+   "note": "OCR 未偵測（全螢幕面板）。此畫面無時鐘。票數來源：投開票所。",
+   "reviewer": "model:claude-opus-5-5"
+  }
+ ]
+}

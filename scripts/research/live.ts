@@ -1,0 +1,149 @@
+// Live (or replay-simulated) frame capture for election night.
+// - One independent loop per source; each loop resolves its stream, grabs a frame every N seconds,
+//   and on any failure records an explicit gap, backs off, and re-resolves (reconnect). Nothing is back-filled.
+// - capturedAt is our own clock (UTC ISO); taipeiTime is the same instant in Asia/Taipei. The on-screen clock
+//   is read later by OCR and kept separately. Stream latency is NOT corrected and is unknown.
+// - Website sources (kind "website") are fetched as raw snapshots on the same schedule, never mixed with video.
+// - mode "replay-simulation" plays a past VOD forward in real time from a start offset; outputs are tagged so
+//   they can never be mistaken for native live captures.
+//
+// Usage: node scripts/research/live.ts config/live-2026.json [--out scratch/live/2026] [--duration 600] [--only ttv,cec]
+//        [--interval 30] [--simulate-drop 3]   (forces one reconnect after 3 frames per source, for testing)
+import { createHash } from 'node:crypto';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { taipeiTime } from '../../src/capture-research.ts';
+import { argMap, ffmpeg, readJson, run, sleep, ytdlp, ytdlpArgs } from './tools.ts';
+
+export type LiveResolve =
+  | { type: 'video'; videoId: string }
+  | { type: 'channel-streams'; channelId: string; match: string }
+  | { type: 'channel-live'; channelId: string };
+export type LiveSource = {
+  id: string; name: string; kind: 'official-stream' | 'tv-news-stream' | 'online-media-stream' | 'website';
+  resolve?: LiveResolve[];            // video sources: tried in order at every (re)connect
+  url?: string;                       // website sources
+  replay?: { videoId: string; startOffset: number };   // replay-simulation sources
+  note?: string;
+};
+export type LiveConfig = {
+  schema: 'tally-live-config/1';
+  election: string; timezone: string; intervalSeconds: number;
+  window: { start: string; end: string };   // Asia/Taipei wall clock; end may exceed 24:00
+  sources: LiveSource[];
+};
+export type LiveEvent = {
+  type: 'frame' | 'gap' | 'resolve' | 'snapshot' | 'stop';
+  mode: 'live' | 'replay-simulation' | 'website';
+  source: string; at: string; taipeiTime: string;
+  videoId?: string; liveStatus?: string; offsetSeconds?: number; file?: string; sha256?: string; bytes?: number;
+  httpStatus?: number; error?: string; attempt?: number; note?: string;
+};
+
+const now = () => new Date();
+export function eventBase(source: string, mode: LiveEvent['mode'], at = now()) {
+  return { source, mode, at: at.toISOString(), taipeiTime: taipeiTime(Math.floor(at.getTime() / 1000)) };
+}
+
+export async function resolveStream(options: LiveResolve[]): Promise<{ videoId: string; manifest: string; liveStatus: string; releaseTimestamp?: number }> {
+  const errors: string[] = [];
+  for (const option of options) {
+    try {
+      let url: string;
+      if (option.type === 'video') url = `https://www.youtube.com/watch?v=${option.videoId}`;
+      else if (option.type === 'channel-live') url = `https://www.youtube.com/channel/${option.channelId}/live`;
+      else {
+        const { stdout } = await run(ytdlp, [...ytdlpArgs, '--flat-playlist', '--playlist-end', '30', '--print', '%(id)s\t%(live_status)s\t%(title)s', `https://www.youtube.com/channel/${option.channelId}/streams`], { timeoutMs: 120_000 });
+        const pattern = new RegExp(option.match);
+        const hit = stdout.split('\n').map(line => line.split('\t')).find(([, status, title]) => status === 'is_live' && pattern.test(title ?? ''));
+        if (!hit) throw new Error(`no live stream matching /${option.match}/`);
+        url = `https://www.youtube.com/watch?v=${hit[0]}`;
+      }
+      const { stdout } = await run(ytdlp, [...ytdlpArgs, '-f', 'bv*[protocol^=m3u8][height<=1080]/b[protocol^=m3u8]', '--print', '%(id)s\t%(live_status)s\t%(release_timestamp)s', '-g', url], { timeoutMs: 120_000 });
+      const [info, manifest] = stdout.trim().split('\n');
+      const [videoId, liveStatus, release] = info.split('\t');
+      if (!manifest?.startsWith('https://')) throw new Error('no manifest');
+      return { videoId, manifest, liveStatus, releaseTimestamp: Number(release) || undefined };
+    } catch (error) { errors.push(`${option.type}: ${String((error as Error).message).split('\n')[0]}`); }
+  }
+  throw new Error(errors.length ? errors.join(' | ') : 'no resolve options configured');
+}
+
+function windowBounds(config: LiveConfig, durationSeconds?: number): { startMs: number; endMs: number } {
+  if (durationSeconds) return { startMs: Date.now(), endMs: Date.now() + durationSeconds * 1000 };
+  const [y, m, d] = config.election.split('-').map(Number);
+  const at = (clock: string) => { const [h, mi, s = 0] = clock.split(':').map(Number); return Date.UTC(y, m - 1, d, h - 8, mi, s); };
+  return { startMs: at(config.window.start), endMs: at(config.window.end) };
+}
+
+async function captureFrame(input: string[], file: string) {
+  await run(ffmpeg, ['-hide_banner', '-loglevel', 'error', ...input, '-frames:v', '1', '-q:v', '3', '-y', file], { timeoutMs: 60_000 });
+  if (!existsSync(file) || statSync(file).size < 1000) throw new Error('empty frame');
+  const body = readFileSync(file);
+  return { sha256: createHash('sha256').update(body).digest('hex'), bytes: body.length };
+}
+
+export async function runSource(source: LiveSource, config: LiveConfig, outDir: string, opts: { interval: number; endMs: number; simulateDrop?: number; log: (e: LiveEvent) => void }) {
+  const dir = join(outDir, 'frames', source.id);
+  mkdirSync(dir, { recursive: true });
+  const mode: LiveEvent['mode'] = source.kind === 'website' ? 'website' : source.replay ? 'replay-simulation' : 'live';
+  let stream: Awaited<ReturnType<typeof resolveStream>> | undefined;
+  let failures = 0, frames = 0, dropped = false, gapSince: string | undefined;
+  const startedMs = Date.now();
+  while (Date.now() < opts.endMs) {
+    const tick = Date.now();
+    const at = new Date(tick);
+    const stamp = at.toISOString().replace(/[:.]/g, '-');
+    try {
+      if (mode === 'website') {
+        const response = await fetch(source.url!, { headers: { 'User-Agent': 'tally.observe.tw research (+https://tally.observe.tw)' } });
+        const body = Buffer.from(await response.arrayBuffer());
+        const file = join(dir, `${stamp}.body`);
+        writeFileSync(file, body);
+        opts.log({ type: 'snapshot', ...eventBase(source.id, mode, at), file, httpStatus: response.status, sha256: createHash('sha256').update(body).digest('hex'), bytes: body.length });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      } else {
+        if (!stream || (opts.simulateDrop && frames === opts.simulateDrop && !dropped)) {
+          if (stream) { dropped = true; stream = undefined; throw new Error('simulated drop (test)'); }
+          stream = mode === 'replay-simulation'
+            ? await resolveStream([{ type: 'video', videoId: source.replay!.videoId }])
+            : await resolveStream(source.resolve ?? []);
+          opts.log({ type: 'resolve', ...eventBase(source.id, mode), videoId: stream.videoId, liveStatus: stream.liveStatus });
+        }
+        const file = join(dir, `${stamp}.jpg`);
+        const offset = mode === 'replay-simulation' ? source.replay!.startOffset + Math.round((tick - startedMs) / 1000) : undefined;
+        const input = offset !== undefined ? ['-ss', String(offset), '-i', stream.manifest] : ['-i', stream.manifest];
+        const hash = await captureFrame(input, file);
+        frames++;
+        if (gapSince) { opts.log({ type: 'gap', ...eventBase(source.id, mode, at), note: `gap closed; started ${gapSince}` }); gapSince = undefined; }
+        opts.log({ type: 'frame', ...eventBase(source.id, mode, at), videoId: stream.videoId, liveStatus: stream.liveStatus, offsetSeconds: offset ?? (stream.releaseTimestamp ? Math.round(tick / 1000 - stream.releaseTimestamp) : undefined), file, ...hash });
+      }
+      failures = 0;
+    } catch (error) {
+      failures++;
+      gapSince ??= at.toISOString();
+      stream = undefined; // force re-resolve: manifests expire and streams restart under new ids
+      opts.log({ type: 'gap', ...eventBase(source.id, mode, at), attempt: failures, error: String((error as Error).message).split('\n')[0].slice(0, 300) });
+      await sleep(Math.max(0, Math.min(60_000, 5000 * 2 ** Math.min(failures - 1, 4), opts.endMs - Date.now())));
+      continue;
+    }
+    const wait = opts.interval * 1000 - (Date.now() - tick);
+    if (wait > 0) await sleep(Math.min(wait, Math.max(0, opts.endMs - Date.now())));
+  }
+  opts.log({ type: 'stop', ...eventBase(source.id, mode), note: `frames=${frames}` });
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  const { flags, positional } = argMap(process.argv.slice(2));
+  const config = readJson<LiveConfig>(positional[0] ?? 'config/live-2026.json');
+  const outDir = flags.get('out') ?? `scratch/live/${config.election}`;
+  const only = flags.get('only')?.split(',');
+  mkdirSync(outDir, { recursive: true });
+  const logFile = join(outDir, 'events.jsonl');
+  const log = (event: LiveEvent) => { appendFileSync(logFile, `${JSON.stringify(event)}\n`); if (event.type !== 'frame' && event.type !== 'snapshot') console.error(JSON.stringify(event)); };
+  const { startMs, endMs } = windowBounds(config, flags.has('duration') ? Number(flags.get('duration')) : undefined);
+  if (Date.now() < startMs) { console.error(`waiting until window start ${new Date(startMs).toISOString()}`); await sleep(startMs - Date.now()); }
+  const sources = config.sources.filter(s => !only || only.includes(s.id));
+  console.error(`capturing ${sources.length} source(s) every ${flags.get('interval') ?? config.intervalSeconds}s until ${new Date(endMs).toISOString()} -> ${logFile}`);
+  await Promise.all(sources.map(source => runSource(source, config, outDir, { interval: Number(flags.get('interval') ?? config.intervalSeconds), endMs, simulateDrop: flags.has('simulate-drop') ? Number(flags.get('simulate-drop')) : undefined, log })));
+}

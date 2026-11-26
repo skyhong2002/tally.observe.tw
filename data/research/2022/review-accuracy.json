@@ -1,0 +1,105 @@
+{
+ "schema": "tally-review-accuracy/1",
+ "generatedAt": "2026-11-26T22:06:37.992Z",
+ "note": "Only frames with review decisions. proposals = OCR panel-detected (race x frame) that a reviewer judged; missedAdded = races a reviewer confirmed that OCR had not proposed.",
+ "bySource": [
+  {
+   "source": "cec",
+   "proposals": 3,
+   "confirmed": 3,
+   "rejected": 0,
+   "missedAdded": 1,
+   "votesCompared": 18,
+   "votesExact": 8
+  },
+  {
+   "source": "ctinews",
+   "proposals": 19,
+   "confirmed": 18,
+   "rejected": 1,
+   "missedAdded": 9,
+   "votesCompared": 56,
+   "votesExact": 14
+  },
+  {
+   "source": "cts",
+   "proposals": 41,
+   "confirmed": 41,
+   "rejected": 0,
+   "missedAdded": 5,
+   "votesCompared": 108,
+   "votesExact": 54
+  },
+  {
+   "source": "ctv",
+   "proposals": 17,
+   "confirmed": 17,
+   "rejected": 0,
+   "missedAdded": 14,
+   "votesCompared": 73,
+   "votesExact": 32
+  },
+  {
+   "source": "era",
+   "proposals": 20,
+   "confirmed": 20,
+   "rejected": 0,
+   "missedAdded": 6,
+   "votesCompared": 58,
+   "votesExact": 19
+  },
+  {
+   "source": "nexttv",
+   "proposals": 44,
+   "confirmed": 43,
+   "rejected": 1,
+   "missedAdded": 13,
+   "votesCompared": 125,
+   "votesExact": 42
+  },
+  {
+   "source": "pts",
+   "proposals": 22,
+   "confirmed": 22,
+   "rejected": 0,
+   "missedAdded": 2,
+   "votesCompared": 70,
+   "votesExact": 24
+  },
+  {
+   "source": "setn",
+   "proposals": 18,
+   "confirmed": 18,
+   "rejected": 0,
+   "missedAdded": 4,
+   "votesCompared": 49,
+   "votesExact": 16
+  },
+  {
+   "source": "ttv",
+   "proposals": 9,
+   "confirmed": 9,
+   "rejected": 0,
+   "missedAdded": 2,
+   "votesCompared": 31,
+   "votesExact": 6
+  },
+  {
+   "source": "tvbs",
+   "proposals": 15,
+   "confirmed": 13,
+   "rejected": 2,
+   "missedAdded": 3,
+   "votesCompared": 45,
+   "votesExact": 14
+  }
+ ],
+ "total": {
+  "proposals": 208,
+  "confirmed": 204,
+  "rejected": 4,
+  "missedAdded": 59,
+  "votesCompared": 633,
+  "votesExact": 229
+ }
+}
