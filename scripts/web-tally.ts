@@ -2,6 +2,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { constants } from 'node:fs';
 import { mkdir, mkdtemp, open, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, relative, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { parseArgs } from 'node:util';
 import { isDistrictLabel, isWebSourceId, parseWebTally, webRequestUrl, webSources } from '../src/web-tally.ts';
 import type { WebOutcome, WebSourceId } from '../src/web-tally.ts';
@@ -116,8 +117,10 @@ async function evidenceDirectory(): Promise<string> {
   return directory;
 }
 
-async function capture(sourceId: WebSourceId, requestedDistrict: string) {
-  const directory = await evidenceDirectory();
+export async function captureWebTally(
+  sourceId: WebSourceId, requestedDistrict: string, options: { directory?: string; timeoutMs?: number } = {},
+) {
+  const directory = options.directory ?? await evidenceDirectory();
   const staging = await mkdtemp(join(directory, '.capture-'));
   const source = webSources[sourceId];
   const requestUrl = webRequestUrl(sourceId);
@@ -127,7 +130,7 @@ async function capture(sourceId: WebSourceId, requestedDistrict: string) {
   let body: Buffer | null = null;
   try {
     if (requestUrl !== null) {
-      const signal = AbortSignal.timeout(timeoutMs);
+      const signal = AbortSignal.timeout(Math.max(1, Math.min(timeoutMs, options.timeoutMs ?? timeoutMs)));
       try {
         const fetched = await fetch(requestUrl, {
           method: 'GET', redirect: 'manual', credentials: 'omit', signal,
@@ -221,7 +224,7 @@ async function main(args: string[]) {
     if (!values.source || !isWebSourceId(values.source) || !values.district || !isDistrictLabel(values.district)) {
       throw new Error(`來源 ID 或縣市名稱有誤\n${usage}`);
     }
-    if (command === 'capture') return capture(values.source, values.district);
+    if (command === 'capture') return captureWebTally(values.source, values.district);
     if (typeof values.file === 'string' && values.file) {
       const source = webSources[values.source];
       const body = await readLocal(values.file, maxBodyBytes);
@@ -235,11 +238,13 @@ async function main(args: string[]) {
   throw new Error(usage);
 }
 
-try {
-  const args = process.argv.slice(2);
-  if (args.length === 1 && args[0] === '--help') console.log(usage);
-  else console.log(JSON.stringify(await main(args)));
-} catch (error) {
-  console.error(error instanceof Error ? error.message : '網頁採集命令執行失敗');
-  process.exitCode = 1;
+if (process.argv[1] && await realpath(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  try {
+    const args = process.argv.slice(2);
+    if (args.length === 1 && args[0] === '--help') console.log(usage);
+    else console.log(JSON.stringify(await main(args)));
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : '網頁採集命令執行失敗');
+    process.exitCode = 1;
+  }
 }

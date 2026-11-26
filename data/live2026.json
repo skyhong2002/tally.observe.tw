@@ -7,6 +7,16 @@
   "timeoutSeconds": 25,
   "sources": [
     {
+      "id": "newtalk-web-2026",
+      "name": "Newtalk 新聞即時開票",
+      "kind": "website",
+      "status": "ready",
+      "collect": true,
+      "url": "https://newtalk.tw/event/vote2026",
+      "reference": "https://newtalk.tw/event/vote2026",
+      "note": "開票頁與縣市長 JSON 選前實測可讀。預設採臺北市，每五分鐘，不把 null 當成零。"
+    },
+    {
       "id": "cec-web",
       "name": "中選會即時開票查詢",
       "kind": "website",

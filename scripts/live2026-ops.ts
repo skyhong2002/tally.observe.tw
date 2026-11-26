@@ -43,6 +43,7 @@ type Result = {
   status: typeof adapterStatuses[number] | 'adapter-error' | 'timeout' | 'interrupted';
   note?: string;
   observedAt?: string;
+  retryAfterSeconds?: number;
   evidence: { file: string; sha256: string; bytes: number }[];
 };
 type Attempt = { path: string; request: Request; result?: Result };
@@ -234,12 +235,16 @@ async function invoke(adapter: Adapter, attempt: string, request: Request, signa
     if (stderr) writeFileSync(join(attempt, 'stderr.log'), stderr, { mode: 0o600 });
     if (failure || code !== 0) return { status: failure ?? 'adapter-error', evidence: [] };
 
-    const payload = JSON.parse(stdout) as { status: Result['status']; observedAt?: string; note?: string; evidence: string[] };
+    const payload = JSON.parse(stdout) as {
+      status: Result['status']; observedAt?: string; note?: string; retryAfterSeconds?: number; evidence: string[];
+    };
     if (!adapterStatuses.some(status => status === payload.status) ||
         !Array.isArray(payload.evidence) || new Set(payload.evidence).size !== payload.evidence.length ||
         payload.evidence.some(file => typeof file !== 'string' || !file || isAbsolute(file) ||
           file !== normalize(file) || file.split(sep).some(part => part === '.' || part === '..')) ||
-        (payload.note !== undefined && typeof payload.note !== 'string')) throw new Error('adapter 回應格式無效');
+        (payload.note !== undefined && typeof payload.note !== 'string') ||
+        (payload.retryAfterSeconds !== undefined && (!Number.isSafeInteger(payload.retryAfterSeconds) ||
+          payload.retryAfterSeconds < 0 || payload.retryAfterSeconds > 86_400))) throw new Error('adapter 回應格式無效');
     if (payload.observedAt !== undefined) parseTaipei(payload.observedAt);
     if (payload.status === 'captured') {
       if (!payload.evidence.length || !payload.observedAt) throw new Error('成功回應須附證據及觀測時間');
@@ -251,13 +256,21 @@ async function invoke(adapter: Adapter, attempt: string, request: Request, signa
     }
     const evidence = [];
     for (const file of payload.evidence) evidence.push(await evidenceAt(attempt, file));
-    return { status: payload.status, observedAt: payload.observedAt, note: payload.note, evidence };
+    return {
+      status: payload.status, observedAt: payload.observedAt, note: payload.note,
+      retryAfterSeconds: payload.retryAfterSeconds || undefined, evidence,
+    };
   } catch (error) {
     return { status: 'adapter-error', note: error instanceof SyntaxError ? 'adapter stdout 不是單筆 JSON' : String(error), evidence: [] };
   } finally {
     clearTimeout(timeout);
     signal.removeEventListener('abort', abort);
   }
+}
+
+function publisherRetryTime(attempt?: Attempt): number | undefined {
+  const seconds = attempt?.result?.retryAfterSeconds;
+  if (attempt && seconds) return parseTaipei(attempt.request.requestedAt) + seconds * 1000;
 }
 
 export async function capture(
@@ -268,8 +281,18 @@ export async function capture(
   if (phase !== 'preflight' && previous.some(attempt => attempt.result?.status === 'captured')) return;
   const last = previous.at(-1);
   const sameSource = last?.request.source.url === source.url && last?.request.source.status === source.status;
-  if (phase === 'live' && last?.result && sameSource &&
-      (source.status === 'candidate' || now - parseTaipei(last.request.requestedAt) < plan.retrySeconds * 1000)) return;
+  if (phase === 'live') {
+    if (last?.result && sameSource &&
+        (source.status === 'candidate' || now - parseTaipei(last.request.requestedAt) < plan.retrySeconds * 1000)) return;
+    if (source.status !== 'candidate') {
+      let lastLive = previous.filter(attempt => attempt.request.phase === 'live').at(-1);
+      for (let time = parseTaipei(slot) - plan.intervalSeconds * 1000;
+        !lastLive && time >= parseTaipei(plan.start); time -= plan.intervalSeconds * 1000) {
+        lastLive = attemptsAt(root, source.id, taipei(time)).filter(attempt => attempt.request.phase === 'live').at(-1);
+      }
+      if (lastLive?.request.source.url === source.url && now < (publisherRetryTime(lastLive) ?? 0)) return;
+    }
+  }
   if (signal.aborted) return;
 
   const folder = slotFolder(root, source.id, key);
@@ -350,8 +373,11 @@ export async function inspect(root: string, plan: Plan, now: number, review: boo
       ? latest : undefined;
     const retryTime = currentAttempt?.result
       ? parseTaipei(currentAttempt.request.requestedAt) + plan.retrySeconds * 1000 : undefined;
-    const retryAt = currentAttempt && retryTime !== undefined && retryTime < parseTaipei(currentAttempt.request.slotEndsAt)
-      ? taipei(retryTime) : undefined;
+    const publisherRetry = latest?.request.source.url === source.url ? publisherRetryTime(latest) : undefined;
+    const retryAt = publisherRetry !== undefined && publisherRetry > now
+      ? taipei(Math.max(retryTime ?? 0, publisherRetry))
+      : currentAttempt && retryTime !== undefined && retryTime < parseTaipei(currentAttempt.request.slotEndsAt)
+        ? taipei(retryTime) : undefined;
     const liveState = source.status === 'candidate' ? 'awaiting-source'
       : !currentAttempt ? 'awaiting-current-slot'
       : lastStatus === 'captured' ? 'last-capture-ok'

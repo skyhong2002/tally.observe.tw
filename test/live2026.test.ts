@@ -123,3 +123,31 @@ test('正式採集採含起點、不含停表的台灣時間並隔離候選、�
   assert.deepEqual(slots[1].attempts.map(attempt => attempt.result.status), ['adapter-error', 'captured']);
   assert.equal(slots[1].problems.length, 0);
 });
+
+test('來源要求的等待時間跨格保留，並允許於時間到達後繼續', async t => {
+  mkdirSync('scratch/live2026', { recursive: true, mode: 0o700 });
+  const root = mkdtempSync(resolve('scratch/live2026/test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const start = '2026-11-28T16:00:00+08:00';
+  const next = '2026-11-28T16:05:00+08:00';
+  const stop = '2026-11-28T16:10:00+08:00';
+  const plan: Plan = {
+    mode: 'live', timezone: 'Asia/Taipei', start, stop, intervalSeconds: 300,
+    retrySeconds: 30, timeoutSeconds: 2, sources: [source],
+    adapter: { program: process.execPath, args: ['-e', `
+      console.log(JSON.stringify({ status: 'not-started', retryAfterSeconds: 300, evidence: [] }));
+    `] },
+  };
+  const signal = new AbortController().signal;
+  await withWriteLock(root, async () => {
+    await capture(root, plan, source, 'live', parseTaipei(start) + 60_000, start, signal);
+    await capture(root, plan, source, 'live', parseTaipei(next), next, signal);
+    const status = (await inspect(root, plan, parseTaipei(next), false)).sources[0];
+    assert.equal(status.nextRetryAt, '2026-11-28T16:06:00+08:00');
+    await capture(root, plan, source, 'live', parseTaipei(next) + 60_000, next, signal);
+  });
+  const slots = (await inspect(root, plan, parseTaipei(stop), true)).sources[0].slots!;
+  assert.deepEqual(slots.map(slot => slot.attempts.map(attempt => attempt.requestedAt)), [
+    ['2026-11-28T16:01:00+08:00'], ['2026-11-28T16:06:00+08:00'],
+  ]);
+});

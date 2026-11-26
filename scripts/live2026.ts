@@ -57,13 +57,16 @@ async function main() {
     const mode = get('mode') as Mode | undefined;
     const adapter = get('adapter');
     if (mode !== 'live' && mode !== 'drill') throw new Error('請使用 --mode live 或 --mode drill');
-    if (mode === 'live' && (!adapter || !isAbsolute(adapter))) throw new Error('live 模式須以 --adapter 指定本機可執行檔的絕對路徑');
+    if (adapter && !isAbsolute(adapter)) throw new Error('--adapter 須為本機可執行檔的絕對路徑');
     if (mode === 'drill' && adapter) throw new Error('drill 模式只使用內附的離線 adapter');
     if (adapter) {
       accessSync(adapter, constants.X_OK);
       if (!statSync(adapter).isFile()) throw new Error('adapter 須是可執行檔案');
     }
-    const plan: Plan = mode === 'drill' ? drillPlan() : { ...catalog, mode, adapter: { program: adapter!, args: [] } };
+    const liveAdapter = adapter
+      ? { program: adapter, args: [] }
+      : { program: process.execPath, args: [join(repo, 'scripts/live2026-adapter.ts')] };
+    const plan: Plan = mode === 'drill' ? drillPlan() : { ...catalog, mode, adapter: liveAdapter };
     if (get('stop')) plan.stop = get('stop')!;
     const selected = get('sources')?.split(',');
     if (selected) {
