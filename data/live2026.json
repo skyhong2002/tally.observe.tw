@@ -1,0 +1,110 @@
+{
+  "timezone": "Asia/Taipei",
+  "start": "2026-11-28T16:00:00+08:00",
+  "stop": "2026-11-28T23:00:00+08:00",
+  "intervalSeconds": 300,
+  "retrySeconds": 30,
+  "timeoutSeconds": 25,
+  "sources": [
+    {
+      "id": "cec-web",
+      "name": "中選會即時開票查詢",
+      "kind": "website",
+      "status": "candidate",
+      "collect": true,
+      "url": "https://www.cec.gov.tw/",
+      "reference": "https://info.cec.gov.tw/vote2026/question/",
+      "note": "中選會指定 11/28 16:00 後由官網進入。選前確認入口，未驗證計票頁路徑或內容。"
+    },
+    {
+      "id": "cec-feed",
+      "name": "中選會媒體用即時計票檔",
+      "kind": "official-data",
+      "status": "candidate",
+      "collect": false,
+      "url": null,
+      "reference": "https://www.ey.gov.tw/File/353306FCE9CBA968?A=C",
+      "note": "本屆選務報告確認提供媒體下載。URL、欄位、編碼、更新頻率與存取方式待確認。"
+    },
+    {
+      "id": "cec-archive",
+      "name": "中選會選舉資料庫下載索引",
+      "kind": "official-data",
+      "status": "ready",
+      "collect": false,
+      "url": "https://data.cec.gov.tw/選舉資料庫/voteData.csv",
+      "reference": "https://data.gov.tw/dataset/13119",
+      "note": "既有選後 CSV 索引。欄位為檔案名稱、下載連結網址、更新日期。本屆結果檔尚待上架。"
+    },
+    {
+      "id": "cec-live",
+      "name": "中選會中央選情中心直播",
+      "kind": "broadcast",
+      "status": "candidate",
+      "collect": false,
+      "url": null,
+      "reference": "https://www.ey.gov.tw/File/353306FCE9CBA968?A=C",
+      "note": "本屆選務報告確認由 YouTube 直播現場大螢幕計票。場次網址待官方確認。"
+    },
+    {
+      "id": "cna-live",
+      "name": "中央社開票直播",
+      "kind": "broadcast",
+      "status": "scheduled",
+      "collect": true,
+      "url": "https://www.youtube.com/watch?v=Rn3jBMM2wIU",
+      "reference": "https://www.cna.com.tw/news/aipl/202611265002.aspx",
+      "note": "中央社報導內嵌的場次。影音頁公告 11/28 16:00–18:30。未驗證實際播放及票數欄。"
+    },
+    {
+      "id": "udn-live",
+      "name": "聯合新聞網開票直播",
+      "kind": "broadcast",
+      "status": "scheduled",
+      "collect": true,
+      "url": "https://www.youtube.com/watch?v=yRPcCeRrUUE",
+      "reference": "https://udn.com/vote2026/video/yRPcCeRrUUE",
+      "note": "聯合新聞網報導內嵌的場次。未驗證實際播放及票數欄。"
+    },
+    {
+      "id": "udn-web",
+      "name": "聯合新聞網即時選情",
+      "kind": "website",
+      "status": "scheduled",
+      "collect": true,
+      "url": "https://udn.com/vote2026/realtime",
+      "reference": "https://udn.com/vote2026/story/125076/9884360",
+      "note": "專區可定位，媒體宣布投票日提供即時數據。未驗證開票資料內容或載入格式。"
+    },
+    {
+      "id": "rti-web",
+      "name": "中央廣播電臺投票結果",
+      "kind": "website",
+      "status": "ready",
+      "collect": false,
+      "url": "https://election2026.rti.org.tw/results.html",
+      "reference": "https://election2026.rti.org.tw/results.html",
+      "note": "媒體結果頁可讀，頁面標示資料源為中選會。實際更新待投票日查驗。"
+    },
+    {
+      "id": "knews-live",
+      "name": "知新聞開票直播",
+      "kind": "broadcast",
+      "status": "candidate",
+      "collect": false,
+      "url": null,
+      "reference": "https://www.knews.com.tw/news/8B9CE23B5F01AFDEDDCD06751A6D602D",
+      "note": "媒體公告 11/28 16:00 開播。尚未確認可交給取樣器的場次 URL。"
+    },
+    {
+      "id": "set-live",
+      "name": "三立新聞網開票直播",
+      "kind": "broadcast",
+      "status": "scheduled",
+      "collect": false,
+      "url": "https://www.youtube.com/watch?v=D1RW7XAsA0k",
+      "reference": "https://www.youtube.com/watch?v=D1RW7XAsA0k",
+      "note": "三立驗證頻道列出本屆開票場次。標題含 LIVE，實際開播及票數欄仍待驗證。"
+    }
+  ]
+}
