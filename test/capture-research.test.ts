@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Frame, Population, Race } from '../src/capture-research.ts';
@@ -120,7 +119,8 @@ test('live loop records explicit gaps, retries, and keeps website snapshots sepa
   const server = createServer((_, response) => { hits++; response.writeHead(hits === 1 ? 503 : 200).end(hits === 1 ? 'busy' : '{"ok":true}'); });
   await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve));
   const port = (server.address() as { port: number }).port;
-  const dir = mkdtempSync(join(tmpdir(), 'tally-live-'));
+  mkdirSync('scratch', { recursive: true });
+  const dir = mkdtempSync('scratch/tally-live-test-');
   const events: LiveEvent[] = [];
   const config = { schema: 'tally-live-config/1' as const, election: '2026-11-28', timezone: 'Asia/Taipei', intervalSeconds: 1, window: { start: '00:00:00', end: '00:00:00' }, sources: [] };
   try {

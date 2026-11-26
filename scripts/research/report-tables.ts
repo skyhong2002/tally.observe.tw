@@ -48,10 +48,10 @@ p(`- 首長：${mayors.length}（直轄市長 ${mayors.filter(r => r.subject ===
 p(`- 議員選區：${council.length}（直轄市 ${council.filter(r => r.subject === 'T1').length}、縣市 ${council.filter(r => r.subject === 'T2').length}；區域 ${council.filter(r => r.legislatorDesc === '區域').length}、平地原住民 ${council.filter(r => r.legislatorDesc === '平地原住民').length}、山地原住民 ${council.filter(r => r.legislatorDesc === '山地原住民').length}），應選 ${council.reduce((s, r) => s + r.seats, 0)} 席，候選人 ${council.reduce((s, r) => s + r.candidates.length, 0)} 人。`);
 p(`- 原始檔 ${population.rawFiles.length} 個（URL 與 SHA-256 在 population.json）；取得時間 ${population.retrievedAt}。`);
 p();
-p('## C. 每來源覆蓋（OCR 偵測 vs 複核確認）');
+p('## C. 每來源覆蓋（候補與目視複核）');
 p();
 const d = coverage.denominators;
-p(`分母：首長 ${d.mayorRacesOnElectionDay}（11/26；嘉義市不在當晚）、議員選區 ${d.councilDistricts}、每來源 ${d.slotsPerSource} 個 5 分鐘格（${coverage.window.start}–${coverage.window.end}）。「偵測」= OCR 候補（未複核）；「確認」= 有複核紀錄。`);
+p(`分母：首長 ${d.mayorRacesOnElectionDay}（11/26；嘉義市不在當晚）、議員選區 ${d.councilDistricts}、每來源 ${d.slotsPerSource} 個 5 分鐘格（${coverage.window.start}–${coverage.window.end}）。「偵測」含目前 OCR 候補及目視複核確認的票數欄。「確認」指有目視複核紀錄。`);
 p();
 p('| 來源 | 擷取畫面 | 讀到畫面鐘 | 有畫面的 5 分鐘格 | 首長偵測 | 首長確認 | 議員選區偵測 | 議員選區確認 |');
 p('| --- | --- | --- | --- | --- | --- | --- | --- |');
@@ -59,7 +59,7 @@ for (const row of coverage.bySource) p(`| ${sourceName.get(row.source)} | ${row.
 const t = coverage.totals;
 p(`| **任一來源** | | | | **${t.mayorRacesDetectedAny}/${d.mayorRacesOnElectionDay}** | **${t.mayorRacesConfirmedAny}** | **${t.councilDistrictsDetectedAny}/${d.councilDistricts}** | **${t.councilDistrictsConfirmedAny}** |`);
 p();
-p('## D. 首長選舉 × 來源（有 OCR 偵測的 5 分鐘格數）');
+p('## D. 首長選舉 × 來源（有候補或複核確認的 5 分鐘格數）');
 p();
 p(`| 選舉 | ${core.map(s => s.name).join(' | ')} | 來源數 |`);
 p(`| --- | ${core.map(() => '---').join(' | ')} | --- |`);

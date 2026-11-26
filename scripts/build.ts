@@ -12,3 +12,12 @@ execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconf
 cpSync('public', 'dist', { recursive: true });
 cpSync('data/replay.json', 'dist/replay.json');
 writeFileSync('dist/research.json', JSON.stringify(research) + '\n');
+
+const researchFiles = {
+  2022: ['coverage.json', 'sources.json', 'review-accuracy.json', 'sampling-sensitivity.json'],
+  2026: ['live-smoke.json'],
+};
+for (const [year, files] of Object.entries(researchFiles)) {
+  mkdirSync(`dist/research/${year}`, { recursive: true });
+  for (const file of files) cpSync(`data/research/${year}/${file}`, `dist/research/${year}/${file}`);
+}

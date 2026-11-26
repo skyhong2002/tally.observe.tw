@@ -36,7 +36,7 @@ export type LiveEvent = {
   type: 'frame' | 'gap' | 'resolve' | 'snapshot' | 'stop';
   mode: 'live' | 'replay-simulation' | 'website';
   source: string; at: string; taipeiTime: string;
-  videoId?: string; liveStatus?: string; offsetSeconds?: number; file?: string; sha256?: string; bytes?: number;
+  videoId?: string; liveStatus?: string; offsetSeconds?: number; estimatedOffsetSeconds?: number; file?: string; sha256?: string; bytes?: number;
   httpStatus?: number; error?: string; attempt?: number; note?: string;
 };
 
@@ -45,7 +45,7 @@ export function eventBase(source: string, mode: LiveEvent['mode'], at = now()) {
   return { source, mode, at: at.toISOString(), taipeiTime: taipeiTime(Math.floor(at.getTime() / 1000)) };
 }
 
-export async function resolveStream(options: LiveResolve[]): Promise<{ videoId: string; manifest: string; liveStatus: string; releaseTimestamp?: number }> {
+export async function resolveStream(options: LiveResolve[], timeoutMs = 120_000): Promise<{ videoId: string; manifest: string; liveStatus: string; releaseTimestamp?: number }> {
   const errors: string[] = [];
   for (const option of options) {
     try {
@@ -53,18 +53,25 @@ export async function resolveStream(options: LiveResolve[]): Promise<{ videoId: 
       if (option.type === 'video') url = `https://www.youtube.com/watch?v=${option.videoId}`;
       else if (option.type === 'channel-live') url = `https://www.youtube.com/channel/${option.channelId}/live`;
       else {
-        const { stdout } = await run(ytdlp, [...ytdlpArgs, '--flat-playlist', '--playlist-end', '30', '--print', '%(id)s\t%(live_status)s\t%(title)s', `https://www.youtube.com/channel/${option.channelId}/streams`], { timeoutMs: 120_000 });
+        const { stdout } = await run(ytdlp, [...ytdlpArgs, '--flat-playlist', '--playlist-end', '30', '--print', '%(id)s\t%(live_status)s\t%(title)s', `https://www.youtube.com/channel/${option.channelId}/streams`], { timeoutMs });
         const pattern = new RegExp(option.match);
         const hit = stdout.split('\n').map(line => line.split('\t')).find(([, status, title]) => status === 'is_live' && pattern.test(title ?? ''));
         if (!hit) throw new Error(`no live stream matching /${option.match}/`);
         url = `https://www.youtube.com/watch?v=${hit[0]}`;
       }
-      const { stdout } = await run(ytdlp, [...ytdlpArgs, '-f', 'bv*[protocol^=m3u8][height<=1080]/b[protocol^=m3u8]', '--print', '%(id)s\t%(live_status)s\t%(release_timestamp)s', '-g', url], { timeoutMs: 120_000 });
+      const { stdout } = await run(ytdlp, [...ytdlpArgs, '-f', 'bv*[protocol^=m3u8][height<=1080]/b[protocol^=m3u8]', '--print', '%(id)s\t%(live_status)s\t%(release_timestamp)s', '-g', url], { timeoutMs });
       const [info, manifest] = stdout.trim().split('\n');
       const [videoId, liveStatus, release] = info.split('\t');
       if (!manifest?.startsWith('https://')) throw new Error('no manifest');
       return { videoId, manifest, liveStatus, releaseTimestamp: Number(release) || undefined };
-    } catch (error) { errors.push(`${option.type}: ${String((error as Error).message).split('\n')[0]}`); }
+    } catch (error) {
+      const detail = error as Error & { stderr?: string };
+      const message = `${detail.message} ${detail.stderr ?? ''}`;
+      const reason = /sign in to confirm|requires authentication/i.test(message) ? 'YouTube requires authentication'
+        : /premiere|scheduled|not (?:yet )?started|upcoming/i.test(message) ? 'broadcast not started'
+          : 'no usable live manifest';
+      errors.push(`${option.type}: ${reason}`);
+    }
   }
   throw new Error(errors.length ? errors.join(' | ') : 'no resolve options configured');
 }
@@ -76,11 +83,22 @@ function windowBounds(config: LiveConfig, durationSeconds?: number): { startMs: 
   return { startMs: at(config.window.start), endMs: at(config.window.end) };
 }
 
-async function captureFrame(input: string[], file: string) {
-  await run(ffmpeg, ['-hide_banner', '-loglevel', 'error', ...input, '-frames:v', '1', '-q:v', '3', '-y', file], { timeoutMs: 60_000 });
+export async function captureFrame(input: string[], file: string, timeoutMs = 60_000) {
+  await run(ffmpeg, ['-hide_banner', '-loglevel', 'error', ...input, '-frames:v', '1', '-q:v', '3', '-y', file], { timeoutMs });
   if (!existsSync(file) || statSync(file).size < 1000) throw new Error('empty frame');
   const body = readFileSync(file);
   return { sha256: createHash('sha256').update(body).digest('hex'), bytes: body.length };
+}
+
+async function websiteBody(response: Response): Promise<Buffer> {
+  const chunks: Buffer[] = [];
+  let bytes = 0;
+  for await (const chunk of response.body ?? []) {
+    bytes += chunk.byteLength;
+    if (bytes > 1024 * 1024) throw new Error('網站回應超過 1 MiB');
+    chunks.push(Buffer.from(chunk));
+  }
+  return Buffer.concat(chunks, bytes);
 }
 
 export async function runSource(source: LiveSource, config: LiveConfig, outDir: string, opts: { interval: number; endMs: number; simulateDrop?: number; log: (e: LiveEvent) => void }) {
@@ -96,8 +114,11 @@ export async function runSource(source: LiveSource, config: LiveConfig, outDir: 
     const stamp = at.toISOString().replace(/[:.]/g, '-');
     try {
       if (mode === 'website') {
-        const response = await fetch(source.url!, { headers: { 'User-Agent': 'tally.observe.tw research (+https://tally.observe.tw)' } });
-        const body = Buffer.from(await response.arrayBuffer());
+        const response = await fetch(source.url!, {
+          redirect: 'manual', credentials: 'omit', signal: AbortSignal.timeout(8_000),
+          headers: { 'User-Agent': 'tally.observe.tw research (+https://tally.observe.tw)' },
+        });
+        const body = await websiteBody(response);
         const file = join(dir, `${stamp}.body`);
         writeFileSync(file, body);
         opts.log({ type: 'snapshot', ...eventBase(source.id, mode, at), file, httpStatus: response.status, sha256: createHash('sha256').update(body).digest('hex'), bytes: body.length });
@@ -108,6 +129,7 @@ export async function runSource(source: LiveSource, config: LiveConfig, outDir: 
           stream = mode === 'replay-simulation'
             ? await resolveStream([{ type: 'video', videoId: source.replay!.videoId }])
             : await resolveStream(source.resolve ?? []);
+          if (mode === 'live' && stream.liveStatus !== 'is_live') throw new Error(`非原生直播：${stream.liveStatus}`);
           opts.log({ type: 'resolve', ...eventBase(source.id, mode), videoId: stream.videoId, liveStatus: stream.liveStatus });
         }
         const file = join(dir, `${stamp}.jpg`);
@@ -116,7 +138,7 @@ export async function runSource(source: LiveSource, config: LiveConfig, outDir: 
         const hash = await captureFrame(input, file);
         frames++;
         if (gapSince) { opts.log({ type: 'gap', ...eventBase(source.id, mode, at), note: `gap closed; started ${gapSince}` }); gapSince = undefined; }
-        opts.log({ type: 'frame', ...eventBase(source.id, mode, at), videoId: stream.videoId, liveStatus: stream.liveStatus, offsetSeconds: offset ?? (stream.releaseTimestamp ? Math.round(tick / 1000 - stream.releaseTimestamp) : undefined), file, ...hash });
+        opts.log({ type: 'frame', ...eventBase(source.id, mode, at), videoId: stream.videoId, liveStatus: stream.liveStatus, offsetSeconds: offset, estimatedOffsetSeconds: offset === undefined && stream.releaseTimestamp ? Math.round(tick / 1000 - stream.releaseTimestamp) : undefined, file, ...hash });
       }
       failures = 0;
     } catch (error) {

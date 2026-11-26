@@ -1,6 +1,6 @@
 {
  "schema": "tally-review-accuracy/1",
- "generatedAt": "2026-11-26T22:06:37.992Z",
+ "generatedAt": "2026-11-26T22:12:55.579Z",
  "note": "Only frames with review decisions. proposals = OCR panel-detected (race x frame) that a reviewer judged; missedAdded = races a reviewer confirmed that OCR had not proposed.",
  "bySource": [
   {

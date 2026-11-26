@@ -14,7 +14,13 @@ test('網站列出官方選區，保留臺北回放及 2026 選前狀態', () =>
   assert.equal(taipei?.candidates?.length, 12);
   assert.equal(taipei?.replay, replay);
   assert.ok(archive.sources?.some(source => source.id === 'tvbs-web-2022' && source.kind === 'media-web'));
+  const audit = archive.districts?.find(district => district.id === '2022-11-26-mayor-10013-00')?.audit;
+  assert.ok(audit?.frames.some(frame => frame.basis === 'model' && frame.votes?.['周春米'] === 120 &&
+    frame.url.endsWith('&t=5340s') && frame.screenClockBasis === 'reviewed'));
+  assert.ok(archive.districts?.flatMap(district => district.audit?.frames ?? [])
+    .every(frame => frame.basis !== 'ocr-proposal' || frame.votes === undefined));
   assert.equal(live.phase, 'preparation');
+  assert.equal(live.districts?.length, 243);
   assert.ok(live.districts?.some(district => district.id === 'taipei-mayor' && !district.replay));
   assert.ok(live.sources?.some(source => source.id === 'newtalk-web-2026' && source.availability === 'preparation'));
 });

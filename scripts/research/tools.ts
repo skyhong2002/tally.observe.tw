@@ -1,7 +1,7 @@
 // Local tool discovery and process helpers. Tools live outside the repo (default ~/.cache/tally-observe);
 // override with TALLY_YTDLP, TALLY_FFMPEG, TALLY_PYTHON, TALLY_TOOLS.
 import { execFile } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -14,7 +14,14 @@ export const ytdlpArgs = ['--js-runtimes', 'node', '--no-warnings'];
 
 export function run(file: string, args: string[], options: { timeoutMs?: number; input?: string } = {}): Promise<{ stdout: string; stderr: string }> {
   return new Promise((resolve, reject) => {
-    const child = execFile(file, args, { timeout: options.timeoutMs ?? 120_000, maxBuffer: 256 * 1024 * 1024, encoding: 'utf8' }, (error, stdout, stderr) => {
+    let env = process.env;
+    if (file === ytdlp && !env.TMPDIR) {
+      // The packaged executable unpacks before it starts, including on hosts with a small /tmp.
+      const unpackDirectory = join(toolsDir, 'tmp');
+      mkdirSync(unpackDirectory, { recursive: true, mode: 0o700 });
+      env = { ...env, TMPDIR: unpackDirectory };
+    }
+    const child = execFile(file, args, { env, timeout: options.timeoutMs ?? 120_000, maxBuffer: 256 * 1024 * 1024, encoding: 'utf8' }, (error, stdout, stderr) => {
       if (error) reject(Object.assign(error, { stderr: String(stderr).slice(-2000) }));
       else resolve({ stdout: String(stdout), stderr: String(stderr) });
     });

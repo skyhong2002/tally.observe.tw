@@ -16,7 +16,7 @@
 | `data/research/2026/population.json` | 2026 候選人母體（中選會選舉專區，投票前） | ~200 KB |
 | `data/research/2026/live-smoke.json` | 2026-11-27 原生直播冒煙測試摘要（非選舉畫面） | 小 |
 
-建置時 `data/research/**` 會複製到 `dist/research/`，本機 `npm start` 以 `/research/2022/<name>.json` 提供。候選人 `name` 已把中選會 `@HEX@` 罕用字碼還原並 NFC 正規化，原寫法在 `rawName`；原住民候選人姓名含羅馬拼音（如「谷辣斯．尤達卡 Kolas Yotaka」），畫面通常只顯示中文部分。
+靜態站公開 `research.json` 的選區、來源、回放定位與複核票數，另在 `dist/research/` 提供來源清冊、研究統計和直播試驗摘要。包含 OCR 原始候補票數的 `frames.json` 留在研究資料目錄，候補畫面在網站僅保留查畫面的入口。候選人 `name` 已把中選會 `@HEX@` 罕用字碼還原並 NFC 正規化，原寫法在 `rawName`；原住民候選人姓名含羅馬拼音（如「谷辣斯．尤達卡 Kolas Yotaka」），畫面通常只顯示中文部分。
 
 ## 狀態語意（UI 必須區分）
 
@@ -63,7 +63,9 @@ Frame = {
   byRace:   [{ raceId, kind, sourcesDetected[], sourcesConfirmed[], slotsDetected, slotsConfirmed }],
   matrix:   [{ raceId, source, slotsDetected, slotsConfirmed, slots[] }],   // 熱圖用
   timing:   [{ source, samples, medianScreenMinusMetadataSeconds, min, max }],
+  rawOcr:   { mayorDistricts, councilDistricts }, // 複核前的原始 OCR 候補
   totals:   { mayorRacesDetectedAny, mayorRacesConfirmedAny, councilDistrictsDetectedAny, councilDistrictsConfirmedAny }
+  // DetectedAny 合計尚待複核的候補與已目視確認的票數欄。
 }
 ```
 

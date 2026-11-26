@@ -4,7 +4,7 @@ import {
   assembleEditions, availabilityNames, evidenceLink, fiveMinuteChanges, kinds, phases,
   readEditions, sourceAvailability, sourceKind, sourceLink,
 } from './research.ts';
-import type { District, Edition, Year } from './research.ts';
+import type { AuditFrame, District, Edition, Year } from './research.ts';
 
 function byId<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id) as T;
@@ -124,7 +124,16 @@ function showPlayer(source: Source, entry: Observation) {
   return details;
 }
 
-function sourceCard(source: Source, replay: Replay | undefined, candidate: string) {
+function auditLabel(frame: AuditFrame) {
+  return frame.basis === 'human' ? '人工目視複核' : frame.basis === 'model' ? '模型目視複核' : 'OCR 候補・待複核';
+}
+
+function auditClock(frame: AuditFrame) {
+  if (frame.screenClock) return `畫面鐘 ${frame.screenClock}（${frame.screenClockBasis === 'reviewed' ? '已複核' : 'OCR'}）`;
+  return frame.estimatedTime ? `平台推算 ${frame.estimatedTime}` : '畫面時間未定位';
+}
+
+function sourceCard(source: Source, replay: Replay | undefined, candidate: string, auditFrame?: AuditFrame) {
   const card = element('article', undefined, 'source-card');
   const title = element('div', undefined, 'source-title');
   const availability = sourceAvailability(source);
@@ -162,6 +171,10 @@ function sourceCard(source: Source, replay: Replay | undefined, candidate: strin
       if (link) update.append(external(link, '回查 ↗'));
       panel.append(update);
     }
+  } else if (auditFrame) {
+    panel.append(element('p', auditLabel(auditFrame), 'frame-label'),
+      element('p', auditClock(auditFrame)),
+      external(auditFrame.url, '查看研究取樣畫面 ↗'));
   } else {
     panel.append(element('p', checked ? `${shortTime(checked.target)}・${statusNames[checked.status]}` : '所選選區尚無可回查的畫面。', 'frame-label'));
     if (checked?.screenTime || checked?.capturedAt) {
@@ -182,7 +195,9 @@ function sourceCard(source: Source, replay: Replay | undefined, candidate: strin
   return card;
 }
 
-function listSources(sources: Source[], replay: Replay | undefined, candidate: string, filtered: boolean) {
+function listSources(
+  sources: Source[], replay: Replay | undefined, candidate: string, filtered: boolean, audit?: District['audit'],
+) {
   const groups = byId('source-groups');
   groups.replaceChildren();
   const categories: (SourceKind | undefined)[] = ['media-web', 'tv-live', 'official'];
@@ -196,10 +211,40 @@ function listSources(sources: Source[], replay: Replay | undefined, candidate: s
       section.append(element('p', '這個年度尚無公開來源。', 'group-empty'));
     } else {
       const cards = element('div', undefined, 'source-cards');
-      for (const source of matching) cards.append(sourceCard(source, replay, candidate));
+      for (const source of matching) {
+        const frames = audit?.frames.filter(frame => frame.source === source.id) ?? [];
+        const latest = frames.filter(frame => frame.basis !== 'ocr-proposal').at(-1) ?? frames[0];
+        cards.append(sourceCard(source, replay, candidate, latest));
+      }
       section.append(cards);
     }
     groups.append(section);
+  }
+}
+
+function listAudit(audit: District['audit'], sources: Source[], candidate: string, sourceId: string) {
+  byId('audit').hidden = audit === undefined;
+  if (!audit) return;
+  const names = new Map(sources.map(source => [source.id, source.name]));
+  const frames = audit.frames.filter(frame => !sourceId || frame.source === sourceId);
+  const summary = byId('audit-summary');
+  summary.textContent = sourceId
+    ? frames.length ? `所選來源有 ${frames.length} 筆可回查畫面。` : '所選來源尚無可回查畫面。'
+    : audit.sourceCount
+      ? `${audit.reviewedSourceCount} 個來源有目視複核，${audit.sourceCount} 個來源出現候補或已複核的票數欄。`
+      : '這個選區尚未在研究樣本中辨識到票數欄。';
+  byId('audit-detail').hidden = frames.length === 0;
+  const list = byId('audit-frames');
+  list.replaceChildren();
+  for (const frame of frames) {
+    const row = element('li');
+    const label = element('strong', `${names.get(frame.source) ?? frame.source}・${auditLabel(frame)}`);
+    row.append(label, external(frame.url, '跳至回放畫面 ↗'));
+    const panel = frame.panel ? `｜票數欄 ${frame.panel}` : '';
+    row.append(element('p', `${auditClock(frame)}｜我方擷取 ${capturedLabel(frame.capturedAt)}${panel}`, 'caption'));
+    const votes = candidate && frame.votes ? frame.votes[candidate] : undefined;
+    if (votes !== undefined) row.append(element('p', `${candidate} ${format.format(votes)} 票`));
+    list.append(row);
   }
 }
 
@@ -453,7 +498,8 @@ function render(persist = true) {
   } else {
     coverage.textContent = district ? '此選區所選來源尚無公開回放取樣。' : '此年度尚無公開的選區取樣。';
   }
-  listSources(sources, replay, activeCandidate, Boolean(activeSource));
+  listSources(sources, replay, activeCandidate, Boolean(activeSource), district?.audit);
+  listAudit(district?.audit, sources, activeCandidate, activeSource);
   draw(replay, sources, activeCandidate, metricSelect.value === 'change');
   listEvidence(replay, sources, activeCandidate);
   if (persist) {

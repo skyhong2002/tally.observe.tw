@@ -4,8 +4,22 @@ import type { Availability, Observation, Replay, Source, SourceKind } from './re
 export type Year = 2022 | 2026;
 type Phase = 'preparation' | 'collecting' | 'archive';
 
+export type AuditFrame = {
+  source: string;
+  basis: 'human' | 'model' | 'ocr-proposal';
+  url: string;
+  slot: string;
+  screenClock?: string;
+  screenClockBasis?: 'ocr' | 'reviewed';
+  estimatedTime?: string;
+  capturedAt: string;
+  panel?: string;
+  votes?: Record<string, number>;
+};
+
 export type District = {
   id: string; name: string; election: string; candidates?: string[]; replay?: Replay;
+  audit?: { sourceCount: number; reviewedSourceCount: number; frames: AuditFrame[] };
 };
 
 export type Edition = {
@@ -113,6 +127,16 @@ export function readEditions(payload: unknown): Edition[] {
         !validText(district.name) || !validText(district.election) ||
         (district.candidates !== undefined && !validTextList(district.candidates))) {
         throw new Error('Invalid district listing');
+      }
+      const audit = district.audit;
+      if (audit !== undefined && (!Number.isSafeInteger(audit.sourceCount) || !Number.isSafeInteger(audit.reviewedSourceCount) ||
+        audit.reviewedSourceCount < 0 || audit.sourceCount < audit.reviewedSourceCount || !Array.isArray(audit.frames) ||
+        audit.frames.some(frame => !edition.sources?.some(source => source.id === frame.source) ||
+          !['human', 'model', 'ocr-proposal'].includes(frame.basis) || !publicUrl(frame.url) || !isInstant(frame.capturedAt) ||
+          (frame.votes !== undefined && (frame.basis === 'ocr-proposal' ||
+            Object.entries(frame.votes).some(([name, votes]) => !district.candidates?.includes(name) ||
+              !Number.isSafeInteger(votes) || votes < 0)))))) {
+        throw new Error('Invalid audit evidence');
       }
       if (district.replay === undefined) continue;
       const replay = district.replay;

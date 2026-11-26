@@ -91,6 +91,11 @@ for (const record of [...latest.values()].sort((a, b) => a.source.localeCompare(
 }
 
 const proposals = new Map(frames.map(f => [f.id, structuredClone(f.races)]));
+const rawOcrRaces = new Set(frames.flatMap(frame => {
+  const clock = frame.screenClock ?? frame.estimatedTime;
+  if (!clock || !slotFor(nightClock(clock), targets, step)) return [];
+  return frame.races.filter(race => race.status === 'panel-detected').map(race => race.raceId);
+}));
 const reviewed = applyReviews(frames, reviews);
 
 // OCR accuracy measured on reviewed frames only: each confirm/reject is compared with the OCR proposal it judged.
@@ -171,6 +176,10 @@ const coverage: Coverage & Record<string, unknown> = {
   totals: { mayorRacesDetectedAny: 0, mayorRacesConfirmedAny: 0, councilDistrictsDetectedAny: 0, councilDistrictsConfirmedAny: 0 },
   matrix: [...cells].map(([key, cell]) => ({ raceId: key.split('|')[0], source: key.split('|')[1], slotsDetected: cell.detected.size, slotsConfirmed: cell.confirmed.size, slots: [...cell.detected].sort() })),
   timing: [...deltas].map(([source, values]) => ({ source, samples: values.length, medianScreenMinusMetadataSeconds: median(values), min: Math.min(...values), max: Math.max(...values) })),
+  rawOcr: {
+    mayorDistricts: races.filter(race => race.kind === 'mayor' && rawOcrRaces.has(race.id)).length,
+    councilDistricts: races.filter(race => race.kind === 'council' && rawOcrRaces.has(race.id)).length,
+  },
   reviewCount: reviews.length,
 };
 coverage.totals = {

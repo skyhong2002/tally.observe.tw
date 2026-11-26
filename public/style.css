@@ -185,3 +185,10 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
   .methods dl { grid-template-columns: minmax(0, 1fr); }
   .masthead nav { gap: .25rem .8rem; }
 }
+
+#audit-detail { margin-top: .75rem; }
+#audit-detail summary { cursor: pointer; }
+.audit-frames { padding: 0; list-style: none; }
+.audit-frames li { padding: .65rem 0; border-bottom: 1px solid var(--line); }
+.audit-frames li a { margin-inline-start: .75rem; }
+.audit-frames .caption { margin-top: .2rem; }

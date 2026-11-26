@@ -1,6 +1,6 @@
 {
  "schema": "tally-coverage/1",
- "generatedAt": "2026-11-26T22:06:37.992Z",
+ "generatedAt": "2026-11-26T22:12:55.579Z",
  "window": {
   "start": "16:00:00",
   "end": "24:00:00",
@@ -17066,5 +17066,9 @@
    "max": 0
   }
  ],
+ "rawOcr": {
+  "mayorDistricts": 21,
+  "councilDistricts": 173
+ },
  "reviewCount": 275
 }
