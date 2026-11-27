@@ -142,7 +142,6 @@ select:disabled { color: var(--quiet); opacity: 1; }
 .legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; font-size: .83rem; margin-top: .8rem; }
 .legend:empty { display: none; }
 .legend span { display: inline-flex; align-items: center; gap: .35rem; }
-.legend .no-series { color: var(--quiet); }
 .legend svg { width: 1.75rem; height: .875rem; }
 .plot-scroll, .table-wrap { overflow: auto; background: var(--surface); border: 1px solid var(--line); margin-top: .65rem; }
 .plot-scroll > svg { display: block; width: 100%; min-width: 37rem; height: auto; }
@@ -218,3 +217,6 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 .cadence-grid .proposed { border-color: var(--red); }
 .cadence-grid .missing { color: var(--quiet); }
 .cadence-grid [aria-current="time"] { outline: 2px solid currentColor; }
+
+.chart-proof { margin-block-start: 1rem; }
+.chart-proof img { display: block; max-width: 100%; height: auto; margin-block: .5rem; }

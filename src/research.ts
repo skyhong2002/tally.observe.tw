@@ -1,4 +1,4 @@
-import { isInstant, publicUrl, segments, statusNames, timestamp, validate } from './replay.ts';
+import { isInstant, publicUrl, screenSeconds, segments, statusNames, timestamp, validate } from './replay.ts';
 import type { Availability, Observation, Replay, Source, SourceKind } from './replay.ts';
 
 export type Year = 2022 | 2026;
@@ -78,6 +78,53 @@ export function fiveMinuteChanges(replay: Replay, sourceId: string, candidate: s
     const previous = group[index];
     return { entry, previous, change: entry.votes![candidate] - previous.votes![candidate] };
   }));
+}
+
+export type TallyPoint = {
+  clock: string;
+  second: number;
+  count: number;
+  href: string;
+  clockBasis: 'screen' | 'ocr' | 'capture';
+  review: 'transcript' | 'human' | 'model';
+};
+
+export function reviewedTallySeries(district: District | undefined, source: Source, candidate: string) {
+  const points = new Map<string, TallyPoint>();
+  const add = (clock: string | undefined, count: number | undefined, href: string | undefined,
+    clockBasis: TallyPoint['clockBasis'], review: TallyPoint['review']) => {
+    if (!clock || !/^(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d)?$/.test(clock) || count === undefined || !href) return;
+    if (!points.has(href)) points.set(href, { clock, second: screenSeconds(clock), count, href, clockBasis, review });
+  };
+
+  const replay = district?.replay;
+  const replaySource = replay?.sources.find(item => item.id === source.id);
+  if (replay && replaySource) for (const entry of replay.observations) {
+    if (entry.source !== source.id || entry.status !== 'observed' || !Object.hasOwn(entry.votes ?? {}, candidate)) continue;
+    const captureClock = entry.capturedAt && new Date(Date.parse(entry.capturedAt) + 8 * 3600_000).toISOString().slice(11, 19);
+    add(entry.screenTime ?? captureClock, entry.votes![candidate], evidenceLink(replaySource, entry, candidate),
+      entry.screenTime ? 'screen' : 'capture', 'transcript');
+  }
+  for (const review of ['human', 'model'] as const) for (const frame of district?.audit?.frames ?? []) {
+    if (frame.source !== source.id || frame.basis !== review || !Object.hasOwn(frame.votes ?? {}, candidate)) continue;
+    add(frame.screenClock, frame.votes![candidate], frame.url, frame.screenClockBasis === 'reviewed' ? 'screen' : 'ocr', review);
+  }
+
+  const ordered = [...points.values()].sort((a, b) => a.second - b.second);
+  const groups: TallyPoint[][] = [];
+  let group: TallyPoint[] = [];
+  for (let i = 0; i < ordered.length; i++) {
+    const point = ordered[i];
+    const previous = ordered[i - 1];
+    const tiedClock = point.second === ordered[i + 1]?.second;
+    if (!previous || point.second - previous.second > 300 || point.second === previous.second ||
+      tiedClock || previous.second === ordered[i - 2]?.second || previous.clockBasis !== point.clockBasis) {
+      group = [];
+      groups.push(group);
+    }
+    group.push(point);
+  }
+  return groups;
 }
 
 export function officialReports(

@@ -1,10 +1,10 @@
 import { cadenceCoverage, cadenceEnd, cadenceStart, cadences, districtStatus, frameScreenshot, groupCadence, minuteLabel, minuteOf } from './cadence.ts';
 import type { CadenceData, CadenceFrame } from './cadence.ts';
-import { segments, statusNames, targets, timestamp, validate } from './replay.ts';
+import { seconds, statusNames, targets, timestamp, validate } from './replay.ts';
 import type { Observation, Replay, Source, SourceKind } from './replay.ts';
 import {
   assembleEditions, availabilityNames, evidenceLink, fiveMinuteChanges, kinds, phases,
-  officialReports, readEditions, sourceAvailability, sourceKind, sourceLink,
+  officialReports, readEditions, reviewedTallySeries, sourceAvailability, sourceKind, sourceLink,
 } from './research.ts';
 import type { AuditFrame, District, Edition, Year } from './research.ts';
 
@@ -461,76 +461,106 @@ function scaleFor(values: number[]) {
   return { step, lower: Math.floor(min / step) * step, upper: Math.max(max === min ? step : 0, Math.ceil(max / step) * step) };
 }
 
-function draw(replay: Replay | undefined, sources: Source[], candidate: string, changes: boolean) {
+const chartColors = [
+  '#5144a7', '#a33e27', '#08736a', '#805917', '#285c9c', '#a23472', '#3f6624', '#644685',
+  '#934716', '#166178', '#9c2d43', '#4e5924', '#7a342d', '#006658', '#634d33', '#3e4f8a',
+  '#7d4800', '#922c4f', '#036b91', '#516c32',
+];
+const chartClock = { screen: '畫面鐘', ocr: '畫面鐘（OCR）', capture: '我方觀測時間' };
+const chartReview = { transcript: '回放轉錄', human: '人工目視複核', model: '模型目視複核' };
+
+function draw(district: District | undefined, sources: Source[], allSources: Source[], candidate: string, changes: boolean) {
   const chart = byId('chart');
+  const proof = byId('chart-proof');
+  const legend = byId('legend');
+  const replay = district?.replay;
   chart.className = '';
   chart.removeAttribute('tabindex');
   chart.removeAttribute('aria-label');
   chart.removeAttribute('role');
   chart.replaceChildren();
-  byId('legend').replaceChildren();
+  proof.replaceChildren();
+  proof.hidden = true;
+  legend.replaceChildren();
   byId('curve-title').textContent = changes ? '每五分鐘票數淨變化' : '各來源顯示的累計票數';
-  byId('chart-context').textContent = candidate ? `${candidate}・依取樣目標時刻排列` : '';
+  byId('chart-context').textContent = candidate ? `${candidate}・${changes ? '原回放五分鐘取樣' : '開票畫面報票時間（臺灣）'}` : '';
   byId('chart-caption').textContent = '';
-  if (!replay || !candidate) {
-    chart.append(element('p', '這個選區尚無可繪製的票數資料。', 'empty'));
-    return;
-  }
-  if (changes && replay.intervalSeconds !== 300) {
-    chart.append(element('p', '這份資料使用其他取樣間隔，沒有相鄰五分鐘取樣可比較。', 'empty'));
-    return;
-  }
-  const series = sources.map(source => ({
-    source,
-    groups: changes
-      ? fiveMinuteChanges(replay, source.id, candidate).map(({ entry, change }) => [{ entry, count: change }])
-      : segments(replay, source.id, candidate).map(group => group.map(entry => ({ entry, count: entry.votes![candidate] }))),
-  }));
-  const values = series.flatMap(({ groups }) => groups.flat().map(point => point.count));
-  if (!values.length) {
+
+  const series = sources.map(source => {
+    const groups = changes
+      ? (replay ? fiveMinuteChanges(replay, source.id, candidate) : []).map(({ entry, change }) => [{
+        second: seconds(entry.target), count: change, href: `#${observationId(source.id, entry.target)}`,
+        description: `目標 ${shortTime(entry.target)}・${signed.format(change)} 票・核對前後兩格`, hollow: false,
+      }])
+      : reviewedTallySeries(district, source, candidate).map(group => group.map(point => ({
+        second: point.second, count: point.count, href: point.href,
+        description: `${point.clock}・${chartClock[point.clockBasis]}・${format.format(point.count)} 票・${chartReview[point.review]}`,
+        hollow: point.clockBasis === 'ocr',
+      })));
+    const index = allSources.indexOf(source);
+    return { source, groups, color: changes ? source.color : chartColors[index % chartColors.length] ?? source.color };
+  }).filter(({ groups }) => groups.length);
+  const points = series.flatMap(({ groups }) => groups.flat());
+  if (!points.length) {
     chart.append(element('p', changes ? '所選候選人與來源沒有連續兩筆可比較的五分鐘取樣。'
-      : '所選候選人與來源沒有已辨讀的票數。', 'empty'));
+      : '所選候選人與來源尚無可定位時間的已複核票數。', 'empty'));
     return;
   }
-  for (const { source, groups } of series) {
-    const item = element('span', undefined, groups.length ? undefined : 'no-series');
+  for (const { source, color } of series) {
+    const item = element('span');
     const swatch = svg('svg', { viewBox: '0 0 28 14', 'aria-hidden': 'true' });
-    swatch.append(svg('line', { x1: 0, x2: 28, y1: 7, y2: 7, stroke: source.color, 'stroke-width': 3, 'stroke-dasharray': source.dash }));
-    item.append(swatch, source.name, groups.length ? '' : '（無資料點）');
-    byId('legend').append(item);
+    swatch.append(svg('line', { x1: 0, x2: 28, y1: 7, y2: 7, stroke: color, 'stroke-width': 3, 'stroke-dasharray': source.dash }));
+    item.append(swatch, source.name);
+    legend.append(item);
   }
 
   const board = svg('svg', { viewBox: '0 0 960 322', role: 'group', 'aria-label': `${candidate}・${byId('curve-title').textContent}` });
   const left = 92, right = 908, top = 23, bottom = 270;
-  const grid = targets(replay);
-  const indices = new Map(grid.map((target, index) => [target, index]));
-  const { step, lower, upper } = scaleFor(values);
-  const x = (index: number) => grid.length === 1 ? (left + right) / 2 : left + index / (grid.length - 1) * (right - left);
+  const times = points.map(point => point.second);
+  const first = changes ? seconds(replay!.start) : Math.floor(Math.min(...times) / 300) * 300;
+  const last = changes ? seconds(replay!.end) : Math.max(first + 300, Math.ceil(Math.max(...times) / 300) * 300);
+  const { step, lower, upper } = scaleFor(points.map(point => point.count));
+  const x = (second: number) => last === first ? (left + right) / 2 : left + (second - first) / (last - first) * (right - left);
   const y = (votes: number) => bottom - (votes - lower) / (upper - lower) * (bottom - top);
   for (let votes = lower; votes <= upper; votes += step) {
     board.append(svg('line', { x1: left, x2: right, y1: y(votes), y2: y(votes), class: votes === 0 ? 'zero' : 'grid' }),
       svg('text', { x: left - 12, y: y(votes) + 5, 'text-anchor': 'end' }, (changes ? signed : format).format(votes)));
   }
-  const tick = Math.ceil((grid.length - 1) / 6) || 1;
-  grid.forEach((target, index) => {
-    if (index === grid.length - 1 || (index % tick === 0 && index < grid.length - tick / 2 - 1)) {
-      board.append(svg('text', { x: x(index), y: bottom + 29, 'text-anchor': 'middle' }, shortTime(target)));
-    }
-  });
-  for (const { source, groups } of series) for (const group of groups) {
-    const points = group.map(({ entry, count }) => ({ entry, count, x: x(indices.get(entry.target)!), y: y(count) }));
-    const stroke = { stroke: source.color, 'stroke-width': 2, 'stroke-dasharray': source.dash };
-    if (points.length > 1) board.append(svg('polyline', { points: points.map(point => `${point.x},${point.y}`).join(' '), fill: 'none', ...stroke }));
-    for (const point of points) {
-      if (changes) board.append(svg('line', { x1: point.x, x2: point.x, y1: y(0), y2: point.y, ...stroke, opacity: 0.55 }));
-      const label = `${source.name}・目標 ${shortTime(point.entry.target)}・${(changes ? signed : format).format(point.count)} 票・${changes ? '核對前後兩格' : '回查畫面'}`;
-      const href = changes ? `#${observationId(source.id, point.entry.target)}` : evidenceLink(source, point.entry, candidate)!;
-      const link = svg('a', { href, 'aria-label': label });
+  const tick = ([5, 10, 15, 20, 30, 60, 120, 240].find(minute => minute * 60 * 7 >= last - first) ?? 240) * 60;
+  for (let second = Math.ceil(first / tick) * tick; second <= last; second += tick) {
+    board.append(svg('text', { x: x(second), y: bottom + 29, 'text-anchor': 'middle' }, minuteLabel(second / 60)));
+  }
+  for (const { source, groups, color } of series) for (const group of groups) {
+    const stroke = { stroke: color, 'stroke-width': 2, 'stroke-dasharray': source.dash };
+    if (group.length > 1) board.append(svg('polyline', {
+      points: group.map(point => `${x(point.second)},${y(point.count)}`).join(' '), fill: 'none', ...stroke,
+    }));
+    for (const point of group) {
+      const cx = x(point.second), cy = y(point.count);
+      if (changes) board.append(svg('line', { x1: cx, x2: cx, y1: y(0), y2: cy, ...stroke, opacity: 0.55 }));
+      const label = `${source.name}・${point.description}`;
+      const link = svg('a', { href: point.href, 'aria-label': label });
       if (!changes) {
         link.setAttribute('target', '_blank');
         link.setAttribute('rel', 'noopener noreferrer');
+        const screenshot = frameScreenshot(point.href, frameImages);
+        if (screenshot) link.addEventListener('click', event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          const image = element('img');
+          image.src = screenshot;
+          image.alt = label;
+          const still = external(screenshot, '');
+          still.append(image);
+          proof.replaceChildren(element('p', label), still, external(point.href, '回到原始影片 ↗'));
+          proof.hidden = false;
+          proof.focus();
+          proof.scrollIntoView({ block: 'nearest' });
+        });
       }
-      link.append(svg('title', {}, label), svg('circle', { cx: point.x, cy: point.y, r: 5.2, fill: source.color }));
+      link.append(svg('title', {}, label), svg('circle', {
+        cx, cy, r: 5.2, fill: point.hollow ? 'var(--paper)' : color, stroke: color, 'stroke-width': 2,
+      }));
       board.append(link);
     }
   }
@@ -540,8 +570,8 @@ function draw(replay: Replay | undefined, sources: Source[], candidate: string, 
   chart.tabIndex = 0;
   chart.append(board);
   byId('chart-caption').textContent = changes
-    ? '相鄰的兩次五分鐘取樣相減，保留負值。點資料點可核對前後兩格；空白表示沒有可比較的取樣。'
-    : '橫軸是各來源共用的取樣目標時間。點資料點可回查實際畫面；取樣之間不補值，缺漏處斷線。';
+    ? '相鄰的兩次五分鐘取樣相減，保留負值。點資料點可核對前後兩格。'
+    : '點選可核對截圖與原片。空心點的畫面鐘由 OCR 讀取。相隔超過五分鐘的點斷線。';
 }
 
 function listEvidence(replay: Replay | undefined, sources: Source[], candidate: string) {
@@ -722,7 +752,7 @@ function render(persist = true) {
   }
   listSources(sources, replay, activeCandidate, Boolean(activeSource), district?.audit);
   listAudit(district?.audit, sources, activeCandidate, activeSource);
-  draw(replay, sources, activeCandidate, metricSelect.value === 'change');
+  draw(district, sources, allSources, activeCandidate, metricSelect.value === 'change');
   listEvidence(replay, sources, activeCandidate);
   if (persist) {
     const url = new URL(location.href);

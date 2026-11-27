@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { validate } from '../src/replay.ts';
 import type { Observation, Replay, Source } from '../src/replay.ts';
-import { assembleEditions, evidenceLink, fiveMinuteChanges, readEditions, sourceLink } from '../src/research.ts';
+import { assembleEditions, evidenceLink, fiveMinuteChanges, readEditions, reviewedTallySeries, sourceLink } from '../src/research.ts';
+
+import type { AuditFrame, District } from '../src/research.ts';
 
 const legacy: Replay = JSON.parse(readFileSync('data/replay.json', 'utf8'));
 
@@ -58,4 +60,31 @@ test('five-minute deltas retain decreases and do not jump over an absent sample 
   validate(replay);
   assert.deepEqual(fiveMinuteChanges(replay, 'ttv', '陳時中').map(delta => delta.change), [-5]);
   assert.deepEqual(fiveMinuteChanges({ ...replay, intervalSeconds: 60 }, 'ttv', '陳時中'), []);
+});
+
+
+test('cumulative chart deduplicates an exact frame and separates scarce or tied clocks', () => {
+  const source = legacy.sources.find(item => item.id === 'ctv')!;
+  const frame = (time: string | undefined, offset: number, count: number, basis: AuditFrame['basis'] = 'model'): AuditFrame => ({
+    source: source.id, url: `https://www.youtube.com/watch?v=${source.videoId}&t=${offset}s`,
+    capturedAt: '2026-11-27T10:00:00Z', screenClock: time, screenClockBasis: 'reviewed', basis, votes: { 陳時中: count },
+  });
+  const first = legacy.observations.find(entry => entry.source === source.id && entry.target === '16:10:00')!;
+  const district: District = {
+    id: 'taipei-mayor', name: '臺北市', election: legacy.election,
+    replay: { ...legacy, observations: [first] },
+    audit: { sourceCount: 1, reviewedSourceCount: 1, frames: [
+      frame('16:10', 905, 99), frame('16:13:20', 910, 45),
+      frame('16:25', 940, 900), frame('16:25', 950, 850), frame('16:26', 965, 950),
+      frame('16:27', 970, 1, 'ocr-proposal'), { ...frame(undefined, 980, 2), estimatedTime: '16:28' },
+      { ...frame('16:30', 990, 998), screenClockBasis: 'ocr' },
+    ] },
+  };
+  const series = reviewedTallySeries(district, source, '陳時中');
+  assert.deepEqual(series.map(group => group.map(point => point.clock)), [
+    ['16:10', '16:13:20'], ['16:25'], ['16:25'], ['16:26'], ['16:30'],
+  ]);
+  assert.equal(series[0][0].count, first.votes!['陳時中']);
+  assert.equal(series.at(-1)?.[0].clockBasis, 'ocr');
+  assert.deepEqual(reviewedTallySeries(district, source, '不存在的候選人'), []);
 });

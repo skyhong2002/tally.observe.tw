@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildResearch } from '../scripts/build-research.ts';
 import type { Replay } from '../src/replay.ts';
-import { assembleEditions, officialReports } from '../src/research.ts';
+import { assembleEditions, officialReports, reviewedTallySeries } from '../src/research.ts';
 
 test('網站列出官方選區，保留臺北回放及 2026 選前狀態', () => {
   const replay: Replay = JSON.parse(readFileSync('data/replay.json', 'utf8'));
@@ -48,4 +48,21 @@ test('official timeline shows only as-aired evidence and labels unknown votes', 
   assert.ok(reports.some(report => report.status.includes('其他選區') && report.votes === undefined));
   assert.ok(reports.every(report => report.url?.includes('mBxCcwCju1M')));
   assert.deepEqual(officialReports(live.districts?.[0], live.sources!, '陳時中'), []);
+});
+
+
+test('cumulative chart includes reviewed replay evidence for new feeds and districts without a legacy replay', () => {
+  const replay: Replay = JSON.parse(readFileSync('data/replay.json', 'utf8'));
+  const [archive] = assembleEditions(replay, buildResearch(replay).editions);
+  const district = archive.districts!.find(item => item.id === 'taipei-mayor');
+  const source = (id: string) => archive.sources!.find(item => item.id === id)!;
+  const official = reviewedTallySeries(district, source('cec'), '陳時中').flat();
+  assert.ok(official.some(point => point.clock === '16:40' && point.count === 0 && point.href.endsWith('&t=2440s')));
+  assert.ok(official.some(point => point.clock === '19:54' && point.count === 373066));
+  const east = reviewedTallySeries(district, source('ebc-news'), '陳時中').flat();
+  assert.ok(east.some(point => point.clock === '17:59:35' && point.count === 306148 && point.href.endsWith('&t=14653s')));
+  const council = archive.districts!.find(item => item.id === '2022-11-26-council-63000-02');
+  assert.equal(council?.replay, undefined);
+  const councilPoints = reviewedTallySeries(council, source('cec-municipal-council'), '王孝維').flat();
+  assert.ok(councilPoints.some(point => point.clock === '17:59' && point.count === 564 && point.href.endsWith('&t=7212s')));
 });
