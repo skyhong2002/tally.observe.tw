@@ -44,6 +44,10 @@ npm run record -- scratch/review.json --replace
 
 `sample` 只列出某個來源的估計跳轉連結；遇到跳段須換錨點。`record` 是互動式本機 CLI：不顯示的候選人留空，若確實看到零則填 `0`；修改已存在的取樣要明確加 `--replace`。採集時只改 `scratch/`，複核後才把可公開的資料合併至 `data/replay.json`。正式部署只上傳 `dist/`，不含 CLI、草稿、截圖或憑證。
 
+## 中選會與加密取樣
+
+網站的「中選會資料」提供各選區的選後正式得票及官方原始資料。2022 加密取樣另納入中選會兩路議員回放、聯合報、中時、民視讚夯、東森財經及公視手語版。取樣時窗、OCR 與選後票數重跑方式見 [加密取樣紀錄](docs/dense-observation.md)。
+
 ## 2022 跨來源自動採集研究
 
 在上面的人工臺北回放之外，第二階段把 10 個 2022 開票直播回放（中選會、台視、中視、華視、公視、三立、TVBS、年代、壹電視、中天）以 60 秒間隔自動擷取完整開票時段，用 OCR 找出畫面上出現的每個直轄市長、縣市長與議員選區，再以可重現的抽樣做複核。完整報告見 [`docs/research-2022.md`](docs/research-2022.md)，資料欄位見 [`docs/data-schema.md`](docs/data-schema.md)，2026 開票夜流程見 [`docs/capture-2026.md`](docs/capture-2026.md)。
@@ -65,7 +69,7 @@ npm run research:review -- import decisions.json --reviewer human:<名字>
 
 ### 2026-11-28 接續採集
 
-30 秒直播擷取、選前測試、重連及 OCR 流程見 [直播採集手冊](docs/capture-2026.md)。網站資料及固定直播場次可使用 [五分鐘值班工具](docs/live2026.md)，已實際試存 Newtalk 臺北市長選前 JSON。兩套工具保留本機證據，公開網站透過獨立的靜態建置更新。
+10 秒直播擷取、選前測試、重連及 OCR 流程見 [直播採集手冊](docs/capture-2026.md)。網站資料及固定直播場次可使用 [五分鐘值班工具](docs/live2026.md)，已實際試存 Newtalk 臺北市長選前 JSON。兩套工具保留本機證據，公開網站透過獨立的靜態建置更新。
 
 
 先把 `data/replay.json` 複製到 `scratch/2026.json`，填入新日期、選舉、選區、候選人與確認過的直播 ID，把 `observations` 清空。每個來源分開觀測，優先抄畫面時鐘與標籤。若直播尚不能取得重播 offset，把直播 URL、觀測時間及時區放在本機工作筆記；重播可用後補對齊並核對畫面，再透過 CLI 登錄。若始終無法對齊，標記 `unaligned`，不發佈其票數。這一節是人工流程；自動擷取、OCR 與斷線重連的直播採集見 [`docs/capture-2026.md`](docs/capture-2026.md)。

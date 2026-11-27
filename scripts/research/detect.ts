@@ -175,3 +175,39 @@ export function detectRaces(boxes: Box[], lexicon: Lexicon): Detection[] {
   }
   return detections;
 }
+
+export function isOfficialCouncilSource(sourceId: string): boolean {
+  return sourceId === 'cec-municipal-council' || sourceId === 'cec-county-council';
+}
+
+// The two CEC council boards show a single district title beside the top-right clock,
+// and page through the candidate rows. A page with only one candidate is still a panel.
+export function detectOfficialCouncil(boxes: Box[], lexicon: Lexicon): Detection[] {
+  const clock = readScreenClock(boxes).sort((a, b) => a.box.box[1] - b.box.box[1])[0]?.box;
+  if (!clock) return [];
+  const headers = boxes.filter(box => box.box[1] <= clock.box[3] && box.box[2] < clock.box[0]);
+  const numbers = numberBoxes(boxes).filter(({ box }) => box.box[2] >= clock.box[2] * 0.95 && box.box[1] > clock.box[3]);
+  const proposals: Detection[] = [];
+  for (const header of headers) {
+    const title = header.norm.normalize('NFKC').replace(/\s/g, '');
+    const match = /^(.{2,5})第0?(\d{1,2})(?!\d)/.exec(title);
+    if (!match) continue;
+    const [, label, number] = match;
+    for (const { race, labels, names } of lexicon.races) {
+      if (race.kind !== 'council' || Number(race.areaCode) !== Number(number) || !labels.includes(label)) continue;
+      const votes: Record<string, number> = {};
+      for (const name of names) {
+        const hit = boxes.find(box => box.box[1] > clock.box[3] && box.box[2] < clock.box[0] &&
+          box.norm.replace(/^[\d０-９]+\s*/, '').trim() === name.norm);
+        if (!hit) continue;
+        const corresponding = numbers.filter(({ box }) => Math.abs(cy(box) - cy(hit)) < height(hit) * 0.5);
+        if (corresponding.length === 1) votes[name.name] = corresponding[0].value;
+      }
+      if (Object.keys(votes).length) proposals.push({
+        raceId: race.id, status: 'panel-detected', votes, votesBasis: 'ocr-proposal',
+        evidence: [header.text, ...Object.keys(votes)], score: Object.keys(votes).length,
+      });
+    }
+  }
+  return proposals.length === 1 ? proposals : [];
+}

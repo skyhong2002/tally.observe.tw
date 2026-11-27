@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { Coverage, Frame, Population, ResearchSource } from '../../src/capture-research.ts';
 import { clockSeconds, gridTargets, nightClock, slotFor, taipeiTime } from '../../src/capture-research.ts';
 import type { CaptureRecord } from './capture.ts';
-import { buildLexicon, matchName, declaredSources, detectRaces, readScreenClock, type Box } from './detect.ts';
+import { buildLexicon, matchName, declaredSources, detectOfficialCouncil, detectRaces, isOfficialCouncilSource, readScreenClock, type Box } from './detect.ts';
 import { OcrWorker } from './ocr-client.ts';
 import { applyReviews, type Review } from './reviews.ts';
 import { argMap, readJson, readJsonl } from './tools.ts';
@@ -84,7 +84,9 @@ for (const record of [...latest.values()].sort((a, b) => a.source.localeCompare(
       deltas.set(record.source, [...(deltas.get(record.source) ?? []), delta]);
     }
   } else if (frame.estimatedTime) frame.timeBasis = 'metadata-estimate';
-  frame.races = detectRaces(result.boxes, lexicon).map(({ score: _score, ...rest }) => rest);
+  const detect = isOfficialCouncilSource(record.source)
+    ? detectOfficialCouncil : detectRaces;
+  frame.races = detect(result.boxes, lexicon).map(({ score: _score, ...rest }) => rest);
   const declared = declaredSources(result.boxes);
   if (declared.length) frame.declaredSources = declared;
   frames.push(frame);

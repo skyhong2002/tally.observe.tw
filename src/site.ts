@@ -239,12 +239,41 @@ function listAudit(audit: District['audit'], sources: Source[], candidate: strin
   for (const frame of frames) {
     const row = element('li');
     const label = element('strong', `${names.get(frame.source) ?? frame.source}・${auditLabel(frame)}`);
-    row.append(label, external(frame.url, '跳至回放畫面 ↗'));
+    const position = frame.offsetSeconds === undefined ? '跳至回放畫面' : `回放 ${offsetLabel(frame.offsetSeconds)}`;
+    row.append(label, external(frame.url, position + ' ↗'));
     const panel = frame.panel ? `｜票數欄 ${frame.panel}` : '';
     row.append(element('p', `${auditClock(frame)}｜我方擷取 ${capturedLabel(frame.capturedAt)}${panel}`, 'caption'));
     const votes = candidate && frame.votes ? frame.votes[candidate] : undefined;
     if (votes !== undefined) row.append(element('p', `${candidate} ${format.format(votes)} 票`));
     list.append(row);
+  }
+}
+
+function renderOfficial(edition: Edition, district: District | undefined, candidate: string) {
+  const links = byId('official-links');
+  const status = byId('official-status');
+  const detail = byId<HTMLDetailsElement>('official-detail');
+  const rows = byId('official-votes');
+  links.replaceChildren();
+  rows.replaceChildren();
+  const result = district?.officialResult;
+  detail.hidden = !result;
+  if (result) {
+    links.append(external(result.url, '官方原始資料 ↗'));
+    const selected = Object.hasOwn(result.votes, candidate) ? result.votes[candidate] : undefined;
+    status.textContent = selected === undefined ? '選後正式結果' : `選後正式結果・${candidate} ${format.format(selected)} 票`;
+    for (const name of district?.candidates ?? []) {
+      const row = element('tr');
+      const label = element('th', name);
+      label.scope = 'row';
+      row.append(label, element('td', format.format(result.votes[name])));
+      rows.append(row);
+    }
+  } else if (edition.year === 2026) {
+    links.append(external('https://www.cec.gov.tw/', '中選會開票查詢入口 ↗'));
+    status.textContent = '中選會公告於 11 月 28 日下午 4 點後提供即時開票查詢。本頁尚未收錄本屆開票快照。';
+  } else {
+    status.textContent = '所選選區尚無官方正式結果資料。';
   }
 }
 
@@ -487,6 +516,7 @@ function render(persist = true) {
   activeSource = sourceSelect.value;
   const sources = activeSource ? allSources.filter(source => source.id === activeSource) : allSources;
   scope(edition, district);
+  renderOfficial(edition, district, activeCandidate);
 
   const coverage = byId('coverage');
   const selectedReplaySources = new Set(replay?.sources.filter(source => !activeSource || source.id === activeSource).map(source => source.id));

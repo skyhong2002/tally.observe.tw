@@ -7,7 +7,7 @@ import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import type { Frame, Population } from '../../src/capture-research.ts';
 import { clockSeconds, gridTargets, nightClock, slotFor } from '../../src/capture-research.ts';
-import { buildLexicon, matchName, detectRaces, readScreenClock } from './detect.ts';
+import { buildLexicon, matchName, detectOfficialCouncil, detectRaces, isOfficialCouncilSource, readScreenClock } from './detect.ts';
 import type { LiveEvent } from './live.ts';
 import { OcrWorker } from './ocr-client.ts';
 import { argMap, readJson, readJsonl } from './tools.ts';
@@ -32,10 +32,11 @@ for (const event of events.filter(e => e.type === 'frame' && e.file && existsSyn
   const capture = clockSeconds(nightClock(event.taipeiTime));
   const clocks = readScreenClock(result.boxes).map(c => ({ ...c, value: clockSeconds(nightClock(c.clock)) }))
     .filter(c => event.mode === 'live' ? Math.abs(c.value - capture) < 30 * 60 : c.value >= 15 * 3600).sort((a, b) => Math.abs(a.value - capture) - Math.abs(b.value - capture));
+  const detect = isOfficialCouncilSource(event.source) ? detectOfficialCouncil : detectRaces;
   const frame: (typeof frames)[number] = {
     id: `${event.source}/${event.videoId}/${event.offsetSeconds ?? 'live'}@${event.at}`, source: event.source, videoId: event.videoId ?? '',
     offsetSeconds: event.offsetSeconds ?? -1, capturedAt: event.at, captureTaipei: event.taipeiTime, mode: event.mode,
-    timeBasis: 'none', races: detectRaces(result.boxes, lexicon).map(({ score: _s, ...rest }) => rest), flags: result.boxes.length ? [] : ['no-text'],
+    timeBasis: 'none', races: detect(result.boxes, lexicon).map(({ score: _s, ...rest }) => rest), flags: result.boxes.length ? [] : ['no-text'],
   };
   if (event.mode === 'live') {
     // Native live: our capture clock is the primary time basis; the screen clock is recorded next to it.

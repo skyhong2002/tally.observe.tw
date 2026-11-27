@@ -21,6 +21,9 @@ const input = readJson<SourceInput>(flags.get('input') ?? 'config/sources-2022.j
 const outDir = flags.get('out') ?? 'scratch/research/2022';
 const interval = Number(flags.get('interval') ?? 60);
 const concurrency = Number(flags.get('concurrency') ?? 4);
+if (!Number.isSafeInteger(interval) || interval <= 0 || !Number.isSafeInteger(concurrency) || concurrency <= 0) {
+  throw new Error('Capture interval and concurrency must be positive integers');
+}
 const only = flags.get('only')?.split(',');
 const manifestFile = join(outDir, 'captures.jsonl');
 mkdirSync(outDir, { recursive: true });

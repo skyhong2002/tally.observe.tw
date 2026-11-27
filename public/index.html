@@ -14,6 +14,7 @@
     <header class="masthead wrap">
       <a class="wordmark" href="https://observe.tw/">observe.tw <span>／ 觀測站群</span></a>
       <nav aria-label="站內導覽">
+        <a href="#official">中選會資料</a>
         <a href="#sources">畫面索引</a>
         <a href="#evidence-section">取樣紀錄</a>
         <a href="#methods">觀測方法</a>
@@ -55,6 +56,20 @@
         <label>來源<select id="source" disabled><option>載入中</option></select></label>
       </div>
       <p id="coverage" class="coverage" aria-live="polite"></p>
+    </section>
+
+    <section id="official" class="chapter" aria-labelledby="official-title">
+      <div class="section-head">
+        <h2 id="official-title">中選會資料</h2>
+        <div id="official-links"></div>
+      </div>
+      <p id="official-status" class="coverage"></p>
+      <details id="official-detail" hidden>
+        <summary>展開本選區候選人正式得票</summary>
+        <div class="table-wrap">
+          <table><thead><tr><th scope="col">候選人</th><th scope="col">正式得票</th></tr></thead><tbody id="official-votes"></tbody></table>
+        </div>
+      </details>
     </section>
 
     <section id="sources" class="chapter" aria-labelledby="sources-title">

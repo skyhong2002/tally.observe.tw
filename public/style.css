@@ -192,3 +192,7 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 .audit-frames li { padding: .65rem 0; border-bottom: 1px solid var(--line); }
 .audit-frames li a { margin-inline-start: .75rem; }
 .audit-frames .caption { margin-top: .2rem; }
+
+#official-detail { margin-top: .75rem; }
+#official-detail summary { cursor: pointer; }
+#official-detail .table-wrap { margin-top: .5rem; }

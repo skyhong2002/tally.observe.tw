@@ -15,12 +15,22 @@ function read<T>(path: string): T {
 
 const population = read<OfficialPopulation>('data/official-2022.json');
 const archive = read<Population>('data/research/2022/population.json');
+const officialTotals = read<{ results: Record<string, NonNullable<District['officialResult']>> }>(
+  'data/research/2022/official-results.json',
+).results;
 const current = read<Population>('data/research/2026/population.json');
 const catalog = read<Pick<Plan, 'sources'>>('data/live2026.json');
 const captureConfig = read<LiveConfig>('config/live-2026.json');
 const researchSources = read<{ sources: ResearchSource[] }>('data/research/2022/sources.json').sources;
-const coverage = read<Coverage & { rawOcr: { mayorDistricts: number; councilDistricts: number } }>('data/research/2022/coverage.json');
+const coverage = read<Coverage>('data/research/2022/coverage.json');
 const frames = read<{ frames: Frame[] }>('data/research/2022/frames.json').frames;
+const expansion = read<{ sources: ResearchSource[]; frames: Frame[] }>('data/research/2022/expansion.json');
+const allFrames = new Map(expansion.frames.map(frame => [frame.id, frame]));
+for (const frame of frames) allFrames.set(frame.id, frame);
+const expansionIds = new Set(expansion.frames.map(frame => frame.id));
+const successfulFrames = [...allFrames.values()].filter(frame => !frame.flags.includes('capture-failed'));
+const sourceCounts = new Map<string, number>();
+for (const frame of successfulFrames) sourceCounts.set(frame.source, (sourceCounts.get(frame.source) ?? 0) + 1);
 const categoryNames = { geographic: '區域', 'plains-indigenous': '平地原住民', 'mountain-indigenous': '山地原住民' };
 const sourceColors: Record<SourceKind, string> = { official: '#5144a7', 'media-web': '#08736a', 'tv-live': '#a33e27' };
 const countyCodes = new Map(population.districts.map(district => [district.county, district.countyCode]));
@@ -74,26 +84,29 @@ function liveSources(): Source[] {
     const url = source.url ?? (lookup?.type === 'video'
       ? `https://www.youtube.com/watch?v=${lookup.videoId}`
       : lookup ? `https://www.youtube.com/channel/${lookup.channelId}/streams` : undefined);
-    if (sources.some(existing => existing.url === url)) continue;
+    if (source.id !== 'cec' && !source.id.endsWith('-council') && sources.some(existing => existing.url === url)) continue;
     const kind = source.id.startsWith('cec') ? 'official' : 'tv-live';
     sources.push({
       id: 'capture-' + source.id, name: source.name, kind, url, dash: '', color: sourceColors[kind],
       availability: lookup?.type === 'video' ? 'preparation' : 'unverified',
-      note: lookup?.type === 'video' ? '已定位預告場次，開票畫面待核對。' : '選前定位頻道，開播與票數欄待核對。',
+      note: source.note ?? (lookup?.type === 'video' ? '已定位預告場次，開票畫面待核對。' : '選前定位頻道，開播與票數欄待核對。'),
     });
   }
   return sources;
 }
 
 function archiveSources(replay: Replay): Source[] {
-  const counts = new Map(coverage.bySource.map(source => [source.source, source.framesCaptured]));
+  const catalogById = new Map(researchSources.map(source => [source.id, source]));
+  for (const source of expansion.sources) {
+    if (source.id !== 'cec' && sourceCounts.has(source.id)) catalogById.set(source.id, source);
+  }
   const existing = new Map(replay.sources.map(source => [source.id, source]));
-  const sources = researchSources.filter(source => counts.has(source.id)).map(source => {
+  const sources = [...catalogById.values()].filter(source => sourceCounts.has(source.id)).map(source => {
     const kind: SourceKind = source.kind === 'official-stream' ? 'official' : 'tv-live';
     return {
       ...existing.get(source.id), id: source.id, name: source.name, kind, color: existing.get(source.id)?.color ?? sourceColors[kind],
       dash: existing.get(source.id)?.dash ?? '', availability: 'replay-only' as const, url: source.videos[0].url,
-      note: `研究取樣 ${counts.get(source.id)} 張。${source.limitations.join(' ')}`,
+      note: `研究取樣 ${sourceCounts.get(source.id)} 張。${source.limitations.join(' ')}`,
     };
   });
   const web = webSources['tvbs-web-2022'];
@@ -106,17 +119,18 @@ function archiveSources(replay: Replay): Source[] {
 
 function archiveDistricts(): District[] {
   const keys = new Map(archive.races.map(race => [archiveKey(race), race]));
-  const totals = new Map(coverage.byRace.map(row => [row.raceId, row]));
   const evidence = new Map<string, AuditFrame[]>();
   const candidatesSeen = new Set<string>();
-  for (const frame of frames) {
+  for (const frame of allFrames.values()) {
     if (!frame.slot) continue;
     for (const race of frame.races) {
       const confirmed = race.status === 'confirmed-panel';
       if (!confirmed && race.status !== 'panel-detected') continue;
       const key = `${race.raceId}/${frame.source}`;
-      if (!confirmed && candidatesSeen.has(key)) continue;
-      if (!confirmed) candidatesSeen.add(key);
+      if (!confirmed && !expansionIds.has(frame.id)) {
+        if (candidatesSeen.has(key)) continue;
+        candidatesSeen.add(key);
+      }
       const items = evidence.get(race.raceId) ?? [];
       const reviewed = 'reviewer' in race && typeof race.reviewer === 'string' ? race.reviewer : undefined;
       const panel = 'panelLabel' in race && typeof race.panelLabel === 'string' ? race.panelLabel : undefined;
@@ -125,6 +139,7 @@ function archiveDistricts(): District[] {
         basis: confirmed ? reviewed?.startsWith('human:') ? 'human' : 'model' : 'ocr-proposal',
         url: timestamp({ id: frame.source, name: '', videoId: frame.videoId, color: '#000000', dash: '' }, frame.offsetSeconds),
         slot: frame.slot,
+        offsetSeconds: frame.offsetSeconds,
         screenClock: frame.screenClock,
         screenClockBasis: frame.screenClockBasis,
         estimatedTime: frame.estimatedTime,
@@ -138,16 +153,18 @@ function archiveDistricts(): District[] {
   return population.districts.map(official => {
     const race = keys.get(official.id);
     if (!race) throw new Error(`Research and official district catalogues disagree: ${official.id}`);
-    const summary = totals.get(race.id);
-    if (!summary) throw new Error(`Missing coverage for ${race.id}`);
+    const auditFrames = evidence.get(race.id) ?? [];
     const listing = listDistrict(official);
+    const result = officialTotals[race.id];
+    if (!result) throw new Error(`Missing official final results: ${race.id}`);
     return {
       ...listing,
+      officialResult: { url: result.url, votes: result.votes },
       candidates: [...new Set(race.candidates.map(candidate => candidate.name))],
       audit: {
-        sourceCount: summary.sourcesDetected.length,
-        reviewedSourceCount: summary.sourcesConfirmed.length,
-        frames: (evidence.get(race.id) ?? []).sort((a, b) =>
+        sourceCount: new Set(auditFrames.map(item => item.source)).size,
+        reviewedSourceCount: new Set(auditFrames.filter(item => item.basis !== 'ocr-proposal').map(item => item.source)).size,
+        frames: auditFrames.sort((a, b) =>
           Number(a.basis === 'ocr-proposal') - Number(b.basis === 'ocr-proposal') || a.slot.localeCompare(b.slot)),
       },
     };
@@ -155,17 +172,21 @@ function archiveDistricts(): District[] {
 }
 
 export function buildResearch(replay: Replay) {
-  const { denominators, totals, bySource, rawOcr } = coverage;
-  const frameCount = bySource.reduce((total, source) => total + source.framesCaptured, 0);
+  const { denominators } = coverage;
+  const archivalDistricts = archiveDistricts();
+  const councilIds = new Set(population.districts.filter(d => d.office === 'council').map(d => d.id.replaceAll('/', '-')));
+  const council = archivalDistricts.filter(d => councilIds.has(d.id));
+  const confirmedCouncils = council.filter(d => d.audit?.reviewedSourceCount).length;
+  const candidateCouncils = council.filter(d => d.audit?.sourceCount).length;
   const districts = current.races.map(listCurrentDistrict);
   districts.sort((a, b) => Number(b.id === 'taipei-mayor') - Number(a.id === 'taipei-mayor'));
   const editions: Edition[] = [
     {
       year: 2022,
       phase: 'archive',
-      note: `11 月 26 日研究取樣 ${denominators.sources} 個直播來源、${frameCount.toLocaleString('zh-TW')} 張畫面。模型目視確認縣市長 ${totals.mayorRacesConfirmedAny}／${denominators.mayorRacesOnElectionDay} 區，議員 ${totals.councilDistrictsConfirmedAny}／${denominators.councilDistricts} 區。OCR 原始候補涵蓋 ${rawOcr.councilDistricts} 個議員選區。嘉義市長 12 月 18 日重行投票，另列於選區清單。`,
+      note: `11 月 26 日共取樣 ${sourceCounts.size} 路直播、${successfulFrames.length.toLocaleString('zh-TW')} 張。加密取樣涵蓋三路中選會回放。議員曾出現候補或複核的畫面 ${candidateCouncils}／${denominators.councilDistricts} 區，其中 ${confirmedCouncils} 區有目視複核。嘉義市長 12 月 18 日重行投票，另列於選區清單。`,
       sources: archiveSources(replay),
-      districts: archiveDistricts(),
+      districts: archivalDistricts,
     },
     {
       year: 2026,

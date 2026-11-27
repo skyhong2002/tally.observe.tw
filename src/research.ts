@@ -9,6 +9,7 @@ export type AuditFrame = {
   basis: 'human' | 'model' | 'ocr-proposal';
   url: string;
   slot: string;
+  offsetSeconds?: number;
   screenClock?: string;
   screenClockBasis?: 'ocr' | 'reviewed';
   estimatedTime?: string;
@@ -19,6 +20,7 @@ export type AuditFrame = {
 
 export type District = {
   id: string; name: string; election: string; candidates?: string[]; replay?: Replay;
+  officialResult?: { url: string; votes: Record<string, number> };
   audit?: { sourceCount: number; reviewedSourceCount: number; frames: AuditFrame[] };
 };
 
@@ -128,11 +130,19 @@ export function readEditions(payload: unknown): Edition[] {
         (district.candidates !== undefined && !validTextList(district.candidates))) {
         throw new Error('Invalid district listing');
       }
+      const result = district.officialResult;
+      if (result !== undefined && (!publicUrl(result.url) || !district.candidates?.length ||
+        Object.keys(result.votes).length !== district.candidates.length ||
+        district.candidates.some(name => !Object.hasOwn(result.votes, name) ||
+          !Number.isSafeInteger(result.votes[name]) || result.votes[name] < 0))) {
+        throw new Error('Invalid official result');
+      }
       const audit = district.audit;
       if (audit !== undefined && (!Number.isSafeInteger(audit.sourceCount) || !Number.isSafeInteger(audit.reviewedSourceCount) ||
         audit.reviewedSourceCount < 0 || audit.sourceCount < audit.reviewedSourceCount || !Array.isArray(audit.frames) ||
         audit.frames.some(frame => !edition.sources?.some(source => source.id === frame.source) ||
           !['human', 'model', 'ocr-proposal'].includes(frame.basis) || !publicUrl(frame.url) || !isInstant(frame.capturedAt) ||
+          (frame.offsetSeconds !== undefined && (!Number.isSafeInteger(frame.offsetSeconds) || frame.offsetSeconds < 0)) ||
           (frame.votes !== undefined && (frame.basis === 'ocr-proposal' ||
             Object.entries(frame.votes).some(([name, votes]) => !district.candidates?.includes(name) ||
               !Number.isSafeInteger(votes) || votes < 0)))))) {

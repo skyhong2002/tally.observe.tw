@@ -13,6 +13,12 @@ test('網站列出官方選區，保留臺北回放及 2026 選前狀態', () =>
   const taipei = archive.districts?.find(district => district.id === 'taipei-mayor');
   assert.equal(taipei?.candidates?.length, 12);
   assert.equal(taipei?.replay, replay);
+  assert.equal(taipei.officialResult?.votes['蔣萬安'], 575590);
+  assert.ok(archive.districts?.every(district => district.officialResult));
+  assert.ok(live.districts?.every(district => district.officialResult === undefined));
+  const cecCouncil = archive.districts?.find(district => district.id === '2022-11-26-council-66000-16')?.audit;
+  assert.ok(cecCouncil?.frames.some(frame => frame.source === 'cec-municipal-council' &&
+    frame.votes?.['古秀英'] === 241 && frame.url.endsWith('&t=6907s')));
   assert.ok(archive.sources?.some(source => source.id === 'tvbs-web-2022' && source.kind === 'media-web'));
   const audit = archive.districts?.find(district => district.id === '2022-11-26-mayor-10013-00')?.audit;
   assert.ok(audit?.frames.some(frame => frame.basis === 'model' && frame.votes?.['周春米'] === 120 &&

@@ -25,9 +25,11 @@ export type LiveSource = {
   url?: string;                       // website sources
   replay?: { videoId: string; startOffset: number };   // replay-simulation sources
   note?: string;
+  reference?: string;
 };
 export type LiveConfig = {
   schema: 'tally-live-config/1';
+  websiteIntervalSeconds?: number;
   election: string; timezone: string; intervalSeconds: number;
   window: { start: string; end: string };   // Asia/Taipei wall clock; end may exceed 24:00
   sources: LiveSource[];
@@ -149,7 +151,8 @@ export async function runSource(source: LiveSource, config: LiveConfig, outDir: 
       await sleep(Math.max(0, Math.min(60_000, 5000 * 2 ** Math.min(failures - 1, 4), opts.endMs - Date.now())));
       continue;
     }
-    const wait = opts.interval * 1000 - (Date.now() - tick);
+    const wait = (mode === 'website' ? config.websiteIntervalSeconds ?? opts.interval : opts.interval) * 1000 -
+      (Date.now() - tick);
     if (wait > 0) await sleep(Math.min(wait, Math.max(0, opts.endMs - Date.now())));
   }
   opts.log({ type: 'stop', ...eventBase(source.id, mode), note: `frames=${frames}` });
@@ -166,6 +169,11 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const { startMs, endMs } = windowBounds(config, flags.has('duration') ? Number(flags.get('duration')) : undefined);
   if (Date.now() < startMs) { console.error(`waiting until window start ${new Date(startMs).toISOString()}`); await sleep(startMs - Date.now()); }
   const sources = config.sources.filter(s => !only || only.includes(s.id));
+  const interval = Number(flags.get('interval') ?? config.intervalSeconds);
+  if (!Number.isSafeInteger(interval) || interval <= 0 ||
+      (config.websiteIntervalSeconds !== undefined && (!Number.isSafeInteger(config.websiteIntervalSeconds) || config.websiteIntervalSeconds <= 0))) {
+    throw new Error('Capture intervals must be positive integer seconds');
+  }
   console.error(`capturing ${sources.length} source(s) every ${flags.get('interval') ?? config.intervalSeconds}s until ${new Date(endMs).toISOString()} -> ${logFile}`);
-  await Promise.all(sources.map(source => runSource(source, config, outDir, { interval: Number(flags.get('interval') ?? config.intervalSeconds), endMs, simulateDrop: flags.has('simulate-drop') ? Number(flags.get('simulate-drop')) : undefined, log })));
+  await Promise.all(sources.map(source => runSource(source, config, outDir, { interval, endMs, simulateDrop: flags.has('simulate-drop') ? Number(flags.get('simulate-drop')) : undefined, log })));
 }

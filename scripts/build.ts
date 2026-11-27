@@ -14,7 +14,7 @@ cpSync('data/replay.json', 'dist/replay.json');
 writeFileSync('dist/research.json', JSON.stringify(research) + '\n');
 
 const researchFiles = {
-  2022: ['coverage.json', 'sources.json', 'review-accuracy.json', 'sampling-sensitivity.json'],
+  2022: ['official-results.json', 'expansion.json', 'coverage.json', 'sources.json', 'review-accuracy.json', 'sampling-sensitivity.json'],
   2026: ['live-smoke.json'],
 };
 for (const [year, files] of Object.entries(researchFiles)) {

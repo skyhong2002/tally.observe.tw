@@ -2,14 +2,17 @@
   "schema": "tally-live-config/1",
   "election": "2026-11-28",
   "timezone": "Asia/Taipei",
-  "intervalSeconds": 30,
+  "intervalSeconds": 10,
+  "websiteIntervalSeconds": 60,
   "window": { "start": "15:45:00", "end": "25:30:00" },
-  "note": "Resolve options are tried in order at every (re)connect. channel-streams only accepts a stream that is live AND whose title matches; channel-live is the channel's current main live, which may be a 24h news feed rather than the election special. Video ids below were seen as is_upcoming on 2026-11-27 and may change; replace freely.",
+  "note": "Resolve options are tried in order at every (re)connect. channel-streams only accepts a stream that is live AND whose title matches; channel-live is the channel's current main live, which may be a 24h news feed rather than the election special. Official categories are matched independently. Video ids below were seen as is_upcoming on 2026-11-27 and may change; replace freely.",
   "sources": [
-    { "id": "cec", "name": "中選會", "kind": "official-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA", "match": "開票|選情|計票" },
-      { "type": "channel-live", "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA" } ],
-      "note": "2026-11-27 時中選會頻道尚無預排直播；選舉專區 info.cec.gov.tw/vote2026 有「選情中心直播」頁（contentJson/live-center.json 尚為 404）。" },
+    { "id": "cec", "name": "中選會・首長開票直播", "kind": "official-stream", "resolve": [
+      { "type": "channel-streams", "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA", "match": "(直轄市.{0,12}長|縣.{0,8}長|首長).*(開票|選情|計票)|(開票|選情|計票).*(直轄市.{0,12}長|縣.{0,8}長|首長)" } ] },
+    { "id": "cec-municipal-council", "name": "中選會・直轄市議員開票直播", "kind": "official-stream", "resolve": [
+      { "type": "channel-streams", "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA", "match": "直轄市議員.*(開票|選情|計票)|(開票|選情|計票).*直轄市議員" } ] },
+    { "id": "cec-county-council", "name": "中選會・縣市議員開票直播", "kind": "official-stream", "resolve": [
+      { "type": "channel-streams", "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA", "match": "縣.{0,5}市.{0,4}議員.*(開票|選情|計票)|(開票|選情|計票).*縣.{0,5}市.{0,4}議員" } ] },
     { "id": "ttv", "name": "台視", "kind": "tv-news-stream", "resolve": [
       { "type": "channel-streams", "channelId": "UC8ROUUjHzEQm-ndb69CX8Ww", "match": "開票|九合一" },
       { "type": "channel-live", "channelId": "UC8ROUUjHzEQm-ndb69CX8Ww" } ] },
@@ -35,6 +38,16 @@
       { "type": "video", "videoId": "dXgdX7jZytI" } ], "note": "東森新聞 CH51「60小時不斷線」，2022 年未找到完整存檔。" },
     { "id": "ctinews", "name": "中天", "kind": "online-media-stream", "resolve": [
       { "type": "channel-streams", "channelId": "UCpu3bemTQwAU8PqM4kJdoEQ", "match": "開票|九合一" } ] },
+    { "id": "ftv", "name": "民視新聞", "kind": "tv-news-stream", "resolve": [
+      { "type": "channel-streams", "channelId": "UC2VmWn8dAqkzlQqvy02E1PA", "match": "開票|九合一" } ],
+      "note": "民視公告 16:00 起分秒報票，候選場次待正式開播。", "reference": "https://www.ftvnews.com.tw/news/detail/2026B25W0638" },
+    { "id": "hakka", "name": "客家新聞", "kind": "tv-news-stream", "resolve": [
+      { "type": "video", "videoId": "lHBd2mWMeTA" },
+      { "type": "channel-streams", "channelId": "UCv-xeIaa6hSw8BuEyCzIg7Q", "match": "開票|九合一" } ],
+      "note": "17:00 至 22:00 特別報導，涵蓋客庄重點議員選區。", "reference": "https://friends.pts.org.tw/magazine/30b52927-396b-4a49-9949-ae51d7ccf192/3c708e16-bc85-4cbb-99a0-1dc6476d39f2" },
+    { "id": "titv", "name": "原視新聞", "kind": "tv-news-stream", "resolve": [
+      { "type": "channel-streams", "channelId": "UCkceO_uT0eWlMhX-04rxAMQ", "match": "開票|九合一|選戰特別" } ],
+      "note": "原文會公告 16:00 起八小時特別報導，實際直播場次待查。", "reference": "https://index.ipcf.org.tw/en-US/Article/Content/26112615140160754" },
     { "id": "cec-site", "name": "中選會選舉專區（網站）", "kind": "website", "url": "https://info.cec.gov.tw/vote2026/static/contentJson/live-center.json",
       "note": "網站快照與影片分開保存；只記錄回應與雜湊，不解析、不當成票數證據。" }
   ]

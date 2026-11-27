@@ -1,0 +1,129 @@
+{
+ "schema": "tally-reviews/1",
+ "reviews": [
+  {
+   "id": "r00001",
+   "at": "2026-11-27T09:21:51.492Z",
+   "frameId": "cec-county-council/t7_AoaLnG-8/6911",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_005-02",
+   "panelLabel": "苗栗縣第2選舉區 議員選舉",
+   "screenClock": "17:54",
+   "votes": {
+    "黎尚安": 187,
+    "羅貴星": 61,
+    "吳昌運": 52,
+    "黃芳椿": 49,
+    "徐文達": 28
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00002",
+   "at": "2026-11-27T09:21:51.492Z",
+   "frameId": "cec-municipal-council/MAieZw6LDjA/6907",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T3-66_000-16",
+   "panelLabel": "臺中市第16選舉區 議員選舉",
+   "screenClock": "17:54",
+   "votes": {
+    "古秀英": 241,
+    "林榮進": 218,
+    "劉新仁": 22
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00003",
+   "at": "2026-11-27T09:21:51.492Z",
+   "frameId": "cec-county-council/t7_AoaLnG-8/7191",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_009-03",
+   "panelLabel": "雲林縣第3選舉區 議員選舉",
+   "screenClock": "17:59",
+   "votes": {
+    "林明進": 8,
+    "魏順興": 0
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00004",
+   "at": "2026-11-27T09:21:51.492Z",
+   "frameId": "cec-municipal-council/MAieZw6LDjA/7217",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-63_000-02",
+   "panelLabel": "臺北市第2選舉區 議員選舉",
+   "screenClock": "17:59",
+   "votes": {
+    "劉榮之": 2
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00005",
+   "at": "2026-11-27T09:27:18.285Z",
+   "frameId": "cec-county-council/t7_AoaLnG-8/1011",
+   "action": "confirm-panel",
+   "raceId": "2022-T2-T1-10_018-04",
+   "panelLabel": "新竹市第4選舉區 議員選舉",
+   "screenClock": "16:16",
+   "votes": {
+    "林彥甫": 0,
+    "孫鍚洲": 0,
+    "蔡文盛": 0,
+    "顏政德": 0,
+    "劉康彥": 0,
+    "黃美慧": 0
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00006",
+   "at": "2026-11-27T09:27:18.285Z",
+   "frameId": "cec-municipal-council/MAieZw6LDjA/1017",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-65_000-08",
+   "panelLabel": "新北市第8選舉區 議員選舉",
+   "screenClock": "16:16",
+   "votes": {
+    "陳世榮": 0,
+    "林金結": 0,
+    "林銘仁": 0,
+    "簡元泰": 0,
+    "卓冠廷": 0
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00007",
+   "at": "2026-11-27T09:27:18.285Z",
+   "frameId": "cec-county-council/t7_AoaLnG-8/13751",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T3-64_000-15",
+   "panelLabel": "高雄市第15選舉區 議員選舉",
+   "screenClock": "19:48",
+   "votes": {
+    "范織欽 Pasulang．Tomatalate": 1287,
+    "林榮昊": 1103
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00008",
+   "at": "2026-11-27T09:27:18.285Z",
+   "frameId": "cec-county-council/t7_AoaLnG-8/14001",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T3-65_000-13",
+   "panelLabel": "新北市第13選舉區 議員選舉",
+   "screenClock": "19:53",
+   "votes": {
+    "馬見Lahuy．Ipin": 2112,
+    "何應明": 1186,
+    "林家豪": 651,
+    "楊萬金": 533
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  }
+ ]
+}

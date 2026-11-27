@@ -34,13 +34,13 @@ node scripts/research/population-2026.ts           # 中選會選舉專區候選
 - `channel-live`：頻道目前的主直播（可能是 24 小時新聞台，不一定是開票特別節目）。
 - `kind: "website"`：網站快照（如中選會 `info.cec.gov.tw/vote2026/static/contentJson/live-center.json`），與影片分開存放，只存原始回應與雜湊，不解析成票數。
 
-2026-11-27 查到已排程（`is_upcoming`）：三立 `4kZz3X9iPmM`、三立無廣告開票 `D1RW7XAsA0k`、TVBS `zGjhnaqCN28`、東森 `dXgdX7jZytI`。中選會、台視、華視、公視當時尚無開票直播排程，靠 `channel-streams` 在當晚找。
+2026-11-27 查到已排程（`is_upcoming`）：三立 `4kZz3X9iPmM`、三立無廣告開票 `D1RW7XAsA0k`、TVBS `zGjhnaqCN28`、東森 `dXgdX7jZytI`。11 月 27 日另找到客家新聞的 17:00 場次，新增民視和原視官方頻道。中選會分別尋找首長、直轄市議員和縣市議員場次。各路以當日實際開播和畫面為準。
 
 ## 2. 開票夜：原生直播擷取
 
 ```sh
 node scripts/research/live.ts config/live-2026.json --out scratch/live/2026-11-28
-# 依設定在 15:45 開始、25:30（隔日 01:30）結束；每來源每 30 秒一張
+# 依設定在 15:45 開始、25:30（隔日 01:30）結束；直播每來源每 10 秒一張，網站每 60 秒一筆
 ```
 
 每個來源一個獨立迴圈：解析串流 → 每 N 秒以 ffmpeg 擷取直播最新畫面 → 失敗時寫入 `gap` 事件、指數退避（5 秒起，上限 60 秒）、重新解析（串流換 id 或 manifest 過期也能接上）。缺漏**不補**。`events.jsonl` 每行包含 `at`（我方 UTC）、`taipeiTime`、`videoId`、`liveStatus`、檔案雜湊。畫面鐘稍後由 OCR 讀出，與我方時間並列，不互相取代。
@@ -80,4 +80,4 @@ node scripts/research/analyze.ts --dir scratch/research/2026 --data data/researc
 | 回放模擬（2022 中選會串流，以實際時間推進） | 已實測，OCR 偵測到彰化縣、新竹縣面板與票數 |
 | 2026 各台開票畫面版面、時鐘位置、議員跑馬燈格式 | **未驗證**（11/28 16:00 之後才會出現） |
 | 2026 選舉母體 | 候選人名單已取得；選區所轄鄉鎮、原住民別、應選名額尚缺 |
-| 長時間（10 小時）連續執行的資源用量 | 未實測；每來源每 30 秒一張 1080p JPEG 約 0.4 MB，10 來源 10 小時約 4.8 GB |
+| 長時間（10 小時）連續執行的資源用量 | 未實測；直播每來源每 10 秒一張，網站每 60 秒一筆 1080p JPEG 約 0.4 MB，10 來源 10 小時約 4.8 GB |

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 import type { Frame, Population, Race } from '../src/capture-research.ts';
 import { formatClock, gridTargets, nightClock, parseVotes, readClock, slotFor } from '../src/capture-research.ts';
-import { associateVotes, buildLexicon, detectRaces, numberBoxes, readScreenClock, type Box } from '../scripts/research/detect.ts';
+import { associateVotes, buildLexicon, detectOfficialCouncil, detectRaces, numberBoxes, readScreenClock, type Box } from '../scripts/research/detect.ts';
 import { runSource, type LiveEvent } from '../scripts/research/live.ts';
 import { applyReviews, validateReview, type Review } from '../scripts/research/reviews.ts';
 
@@ -137,4 +137,18 @@ test('live loop records explicit gaps, retries, and keeps website snapshots sepa
   assert.ok(video.some(e => e.type === 'gap' && e.error), 'unresolvable stream becomes a recorded gap');
   assert.ok(!video.some(e => e.type === 'frame'));
   assert.equal(video.at(-1)?.type, 'stop');
+});
+
+test('CEC council board detects a one-candidate page with the printed district heading', () => {
+  const races = population.races.filter(race => race.city === '臺北市' && race.kind === 'council');
+  const lexicon = buildLexicon(races, identity(races));
+  const heading = box('台北市第2選舉區', 300, 20, 1100, 90, '台北市第2选举区');
+  const clock = box('17:59', 1730, 78, 1901, 118);
+  const name = box('2劉榮之', 154, 141, 585, 231);
+  const votes = box('2', 1860, 151, 1902, 207);
+  const [hit] = detectOfficialCouncil([heading, clock, name, votes], lexicon);
+  assert.equal(hit?.raceId, '2022-T1-T1-63_000-02');
+  assert.deepEqual(hit.votes, { 劉榮之: 2 });
+  assert.deepEqual(detectOfficialCouncil([heading, clock, name, box('2', 900, 151, 950, 207)], lexicon), []);
+  assert.deepEqual(detectOfficialCouncil([clock, name, votes], lexicon), []);
 });

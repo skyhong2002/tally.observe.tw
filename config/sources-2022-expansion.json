@@ -1,0 +1,108 @@
+{
+  "schema": "tally-source-input/1",
+  "election": "2022-11-26",
+  "timezone": "Asia/Taipei",
+  "window": {
+    "start": "15:55:00",
+    "end": "24:00:00"
+  },
+  "note": "Source input list. Replace or extend entries to change sources; nothing else in the pipeline hard-codes video ids. 'core' sources are sampled; 'extra' sources are only catalogued.",
+  "sources": [
+    {
+      "id": "cec-municipal-council",
+      "name": "中選會・直轄市議員",
+      "publisher": "中央選舉委員會",
+      "kind": "official-stream",
+      "tier": "core",
+      "videos": [
+        "MAieZw6LDjA"
+      ],
+      "limitations": [
+        "輪播直轄市議員選區。"
+      ]
+    },
+    {
+      "id": "cec-county-council",
+      "name": "中選會・縣市議員",
+      "publisher": "中央選舉委員會",
+      "kind": "official-stream",
+      "tier": "core",
+      "videos": [
+        "t7_AoaLnG-8"
+      ],
+      "limitations": [
+        "輪播縣、市議員選區。"
+      ]
+    },
+    {
+      "id": "cec",
+      "name": "中選會",
+      "publisher": "中央選舉委員會",
+      "kind": "official-stream",
+      "tier": "core",
+      "videos": [
+        "mBxCcwCju1M"
+      ],
+      "limitations": [
+        "官方選情中心輪播各縣市與送達統計；只涵蓋直轄市長、縣市長（標題）。",
+        "影片上的 0 是畫面顯示值，不代表開票所尚未開票。"
+      ]
+    },
+    {
+      "id": "udn",
+      "name": "聯合報 udn",
+      "publisher": "udn video",
+      "kind": "online-media-stream",
+      "tier": "core",
+      "videos": [
+        "KqSW_Q0a2QE"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "chinatimes",
+      "name": "中時新聞網",
+      "publisher": "中時新聞網（Infotimes）",
+      "kind": "online-media-stream",
+      "tier": "core",
+      "videos": [
+        "RUbMTHlWBrw"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "ftv-zan",
+      "name": "民視讚夯",
+      "publisher": "民視讚夯 Formosa TV Thumbs Up",
+      "kind": "online-media-stream",
+      "tier": "core",
+      "videos": [
+        "MeAPdQ-yKcI",
+        "PHNgZiTLl0M"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "ebc-finance",
+      "name": "東森財經",
+      "publisher": "57東森財經新聞",
+      "kind": "tv-news-stream",
+      "tier": "core",
+      "videos": [
+        "7B-g4Jss8QI"
+      ],
+      "limitations": []
+    },
+    {
+      "id": "pts-sign",
+      "name": "公視（手語）",
+      "publisher": "公視新聞網",
+      "kind": "tv-news-stream",
+      "tier": "core",
+      "videos": [
+        "0EDRn2G-scQ"
+      ],
+      "limitations": []
+    }
+  ]
+}
