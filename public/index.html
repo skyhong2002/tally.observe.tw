@@ -10,50 +10,48 @@
   <script type="module" src="./assets/map.js"></script>
 </head>
 <body>
-  <a class="skip" href="#live-monitor">跳至即時報票</a>
+  <a class="skip" href="#live-monitor">跳至開票觀測台</a>
   <header class="site-header">
     <div class="masthead wrap">
       <a class="wordmark" href="https://observe.tw/">observe.tw <span>／ 選舉</span></a>
       <nav aria-label="站內導覽">
-        <a href="#live-monitor">即時報票</a>
+        <a href="#live-monitor">開票觀測台</a>
         <a href="/replay-2020">2020 票數回放</a>
         <a href="#election-map">選舉地圖</a>
         <a href="#evidence-section">取樣紀錄</a>
       </nav>
     </div>
   </header>
-  <section class="election-hero" aria-labelledby="hero-title">
-    <div class="wrap">
-      <p class="hero-date"><time datetime="2026-11-28">2026 年 11 月 28 日</time> <span>地方選舉與全國性公投</span></p>
-      <h1 id="hero-title">臺灣開票觀測站</h1>
-      <p class="hero-description">同時看各家媒體與中選會的報票，依選區比較票數和更新進度。</p>
-      <nav class="election-actions" aria-label="開票資料入口">
-        <a class="election-primary" href="#live-monitor">看 2026 即時報票 <span aria-hidden="true">↓</span></a>
-        <a href="/replay-2020">看 2020 真實票數回放 ↗</a>
-      </nav>
-    </div>
-  </section>
-
   <main id="observation" class="wrap">
     <section class="workspace live-monitor" id="live-monitor" aria-labelledby="live-monitor-title">
       <div class="section-head">
-        <div><h2 id="live-monitor-title">2026 即時報票</h2><p id="live-monitor-status" role="status">等候採集資料…</p></div>
+        <div><h1 id="live-monitor-title">臺灣開票觀測站</h1><p id="live-monitor-status" role="status">載入報票資料…</p></div>
       </div>
+      <div class="monitor-toolbar">
+        <label>選舉年度 <select id="monitor-year"><option value="2020">2020 總統大選</option><option value="2026">2026 地方選舉與公投</option></select></label>
+        <div id="monitor-replay" hidden>
+          <button type="button" id="monitor-play">播放</button>
+          <label>報票時段 <output id="monitor-clock" for="monitor-timeline">17:00</output>
+            <input id="monitor-timeline" type="range" min="0" value="6" step="1">
+          </label>
+        </div>
+      </div>
+      <p id="monitor-live-status"></p>
       <div id="live-monitor-controls" class="filters" hidden>
         <label>選區與選舉<select id="live-race"></select></label>
         <label>趨勢圖候選人或選項<select id="live-choice"></select></label>
       </div>
       <p id="live-monitor-note" hidden>以下為畫面 OCR 候補，待複核。每個來源獨立保留最近一次讀值，缺值留白。</p>
       <div id="live-monitor-votes"></div>
-      <details id="live-monitor-comparison" hidden>
+      <details id="live-monitor-comparison" open hidden>
         <summary>每十分鐘來源比較</summary>
-        <p>以擷取時間分組，每組只比較同一選區且完整顯示全部選項的來源。比值 1 代表該組來源平均。</p>
+        <p id="monitor-comparison-note">同一時段、同一選區的完整票數才納入比較。比值 1 代表該組來源平均。</p>
         <div id="live-monitor-chart" hidden>
-          <label>圖表指標<select id="live-monitor-metric"><option value="ratio">總票數／平均</option><option value="share">候選人得票比例</option></select></label>
+          <label>圖表指標<select id="live-monitor-metric"><option value="votes">候選人票數</option><option value="share">候選人得票率</option><option value="total">各台報票總數</option><option value="ratio">總票數／平均</option></select></label>
           <canvas id="live-monitor-canvas" width="960" height="300" role="img" aria-label="各來源每十分鐘的報票走勢，完整數值列於下方"></canvas>
           <ul id="live-monitor-legend" class="live-monitor-legend" aria-label="圖例"></ul>
         </div>
-        <div id="live-monitor-trend"></div>
+        <details><summary>趨勢資料表</summary><div id="live-monitor-trend"></div></details>
       </details>
       <details id="live-monitor-sources" hidden>
         <summary>來源擷取狀態</summary>

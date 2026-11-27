@@ -53,7 +53,7 @@ export function compareLiveSamples(samples: LiveReading[], choices: string[], ca
     const mean = group.reduce((sum, { total }) => sum + total, 0) / group.length;
     const max = Math.max(...group.map(({ total }) => total));
     return group.map(({ reading, total }) => ({
-      at: `${bucket}0:00Z`, source: reading.source, ratio: total / mean,
+      at: `${bucket}0:00Z`, source: reading.source, ratio: total / mean, total, votes: reading.votes[candidate],
       share: reading.votes[candidate] / total, leads: total === max,
     }));
   });

@@ -852,7 +852,7 @@ const requestedMinute = Number(params.get('slot'));
 let activeCadenceMinute = Number.isInteger(requestedMinute) && requestedMinute >= cadenceStart && requestedMinute < cadenceEnd
   ? requestedMinute : 18 * 60;
 cadenceStep.value = String(cadences.find(n => n === Number(params.get('cadence'))) ?? 5);
-let year: Year = params.get('year') === '2026' ? 2026 : 2022;
+let year: Year = (params.get('archiveYear') ?? params.get('year')) === '2026' ? 2026 : 2022;
 let activeDistrict = params.get('district') ?? '';
 let activeCandidate = params.get('candidate') ?? '';
 let activeSource = params.get('source') ?? '';
@@ -903,7 +903,7 @@ function render(persist = true) {
   listEvidence(replay, sources, activeCandidate);
   if (persist) {
     const url = new URL(location.href);
-    for (const [key, value] of Object.entries({ year, district: activeDistrict, candidate: activeCandidate, source: activeSource, metric: metricSelect.value, stack: stackMetric.value === 'share' ? 'share' : '' })) {
+    for (const [key, value] of Object.entries({ archiveYear: year, district: activeDistrict, candidate: activeCandidate, source: activeSource, metric: metricSelect.value, stack: stackMetric.value === 'share' ? 'share' : '' })) {
       if (value) url.searchParams.set(key, String(value));
       else url.searchParams.delete(key);
     }

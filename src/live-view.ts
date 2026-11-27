@@ -77,9 +77,11 @@ function drawTrend(compared: ReturnType<typeof compareLiveSamples>, names: Map<s
   if (!context) return;
   const { width, height } = canvas;
   const chart = { left: 66, right: width - 28, top: 20, bottom: height - 42 };
-  const share = metricInput.value === 'share';
-  const values = compared.map(item => share ? item.share : item.ratio);
-  const max = share ? 1 : Math.max(2, Math.ceil(Math.max(...values)));
+  const metric = metricInput.value as 'share' | 'votes' | 'total' | 'ratio';
+  const share = metric === 'share';
+  const values = compared.map(item => item[metric]);
+  const max = share ? 1 : Math.max(1, Math.ceil(Math.max(...values)));
+  const compact = new Intl.NumberFormat('zh-TW', { notation: 'compact' });
   const times = [...new Set(compared.map(item => Date.parse(item.at)))].sort((a, b) => a - b);
   const start = times[0];
   const span = Math.max(600_000, times.at(-1)! - start);
@@ -96,7 +98,7 @@ function drawTrend(compared: ReturnType<typeof compareLiveSamples>, names: Map<s
     context.moveTo(chart.left, y(value));
     context.lineTo(chart.right, y(value));
     context.stroke();
-    context.fillText(share ? `${decimals.format(value * 100)}%` : decimals.format(value), 8, y(value) + 5);
+    context.fillText(share ? `${decimals.format(value * 100)}%` : metric === 'ratio' ? decimals.format(value) : compact.format(value), 8, y(value) + 5);
   }
   const labelEvery = Math.ceil(times.length / 7);
   times.filter((_, i) => i % labelEvery === 0).forEach(time =>
@@ -116,7 +118,7 @@ function drawTrend(compared: ReturnType<typeof compareLiveSamples>, names: Map<s
     let previous: { time: number; value: number } | undefined;
     for (const item of compared.filter(item => item.source === source)) {
       const time = Date.parse(item.at);
-      const value = share ? item.share : item.ratio;
+      const value = item[metric];
       if (previous && time - previous.time === 600_000) {
         context.beginPath();
         context.moveTo(x(previous.time), y(previous.value));
@@ -132,57 +134,48 @@ function drawTrend(compared: ReturnType<typeof compareLiveSamples>, names: Map<s
   }
 }
 
-function readingCard(reading: LiveReading, choices: string[], sourceName: string) {
-  const card = node('article', undefined, 'live-reading-card');
-  const votes = node('dl', undefined, 'live-reading-votes');
-  for (const choice of choices) {
-    const value = Object.hasOwn(reading.votes, choice) ? reading.votes[choice] : undefined;
-    const count = node('dd', value === undefined ? '—' : `${voteLabel(value)} 票`);
-    if (value !== undefined && reading.decreased?.includes(choice)) {
-      count.append(node('small', '較前一張下降', 'live-reading-change vote-revision'));
-    }
-    votes.append(node('dt', choice), count);
-  }
-  const labels = node('dl', undefined, 'live-reading-meta');
-  const captureTime = node('time', taipei.format(new Date(reading.capturedAt)));
-  captureTime.dateTime = reading.capturedAt;
-  const captured = node('dd');
-  captured.append(captureTime);
-  labels.append(node('dt', '擷取時間'), captured, node('dt', '畫面鐘（OCR）'), node('dd', reading.screenClock ?? '—'));
-  card.append(node('h3', sourceName), votes, labels);
-
-  const proof = node('p', undefined, 'live-reading-proof');
-  if (reading.videoId) {
-    const url = new URL('https://www.youtube.com/watch');
-    url.searchParams.set('v', reading.videoId);
-    const offset = reading.offsetSeconds;
-    if (offset !== undefined) url.searchParams.set('t', `${offset}s`);
-    proof.append(evidenceLink(url.href, offset === undefined ? '直播 ↗' : `回放 ${offsetLabel(offset)} ↗`));
-  }
-  if (reading.framePath && hasLocalEvidence && isLiveFramePath(reading.framePath)) {
-    if (proof.hasChildNodes()) proof.append(' · ');
-    proof.append(evidenceLink(`./live-frame/${reading.framePath}`, '截圖 ↗'));
-  }
-  if (proof.hasChildNodes()) card.append(proof);
-  return card;
-}
-
-function renderVoteBoard(raceId: string, choices: string[], readings: LiveReading[], names: Map<string, string>) {
+function renderVoteBoard(raceId: string, choices: string[], readings: LiveReading[], names: Map<string, string>, archiveUrl?: string) {
   const root = get('live-monitor-votes');
-  const key = JSON.stringify([raceId, choices, hasLocalEvidence, readings]);
+  const key = JSON.stringify([raceId, choices, hasLocalEvidence, readings, archiveUrl]);
   if (key === voteBoardKey) return;
   voteBoardKey = key;
   if (!readings.length) {
-    root.textContent = '這個選區目前沒有畫面讀值。';
+    root.textContent = archiveUrl ? '這個時段沒有新登錄的票數。' : '這個選區目前沒有畫面讀值。';
     return;
   }
-
   const focused = document.activeElement;
   const focusedHref = focused instanceof HTMLAnchorElement && root.contains(focused) ? focused.href : undefined;
-  const grid = node('div', undefined, 'live-reading-grid');
-  for (const reading of readings) grid.append(readingCard(reading, choices, names.get(reading.source) ?? reading.source));
-  root.replaceChildren(grid);
-  if (focusedHref) [...grid.querySelectorAll('a')].find(link => link.href === focusedHref)?.focus({ preventScroll: true });
+  const headers = ['來源', ...choices, '報票總數', archiveUrl ? '登錄時間' : '擷取時間', '來源證據'];
+  renderTable(root, headers, readings.map(reading => {
+    const votes = choices.map(choice => {
+      const value = Object.hasOwn(reading.votes, choice) ? reading.votes[choice] : undefined;
+      const display = node('span', voteLabel(value));
+      if (value !== undefined && reading.decreased?.includes(choice)) display.append(node('small', '較前次下降', 'vote-revision'));
+      return display;
+    });
+    const complete = choices.every(choice => Object.hasOwn(reading.votes, choice));
+    const total = complete ? choices.reduce((sum, choice) => sum + reading.votes[choice], 0) : undefined;
+    const evidence = node('span');
+    if (archiveUrl) evidence.append(evidenceLink(archiveUrl, '原始登錄 ↗'));
+    else if (reading.videoId) {
+      const url = new URL('https://www.youtube.com/watch');
+      url.searchParams.set('v', reading.videoId);
+      if (reading.offsetSeconds !== undefined) url.searchParams.set('t', `${reading.offsetSeconds}s`);
+      evidence.append(evidenceLink(url.href, reading.offsetSeconds === undefined ? '影片 ↗' : `回放 ${offsetLabel(reading.offsetSeconds)} ↗`));
+    }
+    if (!archiveUrl && reading.framePath && hasLocalEvidence && isLiveFramePath(reading.framePath)) {
+      if (evidence.hasChildNodes()) evidence.append(' · ');
+      evidence.append(evidenceLink(`./live-frame/${reading.framePath}`, '截圖 ↗'));
+    }
+    if (reading.screenClock) evidence.append(node('small', `畫面鐘 ${reading.screenClock}`));
+    if (!evidence.hasChildNodes()) evidence.textContent = '—';
+    return [names.get(reading.source) ?? reading.source, ...votes, voteLabel(total),
+      taipei.format(new Date(reading.capturedAt)), evidence];
+  }));
+  for (const row of root.querySelectorAll<HTMLTableRowElement>('tbody tr')) {
+    [...row.cells].slice(1).forEach((cell, i) => { cell.dataset.label = headers[i + 1]; });
+  }
+  if (focusedHref) [...root.querySelectorAll('a')].find(link => link.href === focusedHref)?.focus({ preventScroll: true });
 }
 
 type ReplayDrill = {
@@ -237,54 +230,137 @@ async function renderReplayDrill() {
   }
 }
 
-function render() {
-  if (!snapshot) return;
-  const { sources, contests, latest, generatedAt } = snapshot;
-  const stale = Date.now() - Date.parse(generatedAt) > 45_000;
-  const title = get('live-monitor-title');
-  title.textContent = snapshot.mode === 'replay' ? '2020 總統開票・回放演練' : '2026 即時報票';
-  const upcoming = snapshot.scheduledStart && Date.parse(snapshot.scheduledStart) > Date.now();
-  const deferred = snapshot.deferred ? `另有 ${count.format(snapshot.deferred)} 張留待離線辨識。` : '';
-  status.textContent = upcoming
-    ? `預定 ${taipei.format(new Date(snapshot.scheduledStart!))}（臺灣時間）開始擷取。`
-    : `${stale ? '監測資料已逾 45 秒。' : ''}更新於 ${taipei.format(new Date(generatedAt))}（臺灣時間）。待辨識 ${count.format(snapshot.pending)} 張。${deferred}`;
-  get('live-monitor-sources').hidden = false;
-  renderTable(get('live-monitor-source-rows'), ['來源', '狀態', '最後擷取', '已辨識／截圖', '辨識錯誤'], sources.map(source => [
-    source.name, [states[source.state], source.reason].filter(Boolean).join(' · '),
-    source.lastCapture ? taipei.format(new Date(source.lastCapture)) : '—',
-    `${source.analyzed}／${source.frames}`, String(source.errors),
-  ]));
+type HistoricalArchive = {
+  electionDate: string;
+  sources: { id: string; name: string }[];
+  official: { url: string; votes: Record<string, number> };
+  slots: { time: string; archiveUrl: string; readings: { sourceId: string; recordedAt: string; votes: Record<string, number> }[] }[];
+};
+const yearInput = get<HTMLSelectElement>('monitor-year');
+const timeline = get<HTMLInputElement>('monitor-timeline');
+const play = get<HTMLButtonElement>('monitor-play');
+const params = new URL(location.href).searchParams;
+const yearParam = params.get('year');
+let yearLocked = yearParam === '2020' || yearParam === '2026';
+yearInput.value = yearParam === '2026' ? '2026' : '2020';
+let archive: HistoricalArchive | undefined;
+let archiveError = false;
+let playback: number | undefined;
 
-  const available = contests;
-  get('live-monitor-controls').hidden = !available.length;
-  get('live-monitor-note').hidden = !available.length;
-  get('live-monitor-comparison').hidden = snapshot.mode === 'replay' || !available.length;
-  options(raceInput, available.map(contest => [contest.id, contest.label]));
-  const race = available.find(contest => contest.id === raceInput.value);
-  if (!race) {
-    voteBoardKey = undefined;
-    get('live-monitor-votes').textContent = upcoming ? '' : '目前沒有辨識到票數。';
-    return;
+async function loadArchive() {
+  try {
+    const response = await fetch('/research/2020/pts-reference.json', { signal: AbortSignal.timeout(7500) });
+    if (!response.ok) throw new Error('Archive unavailable');
+    archive = await response.json() as HistoricalArchive;
+    timeline.max = String(archive.slots.length - 1);
+    const requested = params.get('time') ?? '17:00';
+    timeline.value = String(Math.max(0, archive.slots.findIndex(slot => slot.time === requested)));
+  } catch {
+    archiveError = true;
   }
-  options(choiceInput, race.choices.map(choice => [choice, choice]));
-  const candidate = choiceInput.value;
-  const names = new Map(sources.map(source => [source.id, source.name]));
-  const bySource = new Map(latest.filter(reading => reading.raceId === race.id).map(reading => [reading.source, reading]));
-  const readings = sources.flatMap(({ id }) => {
-    const reading = bySource.get(id);
-    return reading ? [reading] : [];
-  });
-  renderVoteBoard(race.id, race.choices, readings, names);
+  render();
+}
 
-  const compared = compareLiveSamples(snapshot.samples.filter(reading => reading.raceId === race.id), race.choices, candidate);
+function stopPlayback() {
+  clearInterval(playback);
+  playback = undefined;
+  play.textContent = '播放';
+}
+
+function renderTrend(samples: LiveReading[], choices: string[], names: Map<string, string>) {
+  const compared = compareLiveSamples(samples, choices, choiceInput.value);
   drawTrend(compared, names);
   if (!compared.length) {
     get('live-monitor-trend').textContent = '目前沒有同時段的完整票數可比較。';
-  } else {
-    renderTable(get('live-monitor-trend'), ['時段起點', '來源', '總票數／平均', '得票比例', '報票總數居首'],
-      compared.reverse().map(item => [taipei.format(new Date(item.at)), names.get(item.source) ?? item.source,
-        decimals.format(item.ratio), `${decimals.format(item.share * 100)}%`, item.leads ? '是' : '—']));
+    return;
   }
+  renderTable(get('live-monitor-trend'), ['時段起點', '來源', '總票數／平均', '得票比例', '報票總數居首'],
+    compared.reverse().map(item => [taipei.format(new Date(item.at)), names.get(item.source) ?? item.source,
+      decimals.format(item.ratio), `${decimals.format(item.share * 100)}%`, item.leads ? '是' : '—']));
+}
+
+function renderArchive() {
+  const controls = get('live-monitor-controls');
+  const note = get('live-monitor-note');
+  get('monitor-replay').hidden = !archive;
+  get('live-monitor-comparison').hidden = !archive;
+  controls.hidden = note.hidden = !archive;
+  if (!archive) {
+    status.textContent = archiveError ? '2020 回放資料暫時無法載入。' : '載入 2020 報票資料…';
+    get('live-monitor-votes').replaceChildren();
+    voteBoardKey = undefined;
+    return;
+  }
+
+  const slot = archive.slots[Number(timeline.value)];
+  get<HTMLOutputElement>('monitor-clock').value = slot.time;
+  timeline.setAttribute('aria-valuetext', slot.time);
+  status.textContent = '2020 年 1 月 11 日・歷史回放・臺灣時間';
+  note.replaceChildren('各台登錄時間逐列顯示。 ', evidenceLink(archive.official.url, '中選會正式結果 ↗'));
+  get('monitor-comparison-note').textContent = '以公視存檔的十分鐘時段比較各來源。中選會原始資料保留在上表。';
+  const choices = Object.keys(archive.official.votes);
+  const names = new Map(archive.sources.map(source => [source.id, source.name]));
+  const raceId = '2020-president';
+  options(raceInput, [[raceId, '總統・全臺']]);
+  options(choiceInput, choices.map(choice => [choice, choice]));
+  const date = archive.electionDate;
+  const readings: LiveReading[] = slot.readings.map(row => ({
+    source: row.sourceId, raceId, capturedAt: new Date(`${date}T${row.recordedAt}+08:00`).toISOString(), votes: row.votes,
+  }));
+  renderVoteBoard(raceId, choices, readings, names, slot.archiveUrl);
+  const samples = archive.slots.slice(0, Number(timeline.value) + 1).flatMap(item => item.readings
+    .filter(row => !row.sourceId.startsWith('cec-')).map(row => ({
+      source: row.sourceId, raceId, capturedAt: new Date(`${date}T${item.time}:00+08:00`).toISOString(), votes: row.votes,
+    })));
+  renderTrend(samples, choices, names);
+}
+
+function renderLive() {
+  get('monitor-replay').hidden = true;
+  const note = get('live-monitor-note');
+  note.textContent = '畫面 OCR 待複核。每個來源保留最近一次讀值，缺值留白。';
+  const contests = snapshot?.contests ?? [];
+  get('live-monitor-controls').hidden = note.hidden = !contests.length;
+  get('live-monitor-comparison').hidden = !contests.length;
+  get('monitor-comparison-note').textContent = '以擷取時間分組，比較同一時段完整顯示所有候選人或選項的來源。';
+  status.textContent = '2026 年 11 月 28 日・即時報票';
+  options(raceInput, contests.map(contest => [contest.id, contest.label]));
+  const race = contests.find(contest => contest.id === raceInput.value);
+  if (!race || !snapshot) {
+    voteBoardKey = undefined;
+    const link = node('a', '查看 2020 真實票數');
+    link.href = '?year=2020#live-monitor';
+    get('live-monitor-votes').replaceChildren(node('p', '2026 目前沒有已辨識的票數。'), link);
+    return;
+  }
+  options(choiceInput, race.choices.map(choice => [choice, choice]));
+  const names = new Map(snapshot.sources.map(source => [source.id, source.name]));
+  const bySource = new Map(snapshot.latest.filter(reading => reading.raceId === race.id).map(reading => [reading.source, reading]));
+  const readings = snapshot.sources.flatMap(({ id }) => bySource.get(id) ?? []);
+  renderVoteBoard(race.id, race.choices, readings, names);
+  renderTrend(snapshot.samples.filter(reading => reading.raceId === race.id), race.choices, names);
+}
+
+function render() {
+  const liveStatus = get('monitor-live-status');
+  if (snapshot) {
+    const { sources, generatedAt, scheduledStart } = snapshot;
+    const upcoming = scheduledStart && Date.parse(scheduledStart) > Date.now();
+    liveStatus.textContent = upcoming
+      ? `2026 即時採集預定 ${taipei.format(new Date(scheduledStart))} 開始（臺灣時間）。`
+      : `2026 資料更新於 ${taipei.format(new Date(generatedAt))}（臺灣時間）。待辨識 ${count.format(snapshot.pending)} 張${snapshot.deferred ? `，另有 ${count.format(snapshot.deferred)} 張留待離線辨識` : ''}。`;
+    const detail = get('live-monitor-sources');
+    detail.hidden = false;
+    const summary = detail.querySelector('summary');
+    if (summary) summary.textContent = '2026 來源擷取狀態';
+    renderTable(get('live-monitor-source-rows'), ['來源', '狀態', '最後擷取', '已辨識／截圖', '辨識錯誤'], sources.map(source => [
+      source.name, [states[source.state], source.reason].filter(Boolean).join(' · '),
+      source.lastCapture ? taipei.format(new Date(source.lastCapture)) : '—',
+      `${source.analyzed}／${source.frames}`, String(source.errors),
+    ]));
+  }
+  if (yearInput.value === '2026') renderLive();
+  else renderArchive();
 }
 
 async function refresh() {
@@ -295,17 +371,39 @@ async function refresh() {
     if (result.mode !== 'replay' && result.mode !== 'live') throw new Error('Invalid monitor mode');
     snapshot = result;
     hasLocalEvidence = response.headers.get('X-Tally-Local-Evidence') === '1';
+    if (!yearLocked && result.mode === 'live' && result.latest.length) yearInput.value = '2026';
     render();
   } catch {
-    if (snapshot) status.textContent = `連線暫停。畫面保留 ${taipei.format(new Date(snapshot.generatedAt))} 的資料。`;
-    else status.textContent = '本頁尚無即時採集資料。';
+    get('monitor-live-status').textContent = snapshot ? '2026 資料連線暫停，保留上次接收結果。' : '2026 採集狀態暫時無法載入。';
   } finally {
     setTimeout(refresh, snapshot ? 5000 : 15000);
   }
 }
 
-raceInput.addEventListener('change', render);
-choiceInput.addEventListener('change', render);
-metricInput.addEventListener('change', render);
+yearInput.addEventListener('change', () => {
+  yearLocked = true;
+  stopPlayback();
+  render();
+  const url = new URL(location.href);
+  url.searchParams.set('year', yearInput.value);
+  history.replaceState(null, '', url);
+});
+timeline.addEventListener('input', () => { yearLocked = true; stopPlayback(); render(); });
+play.addEventListener('click', () => {
+  yearLocked = true;
+  if (playback !== undefined) { stopPlayback(); return; }
+  if (timeline.value === timeline.max) { timeline.value = '0'; render(); }
+  play.textContent = '暫停';
+  playback = window.setInterval(() => {
+    timeline.stepUp();
+    render();
+    if (timeline.value === timeline.max) stopPlayback();
+  }, 1250);
+});
+raceInput.addEventListener('change', () => { yearLocked = true; render(); });
+choiceInput.addEventListener('change', () => { yearLocked = true; render(); });
+metricInput.addEventListener('change', () => { yearLocked = true; render(); });
+render();
 void refresh();
+void loadArchive();
 void renderReplayDrill();
