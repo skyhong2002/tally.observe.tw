@@ -121,10 +121,13 @@ function archiveDistricts(): District[] {
   const keys = new Map(archive.races.map(race => [archiveKey(race), race]));
   const evidence = new Map<string, AuditFrame[]>();
   const candidatesSeen = new Set<string>();
+  const official = new Set([...researchSources, ...expansion.sources]
+    .filter(source => source.kind === 'official-stream').map(source => source.id));
   for (const frame of allFrames.values()) {
-    if (!frame.slot) continue;
     for (const race of frame.races) {
       const confirmed = race.status === 'confirmed-panel';
+      const hasVerifiedOfficialClock = official.has(frame.source) && frame.screenClock && frame.screenClockBasis === 'reviewed';
+      if (!frame.slot && !(confirmed && hasVerifiedOfficialClock)) continue;
       if (!confirmed && race.status !== 'panel-detected') continue;
       const key = `${race.raceId}/${frame.source}`;
       if (!confirmed && !expansionIds.has(frame.id)) {
@@ -165,7 +168,8 @@ function archiveDistricts(): District[] {
         sourceCount: new Set(auditFrames.map(item => item.source)).size,
         reviewedSourceCount: new Set(auditFrames.filter(item => item.basis !== 'ocr-proposal').map(item => item.source)).size,
         frames: auditFrames.sort((a, b) =>
-          Number(a.basis === 'ocr-proposal') - Number(b.basis === 'ocr-proposal') || a.slot.localeCompare(b.slot)),
+          Number(a.basis === 'ocr-proposal') - Number(b.basis === 'ocr-proposal') ||
+          (a.screenClock ?? a.slot ?? '').localeCompare(b.screenClock ?? b.slot ?? '')),
       },
     };
   });

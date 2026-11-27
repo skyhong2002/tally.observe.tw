@@ -1,4 +1,4 @@
-import { isInstant, publicUrl, segments, timestamp, validate } from './replay.ts';
+import { isInstant, publicUrl, segments, statusNames, timestamp, validate } from './replay.ts';
 import type { Availability, Observation, Replay, Source, SourceKind } from './replay.ts';
 
 export type Year = 2022 | 2026;
@@ -8,7 +8,7 @@ export type AuditFrame = {
   source: string;
   basis: 'human' | 'model' | 'ocr-proposal';
   url: string;
-  slot: string;
+  slot?: string;
   offsetSeconds?: number;
   screenClock?: string;
   screenClockBasis?: 'ocr' | 'reviewed';
@@ -78,6 +78,48 @@ export function fiveMinuteChanges(replay: Replay, sourceId: string, candidate: s
     const previous = group[index];
     return { entry, previous, change: entry.votes![candidate] - previous.votes![candidate] };
   }));
+}
+
+export function officialReports(
+  district: District | undefined, sources: Source[], candidate: string,
+) {
+  const rows: {
+    source: string; time?: string; timeBasis: 'screen' | 'ocr' | 'estimated' | 'target' | 'unknown';
+    order: string; url?: string; votes?: number; status: string; panel?: string;
+  }[] = [];
+  const official = new Map(sources.filter(source => sourceKind(source) === 'official').map(source => [source.id, source]));
+  for (const entry of district?.replay?.observations ?? []) {
+    const source = official.get(entry.source);
+    if (!source) continue;
+    const votes = entry.status === 'observed' && Object.hasOwn(entry.votes ?? {}, candidate)
+      ? entry.votes?.[candidate] : undefined;
+    rows.push({
+      source: source.name, time: entry.screenTime ?? entry.target,
+      timeBasis: entry.screenTime ? 'screen' : 'target',
+      order: entry.screenTime ?? entry.target, url: evidenceLink(source, entry, candidate), votes,
+      status: entry.status === 'observed'
+        ? votes === undefined ? '此頁未讀到所選候選人票數' : '既有回放轉錄'
+        : statusNames[entry.status],
+      panel: entry.panelLabel,
+    });
+  }
+  for (const frame of district?.audit?.frames ?? []) {
+    const source = official.get(frame.source);
+    if (!source) continue;
+    const votes = frame.basis !== 'ocr-proposal' && Object.hasOwn(frame.votes ?? {}, candidate)
+      ? frame.votes?.[candidate] : undefined;
+    const status = frame.basis === 'ocr-proposal' ? 'OCR 候補・待複核'
+      : votes === undefined ? '此頁未讀到所選候選人票數'
+        : frame.basis === 'human' ? '人工目視複核' : '模型目視複核';
+    rows.push({
+      source: source.name, time: frame.screenClock ?? frame.estimatedTime,
+      timeBasis: frame.screenClock ? frame.screenClockBasis === 'reviewed' ? 'screen' : 'ocr'
+        : frame.estimatedTime ? 'estimated' : 'unknown',
+      order: frame.screenClock ?? frame.estimatedTime ?? frame.slot ?? '99:99',
+      url: frame.url, votes, status, panel: frame.panel,
+    });
+  }
+  return rows.sort((a, b) => a.order.localeCompare(b.order));
 }
 
 function uniqueIds(items: { id: string }[]) {

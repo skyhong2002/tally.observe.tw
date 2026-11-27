@@ -196,3 +196,7 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 #official-detail { margin-top: .75rem; }
 #official-detail summary { cursor: pointer; }
 #official-detail .table-wrap { margin-top: .5rem; }
+
+#official-links { display: flex; flex-wrap: wrap; gap: .4rem .9rem; }
+#official-timeline { margin-top: .65rem; max-height: 25rem; }
+#official-timeline td:nth-child(3) { font-variant-numeric: tabular-nums; }

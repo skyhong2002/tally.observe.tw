@@ -124,6 +124,186 @@
     "楊萬金": 533
    },
    "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00009",
+   "at": "2026-11-27T09:37:41.515Z",
+   "frameId": "cec/mBxCcwCju1M/6901",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市 市長選舉",
+   "screenClock": "17:54",
+   "votes": {
+    "蔣萬安": 14210,
+    "陳時中": 11997,
+    "黃珊珊": 8935,
+    "張家豪": 73,
+    "童文薰": 59,
+    "蘇煥智": 59
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00010",
+   "at": "2026-11-27T09:37:41.515Z",
+   "frameId": "cec/mBxCcwCju1M/7041",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市 市長選舉",
+   "screenClock": "17:57",
+   "votes": {
+    "施奉先": 18,
+    "鄭匡宇": 11,
+    "王文娟": 10,
+    "唐新民": 9,
+    "黃聖峰": 8,
+    "謝立康": 7
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00011",
+   "at": "2026-11-27T09:37:41.515Z",
+   "frameId": "cec/mBxCcwCju1M/7171",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市 市長選舉",
+   "screenClock": "17:59",
+   "votes": {
+    "蔣萬安": 20477,
+    "陳時中": 17198,
+    "黃珊珊": 12651,
+    "張家豪": 109,
+    "童文薰": 87,
+    "蘇煥智": 76
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00012",
+   "at": "2026-11-27T09:37:41.515Z",
+   "frameId": "cec/mBxCcwCju1M/7311",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市 市長選舉",
+   "screenClock": "18:01",
+   "votes": {
+    "施奉先": 20,
+    "鄭匡宇": 17,
+    "黃聖峰": 14,
+    "謝立康": 12,
+    "王文娟": 11,
+    "唐新民": 11
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00013",
+   "at": "2026-11-27T09:37:41.515Z",
+   "frameId": "cec/mBxCcwCju1M/7441",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市 市長選舉",
+   "screenClock": "18:03",
+   "votes": {
+    "蔣萬安": 28618,
+    "陳時中": 23801,
+    "黃珊珊": 17813,
+    "張家豪": 139,
+    "童文薰": 126,
+    "蘇煥智": 105
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00014",
+   "at": "2026-11-27T09:37:41.515Z",
+   "frameId": "cec/mBxCcwCju1M/13531",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市 市長選舉",
+   "screenClock": "19:45",
+   "votes": {
+    "蔣萬安": 474545,
+    "陳時中": 354932,
+    "黃珊珊": 281539,
+    "張家豪": 1913,
+    "童文薰": 1843,
+    "蘇煥智": 1515
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00015",
+   "at": "2026-11-27T09:37:41.515Z",
+   "frameId": "cec/mBxCcwCju1M/13671",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市 市長選舉",
+   "screenClock": "19:47",
+   "votes": {
+    "王文娟": 364,
+    "鄭匡宇": 333,
+    "唐新民": 270,
+    "施奉先": 235,
+    "黃聖峰": 212,
+    "謝立康": 185
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00016",
+   "at": "2026-11-27T09:37:41.515Z",
+   "frameId": "cec/mBxCcwCju1M/13801",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市 市長選舉",
+   "screenClock": "19:49",
+   "votes": {
+    "蔣萬安": 485243,
+    "陳時中": 363016,
+    "黃珊珊": 287565,
+    "張家豪": 1954,
+    "童文薰": 1892,
+    "蘇煥智": 1544
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00017",
+   "at": "2026-11-27T09:37:41.515Z",
+   "frameId": "cec/mBxCcwCju1M/13941",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市 市長選舉",
+   "screenClock": "19:52",
+   "votes": {
+    "王文娟": 377,
+    "鄭匡宇": 339,
+    "施奉先": 339,
+    "唐新民": 279,
+    "黃聖峰": 218,
+    "謝立康": 190
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00018",
+   "at": "2026-11-27T09:37:41.515Z",
+   "frameId": "cec/mBxCcwCju1M/14071",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市 市長選舉",
+   "screenClock": "19:54",
+   "votes": {
+    "蔣萬安": 499177,
+    "陳時中": 373066,
+    "黃珊珊": 295641,
+    "張家豪": 2027,
+    "童文薰": 1945,
+    "蘇煥智": 1600
+   },
+   "reviewer": "model:gpt-6.2-sol"
   }
  ]
 }

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildResearch } from '../scripts/build-research.ts';
 import type { Replay } from '../src/replay.ts';
-import { assembleEditions } from '../src/research.ts';
+import { assembleEditions, officialReports } from '../src/research.ts';
 
 test('網站列出官方選區，保留臺北回放及 2026 選前狀態', () => {
   const replay: Replay = JSON.parse(readFileSync('data/replay.json', 'utf8'));
@@ -29,4 +29,23 @@ test('網站列出官方選區，保留臺北回放及 2026 選前狀態', () =>
   assert.equal(live.districts?.length, 243);
   assert.ok(live.districts?.some(district => district.id === 'taipei-mayor' && !district.replay));
   assert.ok(live.sources?.some(source => source.id === 'newtalk-web-2026' && source.availability === 'preparation'));
+});
+
+test('official timeline shows only as-aired evidence and labels unknown votes', () => {
+  const replay: Replay = JSON.parse(readFileSync('data/replay.json', 'utf8'));
+  const [archive, live] = assembleEditions(replay, buildResearch(replay).editions);
+  const taipei = archive.districts?.find(district => district.id === 'taipei-mayor');
+  const reports = officialReports(taipei, archive.sources!, '陳時中');
+  assert.equal(reports.find(report => report.time === '16:40')?.votes, 0);
+  assert.match(reports.find(report => report.time === '16:40')?.url ?? '', /t=2440s$/);
+  assert.equal(reports.find(report => report.time === '17:54')?.votes, 11997);
+  assert.equal(reports.find(report => report.time === '19:54')?.votes, 373066);
+  const rotation = reports.find(report => report.time === '17:57');
+  assert.ok(rotation);
+  assert.equal(rotation.votes, undefined);
+  assert.match(rotation.url ?? '', /t=7041s$/);
+  assert.equal(officialReports(taipei, archive.sources!, '施奉先').find(report => report.time === '17:57')?.votes, 18);
+  assert.ok(reports.some(report => report.status.includes('其他選區') && report.votes === undefined));
+  assert.ok(reports.every(report => report.url?.includes('mBxCcwCju1M')));
+  assert.deepEqual(officialReports(live.districts?.[0], live.sources!, '陳時中'), []);
 });

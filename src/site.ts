@@ -2,7 +2,7 @@ import { segments, statusNames, targets, timestamp, validate } from './replay.ts
 import type { Observation, Replay, Source, SourceKind } from './replay.ts';
 import {
   assembleEditions, availabilityNames, evidenceLink, fiveMinuteChanges, kinds, phases,
-  readEditions, sourceAvailability, sourceKind, sourceLink,
+  officialReports, readEditions, sourceAvailability, sourceKind, sourceLink,
 } from './research.ts';
 import type { AuditFrame, District, Edition, Year } from './research.ts';
 
@@ -249,31 +249,68 @@ function listAudit(audit: District['audit'], sources: Source[], candidate: strin
   }
 }
 
-function renderOfficial(edition: Edition, district: District | undefined, candidate: string) {
+function renderOfficial(edition: Edition, district: District | undefined, sources: Source[], candidate: string) {
   const links = byId('official-links');
   const status = byId('official-status');
   const detail = byId<HTMLDetailsElement>('official-detail');
+  const finalLink = byId<HTMLAnchorElement>('official-final-link');
   const rows = byId('official-votes');
+  const reports = byId('official-reports');
   links.replaceChildren();
   rows.replaceChildren();
+  reports.replaceChildren();
+  if (edition.year === 2026) {
+    links.append(
+      external('https://www.cec.gov.tw/', '即時開票查詢 ↗'),
+      external('https://www.youtube.com/channel/UCXOgb4WKV1mBQ9AyV9rQ_oA/streams', '中選會直播 ↗'),
+    );
+  } else {
+    const officialStreams = sources.filter(source => sourceKind(source) === 'official');
+    for (const source of officialStreams) {
+      const url = sourceLink(source);
+      if (!url) continue;
+      links.append(external(url, source.id === 'cec' ? '中選會首長回放 ↗' : `${source.name.replace(/^中選會・/, '')}回放 ↗`));
+    }
+  }
+
+  const timeline = officialReports(district, sources, candidate);
+  const readable = timeline.filter(report => report.votes !== undefined).length;
+  byId('official-timeline').hidden = !timeline.length;
+  byId('official-candidate').textContent = `${district?.name ?? ''} ${candidate}・中選會開票報票`;
+  status.textContent = timeline.length
+    ? `${candidate}・${readable} 筆有票數。輪播換頁或待複核的時點保留畫面連結。`
+    : edition.year === 2026 ? '本頁尚無本屆報票快照。可由中選會的查詢或直播入口查看。'
+      : '本站尚無所選選區的中選會報票取樣。';
+  const clockLabels = { screen: '畫面鐘', ocr: '畫面鐘（OCR）', estimated: '平台推算', target: '取樣目標', unknown: '未定位' };
+  for (const item of timeline) {
+    const row = element('tr');
+    const time = element('th', item.time ?? '—');
+    time.scope = 'row';
+    time.append(element('small', clockLabels[item.timeBasis]));
+    row.append(time);
+    const source = row.insertCell();
+    source.append(element('span', item.source));
+    if (item.url) source.append(external(item.url, '回看這一格 ↗'));
+    const votes = row.insertCell();
+    votes.textContent = item.votes === undefined ? '—' : format.format(item.votes);
+    const state = row.insertCell();
+    state.textContent = item.status;
+    if (item.panel) state.append(element('small', item.panel));
+    reports.append(row);
+  }
+
   const result = district?.officialResult;
   detail.hidden = !result;
-  if (result) {
-    links.append(external(result.url, '官方原始資料 ↗'));
-    const selected = Object.hasOwn(result.votes, candidate) ? result.votes[candidate] : undefined;
-    status.textContent = selected === undefined ? '選後正式結果' : `選後正式結果・${candidate} ${format.format(selected)} 票`;
-    for (const name of district?.candidates ?? []) {
-      const row = element('tr');
-      const label = element('th', name);
-      label.scope = 'row';
-      row.append(label, element('td', format.format(result.votes[name])));
-      rows.append(row);
-    }
-  } else if (edition.year === 2026) {
-    links.append(external('https://www.cec.gov.tw/', '中選會開票查詢入口 ↗'));
-    status.textContent = '中選會公告於 11 月 28 日下午 4 點後提供即時開票查詢。本頁尚未收錄本屆開票快照。';
-  } else {
-    status.textContent = '所選選區尚無官方正式結果資料。';
+  if (!result) return;
+  finalLink.href = result.url;
+  finalLink.target = '_blank';
+  finalLink.rel = 'noopener noreferrer';
+  for (const name of district?.candidates ?? []) {
+    const row = element('tr');
+    const label = element('th', name);
+    label.scope = 'row';
+    row.append(label, element('td', format.format(result.votes[name])));
+    rows.append(row);
   }
 }
 
@@ -516,7 +553,7 @@ function render(persist = true) {
   activeSource = sourceSelect.value;
   const sources = activeSource ? allSources.filter(source => source.id === activeSource) : allSources;
   scope(edition, district);
-  renderOfficial(edition, district, activeCandidate);
+  renderOfficial(edition, district, allSources, activeCandidate);
 
   const coverage = byId('coverage');
   const selectedReplaySources = new Set(replay?.sources.filter(source => !activeSource || source.id === activeSource).map(source => source.id));
