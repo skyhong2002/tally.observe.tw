@@ -11,10 +11,10 @@ import { recoverJsonLineTail, windowBounds } from './live.ts';
 import type { LiveConfig, LiveEvent, LiveSource } from './live.ts';
 import type { LiveRoster } from './live-population.ts';
 import { OcrWorker } from './ocr-client.ts';
-import { cliProxyGateway, readFrameWithLuna, visionModel } from './luna-vision.ts';
+import { cliProxyGateway, readFrameWithLuna, visionModel, type VisionUsage } from './luna-vision.ts';
 import { argMap, readJson, readJsonl, sleep } from './tools.ts';
 
-type Analysis = { event: LiveEvent; panels: FrameRace[]; screenClock?: string; error?: string; responseId?: string; model?: string; startedAt?: string; finishedAt?: string };
+type Analysis = { event: LiveEvent; panels: FrameRace[]; screenClock?: string; error?: string; responseId?: string; model?: string; usage?: VisionUsage; startedAt?: string; finishedAt?: string };
 
 export function tailEvents(file: string) {
   let position = 0;
@@ -117,7 +117,7 @@ if (import.meta.main) {
   const active = new Map<number, Promise<void>>();
   const lastSubmittedAt = new Map<string, string>();
   const future: { result: Analysis; clock: string; releaseAt: number }[] = [];
-  const analysisStats = { requests: 0, completed: 0, errors: 0, latencyMs: 0, latencySamples: 0 };
+  const analysisStats = { requests: 0, completed: 0, errors: 0, latencyMs: 0, latencySamples: 0, inputTokens: 0, outputTokens: 0, totalTokens: 0, usageSamples: 0 };
 
   function index(result: Analysis) {
     const { event, screenClock, error } = result;
@@ -138,6 +138,12 @@ if (import.meta.main) {
         }
       }
       if (error) analysisStats.errors++;
+      if (result.usage) {
+        if (result.usage.inputTokens !== undefined) analysisStats.inputTokens += result.usage.inputTokens;
+        if (result.usage.outputTokens !== undefined) analysisStats.outputTokens += result.usage.outputTokens;
+        if (result.usage.totalTokens !== undefined) analysisStats.totalTokens += result.usage.totalTokens;
+        analysisStats.usageSamples++;
+      }
     }
     const clock = rehearsal ? rehearsalReadingClock(config, inputById.get(event.source)?.replay, event.offsetSeconds, screenClock) : undefined;
     if (rehearsal && !clock) return;
@@ -215,6 +221,9 @@ if (import.meta.main) {
       completed: analysisStats.completed,
       errors: analysisStats.errors,
       averageLatencyMs: analysisStats.latencySamples ? Math.round(analysisStats.latencyMs / analysisStats.latencySamples) : undefined,
+      inputTokens: analysisStats.usageSamples ? analysisStats.inputTokens : undefined,
+      outputTokens: analysisStats.usageSamples ? analysisStats.outputTokens : undefined,
+      totalTokens: analysisStats.usageSamples ? analysisStats.totalTokens : undefined,
       estimatedCostUsd: !legacy && Number.isFinite(unitCost) && unitCost >= 0 ? Number((analysisStats.requests * unitCost).toFixed(6)) : undefined,
       costBasis: legacy ? '本機 OCR，沒有模型費用' : Number.isFinite(unitCost) && unitCost >= 0 ? `每張影像單價 ${unitCost} USD（環境設定估算）` : 'CLIProxyAPI 未回傳帳單或單價，未估算美元費用',
     };

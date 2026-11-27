@@ -39,6 +39,12 @@ export type LiveSnapshot = {
     completed: number;
     errors: number;
     averageLatencyMs?: number;
+    inputTokens?: number;
+    outputTokens?: number;
+    totalTokens?: number;
+    inputTokens?: number;
+    outputTokens?: number;
+    totalTokens?: number;
     estimatedCostUsd?: number;
     costBasis: string;
   };

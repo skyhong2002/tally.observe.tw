@@ -24,7 +24,8 @@ type Panel = {
   votes: { name: string; votes: number | null }[];
 };
 type VisionReading = { clock: string | null; panels: Panel[] };
-type VisionResult = { screenClock?: string; panels: FrameRace[]; responseId?: string; model: string };
+export type VisionUsage = { inputTokens?: number; outputTokens?: number; totalTokens?: number };
+type VisionResult = { screenClock?: string; panels: FrameRace[]; responseId?: string; model: string; usage?: VisionUsage };
 
 const nullableString = { type: ['string', 'null'] };
 const nullableInt = { type: ['integer', 'null'] };
@@ -172,7 +173,7 @@ export function cliProxyGateway(): Gateway {
   return { responses: url.href, key };
 }
 
-type ResponseBody = { id?: string; model?: string; status?: string; output?: { content?: { type: string; text?: string }[] }[] };
+type ResponseBody = { id?: string; model?: string; status?: string; output?: { content?: { type: string; text?: string }[] }[]; usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number } };
 
 export async function readFrameWithLuna(
   bytes: Buffer, gateway: Gateway, races: Race[], send: typeof fetch = fetch,
@@ -199,5 +200,10 @@ export async function readFrameWithLuna(
   const result = await response.json() as ResponseBody;
   const content = result.output?.flatMap(item => item.content ?? []).find(item => item.type === 'output_text')?.text;
   if (result.status !== 'completed' || !content || !result.model?.startsWith(visionModel)) throw new Error('GPT-6 Luna did not return a complete JSON response');
-  return { ...resolveVisionReading(JSON.parse(content), races), responseId: result.id, model: result.model };
+  const usage = result.usage && {
+    inputTokens: Number.isSafeInteger(result.usage.input_tokens) ? result.usage.input_tokens : undefined,
+    outputTokens: Number.isSafeInteger(result.usage.output_tokens) ? result.usage.output_tokens : undefined,
+    totalTokens: Number.isSafeInteger(result.usage.total_tokens) ? result.usage.total_tokens : undefined,
+  };
+  return { ...resolveVisionReading(JSON.parse(content), races), responseId: result.id, model: result.model, usage };
 }
