@@ -112,6 +112,7 @@ if (import.meta.main) {
   let dirty = true;
   const active = new Map<number, Promise<void>>();
   const future: { result: Analysis; clock: string; releaseAt: number }[] = [];
+  const analysisStats = { requests: 0, completed: 0, errors: 0, latencyMs: 0, latencySamples: 0 };
 
   function index(result: Analysis) {
     const { event, screenClock, error } = result;
@@ -120,6 +121,18 @@ if (import.meta.main) {
     if (!source) return;
     source.analyzed++;
     if (error) source.errors++;
+    if (result.startedAt) {
+      analysisStats.requests++;
+      if (result.finishedAt) {
+        analysisStats.completed++;
+        const latency = Date.parse(result.finishedAt) - Date.parse(result.startedAt);
+        if (Number.isFinite(latency) && latency >= 0) {
+          analysisStats.latencyMs += latency;
+          analysisStats.latencySamples++;
+        }
+      }
+      if (error) analysisStats.errors++;
+    }
     const clock = rehearsal ? rehearsalReadingClock(config, inputById.get(event.source)?.replay, event.offsetSeconds, screenClock) : undefined;
     if (rehearsal && !clock) return;
     if (clock && rehearsalStart !== undefined && result.panels.length) {
@@ -189,10 +202,20 @@ if (import.meta.main) {
   let lastSnapshotAt = 0;
   function writeSnapshot() {
     const observedIds = new Set([...latest.values()].map(reading => reading.raceId));
+    const unitCost = Number(process.env.TALLY_LUNA_COST_PER_FRAME_USD);
+    const analysis = {
+      model: legacy ? 'legacy-ocr' : visionModel,
+      requests: analysisStats.requests,
+      completed: analysisStats.completed,
+      errors: analysisStats.errors,
+      averageLatencyMs: analysisStats.latencySamples ? Math.round(analysisStats.latencyMs / analysisStats.latencySamples) : undefined,
+      estimatedCostUsd: !legacy && Number.isFinite(unitCost) && unitCost >= 0 ? Number((analysisStats.requests * unitCost).toFixed(6)) : undefined,
+      costBasis: legacy ? '本機 OCR，沒有模型費用' : Number.isFinite(unitCost) && unitCost >= 0 ? `每張影像單價 ${unitCost} USD（環境設定估算）` : 'CLIProxyAPI 未回傳帳單或單價，未估算美元費用',
+    };
     const value: LiveSnapshot = {
       election: config.election, recognizer: legacy ? 'legacy-ocr' : visionModel, mode: replay ? 'replay' : 'live', generatedAt: new Date().toISOString(),
       scheduledStart: !replay ? new Date(window.startMs).toISOString() : startAt,
-      sources: [...sources.values()], contests: contests.filter(contest => observedIds.has(contest.id)), latest: [...latest.values()], samples: [...samples.values()], pending: pending.length + active.size, deferred,
+      sources: [...sources.values()], contests: contests.filter(contest => observedIds.has(contest.id)), latest: [...latest.values()], samples: [...samples.values()], pending: pending.length + active.size, deferred, analysis,
     };
     const temporary = `${snapshotFile}.${process.pid}.tmp`;
     writeFileSync(temporary, JSON.stringify(value) + '\n');

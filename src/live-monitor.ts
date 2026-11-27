@@ -33,6 +33,15 @@ export type LiveSnapshot = {
   contests: { id: string; label: string; choices: string[] }[];
   latest: LiveReading[];
   samples: LiveReading[];
+  analysis?: {
+    model: string;
+    requests: number;
+    completed: number;
+    errors: number;
+    averageLatencyMs?: number;
+    estimatedCostUsd?: number;
+    costBasis: string;
+  };
 };
 
 // Each source must have a complete panel in the same 10-minute capture bucket.

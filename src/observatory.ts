@@ -27,6 +27,7 @@ export type Edition = {
   timeLabel: string;
   scheduledStart?: string;
   rehearsal?: RehearsalProgress;
+  analysis?: LiveSnapshot['analysis'];
   sources?: LiveSnapshot['sources'];
 };
 
@@ -139,6 +140,7 @@ export function make2022(snapshot?: LiveSnapshot, catalog: ContestCatalog = []):
     status: snapshot ? `${snapshot.sources.length && snapshot.sources.every(source => source.state === 'stopped') ? '演練已結束' : Date.now() - Date.parse(snapshot.generatedAt) > 20_000 ? '演練資料更新延遲' : '即時演練'}・每 5 秒截圖・${recognitionStatus(snapshot)}・更新於 ${taipeiTime(snapshot.generatedAt)}・待辨識 ${snapshot.pending} 張${snapshot.deferred ? `・留待補辨識 ${snapshot.deferred} 張` : ''}`
       : '等候即時演練・每 5 秒截圖',
     sourceNames: Object.fromEntries(snapshot?.sources.map(source => [source.id, source.name]) ?? []), sources: snapshot?.sources,
+    analysis: snapshot?.analysis,
     contests: catalog.map(contest => ({ ...contest, slots: samples.get(contest.id) ?? rehearsalSlots, latest: latest.get(contest.id) ?? [] })),
   };
 }
@@ -175,6 +177,7 @@ export function make2026(snapshot?: LiveSnapshot, catalog: ContestCatalog = []):
   return {
     year: '2026', date: snapshot?.election ?? '2026-11-28', status, sourceNames, sources,
     scheduledStart: snapshot?.scheduledStart, timeLabel: '擷取時間',
+    analysis: snapshot?.analysis,
     contests: [...contests.values()].map(contest => {
       const group = buckets.get(contest.id);
       const times = [...(group?.keys() ?? [])];
