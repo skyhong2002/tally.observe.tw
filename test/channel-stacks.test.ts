@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildResearch } from '../scripts/build-research.ts';
-import { alignChannelStacks, channelBridges, channelStacks } from '../src/channel-stacks.ts';
+import { compareChannelStacks, channelBridges, channelStacks } from '../src/channel-stacks.ts';
 import type { Replay } from '../src/replay.ts';
 import { assembleEditions } from '../src/research.ts';
 
@@ -54,30 +54,24 @@ test('channel bridges connect observation gaps while comparing only the same can
 });
 
 
-test('comparison aligns three broadcasters by screen minute and uses one fixed set of candidates', () => {
+test('channel comparisons retain independent times and a fixed set of common candidates', () => {
   const channels = ['ttv', 'ctv', 'cec'].map(id => channelStacks(taipei, source(id), 'votes'));
-  const { matches, candidates } = alignChannelStacks(channels, 'votes', 'minute');
+  const { matches, candidates } = compareChannelStacks(channels, 'votes');
   assert.deepEqual([...candidates].sort(), ['蔣萬安', '陳時中']);
-  assert.deepEqual(matches.map(groups => groups.flat().map(point => [point.second, point.total])), [
-    [[71340, 828837], [71640, 855136]],
-    [[71340, 828837], [71640, 828837]],
-    [[71340, 848259], [71640, 872243]],
-  ]);
-  assert.deepEqual(matches.map(groups => groups.flat().at(-1)?.clock), ['19:54:24', '19:54', '19:54']);
-  assert.deepEqual(alignChannelStacks(channels, 'votes', 'second').matches, [[], [], []]);
-  assert.deepEqual(alignChannelStacks(channels.slice(0, 1), 'votes', 'minute').matches, [[]]);
-  const shares = alignChannelStacks(channels, 'share', 'minute').matches.flat(2);
-  assert.ok(shares.every(point => point.bands.length === 2 && point.bands.at(-1)?.upper === 1));
-});
-
-test('second alignment requires an identical explicit clock and leaves missing samples unpaired', () => {
-  const point = channelStacks(taipei, source('ttv'), 'votes').flat().find(item => item.clock === '17:05:38')!;
-  const same = { ...point, href: 'https://example.org/other' };
-  const minute = { ...same, clock: '17:05', second: point.second - 38 };
-  const later = { ...same, clock: '17:05:39', second: point.second + 1 };
-  const exact = (other: typeof point) => alignChannelStacks([[[point]], [[other]]], 'votes', 'second').matches;
-  assert.ok(exact(same).every(groups => groups.length === 1));
-  assert.deepEqual(exact(minute), [[], []]);
-  assert.deepEqual(exact(later), [[], []]);
-  assert.deepEqual(exact({ ...same, clockBasis: 'capture' }), [[], []]);
+  const points = matches.map(groups => groups.flat());
+  assert.ok(points.every(series => series.length > 2 && series.every(point => point.bands.length === 2)));
+  assert.deepEqual(points.map(series => series.find(point => point.clock.startsWith('19:54'))?.total),
+    [855136, 828837, 872243]);
+  assert.deepEqual(points.map(series => series.find(point => point.clock.startsWith('19:54'))?.clock),
+    ['19:54:24', '19:54', '19:54']);
+  assert.ok(points[0].some(point => point.clock === '18:03:18' &&
+    point.second % 60 === 18 && point.href.endsWith('t=7680s')));
+  assert.ok(points[1].some(point => point.clock === '16:15'));
+  assert.ok(points[2].every(point => point.clock !== '19:47')); // The other rotating page has different candidates.
+  for (const minute of ['17:54', '17:59', '18:03', '19:00', '19:49', '19:54']) {
+    assert.ok(points.every(series => series.some(point => point.clock.startsWith(minute))), minute);
+  }
+  const shares = compareChannelStacks(channels, 'share').matches.flat(2);
+  assert.ok(shares.every(point => point.total > 0 && point.bands.at(-1)?.upper === 1));
+  assert.ok(compareChannelStacks(channels.slice(0, 1), 'votes').matches[0].length);
 });

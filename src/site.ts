@@ -1,4 +1,4 @@
-import { alignChannelStacks, channelBridges, channelStacks } from './channel-stacks.ts';
+import { compareChannelStacks, channelBridges, channelStacks } from './channel-stacks.ts';
 import type { StackPoint } from './channel-stacks.ts';
 import { cadenceCoverage, cadenceEnd, cadenceStart, cadences, districtStatus, frameScreenshot, groupCadence, minuteLabel, minuteOf } from './cadence.ts';
 import type { CadenceData, CadenceFrame } from './cadence.ts';
@@ -19,7 +19,6 @@ const candidateSelect = byId<HTMLSelectElement>('candidate');
 const sourceSelect = byId<HTMLSelectElement>('source');
 const cadenceStep = byId<HTMLSelectElement>('cadence-step');
 const cadenceSlot = byId<HTMLSelectElement>('cadence-slot');
-const stackPrecision = byId<HTMLSelectElement>('stack-precision');
 const stackMetric = byId<HTMLSelectElement>('stack-metric');
 const metricSelect = byId<HTMLSelectElement>('metric');
 const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-year]'));
@@ -135,16 +134,14 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
     source, groups: channelStacks(district, source, 'votes'),
     color: channelColors[source.id] ?? chartColors[i % chartColors.length],
   })).filter(({ groups }) => groups.length);
-  const visible = catalog.filter(({ source }) => !hiddenStackSources.has(source.id));
-  const precision = stackPrecision.value === 'second' ? 'second' : 'minute';
-  const { matches, candidates } = alignChannelStacks(visible.map(item => item.groups), metric, precision);
-  const series = visible.map((item, index) => ({ ...item, groups: matches[index] }));
-  const observed = series.flatMap(({ groups }) => groups.flat());
+  const { matches, candidates } = compareChannelStacks(catalog.map(item => item.groups), metric);
+  const series = catalog.map((item, index) => ({ ...item, groups: matches[index] }))
+    .filter(({ source }) => !hiddenStackSources.has(source.id));
+  const observed = matches.flat(2);
   const empty = element('p', undefined, 'stack-empty');
   empty.setAttribute('role', 'status');
-  const resolution = precision === 'second' ? '同秒' : '同分鐘';
   const scope = candidates.length ? `共同候選人 ${candidates.join('、')}。` : '';
-  note.textContent = `以畫面鐘${resolution}對齊，${scope}圓點可回查各頻道原始時間與截圖。${precision === 'minute' ? '只顯示分鐘的畫面也可在此模式比較。' : ''}` +
+  note.textContent = `${scope}各頻道按自己的畫面鐘出點，圓點可回查截圖。` +
     (metric === 'share' ? ' 比例以共同候選人小計為分母。' : '');
   note.textContent += ' 虛線只跨越兩筆可比較的取樣。';
   const layers = new Map(series.map(({ source }) => [source.id, { lines: svg('g'), points: svg('g') }]));
@@ -174,11 +171,10 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
     legend.append(item);
   }
 
-  if (!observed.length) {
+  if (!series.some(({ groups }) => groups.length)) {
     empty.textContent = !catalog.length ? '此選區與來源尚無已複核的開票票數。'
-      : !visible.length ? '目前所有頻道都已隱藏。點選圖例可重新顯示。'
-        : visible.length < 2 ? '請開啟至少兩個頻道，才能比較同一時間的票數。'
-          : `所選頻道沒有可比較的${resolution}取樣。缺漏時段沒有票數點。`;
+      : !series.length ? '目前所有頻道都已隱藏。點選圖例可重新顯示。'
+        : metric === 'share' && candidates.length ? '共同候選人尚無可計算比例的票數。' : '所選頻道尚無可比較的共同候選人畫面。';
     chart.append(empty);
     return;
   }
@@ -839,7 +835,6 @@ byId('research-download').hidden = !research;
 
 const editions = assembleEditions(legacy, research ?? []);
 const params = new URL(location.href).searchParams;
-stackPrecision.value = params.get('align') === 'second' ? 'second' : 'minute';
 stackMetric.value = params.get('stack') === 'share' ? 'share' : 'votes';
 const requestedMinute = Number(params.get('slot'));
 let activeCadenceMinute = Number.isInteger(requestedMinute) && requestedMinute >= cadenceStart && requestedMinute < cadenceEnd
@@ -896,10 +891,11 @@ function render(persist = true) {
   listEvidence(replay, sources, activeCandidate);
   if (persist) {
     const url = new URL(location.href);
-    for (const [key, value] of Object.entries({ year, district: activeDistrict, candidate: activeCandidate, source: activeSource, metric: metricSelect.value, stack: stackMetric.value === 'share' ? 'share' : '', align: stackPrecision.value === 'second' ? 'second' : '' })) {
+    for (const [key, value] of Object.entries({ year, district: activeDistrict, candidate: activeCandidate, source: activeSource, metric: metricSelect.value, stack: stackMetric.value === 'share' ? 'share' : '' })) {
       if (value) url.searchParams.set(key, String(value));
       else url.searchParams.delete(key);
     }
+    url.searchParams.delete('align');
     if (year === 2022) {
       url.searchParams.set('cadence', cadenceStep.value);
       url.searchParams.set('slot', String(activeCadenceMinute));
@@ -927,7 +923,6 @@ candidateSelect.addEventListener('change', () => { activeCandidate = candidateSe
 sourceSelect.addEventListener('change', () => { activeSource = sourceSelect.value; render(); });
 metricSelect.addEventListener('change', () => render());
 stackMetric.addEventListener('change', () => render());
-stackPrecision.addEventListener('change', () => render());
 cadenceStep.addEventListener('change', () => render());
 cadenceSlot.addEventListener('change', () => { activeCadenceMinute = Number(cadenceSlot.value); render(); });
 render(false);

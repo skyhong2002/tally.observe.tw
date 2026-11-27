@@ -1,0 +1,801 @@
+{
+  "version": 1,
+  "frames": [
+    {
+      "id": "ttv/rXkRzKwTW5A/7172",
+      "source": "ttv",
+      "videoId": "rXkRzKwTW5A",
+      "offsetSeconds": 7172,
+      "capturedAt": "2026-11-27T10:13:26.771Z",
+      "timeBasis": "screen-clock",
+      "slot": "17:55:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 334136,
+            "陳時中": 292864,
+            "黃珊珊": 219672
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ttv-7172"
+      ],
+      "screenClock": "17:54",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ttv/rXkRzKwTW5A/7440",
+      "source": "ttv",
+      "videoId": "rXkRzKwTW5A",
+      "offsetSeconds": 7440,
+      "capturedAt": "2026-11-26T20:54:20.088Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 334136,
+            "陳時中": 292864,
+            "黃珊珊": 219672
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ttv-7440"
+      ],
+      "screenClock": "17:59",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ttv/rXkRzKwTW5A/7680",
+      "source": "ttv",
+      "videoId": "rXkRzKwTW5A",
+      "offsetSeconds": 7680,
+      "capturedAt": "2026-11-26T20:54:20.897Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:05:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 335461,
+            "陳時中": 294236,
+            "黃珊珊": 220142
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ttv-7680"
+      ],
+      "screenClock": "18:03:18",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ttv/rXkRzKwTW5A/8400",
+      "source": "ttv",
+      "videoId": "rXkRzKwTW5A",
+      "offsetSeconds": 8400,
+      "capturedAt": "2026-11-26T20:54:23.418Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:15:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 336522,
+            "陳時中": 296412,
+            "黃珊珊": 221436
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ttv-8400"
+      ],
+      "screenClock": "18:15:18",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ttv/rXkRzKwTW5A/11100",
+      "source": "ttv",
+      "videoId": "rXkRzKwTW5A",
+      "offsetSeconds": 11100,
+      "capturedAt": "2026-11-26T20:54:32.789Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 365132,
+            "陳時中": 305721,
+            "黃珊珊": 226772
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ttv-11100"
+      ],
+      "screenClock": "19:00:19",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ttv/rXkRzKwTW5A/12000",
+      "source": "ttv",
+      "videoId": "rXkRzKwTW5A",
+      "offsetSeconds": 12000,
+      "capturedAt": "2026-11-26T20:54:36.272Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:15:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 365266,
+            "陳時中": 305872
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ttv-12000"
+      ],
+      "screenClock": "19:15:19",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ttv/rXkRzKwTW5A/13800",
+      "source": "ttv",
+      "videoId": "rXkRzKwTW5A",
+      "offsetSeconds": 13800,
+      "capturedAt": "2026-11-26T20:54:44.595Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:45:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 467868,
+            "陳時中": 349257,
+            "黃珊珊": 277179
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ttv-13800"
+      ],
+      "screenClock": "19:45:19",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ctv/yqafxxoylIg/5880",
+      "source": "ctv",
+      "videoId": "yqafxxoylIg",
+      "offsetSeconds": 5880,
+      "capturedAt": "2026-11-26T20:55:39.567Z",
+      "timeBasis": "screen-clock",
+      "slot": "17:55:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 382823,
+            "陳時中": 318625
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ctv-5880"
+      ],
+      "screenClock": "17:54",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ctv/yqafxxoylIg/5940",
+      "source": "ctv",
+      "videoId": "yqafxxoylIg",
+      "offsetSeconds": 5940,
+      "capturedAt": "2026-11-26T20:55:39.673Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 386249,
+            "陳時中": 318625
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ctv-5940"
+      ],
+      "screenClock": "17:59",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ctv/yqafxxoylIg/6180",
+      "source": "ctv",
+      "videoId": "yqafxxoylIg",
+      "offsetSeconds": 6180,
+      "capturedAt": "2026-11-26T20:55:40.150Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:05:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 386514,
+            "陳時中": 318625,
+            "黃珊珊": 259039
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ctv-6180"
+      ],
+      "screenClock": "18:03",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ctv/yqafxxoylIg/7980",
+      "source": "ctv",
+      "videoId": "yqafxxoylIg",
+      "offsetSeconds": 7980,
+      "capturedAt": "2026-11-26T20:55:47.361Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:45:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 391152,
+            "陳時中": 318625
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ctv-7980"
+      ],
+      "screenClock": "18:45",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ctv/yqafxxoylIg/8880",
+      "source": "ctv",
+      "videoId": "yqafxxoylIg",
+      "offsetSeconds": 8880,
+      "capturedAt": "2026-11-26T20:55:51.519Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 391383,
+            "陳時中": 318625,
+            "黃珊珊": 259039
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-ctv-8880"
+      ],
+      "screenClock": "19:00",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/7711",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 7711,
+      "capturedAt": "2026-11-27T10:14:04.757Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:10:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 39841,
+            "陳時中": 32397,
+            "黃珊珊": 24356
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-7711"
+      ],
+      "screenClock": "18:08",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/7980",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 7980,
+      "capturedAt": "2026-11-26T20:52:48.967Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:10:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 52459,
+            "陳時中": 42212,
+            "黃珊珊": 31655
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-7980"
+      ],
+      "screenClock": "18:12",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/8251",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 8251,
+      "capturedAt": "2026-11-27T13:01:05.149Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:15:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 69734,
+            "陳時中": 55906,
+            "黃珊珊": 42156
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-8251"
+      ],
+      "screenClock": "18:17",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/12720",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 12720,
+      "capturedAt": "2026-11-26T20:53:04.461Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:30:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 430138,
+            "陳時中": 321739,
+            "黃珊珊": 255356
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-12720"
+      ],
+      "screenClock": "19:31",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/13260",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 13260,
+      "capturedAt": "2026-11-26T20:53:05.697Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:40:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 463757,
+            "陳時中": 345954,
+            "黃珊珊": 274799
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-13260"
+      ],
+      "screenClock": "19:40",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/8660",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 8660,
+      "capturedAt": "2026-11-27T13:03:54.467Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:25:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 95146,
+            "陳時中": 74675,
+            "黃珊珊": 57278
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-8660"
+      ],
+      "screenClock": "18:24",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/9200",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 9200,
+      "capturedAt": "2026-11-27T13:03:54.621Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:35:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 134181,
+            "陳時中": 104706,
+            "黃珊珊": 80204
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-9200"
+      ],
+      "screenClock": "18:33",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/9740",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 9740,
+      "capturedAt": "2026-11-27T13:03:54.771Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:40:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 179245,
+            "陳時中": 139509,
+            "黃珊珊": 106749
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-9740"
+      ],
+      "screenClock": "18:42",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/10280",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 10280,
+      "capturedAt": "2026-11-27T13:03:54.664Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:50:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 224314,
+            "陳時中": 172200,
+            "黃珊珊": 132964
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-10280"
+      ],
+      "screenClock": "18:51",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/10825",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 10825,
+      "capturedAt": "2026-11-27T13:03:54.699Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 273491,
+            "陳時中": 207131,
+            "黃珊珊": 161624
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-10825"
+      ],
+      "screenClock": "19:00",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/11365",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 11365,
+      "capturedAt": "2026-11-27T13:03:54.784Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:10:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 319980,
+            "陳時中": 242128,
+            "黃珊珊": 189401
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-11365"
+      ],
+      "screenClock": "19:09",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/11905",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 11905,
+      "capturedAt": "2026-11-27T13:03:55.064Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:20:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 366918,
+            "陳時中": 275537,
+            "黃珊珊": 217795
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-11905"
+      ],
+      "screenClock": "19:18",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cec/mBxCcwCju1M/12445",
+      "source": "cec",
+      "videoId": "mBxCcwCju1M",
+      "offsetSeconds": 12445,
+      "capturedAt": "2026-11-27T13:03:55.289Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:25:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 411787,
+            "陳時中": 307794,
+            "黃珊珊": 244069
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市 市長選舉",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "more-cec-12445"
+      ],
+      "screenClock": "19:27",
+      "screenClockBasis": "reviewed"
+    }
+  ]
+}

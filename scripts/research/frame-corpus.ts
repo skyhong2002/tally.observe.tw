@@ -13,8 +13,9 @@ export function readFrameCorpus() {
   const additional = read('additional-feeds.json');
   const sequences = read('five-second-sequences.json');
   const aligned = read('aligned-panels.json');
+  const reviewed = read('more-reviewed-panels.json');
   const frames = new Map(read('frames.json').map(frame => [frame.id, frame]));
-  for (const frame of [...expansion, ...dense, ...additional, ...sequences, ...aligned]) {
+  for (const frame of [...expansion, ...dense, ...additional, ...sequences, ...aligned, ...reviewed]) {
     const prior = frames.get(frame.id);
     if (!prior || prior.flags.includes('capture-failed')) {
       frames.set(frame.id, frame);
@@ -33,5 +34,5 @@ export function readFrameCorpus() {
   for (const frame of read('coverage-sweep.json')) {
     if (!frames.has(frame.id) || frames.get(frame.id)?.flags.includes('capture-failed')) frames.set(frame.id, frame);
   }
-  return { frames, expansionIds: new Set([...expansion, ...dense, ...additional, ...sequences, ...aligned].map(frame => frame.id)), denseCount: dense.length, sequenceCount: sequences.length };
+  return { frames, expansionIds: new Set([...expansion, ...dense, ...additional, ...sequences, ...aligned, ...reviewed].map(frame => frame.id)), denseCount: dense.length, sequenceCount: sequences.length };
 }
