@@ -75,6 +75,7 @@ function field(label: string, value: string) {
   return item;
 }
 
+const hiddenStackSources = new Set<string>();
 const channelColors: Record<string, string> = { ttv: '#f0a675', ctv: '#76dbc7', cec: '#b4b7ff' };
 const shareFormat = new Intl.NumberFormat('zh-TW', { style: 'percent', maximumFractionDigits: 1 });
 
@@ -89,6 +90,7 @@ function previewStack(point: StackPoint, source: Source, full: boolean) {
     candidates.append(element('li', `${name} ${format.format(votes)} 票${percent}`));
   }
   panel.replaceChildren(title, summary, candidates);
+  panel.dataset.source = source.id;
   const screenshot = frameScreenshot(point.href, frameImages);
   if (screenshot) {
     const image = element('img');
@@ -138,18 +140,44 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
     return;
   }
 
+  const empty = element('p', '目前所有頻道都已隱藏。點選圖例可重新顯示。', 'stack-empty');
+  empty.setAttribute('role', 'status');
+  const layers = new Map(series.map(({ source }) => [source.id, { lines: svg('g'), points: svg('g') }]));
+  const syncLayer = (sourceId: string, button: HTMLButtonElement) => {
+    const hidden = hiddenStackSources.has(sourceId);
+    const layer = layers.get(sourceId)!;
+    layer.lines.toggleAttribute('hidden', hidden);
+    layer.points.toggleAttribute('hidden', hidden);
+    button.setAttribute('aria-pressed', String(!hidden));
+    empty.hidden = series.some(({ source }) => !hiddenStackSources.has(source.id));
+  };
   for (const { source, color } of series) {
     const item = element('div', undefined, 'stack-channel');
+    const button = element('button', undefined, 'stack-toggle');
+    button.type = 'button';
+    button.dataset.source = source.id;
     if (Object.hasOwn(channelColors, source.id)) {
       const logo = element('img');
       logo.src = `./logos/${source.id}.png`;
       logo.alt = '';
-      item.append(logo);
+      button.append(logo);
     }
     const stroke = element('span', undefined, 'stack-swatch');
     stroke.style.backgroundColor = color;
+    button.append(stroke, element('span', source.name));
+    syncLayer(source.id, button);
+    button.addEventListener('click', () => {
+      if (!hiddenStackSources.delete(source.id)) {
+        hiddenStackSources.add(source.id);
+        if (proof.dataset.source === source.id) {
+          proof.replaceChildren();
+          proof.hidden = true;
+        }
+      }
+      syncLayer(source.id, button);
+    });
+    item.append(button);
     const url = sourceLink(source);
-    item.append(stroke, element('span', source.name));
     if (url) item.append(external(url, '回放 ↗'));
     legend.append(item);
   }
@@ -179,15 +207,15 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
       class: 'stack-bridge', 'data-source': source.id,
     });
     line.append(svg('title', {}, `${source.name}・${bridge.from.clock}–${bridge.to.clock}・${bridge.common ? '共同候選人小計' : '兩筆取樣之間的連線'}`));
-    board.append(line);
+    layers.get(source.id)!.lines.append(line);
   }
-  const dotLayer = svg('g');
   for (const { source, groups, color } of series) for (const group of groups) {
+    const { lines, points } = layers.get(source.id)!;
     if (group.length > 1) for (const [index] of group[0].bands.entries()) {
       const high = group.map(point => `${x(point.second)},${y(point.bands[index].upper)}`);
       const low = group.map(point => `${x(point.second)},${y(point.bands[index].lower)}`).reverse();
       const edge = index === group[0].bands.length - 1;
-      board.append(svg('polygon', { points: [...high, ...low].join(' '), fill: color, opacity: 0.045 + (index % 3) * 0.03 }),
+      lines.append(svg('polygon', { points: [...high, ...low].join(' '), fill: color, opacity: 0.045 + (index % 3) * 0.03 }),
         svg('polyline', { points: high.join(' '), fill: 'none', stroke: color,
           'stroke-width': edge ? 2.8 : 1.3, 'stroke-opacity': edge ? 1 : 0.65 }));
     }
@@ -214,11 +242,12 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
       if (group.length === 1) {
         item.prepend(svg('line', { x1: cx, x2: cx, y1: bottom, y2: topY, stroke: color, 'stroke-opacity': 0.42, 'stroke-width': 2 }));
       }
-      dotLayer.append(item);
+      points.append(item);
     }
   }
-  board.append(dotLayer);
-  chart.append(board);
+  for (const { lines } of layers.values()) board.append(lines);
+  for (const { points } of layers.values()) board.append(points);
+  chart.append(board, empty);
   note.textContent = metric === 'share'
     ? '占比以同一畫面已辨讀的候選人票數合計為分母。虛線連接相同票欄的取樣，圓點可回查影片。全零畫面只在票數模式顯示。'
     : '上緣是已辨讀票數小計。虛線跨越取樣缺口，點線接共同候選人的小計。圓點是實際取樣，可回查截圖與影片。';
