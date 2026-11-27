@@ -8,12 +8,16 @@ export type Reading = {
   evidence?: string;
   evidenceLabel?: string;
   screenClock?: string;
+  replayClock?: string;
   capturedAt?: string;
 };
 export type Slot = { time: string; readings: Reading[] };
 export type Result = { votes: Record<string, number>; url: string };
-export type ContestKind = '總統' | '立委' | '政黨票' | '縣市首長' | '縣市議員' | '鄉鎮市區' | '村里長' | '公投';
+export type ContestKind = '總統' | '立委' | '政黨票' | '縣市首長' | '縣市議員' | '鄉鎮市區' | '公投'
+  | '直轄市長' | '縣市長' | '直轄市議員' | '鄉鎮市長' | '鄉鎮市民代表' | '村里長'
+  | '直轄市山地原住民區長' | '直轄市山地原住民區民代表' | '憲法複決';
 export type Contest = { county?: string; kind?: ContestKind; id: string; label: string; choices: string[]; slots: Slot[]; latest?: Reading[]; official?: Result };
+export type ContestCatalog = Omit<Contest, 'slots' | 'latest'>[];
 export type Edition = {
   year: Year;
   date: string;
@@ -74,6 +78,19 @@ type RehearsalProgress = {
   position?: number;
 };
 const rehearsalClock = /^16:([0-5]\d)(?::([0-5]\d))?$/;
+const rehearsalSlots: Slot[] = Array.from({ length: 6 }, (_, index) => ({ time: `16:${index}0`, readings: [] }));
+
+function replayTime(item: LiveSnapshot['latest'][number]) {
+  return item.screenClock ?? item.replayClock;
+}
+
+function youtubeEvidence(item: LiveSnapshot['latest'][number]) {
+  if (!item.videoId) return undefined;
+  const video = new URL('https://www.youtube.com/watch');
+  video.searchParams.set('v', item.videoId);
+  if (item.offsetSeconds !== undefined) video.searchParams.set('t', `${item.offsetSeconds}s`);
+  return video.href;
+}
 
 export function rehearsalProgress(snapshot?: LiveSnapshot, now = Date.now()): RehearsalProgress {
   const sources = snapshot?.sources ?? [];
@@ -83,40 +100,48 @@ export function rehearsalProgress(snapshot?: LiveSnapshot, now = Date.now()): Re
     : sources.every(source => source.state === 'stopped') ? 'finished'
       : Date.parse(lastCapture ?? snapshot.generatedAt) + 20_000 < now ? 'delayed'
         : sources.some(source => source.state === 'capturing') ? 'running' : 'waiting';
+  const scheduled = Date.parse(snapshot?.scheduledStart ?? '');
+  if (Number.isFinite(scheduled)) {
+    const position = Math.max(0, Math.min(3600, Math.floor((now - scheduled) / 1000)));
+    const clock = new Date(16 * 3600_000 + position * 1000).toISOString().slice(11, 19);
+    return { phase, frames, lastCapture, clock, position };
+  }
   const clocks = [...(snapshot?.latest ?? []), ...(snapshot?.samples ?? [])].flatMap(item => {
-    const match = rehearsalClock.exec(item.screenClock ?? '');
+    const match = rehearsalClock.exec(replayTime(item) ?? '');
     return match ? [{ clock: match[0], position: Number(match[1]) * 60 + Number(match[2] ?? 0) }] : [];
   });
   const latest = clocks.sort((a, b) => b.position - a.position)[0];
   return { phase, frames, lastCapture, ...latest };
 }
 
-export function make2022(snapshot: LiveSnapshot | undefined, official: Result): Edition {
-  const slots: Slot[] = Array.from({ length: 6 }, (_, index) => ({ time: `16:${index}0`, readings: [] }));
-  const choices = ['陳時中', '黃珊珊', '蔣萬安'];
-  const reading = (item: LiveSnapshot['latest'][number]): Reading => ({
-    source: item.source, time: item.screenClock!, votes: item.votes, capturedAt: item.capturedAt,
-    evidence: item.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}&t=${item.offsetSeconds ?? 0}s` : undefined,
-    evidenceLabel: '原始回放',
+export function make2022(snapshot?: LiveSnapshot, catalog: ContestCatalog = []): Edition {
+  const latest = new Map<string, Reading[]>();
+  const samples = new Map<string, Slot[]>();
+  const prepare = (item: LiveSnapshot['latest'][number], time: string): Reading => ({
+    source: item.source, time, votes: item.votes, capturedAt: item.capturedAt,
+    screenClock: item.screenClock, replayClock: item.replayClock,
+    evidence: youtubeEvidence(item), evidenceLabel: '原始回放',
   });
-  const isTaipeiMayoralReading = (item: LiveSnapshot['latest'][number]) =>
-    item.raceId === '2022-C1-63_000' && rehearsalClock.test(item.screenClock ?? '');
-
-  for (const entry of snapshot?.samples.filter(isTaipeiMayoralReading) ?? []) {
-    const bucket = Number(entry.screenClock!.slice(3, 4));
-    slots[bucket].readings.push(reading(entry));
+  for (const item of snapshot?.latest ?? []) {
+    const time = replayTime(item);
+    if (!time || !rehearsalClock.test(time)) continue;
+    if (!latest.has(item.raceId)) latest.set(item.raceId, []);
+    latest.get(item.raceId)!.push(prepare(item, time));
+  }
+  for (const item of snapshot?.samples ?? []) {
+    const time = replayTime(item);
+    if (!time || !rehearsalClock.test(time)) continue;
+    if (!samples.has(item.raceId)) samples.set(item.raceId, rehearsalSlots.map(slot => ({ time: slot.time, readings: [] })));
+    samples.get(item.raceId)![Number(time[3])].readings.push(prepare(item, time));
   }
   return {
-    year: '2022', date: '2022-11-26', timeLabel: '畫面鐘', rehearsal: rehearsalProgress(snapshot),
-    status: snapshot ? `${snapshot.sources.every(source => source.state === 'stopped') ? '演練已結束' : Date.now() - Date.parse(snapshot.generatedAt) > 20_000 ? '演練資料更新延遲' : '即時演練'}・每 5 秒截圖・${recognitionStatus(snapshot)}・更新於 ${taipeiTime(snapshot.generatedAt)}`
+    year: '2022', date: '2022-11-26', timeLabel: '報票時間', rehearsal: rehearsalProgress(snapshot),
+    status: snapshot ? `${snapshot.sources.length && snapshot.sources.every(source => source.state === 'stopped') ? '演練已結束' : Date.now() - Date.parse(snapshot.generatedAt) > 20_000 ? '演練資料更新延遲' : '即時演練'}・每 5 秒截圖・${recognitionStatus(snapshot)}・更新於 ${taipeiTime(snapshot.generatedAt)}・待辨識 ${snapshot.pending} 張${snapshot.deferred ? `・留待補辨識 ${snapshot.deferred} 張` : ''}`
       : '等候即時演練・每 5 秒截圖',
     sourceNames: Object.fromEntries(snapshot?.sources.map(source => [source.id, source.name]) ?? []), sources: snapshot?.sources,
-    contests: [{ id: 'taipei-mayor', label: '臺北市長', choices, official, slots, kind: '縣市首長', county: '臺北市',
-      latest: snapshot?.latest.filter(isTaipeiMayoralReading).map(reading) ?? [] }],
+    contests: catalog.map(contest => ({ ...contest, slots: samples.get(contest.id) ?? rehearsalSlots, latest: latest.get(contest.id) ?? [] })),
   };
 }
-
-export type ContestCatalog = Pick<Contest, 'id' | 'label' | 'choices' | 'kind' | 'county'>[];
 
 export function make2026(snapshot?: LiveSnapshot, catalog: ContestCatalog = []): Edition {
   const sources = snapshot?.sources;
@@ -125,15 +150,10 @@ export function make2026(snapshot?: LiveSnapshot, catalog: ContestCatalog = []):
   const status = !snapshot ? '等候開票資料'
     : scheduled ? `預定 ${taipeiTime(snapshot.scheduledStart!)} 開始採集`
     : `${Date.now() - Date.parse(snapshot.generatedAt) > 45_000 ? '資料更新延遲・' : ''}${recognitionStatus(snapshot)}・更新於 ${taipeiTime(snapshot.generatedAt)}・待辨識 ${snapshot.pending} 張${snapshot.deferred ? `・留待補辨識 ${snapshot.deferred} 張` : ''}`;
-  const reading = (item: LiveSnapshot['latest'][number]): Reading => {
-    const video = item.videoId ? new URL('https://www.youtube.com/watch') : undefined;
-    if (video) {
-      video.searchParams.set('v', item.videoId!);
-      if (item.offsetSeconds !== undefined) video.searchParams.set('t', `${item.offsetSeconds}s`);
-    }
-    return { source: item.source, time: taipeiTime(item.capturedAt), screenClock: item.screenClock, votes: item.votes,
-      evidence: video?.href, evidenceLabel: '原始影片', capturedAt: item.capturedAt };
-  };
+  const reading = (item: LiveSnapshot['latest'][number]): Reading => ({
+    source: item.source, time: taipeiTime(item.capturedAt), screenClock: item.screenClock, votes: item.votes,
+    evidence: youtubeEvidence(item), evidenceLabel: '原始影片', capturedAt: item.capturedAt,
+  });
   const buckets = new Map<string, Map<number, Reading[]>>();
   const latest = new Map<string, Reading[]>();
   for (const item of snapshot?.latest ?? []) {

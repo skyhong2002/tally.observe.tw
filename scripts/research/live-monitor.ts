@@ -1,16 +1,17 @@
 import { createHash } from 'node:crypto';
 import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { taipeiTime } from '../../src/capture-research.ts';
 import { isLiveFramePath } from '../../src/live-monitor.ts';
-import type { FrameRace, Population } from '../../src/capture-research.ts';
+import type { FrameRace, Race } from '../../src/capture-research.ts';
 import type { LiveReading, LiveSnapshot } from '../../src/live-monitor.ts';
 import { readScreenClock } from './detect.ts';
 import { detect2020, president2020, presidentNames } from './detect-live.ts';
 import { recoverJsonLineTail, windowBounds } from './live.ts';
-import type { LiveConfig, LiveEvent } from './live.ts';
+import type { LiveConfig, LiveEvent, LiveSource } from './live.ts';
 import type { LiveRoster } from './live-population.ts';
 import { OcrWorker } from './ocr-client.ts';
-import { cliProxyGateway, readFrameWithLuna, rehearsalChoices, visionModel } from './luna-vision.ts';
+import { cliProxyGateway, readFrameWithLuna, visionModel } from './luna-vision.ts';
 import { argMap, readJson, readJsonl, sleep } from './tools.ts';
 
 type Analysis = { event: LiveEvent; panels: FrameRace[]; screenClock?: string; error?: string; responseId?: string; model?: string; startedAt?: string; finishedAt?: string };
@@ -60,30 +61,46 @@ export function compareLiveReading(reading: LiveReading, newest?: LiveReading, p
   return { newest, previous };
 }
 
+export function rehearsalReadingClock(
+  config: Pick<LiveConfig, 'election' | 'window'>, replay: LiveSource['replay'], offset?: number, screenClock?: string,
+) {
+  if (screenClock) {
+    const seconds = screenClock.length === 5 ? screenClock + ':00' : screenClock;
+    return seconds >= config.window.start && seconds < config.window.end ? screenClock : undefined;
+  }
+  if (!replay?.alignedClock || offset === undefined || !Number.isFinite(offset) || offset < replay.startOffset) return undefined;
+  const start = Date.parse(`${config.election}T${config.window.start}+08:00`);
+  const end = Date.parse(`${config.election}T${config.window.end}+08:00`);
+  const at = start + (offset - replay.startOffset + (replay.startDelaySeconds ?? 0)) * 1000;
+  if (at >= start && at < end) return taipeiTime(Math.floor(at / 1000));
+}
+
 if (import.meta.main) {
   const { flags, positional } = argMap(process.argv.slice(2));
   const config = readJson<LiveConfig>(positional[0] ?? 'config/live-2026.json');
   const dir = flags.get('dir') ?? `scratch/live/${config.election}`;
   const replay = config.sources.every(source => source.replay);
   const rehearsal = replay && config.election === '2022-11-26';
-  const races = rehearsal ? readJson<Population>('data/research/2022/population.json').races
-    .filter(race => race.kind === 'mayor' && race.city === '臺北市')
+  const races = rehearsal ? readJson<{ races: Race[] }>(flags.get('roster') ?? 'data/research/2022/rehearsal-roster.json').races
     : replay ? [] : readJson<LiveRoster>(flags.get('roster') ?? 'scratch/live/2026-roster.json').races;
   const legacy = replay && config.election === '2020-01-11';
   const gateway = legacy ? undefined : cliProxyGateway();
-  const scope = rehearsal ? new Set(rehearsalChoices) : undefined;
   const snapshotFile = flags.get('snapshot') ?? join(dir, 'latest.json');
   const journal = join(dir, legacy ? 'readings.jsonl' : 'readings-luna.jsonl');
   const window = windowBounds(config);
+  const startAt = flags.get('start-at');
+  const rehearsalStart = rehearsal && startAt ? Date.parse(startAt) : undefined;
+  if (rehearsalStart !== undefined && !Number.isFinite(rehearsalStart)) throw new Error('Invalid rehearsal start');
   const deadline = flags.has('until-end') ? window.endMs + 60_000 : Infinity;
   const videoSources = config.sources.filter(source => source.kind !== 'website').length;
-  const workers = Number(flags.get('workers') ?? config.recognitionWorkers ?? (legacy ? 1 : rehearsal ? 3 : Math.max(1, videoSources)));
+  const workers = Number(flags.get('workers') ?? config.recognitionWorkers ?? (legacy ? 1 : Math.max(1, videoSources)));
   if (!Number.isSafeInteger(workers) || workers < 1 || workers > 32) throw new Error('Expected 1–32 recognition workers');
 
   const sources = new Map(config.sources.map(({ id, name }) => [id,
     { id, name, state: 'waiting', frames: 0, analyzed: 0, errors: 0 } as LiveSnapshot['sources'][number]]));
+  const inputById = new Map(config.sources.map(source => [source.id, source]));
   const contests = replay && !rehearsal ? [{ id: president2020, label: '全國・總統', choices: presidentNames }]
-    : races.map(race => ({ id: race.id, label: race.themeName, choices: rehearsal ? rehearsalChoices : race.candidates.map(candidate => candidate.name) }));
+    : races.map(race => ({ id: race.id, label: race.themeName, choices: race.candidates.map(candidate => candidate.name) }));
   const choicesByContest = new Map(contests.map(contest => [contest.id, contest.choices]));
   const latest = new Map<string, LiveReading>();
   const previous = new Map<string, LiveReading>();
@@ -94,28 +111,44 @@ if (import.meta.main) {
   let deferred = 0;
   let dirty = true;
   const active = new Map<number, Promise<void>>();
+  const future: { result: Analysis; clock: string; releaseAt: number }[] = [];
 
   function index(result: Analysis) {
-    const { event, panels, screenClock, error } = result;
+    const { event, screenClock, error } = result;
     seen.add(event.file!);
     const source = sources.get(event.source);
     if (!source) return;
     source.analyzed++;
     if (error) source.errors++;
+    const clock = rehearsal ? rehearsalReadingClock(config, inputById.get(event.source)?.replay, event.offsetSeconds, screenClock) : undefined;
+    if (rehearsal && !clock) return;
+    if (clock && rehearsalStart !== undefined && result.panels.length) {
+      const fullClock = clock.length === 5 ? clock + ':00' : clock;
+      const releaseAt = rehearsalStart + Date.parse(`${config.election}T${fullClock}+08:00`) - window.startMs;
+      if (releaseAt > Date.now()) {
+        future.push({ result, clock, releaseAt });
+        return;
+      }
+    }
+    indexPanels(result, clock);
+  }
+
+  function indexPanels({ event, panels, screenClock }: Analysis, clock?: string) {
     for (const panel of panels) {
       if (panel.status !== 'panel-detected' || !panel.votes) continue;
       const key = `${event.source}/${panel.raceId}`;
       const framePath = relative(dir, event.file!);
       const reading: LiveReading = {
         raceId: panel.raceId, source: event.source, capturedAt: event.at, screenClock, videoId: event.videoId,
-        offsetSeconds: event.offsetSeconds, sha256: event.sha256, votes: panel.votes,
+        replayClock: rehearsal && !screenClock ? clock : undefined, offsetSeconds: event.offsetSeconds, sha256: event.sha256, votes: panel.votes,
         framePath: isLiveFramePath(framePath) ? framePath : undefined,
       };
       const compared = compareLiveReading(reading, latest.get(key), previous.get(key));
       latest.set(key, compared.newest);
       if (compared.previous) previous.set(key, compared.previous);
-      if ((event.mode === 'live' || rehearsal && screenClock) && choicesByContest.get(panel.raceId)?.every(choice => Object.hasOwn(panel.votes!, choice))) {
-        const bucket = `${key}/${rehearsal ? screenClock!.slice(0, 4) : event.at.slice(0, 15)}`;
+      const complete = choicesByContest.get(panel.raceId)?.every(choice => Object.hasOwn(panel.votes!, choice));
+      if (clock || (event.mode === 'live' && complete)) {
+        const bucket = `${key}/${clock ? clock.slice(0, 4) : event.at.slice(0, 15)}`;
         if ((samples.get(bucket)?.capturedAt ?? '') <= event.at) samples.set(bucket, reading);
       }
     }
@@ -158,7 +191,7 @@ if (import.meta.main) {
     const observedIds = new Set([...latest.values()].map(reading => reading.raceId));
     const value: LiveSnapshot = {
       election: config.election, recognizer: legacy ? 'legacy-ocr' : visionModel, mode: replay ? 'replay' : 'live', generatedAt: new Date().toISOString(),
-      scheduledStart: !replay ? new Date(window.startMs).toISOString() : undefined,
+      scheduledStart: !replay ? new Date(window.startMs).toISOString() : startAt,
       sources: [...sources.values()], contests: contests.filter(contest => observedIds.has(contest.id)), latest: [...latest.values()], samples: [...samples.values()], pending: pending.length + active.size, deferred,
     };
     const temporary = `${snapshotFile}.${process.pid}.tmp`;
@@ -180,13 +213,7 @@ if (import.meta.main) {
       if (event.sha256 && createHash('sha256').update(bytes).digest('hex') !== event.sha256) {
         return { event, panels: [], error: 'Frame hash mismatch' };
       }
-      if (!worker) {
-        const result = await readFrameWithLuna(bytes, gateway!, races, scope);
-        if (rehearsal && !/^16:[0-5]\d(?::[0-5]\d)?$/.test(result.screenClock ?? '')) {
-          return { event, ...result, panels: [] };
-        }
-        return { event, ...result };
-      }
+      if (!worker) return { event, ...await readFrameWithLuna(bytes, gateway!, races) };
       const { boxes } = await worker.ocr(event.file!);
       const clock = readScreenClock(boxes).sort((a, b) => a.box.box[1] - b.box.box[1])[0]?.clock;
       const panels = await detect2020(event.source, boxes, event.file!, worker);
@@ -220,6 +247,13 @@ if (import.meta.main) {
     await Promise.all(pool.map(worker => worker.info()));
     while (!stopping) {
       updateCapture();
+      const now = Date.now();
+      for (let index = future.length - 1; index >= 0; index--) {
+        if (future[index].releaseAt > now) continue;
+        const [{ result, clock }] = future.splice(index, 1);
+        indexPanels(result, clock);
+        dirty = true;
+      }
       if (follow && !legacy && pending.length > workers - active.size) {
         const cutoff = new Date(Date.now() - config.intervalSeconds * 1000).toISOString();
         const result = deferOlderFrames(pending, cutoff);
@@ -230,7 +264,7 @@ if (import.meta.main) {
         if (!active.has(slot)) startAnalysis(pending.shift()!, slot);
       }
       if (dirty || Date.now() - lastSnapshotAt >= 5000) writeSnapshot();
-      if (!pending.length && !active.size &&
+      if (!pending.length && !active.size && !future.length &&
           (!follow || Date.now() >= deadline || rehearsal && [...sources.values()].every(source => source.state === 'stopped'))) break;
       await sleep(200);
     }

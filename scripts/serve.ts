@@ -8,6 +8,7 @@ const assets = new Map<string, readonly [string, string]>([
   ['/observatory.css', ['observatory.css', 'text/css']],
   ['/live-monitor.json', ['live-monitor.json', 'application/json']],
   ['/regions.json', ['regions.json', 'application/json']],
+  ['/contests-2022.json', ['contests-2022.json', 'application/json']],
   ['/contests-2026.json', ['contests-2026.json', 'application/json']],
   ['/retest-live.json', ['retest-live.json', 'application/json']],
   ['/assets/observatory-view.js', ['assets/observatory-view.js', 'text/javascript']],

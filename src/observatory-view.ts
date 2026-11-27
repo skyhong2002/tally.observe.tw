@@ -1,5 +1,5 @@
-import { chartPoints, completeTotal, make2020, make2022, make2026, taipeiTime } from './observatory.ts';
-import type { ChartMetric, Contest, ContestCatalog, ContestKind, Edition, Official2020, PresidentArchive, Reading, Result, Year } from './observatory.ts';
+import { chartPoints, completeTotal, make2020, make2022, make2026, rehearsalProgress, taipeiTime } from './observatory.ts';
+import type { ChartMetric, Contest, ContestCatalog, ContestKind, Edition, Official2020, PresidentArchive, Reading, Year } from './observatory.ts';
 import type { LiveSnapshot } from './live-monitor.ts';
 
 const get = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -25,9 +25,11 @@ let sourcePreference = params.get('source') ?? '';
 let countyPreference = params.get('county');
 let kindPreference = params.get('kind') ?? '';
 let contestPreference = params.get('contest') ?? '';
+if (requestedYear === '2022' && contestPreference === 'taipei-mayor') contestPreference = '2022-C1-63_000';
 let timer: number | undefined;
 let selection = '';
 let latest = true;
+let rehearsalStarted = false;
 const hiddenSeries = new Set<string>();
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, name?: string) {
@@ -82,11 +84,10 @@ function regionPicker(edition: Edition | undefined, contest: Contest | undefined
   get('map-selection').textContent = active || '全臺';
   const available = new Set(edition?.contests.map(countyOf));
   const root = get('quick-counties');
-  const listed = edition?.year === '2022' ? ['臺北市'] : quickRegions;
-  const signature = listed.map(name => `${name}/${available.has(name)}/${active === name}`).join('|');
+  const signature = quickRegions.map(name => `${name}/${available.has(name)}/${active === name}`).join('|');
   if (root.dataset.selection !== signature) {
     root.dataset.selection = signature;
-    root.replaceChildren(...listed.map(name => {
+    root.replaceChildren(...quickRegions.map(name => {
       const button = element('button', name);
       button.type = 'button';
       button.disabled = !available.has(name);
@@ -158,8 +159,9 @@ function scoreboard(edition: Edition | undefined, contest: Contest | undefined, 
   const values = reading?.votes ?? (contest?.latest === undefined ? officialVotes : undefined);
   const names = contest?.choices ?? [];
   const total = reading && contest ? completeTotal(reading, names) : values && Object.values(values).reduce((sum, votes) => sum + votes, 0);
+  const timeLabel = edition?.year === '2022' && reading ? reading.screenClock ? '畫面鐘' : '影片對齊時間' : edition?.timeLabel;
   const caption = reading
-    ? `${edition?.sourceNames[reading.source] ?? reading.source}・${edition?.timeLabel} ${reading.time}${edition?.year === '2020' ? '' : '・畫面辨識待複核'}`
+    ? `${edition?.sourceNames[reading.source] ?? reading.source}・${timeLabel} ${reading.time}${edition?.year === '2020' ? '' : '・畫面辨識待複核'}`
     : values ? '中選會正式結果'
       : labels.has(featured.value) ? `${labels.get(featured.value)}・此選區與時段尚無可用票數` : '目前尚無來源報票';
   const tiles = (values && !reading ? [...names].sort((a, b) => values[b] - values[a]).slice(0, 6) : names).map(name => {
@@ -241,12 +243,13 @@ function reportTable(edition: Edition, contest: Contest, readings: Reading[], fo
     row.dataset.source = id;
     row.append(source);
     const proof = element('span', reading ? '—' : followLatest ? '尚無可用票數' : '此時段無報票資料');
-    if (reading && (reading.evidence || reading.screenClock || reading.capturedAt)) {
+    if (reading && (reading.evidence || reading.screenClock || reading.replayClock || reading.capturedAt)) {
       const details = element('details');
       details.dataset.source = reading.source;
       details.open = opened.has(reading.source);
       details.append(element('summary', '來源細節'));
       if (reading.screenClock) details.append(element('small', `畫面鐘 ${reading.screenClock}`));
+      else if (reading.replayClock) details.append(element('small', `影片對齊時間 ${reading.replayClock}`));
       if (reading.capturedAt) details.append(element('small', `本機擷取 ${taipeiTime(reading.capturedAt)}`));
       if (reading.evidence) details.append(external(reading.evidence, `${reading.evidenceLabel ?? '開啟證據'} ↗`));
       proof.replaceChildren(details);
@@ -519,6 +522,7 @@ function setYear(next: Year) {
   countyPreference = null;
   params.delete('time');
   stop();
+  if (next === '2022') void loadRehearsal();
 }
 function changeContest(category: string, region: string, id = '') {
   yearLocked = true;
@@ -616,19 +620,36 @@ void catalog.then(roster => {
 });
 void put('2020', Promise.all([json<PresidentArchive>('/research/2020/pts-reference.json'),
   json<Official2020>('/research/2020/official-results.json')]).then(([archive, official]) => make2020(archive, official)));
-void (async () => {
+async function loadRehearsal() {
+  if (rehearsalStarted) return;
+  rehearsalStarted = true;
   try {
-    const result = await json<Result>('/research/2022/taipei-official.json');
+    const roster = await json<ContestCatalog>('/contests-2022.json');
     let snapshot: LiveSnapshot | undefined;
+    let previousUpdate: string | undefined;
+    let previousStale: boolean | undefined;
     const follow = async () => {
       try { snapshot = await json<LiveSnapshot>('/retest-live.json'); } catch { /* keep last received snapshot */ }
-      await put('2022', Promise.resolve(make2022(snapshot, result)));
-      window.setTimeout(() => void follow(), 2000);
+      const update = snapshot?.generatedAt;
+      const stale = update ? Date.now() - Date.parse(update) > 20_000 : false;
+      const edition = editions.get('2022');
+      if (!edition || update !== previousUpdate || stale !== previousStale) {
+        await put('2022', Promise.resolve(make2022(snapshot, roster)));
+        previousUpdate = update;
+        previousStale = stale;
+      } else if (year === '2022' && snapshot?.scheduledStart) {
+        edition.rehearsal = rehearsalProgress(snapshot);
+        renderRehearsal(edition);
+      }
+      window.setTimeout(() => void follow(), year === '2022' && !document.hidden ? 1000 : 5000);
     };
+    await put('2022', Promise.resolve(make2022(undefined, roster)));
     void follow();
   } catch {
+    rehearsalStarted = false;
     failed.add('2022');
     if (year === '2022') render();
   }
-})();
+}
+if (year === '2022') void loadRehearsal();
 void refresh();

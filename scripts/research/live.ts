@@ -25,7 +25,7 @@ export type LiveSource = {
   id: string; name: string; kind: 'official-stream' | 'tv-news-stream' | 'online-media-stream' | 'website';
   resolve?: LiveResolve[];            // video sources: tried in order at every (re)connect
   url?: string;                       // website sources
-  replay?: { videoId: string; startOffset: number; continuous?: boolean };   // replay-simulation sources
+  replay?: { videoId: string; startOffset: number; continuous?: boolean; startDelaySeconds?: number; alignedClock?: boolean };
   note?: string;
   reference?: string;
 };
@@ -203,6 +203,7 @@ async function websiteBody(response: Response): Promise<Buffer> {
 
 type SourceOptions = {
   interval: number;
+  startMs?: number;
   endMs: number;
   simulateDrop?: number;
   preferredProbeMs?: number;
@@ -219,6 +220,12 @@ export async function runSource(source: LiveSource, config: LiveConfig, outDir: 
   const preferredProbeMs = opts.preferredProbeMs ?? 60_000;
   let failures = 0, frames = 0, dropped = false, gapSince: string | undefined;
   let nextReplayOffset = source.replay?.startOffset ?? 0;
+  const replayStart = opts.startMs !== undefined && source.replay
+    ? opts.startMs + (source.replay.startDelaySeconds ?? 0) * 1000 : undefined;
+  if (replayStart !== undefined && replayStart >= opts.endMs) {
+    opts.log({ type: 'stop', ...eventBase(source.id, mode), note: 'recording starts after the replay window' });
+    return;
+  }
   while (Date.now() < opts.endMs) {
     const tick = Date.now();
     const at = new Date(tick);
@@ -287,8 +294,17 @@ export async function runSource(source: LiveSource, config: LiveConfig, outDir: 
           break;
         }
         if (source.replay?.continuous) {
+          if (replayStart !== undefined) {
+            if (Date.now() < replayStart) await sleep(replayStart - Date.now());
+            const elapsed = Math.floor((Date.now() - replayStart) / (opts.interval * 1000)) * opts.interval;
+            nextReplayOffset = Math.max(nextReplayOffset, source.replay.startOffset + elapsed);
+          }
           const input = ['-re', '-ss', String(nextReplayOffset), '-i', stream.manifest];
           for await (const { at: observed, ...proof } of streamFrames(input, dir, opts.interval, opts.endMs)) {
+            if (gapSince) {
+              opts.log({ type: 'gap', ...eventBase(source.id, mode, observed), note: `gap closed; started ${gapSince}` });
+              gapSince = undefined;
+            }
             failures = 0;
             frames++;
             opts.log({ type: 'frame', ...eventBase(source.id, mode, observed), ...proof,
@@ -347,8 +363,15 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const logFile = join(outDir, 'events.jsonl');
   recoverJsonLineTail(logFile);
   const log = (event: LiveEvent) => { appendFileSync(logFile, `${JSON.stringify(event)}\n`); if (event.type !== 'frame' && event.type !== 'snapshot') console.error(JSON.stringify(event)); };
-  const { startMs, endMs } = windowBounds(config, flags.has('duration') ? Number(flags.get('duration')) : undefined);
-  if (Date.now() < startMs) { console.error(`waiting until window start ${new Date(startMs).toISOString()}`); await sleep(startMs - Date.now()); }
+  const window = windowBounds(config, flags.has('duration') ? Number(flags.get('duration')) : undefined);
+  const scheduledStart = flags.has('start-at') ? Date.parse(flags.get('start-at')!) : undefined;
+  if (scheduledStart !== undefined && (!flags.has('duration') || !Number.isFinite(scheduledStart) ||
+      !config.sources.every(source => source.replay?.continuous))) {
+    throw new Error('--start-at requires a timed continuous replay and a valid timestamp');
+  }
+  const startMs = scheduledStart ?? window.startMs;
+  const endMs = startMs + (window.endMs - window.startMs);
+  if (scheduledStart === undefined && Date.now() < startMs) { console.error(`waiting until window start ${new Date(startMs).toISOString()}`); await sleep(startMs - Date.now()); }
   const sources = config.sources.filter(s => !only || only.includes(s.id));
   if (!sources.length || (only && only.some(id => !sources.some(source => source.id === id)))) {
     throw new Error('No matching source or unknown --only source ID');
@@ -359,5 +382,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     throw new Error('Capture intervals must be positive integer seconds');
   }
   console.error(`capturing ${sources.length} source(s) every ${flags.get('interval') ?? config.intervalSeconds}s until ${new Date(endMs).toISOString()} -> ${logFile}`);
-  await Promise.all(sources.map(source => runSource(source, config, outDir, { interval, endMs, simulateDrop: flags.has('simulate-drop') ? Number(flags.get('simulate-drop')) : undefined, log })));
+  await Promise.all(sources.map(source => runSource(source, config, outDir, { interval, endMs, startMs: scheduledStart, simulateDrop: flags.has('simulate-drop') ? Number(flags.get('simulate-drop')) : undefined, log })));
 }

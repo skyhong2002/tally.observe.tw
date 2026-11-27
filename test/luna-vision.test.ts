@@ -28,8 +28,23 @@ test('sends the whole image and strict JSON schema to CLIProxyAPI and checks res
     return Response.json({ model: 'gpt-6-luna', status: 'completed', output: [{ content: [{ type: 'output_text', text: JSON.stringify(reading) }] }] });
   };
   const bytes = Buffer.from([0, 1, 2, 3]);
-  const result = await readFrameWithLuna(bytes, gateway, [race], undefined, mock);
+  const result = await readFrameWithLuna(bytes, gateway, [race], mock);
   assert.deepEqual(result.panels[0].votes, { 甲: 0, 丙: 14 });
-  await assert.rejects(readFrameWithLuna(bytes, gateway, [race], undefined, async () =>
+  await assert.rejects(readFrameWithLuna(bytes, gateway, [race], async () =>
     Response.json({ model: 'different-model', status: 'completed', output: [{ content: [{ type: 'output_text', text: '{}' }] }] })), /complete JSON/);
+});
+
+test('matches all local offices by official subject and refuses an ambiguous village', () => {
+  const local = { ...race, kind: 'local', city: '花蓮縣', townships: ['秀林鄉', '景美村', '秀林鄉景美村'] } as Race;
+  const races = [{ ...local, id: 'village', subject: 'V1' }, { ...local, id: 'township', subject: 'D1', townships: ['秀林鄉'] },
+    { ...local, id: 'duplicate', subject: 'V1', townships: ['景美村', '新城鄉景美村'] }];
+  const announcement = { ...panel, city: '花蓮', office: 'local', localOffice: 'village-leader', locality: '花蓮縣秀林鄉景美村' };
+  assert.deepEqual(resolveVisionReading({ clock: null, panels: [announcement] }, races).panels.map(result => result.raceId), ['village']);
+  assert.deepEqual(resolveVisionReading({ clock: null, panels: [{ ...announcement, locality: '景美村' }] }, races).panels, []);
+});
+
+test('recognizes the constitutional referendum as separate national data', () => {
+  const referendum = { ...race, id: 'referendum', kind: 'referendum', areaCode: '01', candidates: [{ name: '同意' }, { name: '不同意' }] } as Race;
+  const referendumPanel = { ...panel, city: null, office: 'referendum', referendum: 1, votes: [{ name: '同意', votes: 429 }] };
+  assert.deepEqual(resolveVisionReading({ clock: null, panels: [referendumPanel] }, [race, referendum]).panels[0]?.votes, { 同意: 429 });
 });

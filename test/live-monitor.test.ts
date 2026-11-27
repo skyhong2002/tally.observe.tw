@@ -7,7 +7,7 @@ import test from 'node:test';
 import { compareLiveSamples, isLiveFramePath } from '../src/live-monitor.ts';
 import type { LiveReading } from '../src/live-monitor.ts';
 import { buildLiveRoster } from '../scripts/research/live-population.ts';
-import { compareLiveReading, deferOlderFrames, tailEvents } from '../scripts/research/live-monitor.ts';
+import { compareLiveReading, deferOlderFrames, rehearsalReadingClock, tailEvents } from '../scripts/research/live-monitor.ts';
 import type { LiveEvent } from '../scripts/research/live.ts';
 import { recoverJsonLineTail } from '../scripts/research/live.ts';
 import { detectLocal } from '../scripts/research/detect-live.ts';
@@ -161,4 +161,16 @@ test('a late response updates the baseline without replacing a newer reading', (
   assert.deepEqual(state.newest.decreased, ['甲']);
   state = compareLiveReading(reading('01', 150), state.newest, state.previous);
   assert.equal(state.previous, delayed);
+});
+
+test('uses verified replay alignment only without a screen clock and bounds the first hour', () => {
+  const config = { election: '2022-11-26', window: { start: '16:00:00', end: '17:00:00' } };
+  const replay = { videoId: 'fixture', startOffset: 120, startDelaySeconds: 390, alignedClock: true };
+  assert.equal(rehearsalReadingClock(config, replay, 125), '16:06:35');
+  assert.equal(rehearsalReadingClock(config, replay, 125, '16:10'), '16:10');
+  assert.equal(rehearsalReadingClock(config, replay, 125, '17:00'), undefined);
+  assert.equal(rehearsalReadingClock(config, replay, 125, '15:59:59'), undefined);
+  assert.equal(rehearsalReadingClock(config, replay, 119), undefined);
+  assert.equal(rehearsalReadingClock(config, replay, 3330), undefined);
+  assert.equal(rehearsalReadingClock(config, { ...replay, alignedClock: false }, 125), undefined);
 });

@@ -3,6 +3,7 @@ export type LiveReading = {
   raceId: string;
   capturedAt: string;
   screenClock?: string;
+  replayClock?: string;
   videoId?: string;
   offsetSeconds?: number;
   sha256?: string;
