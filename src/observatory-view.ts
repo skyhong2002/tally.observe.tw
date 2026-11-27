@@ -159,7 +159,7 @@ function scoreboard(edition: Edition | undefined, contest: Contest | undefined, 
   const names = contest?.choices ?? [];
   const total = reading && contest ? completeTotal(reading, names) : values && Object.values(values).reduce((sum, votes) => sum + votes, 0);
   const caption = reading
-    ? `${edition?.sourceNames[reading.source] ?? reading.source}・${edition?.timeLabel} ${reading.time}${edition?.year === '2020' ? '' : '・OCR 待複核'}`
+    ? `${edition?.sourceNames[reading.source] ?? reading.source}・${edition?.timeLabel} ${reading.time}${edition?.year === '2020' ? '' : '・畫面辨識待複核'}`
     : values ? '中選會正式結果' : '目前尚無來源報票';
   const tiles = (values && !reading ? [...names].sort((a, b) => values[b] - values[a]).slice(0, 6) : names).map(name => {
     const value = values && Object.hasOwn(values, name) ? values[name] : undefined;
