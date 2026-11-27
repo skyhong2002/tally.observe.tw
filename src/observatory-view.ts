@@ -466,11 +466,31 @@ function renderNationwide(edition?: Edition) {
     list.dataset.contests = key;
     list.replaceChildren(...reported.map(contest => {
       const row = element('li');
-      const link = element('a', contest.label);
+      const link = element('a', `${contest.county ?? '全國'}・${contest.label}`);
       link.href = `/?year=2022&contest=${encodeURIComponent(contest.id)}#board`;
       row.append(link);
       return row;
     }));
+  }
+  const tableBody = get<HTMLTableElement>('nationwide-votes').tBodies[0];
+  const tableKey = JSON.stringify(edition.contests.map(contest => [contest.id, contest.latest?.map(reading => [reading.source, reading.time, reading.votes])]));
+  if (tableBody.dataset.snapshot !== tableKey) {
+    tableBody.dataset.snapshot = tableKey;
+    const rows = edition.contests.filter(contest => contest.latest?.length)
+      .sort((a, b) => `${a.county ?? ''}${a.label}`.localeCompare(`${b.county ?? ''}${b.label}`, 'zh-TW'));
+    tableBody.replaceChildren(...(rows.length ? rows.map(contest => {
+      const readings = contest.latest ?? [];
+      const latestTime = readings.map(reading => reading.time).sort().at(-1) ?? '—';
+      const values = contest.choices.filter(name => readings.some(reading => Object.hasOwn(reading.votes, name))).map(name => {
+        const value = readings.flatMap(reading => Object.hasOwn(reading.votes, name) ? [reading.votes[name]] : []).at(-1);
+        return `${name} ${value === undefined ? '—' : number(value)}`;
+      });
+      const row = element('tr');
+      row.append(element('td', contest.county ?? '全國'), element('td', contest.label), element('td', latestTime), element('td', String(readings.length)), element('td', values.join('　')));
+      row.addEventListener('click', () => { contestPreference = contest.id; countyPreference = contest.county ?? null; kindPreference = kindOf(contest); selection = ''; render(); get('board').scrollIntoView({ block: 'start' }); });
+      row.tabIndex = 0;
+      return row;
+    }) : [(() => { const row = element('tr', undefined, 'empty-row'); const cell = element('td', '目前尚無演練票數'); cell.colSpan = 5; row.append(cell); return row; })()]));
   }
 }
 
@@ -547,7 +567,7 @@ function render() {
   const label = atLatest ? '最新' : slot?.time ?? '—';
   get<HTMLOutputElement>('time-label').value = label;
   time.setAttribute('aria-valuetext', label);
-  get('range').textContent = edition.year === '2022' ? '演練 16:00–17:00'
+  get('range').textContent = edition.year === '2022' ? `演練 16:00–${contest.slots.at(-1)?.time ?? '16:00'}`
     : contest.slots.length ? `${contest.slots[0].time}–${contest.slots.at(-1)!.time}` : '';
   const readings = atLatest ? contest.latest! : slot?.readings ?? [];
   const lastTime = atLatest ? readings.map(reading => reading.time).sort().at(-1) : undefined;

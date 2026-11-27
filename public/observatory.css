@@ -76,11 +76,16 @@ select { min-height: 38px; border: 1px solid #c8c1bc; border-radius: 3px; backgr
 .nationwide-counties strong { font-size: .85rem; }
 .nationwide-counties small { color: var(--muted); font-size: .68rem; }
 .nationwide-readings { margin: .75rem 1.35rem 1rem; font-size: .85rem; }
+.nationwide-table-wrap { overflow-x: auto; margin: .8rem 1.35rem 1.1rem; }
+.nationwide-votes { min-width: 720px; }
+.nationwide-votes th, .nationwide-votes td { text-align: left; }
+.nationwide-votes td:last-child { white-space: normal; min-width: 240px; }
+.nationwide-votes .empty-row td { color: var(--muted); text-align: center; }
 .nationwide-readings ul { margin: .6rem 0 0; padding-left: 1.2rem; columns: 2; }
 .nationwide-readings li { margin: .35rem 0; break-inside: avoid; }
 @media (max-width: 670px) {
   .nationwide-counties { padding-inline: .85rem; }
-  .nationwide-readings { margin-inline: .85rem; }
+  .nationwide-readings, .nationwide-table-wrap { margin-inline: .85rem; }
   .nationwide-readings ul { columns: 1; }
 }
 .dashboard { scroll-margin-top: 1rem; align-items: stretch; }
