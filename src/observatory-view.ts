@@ -426,9 +426,58 @@ function renderRehearsal(edition?: Edition) {
   if (data?.position !== undefined) position.value = data.position;
 }
 
+function renderNationwide(edition?: Edition) {
+  const panel = get('nationwide');
+  panel.hidden = edition?.year !== '2022' || !edition.contests.length;
+  if (!edition || panel.hidden) return;
+  const counties = new Map<string, { total: number; reporting: number }>();
+  const reported: Contest[] = [];
+  for (const contest of edition.contests) {
+    const area = countyOf(contest);
+    const counts = counties.get(area) ?? { total: 0, reporting: 0 };
+    counts.total++;
+    if (contest.latest?.length) {
+      counts.reporting++;
+      reported.push(contest);
+    }
+    if (area) counties.set(area, counts);
+  }
+  const summary = `${counties.size} 縣市・${number(edition.contests.length)} 個選區或案可查正式結果。演練票數來自各台當時播出的畫面。`;
+  const status = get('nationwide-summary');
+  if (status.textContent !== summary) status.textContent = summary;
+  const root = get('nationwide-counties');
+  const signature = JSON.stringify([...counties]);
+  if (root.dataset.counts !== signature) {
+    root.dataset.counts = signature;
+    root.replaceChildren(...[...counties].sort(([a], [b]) => a.localeCompare(b, 'zh-TW')).map(([name, count]) => {
+      const button = element('button');
+      button.type = 'button';
+      button.append(element('strong', name), element('small', `${number(count.total)} 區・${count.reporting} 有報票`));
+      button.addEventListener('click', () => selectRegion(name));
+      return button;
+    }));
+  }
+  const seen = get('nationwide-live-summary');
+  const message = reported.length ? `查看 ${reported.length} 個已收到演練報票的選區` : '尚未收到演練報票';
+  if (seen.textContent !== message) seen.textContent = message;
+  const list = get('nationwide-live-list');
+  const key = reported.map(contest => contest.id).join('|');
+  if (list.dataset.contests !== key) {
+    list.dataset.contests = key;
+    list.replaceChildren(...reported.map(contest => {
+      const row = element('li');
+      const link = element('a', contest.label);
+      link.href = `/?year=2022&contest=${encodeURIComponent(contest.id)}#board`;
+      row.append(link);
+      return row;
+    }));
+  }
+}
+
 function render() {
   const edition = editions.get(year);
   renderRehearsal(edition);
+  renderNationwide(edition);
   tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.year === year)));
   const contest = pickContest(edition);
   const date = edition?.date ?? { '2020': '2020-01-11', '2022': '2022-11-26', '2026': '2026-11-28' }[year];
