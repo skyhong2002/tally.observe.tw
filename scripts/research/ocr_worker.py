@@ -85,6 +85,15 @@ for line in sys.stdin:
             for b in boxes:
                 b["norm"] = norm(b["text"])
             response = {"file": request["file"], "engine": engine_id, "boxes": boxes}
+        elif request["op"] == "replay-text":
+            import cv2
+            image = cv2.imread(request["file"])
+            if engine_name != "rapidocr" or image is None or image.shape[:2] != (720, 1280):
+                response = {"text": []}
+            else:
+                regions = [image[y:y+height, x:x+width] for x, y, width, height in request["areas"]]
+                raw, _ = ocr.text_recognizer(regions)
+                response = {"text": [norm(value) if score >= 0.55 else "" for value, score in raw]}
         elif request["op"] == "replay-colors":
             import cv2
             image = cv2.imread(request["file"])

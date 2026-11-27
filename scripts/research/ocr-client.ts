@@ -56,6 +56,9 @@ export class OcrWorker {
     throw error;
   }
   async norm(texts: string[]) { return (await this.request<{ norm: string[] }>({ op: 'norm', texts })).norm; }
+  async replayText(file: string, areas: [number, number, number, number][]) {
+    return (await this.request<{ text: string[] }>({ op: 'replay-text', file, areas })).text;
+  }
   async replayColors(file: string, points: [number, number][]) {
     return (await this.request<{ colors: (number | null)[] }>({ op: 'replay-colors', file, points })).colors;
   }

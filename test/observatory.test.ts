@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { chartPoints, completeTotal, make2022 } from '../src/observatory.ts';
 import type { LiveSnapshot } from '../src/live-monitor.ts';
+import { associateVotes } from '../scripts/research/detect.ts';
+import type { Box } from '../scripts/research/detect.ts';
 
 test('rehearsal only admits 16:00–17:00 screen-clock readings and keeps explicit zero', () => {
   const frame = (screenClock?: string) => ({
@@ -18,4 +20,13 @@ test('rehearsal only admits 16:00–17:00 screen-clock readings and keeps explic
   assert.equal(completeTotal(contest.latest![0], contest.choices), undefined);
   assert.equal(chartPoints(contest.slots, contest.choices, '陳時中', 'votes')[0].value, 0);
   assert.deepEqual(chartPoints(contest.slots, contest.choices, '陳時中', 'share'), []);
+});
+
+test('live vote association rejects a distant number from another graphic', () => {
+  const box = (coordinates: [number, number, number, number], text: string): Box => ({ box: coordinates, text, norm: text, score: 1 });
+  const candidate = { name: '甲', box: box([40, 100, 100, 124], '甲') };
+  const distant = { box: box([340, 100, 414, 124], '12345'), value: 12345 };
+  const nearby = { box: box([110, 100, 153, 124], '42'), value: 42 };
+  assert.deepEqual(associateVotes([candidate], [distant], true), {});
+  assert.deepEqual(associateVotes([candidate], [distant, nearby], true), { 甲: 42 });
 });

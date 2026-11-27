@@ -10,6 +10,7 @@ import { recoverJsonLineTail, windowBounds } from './live.ts';
 import type { LiveConfig, LiveEvent } from './live.ts';
 import type { LiveRoster } from './live-population.ts';
 import { OcrWorker } from './ocr-client.ts';
+import { rehearsalChoices, rehearsalVotes } from './detect-rehearsal.ts';
 import { argMap, readJson, readJsonl, sleep } from './tools.ts';
 
 type Analysis = { event: LiveEvent; panels: FrameRace[]; screenClock?: string; error?: string };
@@ -52,7 +53,6 @@ if (import.meta.main) {
   const races = rehearsal ? readJson<Population>('data/research/2022/population.json').races
     .filter(race => race.kind === 'mayor' && race.city === '臺北市')
     : replay ? [] : readJson<LiveRoster>(flags.get('roster') ?? 'scratch/live/2026-roster.json').races;
-  const rehearsalChoices = ['陳時中', '黃珊珊', '蔣萬安'];
   const snapshotFile = flags.get('snapshot') ?? join(dir, 'latest.json');
   const journal = join(dir, 'readings.jsonl');
   const window = windowBounds(config);
@@ -178,16 +178,14 @@ if (import.meta.main) {
           const { boxes } = await worker.ocr(event.file!);
           const clocks = readScreenClock(boxes).sort((a, b) => a.box.box[1] - b.box.box[1]);
           const clock = (rehearsal ? clocks.find(item => /^16:[0-5]\d(?::[0-5]\d)?$/.test(item.clock)) : clocks[0])?.clock;
-          const detect = isOfficialCouncilSource(event.source) ? detectOfficialCouncil : detectRaces;
-          const panels = replay && !rehearsal ? await detect2020(event.source, boxes, event.file!, worker)
-            : [...detect(boxes, lexicon.ordinary), ...detectLocal(boxes, lexicon.local, lexicon.norm)];
           if (rehearsal) {
-            const reviewed = clock ? panels.filter(panel => panel.status === 'panel-detected' && panel.votes).map(panel => ({
-              ...panel, votes: Object.fromEntries(Object.entries(panel.votes!).filter(([name, vote]) =>
-                rehearsalChoices.includes(name) && vote >= 0 && vote <= 600_000)),
-            })).filter(panel => Object.keys(panel.votes).length >= 2) : [];
-            return { event, panels: reviewed, screenClock: clock };
+            const votes = clock ? await rehearsalVotes(event.source, boxes, event.file!, worker) : undefined;
+            const panels: FrameRace[] = votes ? [{ raceId: races[0].id, status: 'panel-detected', votesBasis: 'ocr-proposal', evidence: [], votes }] : [];
+            return { event, panels, screenClock: clock };
           }
+          const detect = isOfficialCouncilSource(event.source) ? detectOfficialCouncil : detectRaces;
+          const panels = replay ? await detect2020(event.source, boxes, event.file!, worker)
+            : [...detect(boxes, lexicon.ordinary, true), ...detectLocal(boxes, lexicon.local, lexicon.norm)];
           return { event, panels: panels.filter(panel => panel.status === 'panel-detected'), screenClock: clock };
         } catch (error) {
           if (!existsSync(event.file!)) return { event, panels: [], error: 'Frame file missing' };

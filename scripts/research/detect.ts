@@ -117,13 +117,21 @@ export type Detection = FrameRace & { score: number };
 
 // Pair candidate-name boxes with vote-number boxes. Same-row numbers to the right win (tables such as the
 // CEC board); otherwise the nearest number within a radius (card layouts). Each number is used at most once.
-export function associateVotes(nameHits: { name: string; box: Box }[], numbers: { box: Box; value: number }[]): Record<string, number> {
+export function associateVotes(nameHits: { name: string; box: Box }[], numbers: { box: Box; value: number }[], strict = false): Record<string, number> {
   const pairs: { name: string; n: (typeof numbers)[number]; cost: number }[] = [];
   for (const hit of nameHits) {
     for (const n of numbers) {
       if (n.box === hit.box) continue;
       const dy = Math.abs(cy(n.box) - cy(hit.box));
       const sameRow = dy < height(hit.box) * 0.6 && n.box.box[0] >= hit.box.box[2] - 5;
+      if (strict) {
+        const scale = Math.max(height(hit.box), height(n.box));
+        const horizontalGap = n.box.box[0] - hit.box.box[2];
+        const overlap = Math.min(hit.box.box[2], n.box.box[2]) - Math.max(hit.box.box[0], n.box.box[0]);
+        const adjacent = sameRow && horizontalGap <= Math.min(250, 6 * scale);
+        const stacked = overlap > 0 && dy <= 2.6 * scale;
+        if (!adjacent && !stacked) continue;
+      }
       const d = Math.hypot(cx(n.box) - cx(hit.box), (cy(n.box) - cy(hit.box)) * 1.5);
       if (sameRow) pairs.push({ name: hit.name, n, cost: (n.box.box[0] - hit.box.box[2]) / 10 });
       else if (d < Math.max(400, height(hit.box) * 12)) pairs.push({ name: hit.name, n, cost: 1000 + d });
@@ -139,7 +147,7 @@ export function associateVotes(nameHits: { name: string; box: Box }[], numbers: 
   return votes;
 }
 
-export function detectRaces(boxes: Box[], lexicon: Lexicon): Detection[] {
+export function detectRaces(boxes: Box[], lexicon: Lexicon, strict = false): Detection[] {
   const numbers = numberBoxes(boxes);
   type Candidate = { entry: Lexicon['races'][number]; nameHits: { name: string; box: Box }[]; labelHits: Box[]; districtHits: Box[] };
   const found: Candidate[] = [];
@@ -158,7 +166,7 @@ export function detectRaces(boxes: Box[], lexicon: Lexicon): Detection[] {
   }
   // One frame-wide assignment so a number is never credited to candidates of two different races.
   const keyed = found.flatMap(c => c.nameHits.map(h => ({ name: `${c.entry.race.id}\u0000${h.name}`, box: h.box })));
-  const assigned = associateVotes(keyed, numbers);
+  const assigned = associateVotes(keyed, numbers, strict);
   const detections: Detection[] = [];
   for (const { entry, nameHits, labelHits, districtHits } of found) {
     const { race } = entry;
