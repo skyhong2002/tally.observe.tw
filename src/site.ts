@@ -1,4 +1,4 @@
-import { channelStacks } from './channel-stacks.ts';
+import { channelBridges, channelStacks } from './channel-stacks.ts';
 import type { StackPoint } from './channel-stacks.ts';
 import { cadenceCoverage, cadenceEnd, cadenceStart, cadences, districtStatus, frameScreenshot, groupCadence, minuteLabel, minuteOf } from './cadence.ts';
 import type { CadenceData, CadenceFrame } from './cadence.ts';
@@ -171,6 +171,16 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
     board.append(svg('text', { x: x(second), y: bottom + 23, 'text-anchor': 'middle' }, minuteLabel(second / 60)));
   }
   const candidateCount = district?.candidates?.length ?? district?.replay?.candidates.length ?? 0;
+  for (const { source, groups, color } of series) for (const bridge of channelBridges(groups, metric)) {
+    const line = svg('line', {
+      x1: x(bridge.from.second), y1: y(bridge.start), x2: x(bridge.to.second), y2: y(bridge.end),
+      stroke: color, 'stroke-width': bridge.edge ? 2.3 : 1.1,
+      'stroke-dasharray': bridge.common ? '2 5' : '6 4', 'stroke-opacity': bridge.edge ? .82 : .42,
+      class: 'stack-bridge', 'data-source': source.id,
+    });
+    line.append(svg('title', {}, `${source.name}・${bridge.from.clock}–${bridge.to.clock}・${bridge.common ? '共同候選人小計' : '兩筆取樣之間的連線'}`));
+    board.append(line);
+  }
   const dotLayer = svg('g');
   for (const { source, groups, color } of series) for (const group of groups) {
     if (group.length > 1) for (const [index] of group[0].bands.entries()) {
@@ -179,8 +189,7 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
       const edge = index === group[0].bands.length - 1;
       board.append(svg('polygon', { points: [...high, ...low].join(' '), fill: color, opacity: 0.045 + (index % 3) * 0.03 }),
         svg('polyline', { points: high.join(' '), fill: 'none', stroke: color,
-          'stroke-width': edge ? 2.8 : 1.3, 'stroke-opacity': edge ? 1 : 0.65,
-          'stroke-dasharray': edge ? (source.dash || (source.id === 'cec' ? '3 3' : '')) : '' }));
+          'stroke-width': edge ? 2.8 : 1.3, 'stroke-opacity': edge ? 1 : 0.65 }));
     }
     for (const point of group) {
       const full = point.bands.length === candidateCount;
@@ -211,8 +220,8 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
   board.append(dotLayer);
   chart.append(board);
   note.textContent = metric === 'share'
-    ? '占比以同一畫面已辨讀的候選人票數合計為分母。票欄缺漏留空，全零畫面只顯示於票數模式。點選圖上資料可核對候選人與影片。'
-    : '同一畫面的候選人票數依序堆疊。上緣為已辨讀小計，缺漏票欄留空。相同票欄相隔至多七分鐘才連線。點選可回查截圖與影片。';
+    ? '占比以同一畫面已辨讀的候選人票數合計為分母。虛線連接相同票欄的取樣，圓點可回查影片。全零畫面只在票數模式顯示。'
+    : '上緣是已辨讀票數小計。虛線跨越取樣缺口，點線接共同候選人的小計。圓點是實際取樣，可回查截圖與影片。';
 }
 
 function showPlayer(source: Source, offset: number) {

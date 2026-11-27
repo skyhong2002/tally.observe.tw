@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { buildResearch } from '../scripts/build-research.ts';
-import { channelStacks } from '../src/channel-stacks.ts';
+import { channelBridges, channelStacks } from '../src/channel-stacks.ts';
 import type { Replay } from '../src/replay.ts';
 import { assembleEditions } from '../src/research.ts';
 
@@ -33,4 +33,22 @@ test('candidate shares use exact displayed votes and the chart breaks across mis
   for (const band of early.bands) assert.ok(Math.abs(band.upper - band.lower - band.votes / early.total) < 1e-12);
   assert.ok(!groups.some(group => group.some(point => point.clock === '16:39') && group.some(point => point.clock === '16:50')));
   assert.ok(channelStacks(taipei, source('ttv'), 'votes').flat().some(point => point.clock === '16:59:57' && point.total === 479165));
+});
+
+
+test('channel bridges connect observation gaps while comparing only the same candidates', () => {
+  const lines = (id: string, metric: 'votes' | 'share') =>
+    channelBridges(channelStacks(taipei, source(id), metric), metric);
+  for (const id of ['ttv', 'ctv', 'cec']) {
+    assert.ok(lines(id, 'votes').some(line => !line.common && line.edge && line.to.second - line.from.second > 420), id);
+  }
+  const ttv = lines('ttv', 'votes').find(line => line.common && line.to.clock === '19:59:19');
+  assert.ok(ttv);
+  assert.equal(ttv.start, 409263);
+  assert.equal(ttv.end, ttv.to.total);
+  assert.ok(lines('cec', 'votes').every(line => {
+    const hasShared = line.to.bands.some(band => line.from.bands.some(item => item.name === band.name));
+    return hasShared && line.from.second < line.to.second;
+  }));
+  assert.ok(lines('ttv', 'share').every(line => !line.common));
 });

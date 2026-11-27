@@ -49,3 +49,38 @@ export function channelStacks(district: District | undefined, source: Source, me
   }
   return groups;
 }
+
+export function channelBridges(groups: StackPoint[][], metric: StackMetric) {
+  const samples = groups.flatMap(group => group.map(point => ({ point, group })))
+    .sort((a, b) => a.point.second - b.point.second);
+  const byPanel = new Map<string, typeof samples[number]>();
+  const bridges: { from: StackPoint; to: StackPoint; start: number; end: number; edge: boolean; common: boolean }[] = [];
+  const clock = (point: StackPoint) => point.clockBasis === 'capture' ? 'capture' : 'screen';
+
+  for (const [index, sample] of samples.entries()) {
+    const { point, group } = sample;
+    const names = point.bands.map(band => band.name);
+    const key = JSON.stringify([clock(point), names]);
+    const previous = byPanel.get(key);
+    if (previous && previous.group !== group && previous.point.second < point.second) {
+      for (const [band, current] of point.bands.entries()) {
+        bridges.push({ from: previous.point, to: point, start: previous.point.bands[band].upper,
+          end: current.upper, edge: band === names.length - 1, common: false });
+      }
+    }
+    byPanel.set(key, sample);
+
+    // When one page is a subset, compare only those same candidates in both snapshots.
+    const adjacent = samples[index - 1]?.point;
+    if (metric !== 'votes' || !adjacent || adjacent.second === point.second || clock(adjacent) !== clock(point) ||
+      adjacent.bands.length === names.length) continue;
+    const shared = adjacent.bands.filter(band => names.includes(band.name));
+    if (shared.length !== Math.min(adjacent.bands.length, names.length)) continue;
+    bridges.push({
+      from: adjacent, to: point, start: shared.reduce((sum, band) => sum + band.votes, 0),
+      end: point.bands.filter(band => shared.some(item => item.name === band.name)).reduce((sum, band) => sum + band.votes, 0),
+      edge: true, common: true,
+    });
+  }
+  return bridges;
+}
