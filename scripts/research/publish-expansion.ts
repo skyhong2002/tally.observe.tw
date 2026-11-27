@@ -3,7 +3,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Frame, ResearchSource } from '../../src/capture-research.ts';
 
-const directory = process.argv[2] ?? 'scratch/expansion/analysis';
+const [directory = 'scratch/expansion/analysis', output = 'data/research/2022/expansion.json'] = process.argv.slice(2);
 const { frames } = JSON.parse(readFileSync(join(directory, 'frames.json'), 'utf8')) as { frames: Frame[] };
 const { sources } = JSON.parse(readFileSync(join(directory, 'sources.json'), 'utf8')) as { sources: ResearchSource[] };
 const publicFrames = frames.map(frame => ({
@@ -15,4 +15,4 @@ const publicFrames = frames.map(frame => ({
   }),
 }));
 const published = { version: 1, sources, frames: publicFrames };
-writeFileSync('data/research/2022/expansion.json', JSON.stringify(published) + '\n');
+writeFileSync(output, JSON.stringify(published) + '\n');

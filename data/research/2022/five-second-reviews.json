@@ -1,0 +1,135 @@
+{
+ "schema": "tally-reviews/1",
+ "reviews": [
+  {
+   "id": "r00001",
+   "at": "2026-11-27T10:04:51.341Z",
+   "frameId": "cec-municipal-council/MAieZw6LDjA/7207",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-63_000-02",
+   "panelLabel": "臺北市第2選舉區 議員選舉",
+   "screenClock": "17:59",
+   "votes": {
+    "李彥秀": 1675,
+    "闕枚莎": 1472,
+    "陳宥丞": 688,
+    "何孟樺": 663,
+    "游淑慧": 596,
+    "李明賢": 572
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00002",
+   "at": "2026-11-27T10:04:51.341Z",
+   "frameId": "cec-municipal-council/MAieZw6LDjA/7212",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-63_000-02",
+   "panelLabel": "臺北市第2選舉區 議員選舉",
+   "screenClock": "17:59",
+   "votes": {
+    "王孝維": 564,
+    "李建昌": 504,
+    "江志銘": 461,
+    "吳欣岱": 351,
+    "吳世正": 240,
+    "陳志明": 117
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00003",
+   "at": "2026-11-27T10:04:51.341Z",
+   "frameId": "cec-municipal-council/MAieZw6LDjA/7222",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-63_000-03",
+   "panelLabel": "臺北市第3選舉區 議員選舉",
+   "screenClock": "18:00",
+   "votes": {
+    "徐巧芯": 1068,
+    "王鴻薇": 1028,
+    "張文潔": 1022,
+    "許淑華": 933,
+    "戴錫欽": 802,
+    "許家蓓": 733
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00004",
+   "at": "2026-11-27T10:04:51.341Z",
+   "frameId": "cec-municipal-council/MAieZw6LDjA/7227",
+   "action": "confirm-panel",
+   "raceId": "2022-T1-T1-63_000-03",
+   "panelLabel": "臺北市第3選舉區 議員選舉",
+   "screenClock": "18:00",
+   "votes": {
+    "秦慧珠": 666,
+    "詹為元": 606,
+    "洪健益": 563,
+    "吳崢": 558,
+    "楊寶楨": 465,
+    "洪士奇": 149
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00005",
+   "at": "2026-11-27T10:04:51.341Z",
+   "frameId": "ttv/rXkRzKwTW5A/7471",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-68_000",
+   "panelLabel": "桃園市",
+   "screenClock": "17:59",
+   "votes": {
+    "張善政": 267943,
+    "賴香伶": 26986,
+    "鄭運鵬": 205932,
+    "鄭寶清": 16783
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00006",
+   "at": "2026-11-27T10:04:51.341Z",
+   "frameId": "ttv/rXkRzKwTW5A/7471",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "台中市",
+   "screenClock": "17:59",
+   "votes": {
+    "盧秀燕": 345863,
+    "蔡其昌": 233201
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00007",
+   "at": "2026-11-27T10:04:51.341Z",
+   "frameId": "ttv/rXkRzKwTW5A/7476",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "台南市",
+   "screenClock": "17:59",
+   "votes": {
+    "黃偉哲": 94611,
+    "謝龍介": 84943
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00008",
+   "at": "2026-11-27T10:04:51.341Z",
+   "frameId": "ttv/rXkRzKwTW5A/7476",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "screenClock": "17:59",
+   "votes": {
+    "陳其邁": 312688,
+    "柯志恩": 206423
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  }
+ ]
+}

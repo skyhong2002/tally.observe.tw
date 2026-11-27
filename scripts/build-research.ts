@@ -1,5 +1,5 @@
-import { readFileSync } from 'node:fs';
-import type { Coverage, Frame, Population, Race, ResearchSource } from '../src/capture-research.ts';
+import { existsSync, readFileSync } from 'node:fs';
+import type { Coverage, Population, Race, ResearchSource } from '../src/capture-research.ts';
 import type { OfficialDistrict, OfficialPopulation } from '../src/official-types.ts';
 import type { Replay, Source, SourceKind } from '../src/replay.ts';
 import { timestamp } from '../src/replay.ts';
@@ -7,6 +7,7 @@ import { readEditions } from '../src/research.ts';
 import type { AuditFrame, District, Edition } from '../src/research.ts';
 import { webSources } from '../src/web-tally.ts';
 import type { Plan } from './live2026-ops.ts';
+import { readFrameCorpus } from './research/frame-corpus.ts';
 import type { LiveConfig } from './research/live.ts';
 
 function read<T>(path: string): T {
@@ -23,11 +24,9 @@ const catalog = read<Pick<Plan, 'sources'>>('data/live2026.json');
 const captureConfig = read<LiveConfig>('config/live-2026.json');
 const researchSources = read<{ sources: ResearchSource[] }>('data/research/2022/sources.json').sources;
 const coverage = read<Coverage>('data/research/2022/coverage.json');
-const frames = read<{ frames: Frame[] }>('data/research/2022/frames.json').frames;
-const expansion = read<{ sources: ResearchSource[]; frames: Frame[] }>('data/research/2022/expansion.json');
-const allFrames = new Map(expansion.frames.map(frame => [frame.id, frame]));
-for (const frame of frames) allFrames.set(frame.id, frame);
-const expansionIds = new Set(expansion.frames.map(frame => frame.id));
+const extraSourceFiles = ['expansion.json', 'additional-feeds.json'].map(name => `data/research/2022/${name}`);
+const extraSources = extraSourceFiles.filter(existsSync).flatMap(path => read<{ sources: ResearchSource[] }>(path).sources);
+const { frames: allFrames, expansionIds, denseCount, sequenceCount } = readFrameCorpus();
 const successfulFrames = [...allFrames.values()].filter(frame => !frame.flags.includes('capture-failed'));
 const sourceCounts = new Map<string, number>();
 for (const frame of successfulFrames) sourceCounts.set(frame.source, (sourceCounts.get(frame.source) ?? 0) + 1);
@@ -97,7 +96,7 @@ function liveSources(): Source[] {
 
 function archiveSources(replay: Replay): Source[] {
   const catalogById = new Map(researchSources.map(source => [source.id, source]));
-  for (const source of expansion.sources) {
+  for (const source of extraSources) {
     if (source.id !== 'cec' && sourceCounts.has(source.id)) catalogById.set(source.id, source);
   }
   const existing = new Map(replay.sources.map(source => [source.id, source]));
@@ -121,7 +120,7 @@ function archiveDistricts(): District[] {
   const keys = new Map(archive.races.map(race => [archiveKey(race), race]));
   const evidence = new Map<string, AuditFrame[]>();
   const candidatesSeen = new Set<string>();
-  const official = new Set([...researchSources, ...expansion.sources]
+  const official = new Set([...researchSources, ...extraSources]
     .filter(source => source.kind === 'official-stream').map(source => source.id));
   for (const frame of allFrames.values()) {
     for (const race of frame.races) {
@@ -188,7 +187,7 @@ export function buildResearch(replay: Replay) {
     {
       year: 2022,
       phase: 'archive',
-      note: `11 月 26 日共取樣 ${sourceCounts.size} 路直播、${successfulFrames.length.toLocaleString('zh-TW')} 張。加密取樣涵蓋三路中選會回放。議員曾出現候補或複核的畫面 ${candidateCouncils}／${denominators.councilDistricts} 區，其中 ${confirmedCouncils} 區有目視複核。嘉義市長 12 月 18 日重行投票，另列於選區清單。`,
+      note: `11 月 26 日共取樣 ${sourceCounts.size} 路直播、${successfulFrames.length.toLocaleString('zh-TW')} 張。加密取樣涵蓋三路中選會回放。${sequenceCount ? '各回放片段另有約半小時的五秒取樣。' : denseCount ? '另對各路回放實測五秒擷取。' : ''}議員曾出現候補或複核的畫面 ${candidateCouncils}／${denominators.councilDistricts} 區，其中 ${confirmedCouncils} 區有目視複核。嘉義市長 12 月 18 日重行投票，另列於選區清單。`,
       sources: archiveSources(replay),
       districts: archivalDistricts,
     },

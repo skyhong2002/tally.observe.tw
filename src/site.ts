@@ -1,3 +1,5 @@
+import { cadenceCoverage, cadenceEnd, cadenceStart, cadences, districtStatus, frameScreenshot, groupCadence, minuteLabel, minuteOf } from './cadence.ts';
+import type { CadenceData, CadenceFrame } from './cadence.ts';
 import { segments, statusNames, targets, timestamp, validate } from './replay.ts';
 import type { Observation, Replay, Source, SourceKind } from './replay.ts';
 import {
@@ -13,6 +15,8 @@ function byId<T extends HTMLElement = HTMLElement>(id: string) {
 const districtSelect = byId<HTMLSelectElement>('district');
 const candidateSelect = byId<HTMLSelectElement>('candidate');
 const sourceSelect = byId<HTMLSelectElement>('source');
+const cadenceStep = byId<HTMLSelectElement>('cadence-step');
+const cadenceSlot = byId<HTMLSelectElement>('cadence-slot');
 const metricSelect = byId<HTMLSelectElement>('metric');
 const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-year]'));
 const format = new Intl.NumberFormat('zh-TW');
@@ -241,11 +245,143 @@ function listAudit(audit: District['audit'], sources: Source[], candidate: strin
     const label = element('strong', `${names.get(frame.source) ?? frame.source}・${auditLabel(frame)}`);
     const position = frame.offsetSeconds === undefined ? '跳至回放畫面' : `回放 ${offsetLabel(frame.offsetSeconds)}`;
     row.append(label, external(frame.url, position + ' ↗'));
+    const screenshot = frameScreenshot(frame.url, frameImages);
+    if (screenshot) row.append(external(screenshot, '截圖 ↗'));
     const panel = frame.panel ? `｜票數欄 ${frame.panel}` : '';
     row.append(element('p', `${auditClock(frame)}｜我方擷取 ${capturedLabel(frame.capturedAt)}${panel}`, 'caption'));
     const votes = candidate && frame.votes ? frame.votes[candidate] : undefined;
     if (votes !== undefined) row.append(element('p', `${candidate} ${format.format(votes)} 票`));
     list.append(row);
+  }
+}
+
+const cadenceClock = { 'reviewed-clock': '畫面鐘', 'ocr-clock': '畫面鐘（OCR）', estimated: '平台推算', undetermined: '畫面時間待定位' };
+
+function frameCaption(frame: CadenceFrame, district: string) {
+  const match = districtStatus(frame, district);
+  const state = match === 2 ? '所選選區已複核'
+    : match === 1 ? '所選選區候補・待複核' : '這張畫面未確認所選選區';
+  return `${frame.time ? frame.time + '・' : ''}${cadenceClock[frame.basis]}・回放 ${offsetLabel(frame.offset)}・${state}`;
+}
+
+function cadenceMedia(frame: CadenceFrame, source: Source, district: string) {
+  const url = timestamp({ ...source, videoId: frame.video }, frame.offset);
+  const screenshot = frameScreenshot(url, frameImages);
+  const figure = element('figure', undefined, 'cadence-frame');
+  const description = frameCaption(frame, district);
+  if (screenshot) {
+    const link = external(screenshot, '');
+    const image = element('img');
+    image.src = screenshot;
+    image.alt = `${source.name} ${description}`;
+    image.loading = 'lazy';
+    link.append(image);
+    figure.append(link);
+  } else {
+    figure.append(element('p', '此截圖未附在這份建置，可回到原影片。', 'caption'));
+  }
+  const caption = element('figcaption', description);
+  caption.append(external(url, '回到影片 ↗'));
+  figure.append(caption);
+  return figure;
+}
+
+function listCadenceFrames(frames: CadenceFrame[], source: Source, district: string, label: string) {
+  const details = element('details');
+  const list = element('ul');
+  for (const frame of frames) {
+    const item = element('li');
+    const video = timestamp({ ...source, videoId: frame.video }, frame.offset);
+    const screenshot = frameScreenshot(video, frameImages);
+    item.append(external(video, frameCaption(frame, district) + ' ↗'));
+    if (screenshot) item.append(external(screenshot, '截圖 ↗'));
+    list.append(item);
+  }
+  details.append(element('summary', label), list);
+  return details;
+}
+
+function cadenceNavigation(slots: number[], items: Map<number, CadenceFrame[]>, district: string, current: number) {
+  const details = element('details', undefined, 'cadence-navigation');
+  details.append(element('summary', '瀏覽全晚時間格'));
+  details.addEventListener('toggle', () => {
+    if (!details.open || details.querySelector('ul')) return;
+    const grid = element('ul', undefined, 'cadence-grid');
+    for (const time of slots) {
+      const frames = items.get(time) ?? [];
+      const reviewed = frames.some(frame => frame.basis !== 'estimated' && districtStatus(frame, district) === 2);
+      const proposed = frames.some(frame => districtStatus(frame, district) > 0);
+      const state = reviewed ? 'verified' : proposed ? 'proposed' : frames.length ? 'available' : 'missing';
+      const label = reviewed ? '所選選區已複核' : proposed ? '所選選區候補' : frames.length ? '有其他或尚未辨識的畫面' : '未取得可定位畫面';
+      const button = element('button', minuteLabel(time), state);
+      button.type = 'button';
+      button.title = label;
+      button.setAttribute('aria-label', `${minuteLabel(time)}・${label}`);
+      if (time === current) button.setAttribute('aria-current', 'time');
+      button.addEventListener('click', () => {
+        activeCadenceMinute = time;
+        render();
+        cadenceSlot.focus();
+      });
+      const row = element('li');
+      row.append(button);
+      grid.append(row);
+    }
+    details.append(grid);
+  });
+  return details;
+}
+
+function renderCadence(year: Year, district: District | undefined, sources: Source[]) {
+  const root = byId('cadence-sources');
+  const status = byId('cadence-status');
+  root.replaceChildren();
+  const archive = year === 2022 && cadenceData !== undefined;
+  cadenceStep.disabled = cadenceSlot.disabled = !archive;
+  if (!archive) {
+    status.textContent = year === 2026 ? '本頁尚未收錄 2026 開票截圖。' : '截圖索引暫不可用。';
+    return;
+  }
+  const step = cadences.find(n => n === Number(cadenceStep.value)) ?? 5;
+  const slots = Array.from({ length: (cadenceEnd - cadenceStart) / step }, (_, i) => cadenceStart + i * step);
+  const current = Math.floor(activeCadenceMinute / step) * step;
+  activeCadenceMinute = current;
+  setOptions(cadenceSlot, slots.map(time =>
+    [String(time), `${minuteLabel(time)}–${minuteLabel(time + step)}`]), String(current), '無時段');
+  const bySource = groupCadence(cadenceData.frames, district?.id ?? '', step);
+  const otherFrames = new Map<string, CadenceFrame[]>();
+  for (const frame of cadenceData.frames) {
+    const minute = minuteOf(frame.time);
+    if (minute >= cadenceStart && minute < cadenceEnd) continue;
+    const items = otherFrames.get(frame.source) ?? [];
+    items.push(frame);
+    otherFrames.set(frame.source, items);
+  }
+  status.textContent = '截圖按畫面時間或平台推算分格。每一來源的全晚涵蓋率以 16:00–24:00 的時段為分母。';
+  for (const source of sources) {
+    const districtId = district?.id ?? '';
+    const byTime = bySource.get(source.id);
+    const slot = byTime?.get(current) ?? [];
+    const article = element('article', undefined, 'source-card');
+    article.append(element('h3', source.name));
+    const counts = cadenceCoverage(byTime, districtId);
+    if (counts.captured) {
+      const text = `有畫面 ${counts.captured}／${slots.length} 格・所選選區有候補或已複核 ${counts.candidates} 格・複核 ${counts.reviewed} 格。`;
+      const gap = counts.reviewed ? `最長複核缺口 ${counts.largestGap} 分鐘${counts.largestGap > 30 ? '，超過 30 分鐘' : ''}。` : '全晚沒有可定位的選區複核畫面。';
+      article.append(element('p', text + gap, 'caption'));
+      if (byTime) article.append(cadenceNavigation(slots, byTime, districtId, current));
+    }
+    if (slot.length) {
+      article.append(cadenceMedia(slot[0], source, districtId));
+      if (slot.length > 1) article.append(listCadenceFrames(slot.slice(1), source, districtId, `同格另有 ${slot.length - 1} 張`));
+    } else {
+      const url = sourceLink(source);
+      article.append(element('p', counts.captured ? '這個時段沒有可定位截圖。' : '目前沒有可定位到開票當晚的截圖。', 'empty'));
+      if (url) article.append(external(url, '來源原頁 ↗'));
+    }
+    const other = otherFrames.get(source.id);
+    if (other?.length) article.append(listCadenceFrames(other, source, districtId, `未定位或不在觀測時段的畫面 ${other.length} 張`));
+    root.append(article);
   }
 }
 
@@ -291,6 +427,8 @@ function renderOfficial(edition: Edition, district: District | undefined, source
     const source = row.insertCell();
     source.append(element('span', item.source));
     if (item.url) source.append(external(item.url, '回看這一格 ↗'));
+    const screenshot = frameScreenshot(item.url, frameImages);
+    if (screenshot) source.append(external(screenshot, '截圖 ↗'));
     const votes = row.insertCell();
     votes.textContent = item.votes === undefined ? '—' : format.format(item.votes);
     const state = row.insertCell();
@@ -439,6 +577,9 @@ function listEvidence(replay: Replay | undefined, sources: Source[], candidate: 
     if (link) {
       ref.append(external(link, entry.evidenceUrl ? '取樣證據 ↗' : `回放 ${offsetLabel(entry.offsetSeconds!)} ↗`));
     }
+    const screenshot = frameScreenshot(link, frameImages);
+    if (screenshot) ref.append(external(screenshot, '截圖 ↗'));
+
     row.insertCell().textContent = entry?.screenTime ?? '—';
     row.insertCell().textContent = entry?.capturedAt === undefined ? '—' : capturedLabel(entry.capturedAt);
     const status = row.insertCell();
@@ -508,7 +649,16 @@ async function loadResearch() {
   return readEditions(await response.json());
 }
 
-const [legacyResult, researchResult] = await Promise.allSettled([loadLegacy(), loadResearch()]);
+async function loadCadence(): Promise<CadenceData | undefined> {
+  const response = await fetch('./cadence.json');
+  if (!response.ok) return;
+  const data = await response.json() as CadenceData;
+  if (data?.version === 1 && Array.isArray(data.frames) && Array.isArray(data.images)) return data;
+}
+
+const [legacyResult, researchResult, cadenceResult] = await Promise.allSettled([loadLegacy(), loadResearch(), loadCadence()]);
+const cadenceData = cadenceResult.status === 'fulfilled' ? cadenceResult.value : undefined;
+const frameImages = new Set(cadenceData?.images);
 const messages: string[] = [];
 if (legacyResult.status === 'rejected') messages.push('2022 原始回放暫時無法載入。');
 if (researchResult.status === 'rejected') messages.push('擴充研究資料暫時無法載入。');
@@ -522,6 +672,10 @@ archiveIndex(legacy);
 
 const editions = assembleEditions(legacy, research ?? []);
 const params = new URL(location.href).searchParams;
+const requestedMinute = Number(params.get('slot'));
+let activeCadenceMinute = Number.isInteger(requestedMinute) && requestedMinute >= cadenceStart && requestedMinute < cadenceEnd
+  ? requestedMinute : 18 * 60;
+cadenceStep.value = String(cadences.find(n => n === Number(params.get('cadence'))) ?? 5);
 let year: Year = params.get('year') === '2026' ? 2026 : 2022;
 let activeDistrict = params.get('district') ?? '';
 let activeCandidate = params.get('candidate') ?? '';
@@ -553,6 +707,7 @@ function render(persist = true) {
   activeSource = sourceSelect.value;
   const sources = activeSource ? allSources.filter(source => source.id === activeSource) : allSources;
   scope(edition, district);
+  renderCadence(year, district, sources);
   renderOfficial(edition, district, allSources, activeCandidate);
 
   const coverage = byId('coverage');
@@ -575,6 +730,13 @@ function render(persist = true) {
       if (value) url.searchParams.set(key, String(value));
       else url.searchParams.delete(key);
     }
+    if (year === 2022) {
+      url.searchParams.set('cadence', cadenceStep.value);
+      url.searchParams.set('slot', String(activeCadenceMinute));
+    } else {
+      url.searchParams.delete('cadence');
+      url.searchParams.delete('slot');
+    }
     if (url.hash.startsWith('#frame-') && !document.getElementById(url.hash.slice(1))) url.hash = '';
     history.replaceState(null, '', url);
   }
@@ -594,5 +756,7 @@ districtSelect.addEventListener('change', () => {
 candidateSelect.addEventListener('change', () => { activeCandidate = candidateSelect.value; render(); });
 sourceSelect.addEventListener('change', () => { activeSource = sourceSelect.value; render(); });
 metricSelect.addEventListener('change', () => render());
+cadenceStep.addEventListener('change', () => render());
+cadenceSlot.addEventListener('change', () => { activeCadenceMinute = Number(cadenceSlot.value); render(); });
 render(false);
 if (location.hash.startsWith('#frame-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();

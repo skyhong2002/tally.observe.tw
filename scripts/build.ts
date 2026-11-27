@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { validate } from '../src/replay.ts';
+import { buildCadence } from './build-cadence.ts';
 import { buildResearch } from './build-research.ts';
 
 const replay = JSON.parse(readFileSync('data/replay.json', 'utf8'));
@@ -11,6 +12,7 @@ mkdirSync('dist');
 execFileSync(process.execPath, ['node_modules/typescript/bin/tsc', '-p', 'tsconfig.build.json'], { stdio: 'inherit' });
 cpSync('public', 'dist', { recursive: true });
 cpSync('data/replay.json', 'dist/replay.json');
+writeFileSync('dist/cadence.json', JSON.stringify(buildCadence(replay)) + '\n');
 writeFileSync('dist/research.json', JSON.stringify(research) + '\n');
 
 const researchFiles = {

@@ -1,6 +1,6 @@
 // Live (or replay-simulated) frame capture for election night.
-// - One independent loop per source; each loop resolves its stream, grabs a frame every N seconds,
-//   and on any failure records an explicit gap, backs off, and re-resolves (reconnect). Nothing is back-filled.
+// - One decoder per live source samples every N seconds of video. It reconnects on exit or stall.
+//   Gaps are logged while a source is unavailable.
 // - capturedAt is our own clock (UTC ISO); taipeiTime is the same instant in Asia/Taipei. The on-screen clock
 //   is read later by OCR and kept separately. Stream latency is NOT corrected and is unknown.
 // - Website sources (kind "website") are fetched as raw snapshots on the same schedule, never mixed with video.
@@ -9,8 +9,9 @@
 //
 // Usage: node scripts/research/live.ts config/live-2026.json [--out scratch/live/2026] [--duration 600] [--only ttv,cec]
 //        [--interval 30] [--simulate-drop 3]   (forces one reconnect after 3 frames per source, for testing)
+import { spawn, type ChildProcess } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { taipeiTime } from '../../src/capture-research.ts';
 import { argMap, ffmpeg, readJson, run, sleep, ytdlp, ytdlpArgs } from './tools.ts';
@@ -47,7 +48,7 @@ export function eventBase(source: string, mode: LiveEvent['mode'], at = now()) {
   return { source, mode, at: at.toISOString(), taipeiTime: taipeiTime(Math.floor(at.getTime() / 1000)) };
 }
 
-export async function resolveStream(options: LiveResolve[], timeoutMs = 120_000): Promise<{ videoId: string; manifest: string; liveStatus: string; releaseTimestamp?: number }> {
+export async function resolveStream(options: LiveResolve[], timeoutMs = 120_000, requireLive = false): Promise<{ videoId: string; manifest: string; liveStatus: string; releaseTimestamp?: number }> {
   const errors: string[] = [];
   for (const option of options) {
     try {
@@ -64,6 +65,7 @@ export async function resolveStream(options: LiveResolve[], timeoutMs = 120_000)
       const { stdout } = await run(ytdlp, [...ytdlpArgs, '-f', 'bv*[protocol^=m3u8][height<=1080]/b[protocol^=m3u8]', '--print', '%(id)s\t%(live_status)s\t%(release_timestamp)s', '-g', url], { timeoutMs });
       const [info, manifest] = stdout.trim().split('\n');
       const [videoId, liveStatus, release] = info.split('\t');
+      if (requireLive && liveStatus !== 'is_live') throw new Error('broadcast not live');
       if (!manifest?.startsWith('https://')) throw new Error('no manifest');
       return { videoId, manifest, liveStatus, releaseTimestamp: Number(release) || undefined };
     } catch (error) {
@@ -71,7 +73,7 @@ export async function resolveStream(options: LiveResolve[], timeoutMs = 120_000)
       const message = `${detail.message} ${detail.stderr ?? ''}`;
       const reason = /sign in to confirm|requires authentication/i.test(message) ? 'YouTube requires authentication'
         : /premiere|scheduled|not (?:yet )?started|upcoming/i.test(message) ? 'broadcast not started'
-          : 'no usable live manifest';
+          : /broadcast not live/.test(message) ? 'broadcast not live' : 'no usable live manifest';
       errors.push(`${option.type}: ${reason}`);
     }
   }
@@ -87,9 +89,53 @@ function windowBounds(config: LiveConfig, durationSeconds?: number): { startMs: 
 
 export async function captureFrame(input: string[], file: string, timeoutMs = 60_000) {
   await run(ffmpeg, ['-hide_banner', '-loglevel', 'error', ...input, '-frames:v', '1', '-q:v', '3', '-y', file], { timeoutMs });
+  return frameProof(file);
+}
+
+function frameProof(file: string) {
   if (!existsSync(file) || statSync(file).size < 1000) throw new Error('empty frame');
   const body = readFileSync(file);
   return { sha256: createHash('sha256').update(body).digest('hex'), bytes: body.length };
+}
+
+const activeDecoders = new Set<ChildProcess>();
+
+export async function* streamFrames(input: string[], dir: string, interval: number, endMs: number) {
+  const session = mkdtempSync(join(dir, 'stream-'));
+  const selection = `select=isnan(prev_selected_t)+gte(t-prev_selected_t\\,${interval})`;
+  const decoder = spawn(ffmpeg, ['-nostdin', '-hide_banner', '-loglevel', 'error', '-threads', '2', ...input,
+    '-map', '0:v:0', '-an', '-filter_threads', '1', '-vf', selection, '-fps_mode', 'passthrough',
+    '-threads', '1', '-q:v', '3', '-f', 'image2', '-atomic_writing', '1', join(session, '%08d.jpg')], {
+    stdio: 'ignore',
+  });
+  activeDecoders.add(decoder);
+  let stopped = false;
+  const closed = new Promise<void>(resolve => decoder.once('close', () => { stopped = true; resolve(); }));
+  decoder.once('error', () => { stopped = true; });
+
+  let sequence = 1;
+  let lastFrame = Date.now();
+  const stallMs = Math.max(30_000, interval * 3000);
+  try {
+    while (Date.now() < endMs) {
+      const file = join(session, `${String(sequence).padStart(8, '0')}.jpg`);
+      if (existsSync(file)) {
+        const at = new Date();
+        const proof = frameProof(file);
+        lastFrame = at.getTime();
+        sequence++;
+        yield { file, at, ...proof };
+        continue;
+      }
+      if (stopped) throw new Error('live decoder stopped');
+      if (Date.now() - lastFrame >= stallMs) throw new Error('live decoder stopped producing frames');
+      await sleep(Math.min(200, Math.max(0, endMs - Date.now())));
+    }
+  } finally {
+    if (!stopped) decoder.kill('SIGKILL');
+    await closed;
+    activeDecoders.delete(decoder);
+  }
 }
 
 async function websiteBody(response: Response): Promise<Buffer> {
@@ -130,24 +176,44 @@ export async function runSource(source: LiveSource, config: LiveConfig, outDir: 
           if (stream) { dropped = true; stream = undefined; throw new Error('simulated drop (test)'); }
           stream = mode === 'replay-simulation'
             ? await resolveStream([{ type: 'video', videoId: source.replay!.videoId }])
-            : await resolveStream(source.resolve ?? []);
-          if (mode === 'live' && stream.liveStatus !== 'is_live') throw new Error(`非原生直播：${stream.liveStatus}`);
+            : await resolveStream(source.resolve ?? [], 120_000, true);
           opts.log({ type: 'resolve', ...eventBase(source.id, mode), videoId: stream.videoId, liveStatus: stream.liveStatus });
         }
+        if (mode === 'live') {
+          const input = ['-live_start_index', '-2', '-i', stream.manifest];
+          for await (const { at: observed, ...proof } of streamFrames(input, dir, opts.interval, opts.endMs)) {
+            if (gapSince) {
+              opts.log({ type: 'gap', ...eventBase(source.id, mode, observed), note: `gap closed; started ${gapSince}` });
+              gapSince = undefined;
+            }
+            failures = 0;
+            frames++;
+            opts.log({ type: 'frame', ...eventBase(source.id, mode, observed), ...proof,
+              videoId: stream.videoId, liveStatus: stream.liveStatus,
+              estimatedOffsetSeconds: stream.releaseTimestamp ? Math.round(observed.getTime() / 1000 - stream.releaseTimestamp) : undefined,
+            });
+            if (opts.simulateDrop && frames === opts.simulateDrop && !dropped) {
+              dropped = true;
+              throw new Error('simulated drop (test)');
+            }
+          }
+          break;
+        }
         const file = join(dir, `${stamp}.jpg`);
-        const offset = mode === 'replay-simulation' ? source.replay!.startOffset + Math.round((tick - startedMs) / 1000) : undefined;
-        const input = offset !== undefined ? ['-ss', String(offset), '-i', stream.manifest] : ['-i', stream.manifest];
+        const offset = source.replay!.startOffset + Math.round((tick - startedMs) / 1000);
+        const input = ['-ss', String(offset), '-i', stream.manifest];
         const hash = await captureFrame(input, file);
         frames++;
         if (gapSince) { opts.log({ type: 'gap', ...eventBase(source.id, mode, at), note: `gap closed; started ${gapSince}` }); gapSince = undefined; }
-        opts.log({ type: 'frame', ...eventBase(source.id, mode, at), videoId: stream.videoId, liveStatus: stream.liveStatus, offsetSeconds: offset, estimatedOffsetSeconds: offset === undefined && stream.releaseTimestamp ? Math.round(tick / 1000 - stream.releaseTimestamp) : undefined, file, ...hash });
+        opts.log({ type: 'frame', ...eventBase(source.id, mode, at), videoId: stream.videoId, liveStatus: stream.liveStatus, offsetSeconds: offset, file, ...hash });
       }
       failures = 0;
     } catch (error) {
       failures++;
-      gapSince ??= at.toISOString();
+      const failedAt = mode === 'live' ? now() : at;
+      gapSince ??= failedAt.toISOString();
       stream = undefined; // force re-resolve: manifests expire and streams restart under new ids
-      opts.log({ type: 'gap', ...eventBase(source.id, mode, at), attempt: failures, error: String((error as Error).message).split('\n')[0].slice(0, 300) });
+      opts.log({ type: 'gap', ...eventBase(source.id, mode, failedAt), attempt: failures, error: String((error as Error).message).split('\n')[0].slice(0, 300) });
       await sleep(Math.max(0, Math.min(60_000, 5000 * 2 ** Math.min(failures - 1, 4), opts.endMs - Date.now())));
       continue;
     }
@@ -159,6 +225,12 @@ export async function runSource(source: LiveSource, config: LiveConfig, outDir: 
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
+  for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+    process.once(signal, () => {
+      for (const decoder of activeDecoders) decoder.kill('SIGKILL');
+      process.exit(signal === 'SIGINT' ? 130 : 143);
+    });
+  }
   const { flags, positional } = argMap(process.argv.slice(2));
   const config = readJson<LiveConfig>(positional[0] ?? 'config/live-2026.json');
   const outDir = flags.get('out') ?? `scratch/live/${config.election}`;

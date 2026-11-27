@@ -15,6 +15,7 @@
       <a class="wordmark" href="https://observe.tw/">observe.tw <span>／ 觀測站群</span></a>
       <nav aria-label="站內導覽">
         <a href="#official">中選會報票</a>
+        <a href="#cadence">逐時截圖</a>
         <a href="#sources">畫面索引</a>
         <a href="#evidence-section">取樣紀錄</a>
         <a href="#methods">觀測方法</a>
@@ -56,6 +57,20 @@
         <label>來源<select id="source" disabled><option>載入中</option></select></label>
       </div>
       <p id="coverage" class="coverage" aria-live="polite"></p>
+    </section>
+
+    <section id="cadence" class="chapter" aria-labelledby="cadence-title">
+      <div class="section-head">
+        <h2 id="cadence-title">逐時截圖</h2>
+        <div class="cadence-controls">
+          <label>時間格<select id="cadence-step">
+            <option value="5">每五分鐘</option><option value="10">每十分鐘</option><option value="30">每三十分鐘</option>
+          </select></label>
+          <label>時段（台灣）<select id="cadence-slot"></select></label>
+        </div>
+      </div>
+      <p id="cadence-status" class="coverage" role="status"></p>
+      <div id="cadence-sources" class="cadence-sources"></div>
     </section>
 
     <section id="official" class="chapter" aria-labelledby="official-title">

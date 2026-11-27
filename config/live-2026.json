@@ -2,7 +2,7 @@
   "schema": "tally-live-config/1",
   "election": "2026-11-28",
   "timezone": "Asia/Taipei",
-  "intervalSeconds": 10,
+  "intervalSeconds": 5,
   "websiteIntervalSeconds": 60,
   "window": { "start": "15:45:00", "end": "25:30:00" },
   "note": "Resolve options are tried in order at every (re)connect. channel-streams only accepts a stream that is live AND whose title matches; channel-live is the channel's current main live, which may be a 24h news feed rather than the election special. Official categories are matched independently. Video ids below were seen as is_upcoming on 2026-11-27 and may change; replace freely.",
@@ -35,7 +35,7 @@
       { "type": "video", "videoId": "zGjhnaqCN28" },
       { "type": "channel-streams", "channelId": "UC5nwNW4KdC0SzrhF9BXEYOQ", "match": "開票" } ] },
     { "id": "ebc", "name": "東森", "kind": "tv-news-stream", "resolve": [
-      { "type": "video", "videoId": "dXgdX7jZytI" } ], "note": "東森新聞 CH51「60小時不斷線」，2022 年未找到完整存檔。" },
+      { "type": "video", "videoId": "dXgdX7jZytI" } ], "note": "東森新聞 CH51「60小時不斷線」。2022 年開票存檔另收錄於歷史回放。" },
     { "id": "ctinews", "name": "中天", "kind": "online-media-stream", "resolve": [
       { "type": "channel-streams", "channelId": "UCpu3bemTQwAU8PqM4kJdoEQ", "match": "開票|九合一" } ] },
     { "id": "ftv", "name": "民視新聞", "kind": "tv-news-stream", "resolve": [

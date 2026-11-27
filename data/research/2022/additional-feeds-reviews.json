@@ -1,0 +1,107 @@
+{
+ "schema": "tally-reviews/1",
+ "reviews": [
+  {
+   "id": "r00001",
+   "at": "2026-11-27T10:20:53.968Z",
+   "frameId": "ebc-news/dPGURLi_q2k/14653",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市",
+   "screenClock": "17:59:35",
+   "votes": {
+    "蔣萬安": 389102,
+    "陳時中": 306148,
+    "黃珊珊": 231213
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00002",
+   "at": "2026-11-27T10:20:53.968Z",
+   "frameId": "ebc-news/dPGURLi_q2k/14653",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市",
+   "screenClock": "17:59:35",
+   "votes": {
+    "高虹安": 54208,
+    "沈慧虹": 41654,
+    "林耕仁": 21066
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00003",
+   "at": "2026-11-27T10:20:53.968Z",
+   "frameId": "global-news/_fkCuKsqpU8/7297",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-63_000",
+   "panelLabel": "臺北市",
+   "screenClock": "18:01",
+   "votes": {
+    "蔣萬安": 389102,
+    "陳時中": 306148,
+    "黃珊珊": 231213
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00004",
+   "at": "2026-11-27T10:20:53.968Z",
+   "frameId": "global-news/_fkCuKsqpU8/7297",
+   "action": "confirm-panel",
+   "raceId": "2022-C2-10_018",
+   "panelLabel": "新竹市",
+   "screenClock": "18:01",
+   "votes": {
+    "高虹安": 54208,
+    "沈慧虹": 41654,
+    "林耕仁": 21066
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00005",
+   "at": "2026-11-27T10:20:53.968Z",
+   "frameId": "global-news/_fkCuKsqpU8/7297",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-66_000",
+   "panelLabel": "臺中市",
+   "screenClock": "18:01",
+   "votes": {
+    "盧秀燕": 338763,
+    "蔡其昌": 217412
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00006",
+   "at": "2026-11-27T10:20:53.968Z",
+   "frameId": "global-news/_fkCuKsqpU8/7297",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-67_000",
+   "panelLabel": "臺南市",
+   "screenClock": "18:01",
+   "votes": {
+    "黃偉哲": 141772,
+    "謝龍介": 120017
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  },
+  {
+   "id": "r00007",
+   "at": "2026-11-27T10:20:53.968Z",
+   "frameId": "global-news/_fkCuKsqpU8/7297",
+   "action": "confirm-panel",
+   "raceId": "2022-C1-64_000",
+   "panelLabel": "高雄市",
+   "screenClock": "18:01",
+   "votes": {
+    "陳其邁": 486459,
+    "柯志恩": 247772
+   },
+   "reviewer": "model:gpt-6.2-sol"
+  }
+ ]
+}
