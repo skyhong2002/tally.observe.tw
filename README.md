@@ -2,9 +2,10 @@
 
 在臺灣選舉開票期間，同步擷取各家媒體與中選會直播，辨識畫面上的報票票數，讓讀者依選舉、選區和時點比較不同來源。正式結果查詢、歷史回放與來源證據一起保留，供開票後複核和研究。
 
-- [首頁觀測台](https://tally.observe.tw/)共用各台票數表與比較圖。2026 尚無辨識票數時先呈現 2020 真實回放，可切換到 [2026 即時報票](https://tally.observe.tw/?year=2026#live-monitor)查看採集狀態。
-- [2020 開票回放](https://tally.observe.tw/replay-2020)用真實資料展示總統全臺與各縣市正式得票、區域與原住民立委、政黨票，以及可播放的各台報票時間軸。
-- [2022 歷史資料](https://tally.observe.tw/?year=2022#index-plate)保留各選區的正式得票、已複核的影片時點及報票走勢。
+- [首頁觀測台](https://tally.observe.tw/)讓 2020、2022、2026 使用同一個時間軸、票數表、趨勢與證據介面。
+- [2022 即時演練](https://tally.observe.tw/?year=2022)從 11 月 26 日 16:00 至 17:00（未含）以原速擷取留存影音，每 5 秒一張。演練資料由採集機逐批同步，OCR 為未複核候補，畫面鐘超出時窗的讀值不進入前台。
+- [2020 歷史回放](https://tally.observe.tw/?year=2020)可查看總統各台報票及當年的正式結果。
+- [2026 正式採集](https://tally.observe.tw/?year=2026)使用獨立的公開快照。開票前首頁預設展示 2020 真實報票。
 
 ## 資料怎麼來
 
@@ -27,7 +28,7 @@ npm start
 
 - [2026 直播採集、辨識與演練](docs/capture-2026.md)
 - [正式部署和快照上傳](docs/production.md)
-- [2022 跨來源研究](docs/research-2022.md)與[選舉地圖](docs/election-map.md)
+- [2022 即時演練流程](docs/rehearsal-2022.md)
 - [資料格式](docs/data-schema.md)
 
 重建 2020 資料時，可從中選會選舉資料庫下載 `votedata.zip`，再執行 `python3 scripts/research/replay-2020-results.py votedata.zip`。各台報票登錄由 `node scripts/research/reference-2020.ts` 取得。 [中選會選舉資料庫](https://data.cec.gov.tw/?dir=%E9%81%B8%E8%88%89%E8%B3%87%E6%96%99%E5%BA%AB) [公視原始登錄](https://2020election.pts.org.tw/open/)

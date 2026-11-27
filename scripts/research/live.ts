@@ -25,7 +25,7 @@ export type LiveSource = {
   id: string; name: string; kind: 'official-stream' | 'tv-news-stream' | 'online-media-stream' | 'website';
   resolve?: LiveResolve[];            // video sources: tried in order at every (re)connect
   url?: string;                       // website sources
-  replay?: { videoId: string; startOffset: number };   // replay-simulation sources
+  replay?: { videoId: string; startOffset: number; continuous?: boolean };   // replay-simulation sources
   note?: string;
   reference?: string;
 };
@@ -284,6 +284,17 @@ export async function runSource(source: LiveSource, config: LiveConfig, outDir: 
             }
           }
           if (stream !== current) continue;
+          break;
+        }
+        if (source.replay?.continuous) {
+          const input = ['-re', '-ss', String(nextReplayOffset), '-i', stream.manifest];
+          for await (const { at: observed, ...proof } of streamFrames(input, dir, opts.interval, opts.endMs)) {
+            failures = 0;
+            frames++;
+            opts.log({ type: 'frame', ...eventBase(source.id, mode, observed), ...proof,
+              videoId: stream.videoId, offsetSeconds: nextReplayOffset, liveStatus: stream.liveStatus });
+            nextReplayOffset += opts.interval;
+          }
           break;
         }
         if (Date.now() >= opts.endMs) break;

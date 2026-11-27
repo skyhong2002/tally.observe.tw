@@ -1,0 +1,12 @@
+{
+  "schema": "tally-live-config/1",
+  "election": "2022-11-26",
+  "timezone": "Asia/Taipei",
+  "intervalSeconds": 5,
+  "window": { "start": "16:00:00", "end": "17:00:00" },
+  "sources": [
+    { "id": "era", "name": "年代新聞", "kind": "tv-news-stream", "replay": { "videoId": "f28CEi0N8Go", "startOffset": 46, "continuous": true } },
+    { "id": "ebc-news", "name": "東森新聞", "kind": "tv-news-stream", "replay": { "videoId": "dPGURLi_q2k", "startOffset": 7478, "continuous": true } },
+    { "id": "ctinews", "name": "中天新聞", "kind": "tv-news-stream", "replay": { "videoId": "hvDyrIOothY", "startOffset": 660, "continuous": true } }
+  ]
+}

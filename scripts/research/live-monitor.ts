@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { appendFileSync, closeSync, existsSync, fstatSync, mkdirSync, openSync, readFileSync, readSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
 import { isLiveFramePath } from '../../src/live-monitor.ts';
-import type { FrameRace } from '../../src/capture-research.ts';
+import type { FrameRace, Population } from '../../src/capture-research.ts';
 import type { LiveReading, LiveSnapshot } from '../../src/live-monitor.ts';
 import { detectOfficialCouncil, detectRaces, isOfficialCouncilSource, readScreenClock } from './detect.ts';
 import { detect2020, detectLocal, makeLiveLexicon, president2020, presidentNames } from './detect-live.ts';
@@ -48,7 +48,11 @@ if (import.meta.main) {
   const config = readJson<LiveConfig>(positional[0] ?? 'config/live-2026.json');
   const dir = flags.get('dir') ?? `scratch/live/${config.election}`;
   const replay = config.sources.every(source => source.replay);
-  const races = replay ? [] : readJson<LiveRoster>(flags.get('roster') ?? 'scratch/live/2026-roster.json').races;
+  const rehearsal = replay && config.election === '2022-11-26';
+  const races = rehearsal ? readJson<Population>('data/research/2022/population.json').races
+    .filter(race => race.kind === 'mayor' && race.city === '臺北市')
+    : replay ? [] : readJson<LiveRoster>(flags.get('roster') ?? 'scratch/live/2026-roster.json').races;
+  const rehearsalChoices = ['陳時中', '黃珊珊', '蔣萬安'];
   const snapshotFile = flags.get('snapshot') ?? join(dir, 'latest.json');
   const journal = join(dir, 'readings.jsonl');
   const window = windowBounds(config);
@@ -58,8 +62,8 @@ if (import.meta.main) {
 
   const sources = new Map(config.sources.map(({ id, name }) => [id,
     { id, name, state: 'waiting', frames: 0, analyzed: 0, errors: 0 } as LiveSnapshot['sources'][number]]));
-  const contests = replay ? [{ id: president2020, label: '全國・總統', choices: presidentNames }]
-    : races.map(race => ({ id: race.id, label: race.themeName, choices: race.candidates.map(candidate => candidate.name) }));
+  const contests = replay && !rehearsal ? [{ id: president2020, label: '全國・總統', choices: presidentNames }]
+    : races.map(race => ({ id: race.id, label: race.themeName, choices: rehearsal ? rehearsalChoices : race.candidates.map(candidate => candidate.name) }));
   const choicesByContest = new Map(contests.map(contest => [contest.id, contest.choices]));
   const latest = new Map<string, LiveReading>();
   const samples = new Map<string, LiveReading>();
@@ -88,8 +92,8 @@ if (import.meta.main) {
         framePath: isLiveFramePath(framePath) ? framePath : undefined, decreased: decreased?.length ? decreased : undefined,
       };
       if (newest) latest.set(key, reading);
-      if (event.mode === 'live' && choicesByContest.get(panel.raceId)?.every(choice => Object.hasOwn(panel.votes!, choice))) {
-        const bucket = `${key}/${event.at.slice(0, 15)}`;
+      if ((event.mode === 'live' || rehearsal && screenClock) && choicesByContest.get(panel.raceId)?.every(choice => Object.hasOwn(panel.votes!, choice))) {
+        const bucket = `${key}/${rehearsal ? screenClock!.slice(0, 4) : event.at.slice(0, 15)}`;
         if ((samples.get(bucket)?.capturedAt ?? '') <= event.at) samples.set(bucket, reading);
       }
     }
@@ -159,8 +163,8 @@ if (import.meta.main) {
       }
       if (!pending.length) {
         writeSnapshot();
-        if (!follow || Date.now() >= deadline) break;
-        await sleep(5000);
+        if (!follow || Date.now() >= deadline || rehearsal && [...sources.values()].every(source => source.state === 'stopped')) break;
+        await sleep(rehearsal ? 500 : 5000);
         continue;
       }
 
@@ -172,10 +176,18 @@ if (import.meta.main) {
             return { event, panels: [], error: 'Frame hash mismatch' };
           }
           const { boxes } = await worker.ocr(event.file!);
-          const clock = readScreenClock(boxes).sort((a, b) => a.box.box[1] - b.box.box[1])[0]?.clock;
+          const clocks = readScreenClock(boxes).sort((a, b) => a.box.box[1] - b.box.box[1]);
+          const clock = (rehearsal ? clocks.find(item => /^16:[0-5]\d(?::[0-5]\d)?$/.test(item.clock)) : clocks[0])?.clock;
           const detect = isOfficialCouncilSource(event.source) ? detectOfficialCouncil : detectRaces;
-          const panels = replay ? await detect2020(event.source, boxes, event.file!, worker)
+          const panels = replay && !rehearsal ? await detect2020(event.source, boxes, event.file!, worker)
             : [...detect(boxes, lexicon.ordinary), ...detectLocal(boxes, lexicon.local, lexicon.norm)];
+          if (rehearsal) {
+            const reviewed = clock ? panels.filter(panel => panel.status === 'panel-detected' && panel.votes).map(panel => ({
+              ...panel, votes: Object.fromEntries(Object.entries(panel.votes!).filter(([name, vote]) =>
+                rehearsalChoices.includes(name) && vote >= 0 && vote <= 600_000)),
+            })).filter(panel => Object.keys(panel.votes).length >= 2) : [];
+            return { event, panels: reviewed, screenClock: clock };
+          }
           return { event, panels: panels.filter(panel => panel.status === 'panel-detected'), screenClock: clock };
         } catch (error) {
           if (!existsSync(event.file!)) return { event, panels: [], error: 'Frame file missing' };

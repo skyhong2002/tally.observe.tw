@@ -4,6 +4,7 @@ import { join } from 'node:path';
 
 const directory = process.argv[2];
 const election = process.argv[3];
+const mode = process.argv[4] ?? 'live';
 if (!directory || !election) throw new Error('Usage: receive-live.ts STATE_DIRECTORY ELECTION_DATE');
 
 const maxBytes = 8 * 1024 * 1024;
@@ -16,7 +17,7 @@ for await (const chunk of process.stdin) {
 }
 const snapshot = JSON.parse(Buffer.concat(chunks).toString('utf8'));
 const capturedAt = Date.parse(snapshot.generatedAt);
-if (snapshot.election !== election || snapshot.mode !== 'live' || !Number.isFinite(capturedAt)
+if (snapshot.election !== election || snapshot.mode !== mode || !Number.isFinite(capturedAt)
     || capturedAt > Date.now() + 120_000
     || !['sources', 'contests', 'latest', 'samples'].every(key => Array.isArray(snapshot[key]))) {
   throw new Error('Invalid live snapshot');
