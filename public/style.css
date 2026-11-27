@@ -329,10 +329,9 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 .live-reading-card:nth-child(3n + 2) { background: #e9f3ed; }
 .live-reading-card:nth-child(3n) { background: #f2eef9; }
 .live-reading-card h3 { font-size: 1.1rem; line-height: 1.35; }
-.live-reading-value {
-  margin-block: .35rem .7rem; font-size: clamp(1.75rem, 4.2vw, 3.2rem); font-weight: 850;
-  font-variant-numeric: tabular-nums; letter-spacing: -.04em; line-height: 1.14;
-}
+.live-reading-votes { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .35rem .65rem; margin: .8rem 0; align-items: baseline; }
+.live-reading-votes dt { overflow-wrap: anywhere; }
+.live-reading-votes dd { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; }
 .live-reading-meta { display: flex; flex-wrap: wrap; gap: .35rem 1rem; font-size: .83rem; }
 .live-reading-meta dt { color: var(--quiet); }
 .live-reading-meta dd { font-variant-numeric: tabular-nums; font-weight: 750; }

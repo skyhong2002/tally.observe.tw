@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="用真實的 2020 年開票資料，回放各台報票，並查詢總統、區域立委及政黨票正式結果。">
+  <title>2020 開票回放｜臺灣開票觀測站</title>
+  <link rel="stylesheet" href="/replay-2020.css">
+  <script type="module" src="/assets/replay-2020-view.js"></script>
+</head>
+<body>
+  <a class="skip" href="#results">跳至選舉結果</a>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="/">observe.tw <small>臺灣開票觀測站</small></a>
+      <nav aria-label="站內導覽">
+        <a href="#results">總統</a><a href="#legislature">立委</a><a href="#replay">各台報票</a><a href="/">2026 即時報票 ↗</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <section class="intro">
+      <div class="wrap intro-inner">
+        <div>
+          <p class="eyebrow"><time datetime="2020-01-11">2020 年 1 月 11 日</time> <span>歷史回放</span></p>
+          <h1>2020 開票回放</h1>
+          <p>第 15 任總統副總統・第 10 屆立法委員</p>
+        </div>
+        <a class="button" href="#replay">看各台報票 ↘</a>
+      </div>
+    </section>
+
+    <div class="wrap results">
+      <p id="load-error" class="notice" role="status" hidden>回放資料暫時無法載入，請重新整理。</p>
+      <section id="results" aria-labelledby="results-title">
+        <div class="section-heading"><h2 id="results-title">總統大選結果</h2><a href="https://web.cec.gov.tw/central/article/30476">中選會正式結果 ↗</a></div>
+        <div id="president-cards" class="candidate-grid"></div>
+      </section>
+
+      <section id="geography" aria-labelledby="geography-title">
+        <div class="section-heading"><h2 id="geography-title">全臺總統得票版圖</h2></div>
+        <div class="map-layout">
+          <canvas id="county-map" width="480" height="560" aria-label="各縣市總統領先候選人。可用縣市選單查詢票數。" role="img"></canvas>
+          <div class="county-panel">
+            <label for="county">縣市</label>
+            <select id="county"><option value="">全臺</option></select>
+            <h3 id="county-title">全臺</h3>
+            <div id="county-results" class="county-votes"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="legislature" aria-labelledby="legislature-title">
+        <div class="section-heading"><h2 id="legislature-title">立委選舉結果</h2><a href="https://web.cec.gov.tw/central/article/30477">中選會正式結果 ↗</a></div>
+        <div class="leg-grid">
+          <div class="data-panel">
+            <h3>區域及原住民立委</h3>
+            <label for="leg-district">選舉區</label>
+            <select id="leg-district"></select>
+            <table><thead><tr><th scope="col">候選人</th><th scope="col">得票數</th><th scope="col">得票率</th></tr></thead><tbody id="leg-results"></tbody></table>
+          </div>
+          <div class="data-panel">
+            <h3>全國不分區政黨票</h3>
+            <fieldset class="toggle"><legend>圖表指標</legend>
+              <label><input type="radio" name="party-metric" value="votes" checked> 得票數</label>
+              <label><input type="radio" name="party-metric" value="seats"> 席次</label>
+            </fieldset>
+            <div id="party-results"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="replay" aria-labelledby="replay-title">
+        <div class="section-heading"><h2 id="replay-title">各台總統票報票回放</h2><a href="https://2020election.pts.org.tw/open/">公視原始登錄 ↗</a></div>
+        <p>每十分鐘一格，比較各家當時登錄的票數。各台實際登錄時間列在名稱下方，缺資料的時段保留空白。</p>
+        <div class="data-panel">
+          <div class="replay-controls">
+            <button id="play" type="button">播放回放</button>
+            <label class="timeline" for="replay-time"><span>2020-01-11 臺灣時間 <output id="replay-clock" for="replay-time">17:00</output></span>
+              <input id="replay-time" type="range" min="0" value="6" step="1" aria-label="報票時段">
+              <span class="time-ends"><span>16:00</span><span>22:30</span></span>
+            </label>
+          </div>
+          <fieldset class="toggle"><legend>圖表指標</legend>
+            <label><input type="radio" name="replay-metric" value="votes" checked> 票數</label>
+            <label><input type="radio" name="replay-metric" value="share"> 得票率</label>
+          </fieldset>
+          <div id="replay-board" role="region" aria-label="各台報票比較"></div>
+          <p><a id="archive-slot" href="https://2020election.pts.org.tw/open/">查閱所選時段原始資料 ↗</a></p>
+        </div>
+      </section>
+    </div>
+  </main>
+  <footer class="wrap"><a href="/">返回 2026 開票觀測站 ↗</a></footer>
+</body>
+</html>

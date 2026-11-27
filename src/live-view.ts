@@ -132,10 +132,17 @@ function drawTrend(compared: ReturnType<typeof compareLiveSamples>, names: Map<s
   }
 }
 
-function readingCard(reading: LiveReading, choice: string, sourceName: string) {
+function readingCard(reading: LiveReading, choices: string[], sourceName: string) {
   const card = node('article', undefined, 'live-reading-card');
-  const value = Object.hasOwn(reading.votes, choice) ? reading.votes[choice] : undefined;
-  const votes = node('p', value === undefined ? '未顯示' : `${voteLabel(value)} 票`, 'live-reading-value');
+  const votes = node('dl', undefined, 'live-reading-votes');
+  for (const choice of choices) {
+    const value = Object.hasOwn(reading.votes, choice) ? reading.votes[choice] : undefined;
+    const count = node('dd', value === undefined ? '—' : `${voteLabel(value)} 票`);
+    if (value !== undefined && reading.decreased?.includes(choice)) {
+      count.append(node('small', '較前一張下降', 'live-reading-change vote-revision'));
+    }
+    votes.append(node('dt', choice), count);
+  }
   const labels = node('dl', undefined, 'live-reading-meta');
   const captureTime = node('time', taipei.format(new Date(reading.capturedAt)));
   captureTime.dateTime = reading.capturedAt;
@@ -143,9 +150,6 @@ function readingCard(reading: LiveReading, choice: string, sourceName: string) {
   captured.append(captureTime);
   labels.append(node('dt', '擷取時間'), captured, node('dt', '畫面鐘（OCR）'), node('dd', reading.screenClock ?? '—'));
   card.append(node('h3', sourceName), votes, labels);
-  if (value !== undefined && reading.decreased?.includes(choice)) {
-    votes.append(node('small', '較前一張下降', 'live-reading-change vote-revision'));
-  }
 
   const proof = node('p', undefined, 'live-reading-proof');
   if (reading.videoId) {
@@ -163,9 +167,9 @@ function readingCard(reading: LiveReading, choice: string, sourceName: string) {
   return card;
 }
 
-function renderVoteBoard(raceId: string, choice: string, readings: LiveReading[], names: Map<string, string>) {
+function renderVoteBoard(raceId: string, choices: string[], readings: LiveReading[], names: Map<string, string>) {
   const root = get('live-monitor-votes');
-  const key = JSON.stringify([raceId, choice, hasLocalEvidence, readings]);
+  const key = JSON.stringify([raceId, choices, hasLocalEvidence, readings]);
   if (key === voteBoardKey) return;
   voteBoardKey = key;
   if (!readings.length) {
@@ -176,7 +180,7 @@ function renderVoteBoard(raceId: string, choice: string, readings: LiveReading[]
   const focused = document.activeElement;
   const focusedHref = focused instanceof HTMLAnchorElement && root.contains(focused) ? focused.href : undefined;
   const grid = node('div', undefined, 'live-reading-grid');
-  for (const reading of readings) grid.append(readingCard(reading, choice, names.get(reading.source) ?? reading.source));
+  for (const reading of readings) grid.append(readingCard(reading, choices, names.get(reading.source) ?? reading.source));
   root.replaceChildren(grid);
   if (focusedHref) [...grid.querySelectorAll('a')].find(link => link.href === focusedHref)?.focus({ preventScroll: true });
 }
@@ -270,7 +274,7 @@ function render() {
     const reading = bySource.get(id);
     return reading ? [reading] : [];
   });
-  renderVoteBoard(race.id, candidate, readings, names);
+  renderVoteBoard(race.id, race.choices, readings, names);
 
   const compared = compareLiveSamples(snapshot.samples.filter(reading => reading.raceId === race.id), race.choices, candidate);
   drawTrend(compared, names);

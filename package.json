@@ -2,7 +2,7 @@
   "name": "tally.observe.tw",
   "version": "0.1.0",
   "private": true,
-  "description": "Replay and compare timestamped election tally displays from Taiwanese broadcasters and the Central Election Commission.",
+  "description": "Taiwan election-night monitoring and cross-source tally comparison.",
   "type": "module",
   "license": "MIT",
   "homepage": "https://tally.observe.tw",

@@ -4,6 +4,10 @@ import { dirname, join } from 'node:path';
 import { isLiveFramePath } from '../src/live-monitor.ts';
 
 const assets = new Map([
+  ['/replay-2020', ['replay-2020.html', 'text/html']],
+  ['/replay-2020.html', ['replay-2020.html', 'text/html']],
+  ['/replay-2020.css', ['replay-2020.css', 'text/css']],
+  ['/assets/replay-2020-view.js', ['assets/replay-2020-view.js', 'text/javascript']],
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']], ['/replay.json', ['replay.json', 'application/json']],
   ['/cadence.json', ['cadence.json', 'application/json']],
