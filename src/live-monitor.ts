@@ -13,6 +13,7 @@ export type LiveReading = {
 
 export type LiveSnapshot = {
   election: string;
+  recognizer?: 'gpt-6-luna' | 'legacy-ocr';
   mode: 'live' | 'replay';
   generatedAt: string;
   scheduledStart?: string;

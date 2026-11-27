@@ -4,16 +4,16 @@ import { dirname, join, relative } from 'node:path';
 import { isLiveFramePath } from '../../src/live-monitor.ts';
 import type { FrameRace, Population } from '../../src/capture-research.ts';
 import type { LiveReading, LiveSnapshot } from '../../src/live-monitor.ts';
-import { detectOfficialCouncil, detectRaces, isOfficialCouncilSource, readScreenClock } from './detect.ts';
-import { detect2020, detectLocal, makeLiveLexicon, president2020, presidentNames } from './detect-live.ts';
+import { readScreenClock } from './detect.ts';
+import { detect2020, president2020, presidentNames } from './detect-live.ts';
 import { recoverJsonLineTail, windowBounds } from './live.ts';
 import type { LiveConfig, LiveEvent } from './live.ts';
 import type { LiveRoster } from './live-population.ts';
 import { OcrWorker } from './ocr-client.ts';
-import { rehearsalChoices, rehearsalVotes } from './detect-rehearsal.ts';
+import { cliProxyGateway, readFrameWithLuna, rehearsalChoices, visionModel } from './luna-vision.ts';
 import { argMap, readJson, readJsonl, sleep } from './tools.ts';
 
-type Analysis = { event: LiveEvent; panels: FrameRace[]; screenClock?: string; error?: string };
+type Analysis = { event: LiveEvent; panels: FrameRace[]; screenClock?: string; error?: string; responseId?: string; model?: string };
 
 export function tailEvents(file: string) {
   let position = 0;
@@ -53,12 +53,15 @@ if (import.meta.main) {
   const races = rehearsal ? readJson<Population>('data/research/2022/population.json').races
     .filter(race => race.kind === 'mayor' && race.city === '臺北市')
     : replay ? [] : readJson<LiveRoster>(flags.get('roster') ?? 'scratch/live/2026-roster.json').races;
+  const legacy = replay && config.election === '2020-01-11';
+  const gateway = legacy ? undefined : cliProxyGateway();
+  const scope = rehearsal ? new Set(rehearsalChoices) : undefined;
   const snapshotFile = flags.get('snapshot') ?? join(dir, 'latest.json');
-  const journal = join(dir, 'readings.jsonl');
+  const journal = join(dir, legacy ? 'readings.jsonl' : 'readings-luna.jsonl');
   const window = windowBounds(config);
   const deadline = flags.has('until-end') ? window.endMs + 60_000 : Infinity;
-  const workers = Number(flags.get('workers') ?? (replay ? 1 : 4));
-  if (!Number.isSafeInteger(workers) || workers < 1 || workers > 12) throw new Error('Expected 1–12 OCR workers');
+  const workers = Number(flags.get('workers') ?? (legacy ? 1 : rehearsal ? 3 : 8));
+  if (!Number.isSafeInteger(workers) || workers < 1 || workers > 12) throw new Error('Expected 1–12 recognition workers');
 
   const sources = new Map(config.sources.map(({ id, name }) => [id,
     { id, name, state: 'waiting', frames: 0, analyzed: 0, errors: 0 } as LiveSnapshot['sources'][number]]));
@@ -134,7 +137,7 @@ if (import.meta.main) {
   function writeSnapshot() {
     const observedIds = new Set([...latest.values()].map(reading => reading.raceId));
     const value: LiveSnapshot = {
-      election: config.election, mode: replay ? 'replay' : 'live', generatedAt: new Date().toISOString(),
+      election: config.election, recognizer: legacy ? 'legacy-ocr' : visionModel, mode: replay ? 'replay' : 'live', generatedAt: new Date().toISOString(),
       scheduledStart: !replay ? new Date(window.startMs).toISOString() : undefined,
       sources: [...sources.values()], contests: contests.filter(contest => observedIds.has(contest.id)), latest: [...latest.values()], samples: [...samples.values()], pending: pending.length, deferred,
     };
@@ -144,18 +147,17 @@ if (import.meta.main) {
     lastSnapshotAt = Date.now();
   }
 
-  // One persistent recognizer per worker. Decoders run in the separate capture process.
-  process.env.TALLY_OCR_THREADS ??= '1';
-  const pool = Array.from({ length: workers }, () => new OcrWorker());
+  // Only the legacy 2020 evidence verification uses local OCR.
+  if (legacy) process.env.TALLY_OCR_THREADS ??= '1';
+  const pool = legacy ? Array.from({ length: workers }, () => new OcrWorker()) : [];
   let stopping = false;
   process.once('SIGTERM', () => { stopping = true; });
   process.once('SIGINT', () => { stopping = true; });
   try {
-    const lexicon = await makeLiveLexicon(pool[0], races);
     await Promise.all(pool.map(worker => worker.info()));
     do {
       updateCapture();
-      if (follow && !replay && pending.length > workers) {
+      if (follow && !legacy && pending.length > workers) {
         const cutoff = new Date(Date.now() - config.intervalSeconds * 3000).toISOString();
         const result = deferOlderFrames(pending, cutoff);
         pending = result.immediate;
@@ -164,7 +166,7 @@ if (import.meta.main) {
       if (!pending.length) {
         writeSnapshot();
         if (!follow || Date.now() >= deadline || rehearsal && [...sources.values()].every(source => source.state === 'stopped')) break;
-        await sleep(rehearsal ? 500 : 5000);
+        await sleep(500);
         continue;
       }
 
@@ -172,24 +174,24 @@ if (import.meta.main) {
       const analyzed = await Promise.all(batch.map(async (event, index): Promise<Analysis> => {
         const worker = pool[index];
         try {
-          if (event.sha256 && createHash('sha256').update(readFileSync(event.file!)).digest('hex') !== event.sha256) {
+          const bytes = readFileSync(event.file!);
+          if (event.sha256 && createHash('sha256').update(bytes).digest('hex') !== event.sha256) {
             return { event, panels: [], error: 'Frame hash mismatch' };
           }
-          const { boxes } = await worker.ocr(event.file!);
-          const clocks = readScreenClock(boxes).sort((a, b) => a.box.box[1] - b.box.box[1]);
-          const clock = (rehearsal ? clocks.find(item => /^16:[0-5]\d(?::[0-5]\d)?$/.test(item.clock)) : clocks[0])?.clock;
-          if (rehearsal) {
-            const votes = clock ? await rehearsalVotes(event.source, boxes, event.file!, worker) : undefined;
-            const panels: FrameRace[] = votes ? [{ raceId: races[0].id, status: 'panel-detected', votesBasis: 'ocr-proposal', evidence: [], votes }] : [];
-            return { event, panels, screenClock: clock };
+          if (!legacy) {
+            const result = await readFrameWithLuna(bytes, gateway!, races, scope);
+            if (rehearsal && !/^16:[0-5]\d(?::[0-5]\d)?$/.test(result.screenClock ?? '')) {
+              return { event, ...result, panels: [] };
+            }
+            return { event, ...result };
           }
-          const detect = isOfficialCouncilSource(event.source) ? detectOfficialCouncil : detectRaces;
-          const panels = replay ? await detect2020(event.source, boxes, event.file!, worker)
-            : [...detect(boxes, lexicon.ordinary, true), ...detectLocal(boxes, lexicon.local, lexicon.norm)];
-          return { event, panels: panels.filter(panel => panel.status === 'panel-detected'), screenClock: clock };
+          const { boxes } = await worker.ocr(event.file!);
+          const clock = readScreenClock(boxes).sort((a, b) => a.box.box[1] - b.box.box[1])[0]?.clock;
+          const panels = await detect2020(event.source, boxes, event.file!, worker);
+          return { event, panels, screenClock: clock };
         } catch (error) {
           if (!existsSync(event.file!)) return { event, panels: [], error: 'Frame file missing' };
-          await worker.info(); // A terminated worker fails the service so a supervised restart can retry.
+          if (legacy) await worker.info(); // A terminated worker fails the service so a supervised restart can retry.
           return { event, panels: [], error: String((error as Error).message) };
         }
       }));

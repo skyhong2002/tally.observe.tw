@@ -69,7 +69,7 @@ export type FrameRace = {
   status: FrameRaceStatus;
   evidence: string[];       // matched OCR tokens (label / names)
   votes?: Record<string, number>;          // proposals or reviewed values, keyed by candidate name
-  votesBasis?: 'ocr-proposal' | 'reviewed';
+  votesBasis?: 'ocr-proposal' | 'vision-proposal' | 'reviewed';
 };
 
 export type Frame = {

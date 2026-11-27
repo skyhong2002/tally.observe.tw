@@ -61,6 +61,10 @@ export function make2020(archive: PresidentArchive, official: Official2020): Edi
   };
 }
 
+function recognitionStatus(snapshot: LiveSnapshot) {
+  return snapshot.recognizer === 'gpt-6-luna' ? 'GPT-6 Luna 讀圖待複核' : '畫面辨識待複核';
+}
+
 export function make2022(snapshot: LiveSnapshot | undefined, official: Result): Edition {
   const slots: Slot[] = Array.from({ length: 6 }, (_, index) => ({ time: `16:${index}0`, readings: [] }));
   const choices = ['陳時中', '黃珊珊', '蔣萬安'];
@@ -76,7 +80,7 @@ export function make2022(snapshot: LiveSnapshot | undefined, official: Result): 
   }
   return {
     year: '2022', date: '2022-11-26', timeLabel: '畫面鐘',
-    status: snapshot ? `${snapshot.sources.every(source => source.state === 'stopped') ? '演練已結束' : Date.now() - Date.parse(snapshot.generatedAt) > 20_000 ? '演練資料更新延遲' : '即時演練'}・每 5 秒截圖・畫面辨識待複核・更新於 ${taipeiTime(snapshot.generatedAt)}`
+    status: snapshot ? `${snapshot.sources.every(source => source.state === 'stopped') ? '演練已結束' : Date.now() - Date.parse(snapshot.generatedAt) > 20_000 ? '演練資料更新延遲' : '即時演練'}・每 5 秒截圖・${recognitionStatus(snapshot)}・更新於 ${taipeiTime(snapshot.generatedAt)}`
       : '等候即時演練・每 5 秒截圖',
     sourceNames: Object.fromEntries(snapshot?.sources.map(source => [source.id, source.name]) ?? []), sources: snapshot?.sources,
     contests: [{ id: 'taipei-mayor', label: '臺北市長', choices, official, slots, kind: '縣市首長', county: '臺北市',
@@ -92,7 +96,7 @@ export function make2026(snapshot?: LiveSnapshot, catalog: ContestCatalog = []):
   const scheduled = snapshot?.scheduledStart && Date.parse(snapshot.scheduledStart) > Date.now();
   const status = !snapshot ? '等候開票資料'
     : scheduled ? `預定 ${taipeiTime(snapshot.scheduledStart!)} 開始採集`
-    : `${Date.now() - Date.parse(snapshot.generatedAt) > 45_000 ? '資料更新延遲・' : ''}畫面辨識待複核・更新於 ${taipeiTime(snapshot.generatedAt)}・待辨識 ${snapshot.pending} 張${snapshot.deferred ? `・留待補辨識 ${snapshot.deferred} 張` : ''}`;
+    : `${Date.now() - Date.parse(snapshot.generatedAt) > 45_000 ? '資料更新延遲・' : ''}${recognitionStatus(snapshot)}・更新於 ${taipeiTime(snapshot.generatedAt)}・待辨識 ${snapshot.pending} 張${snapshot.deferred ? `・留待補辨識 ${snapshot.deferred} 張` : ''}`;
   const reading = (item: LiveSnapshot['latest'][number]): Reading => {
     const video = item.videoId ? new URL('https://www.youtube.com/watch') : undefined;
     if (video) {
