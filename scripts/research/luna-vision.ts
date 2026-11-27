@@ -126,8 +126,8 @@ export class LunaRequestLimiter {
   private timer: ReturnType<typeof setTimeout> | undefined;
 
   constructor(options: LunaLimiterOptions = {}) {
-    this.maxConcurrent = Math.max(1, Math.min(32, Math.floor(options.maxConcurrent ?? Number(process.env.TALLY_LUNA_MAX_CONCURRENCY ?? 12))));
-    this.minIntervalMs = Math.max(0, Math.min(10_000, Math.floor(options.minIntervalMs ?? Number(process.env.TALLY_LUNA_MIN_INTERVAL_MS ?? 250))));
+    this.maxConcurrent = Math.max(1, Math.min(32, Math.floor(options.maxConcurrent ?? Number(process.env.TALLY_LUNA_MAX_CONCURRENCY ?? 4))));
+    this.minIntervalMs = Math.max(0, Math.min(10_000, Math.floor(options.minIntervalMs ?? Number(process.env.TALLY_LUNA_MIN_INTERVAL_MS ?? 500))));
   }
 
   run<T>(run: () => Promise<T>): Promise<T> {
