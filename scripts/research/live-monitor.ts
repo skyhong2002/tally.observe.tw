@@ -214,7 +214,11 @@ if (import.meta.main) {
   let lastSnapshotAt = 0;
   function writeSnapshot() {
     const observedIds = new Set([...latest.values()].map(reading => reading.raceId));
-    const unitCost = Number(process.env.TALLY_LUNA_COST_PER_FRAME_USD);
+    const inputUsdPerMillion = 0.10;
+    const outputUsdPerMillion = 0.50;
+    const estimatedCostUsd = !legacy && analysisStats.usageSamples
+      ? Number(((analysisStats.inputTokens / 1_000_000) * inputUsdPerMillion + (analysisStats.outputTokens / 1_000_000) * outputUsdPerMillion).toFixed(6))
+      : undefined;
     const analysis = {
       model: legacy ? 'legacy-ocr' : visionModel,
       requests: analysisStats.requests,
@@ -224,8 +228,12 @@ if (import.meta.main) {
       inputTokens: analysisStats.usageSamples ? analysisStats.inputTokens : undefined,
       outputTokens: analysisStats.usageSamples ? analysisStats.outputTokens : undefined,
       totalTokens: analysisStats.usageSamples ? analysisStats.totalTokens : undefined,
-      estimatedCostUsd: !legacy && Number.isFinite(unitCost) && unitCost >= 0 ? Number((analysisStats.requests * unitCost).toFixed(6)) : undefined,
-      costBasis: legacy ? '本機 OCR，沒有模型費用' : Number.isFinite(unitCost) && unitCost >= 0 ? `每張影像單價 ${unitCost} USD（環境設定估算）` : 'CLIProxyAPI 未回傳帳單或單價，未估算美元費用',
+      inputUsdPerMillion,
+      outputUsdPerMillion,
+      estimatedCostUsd,
+      costBasis: legacy ? '本機 OCR，沒有模型費用' : estimatedCostUsd === undefined
+        ? 'CLIProxyAPI 尚未回傳 token usage，暫無法估算美元費用'
+        : '依 OpenAI GPT-6 Luna Standard：input $0.10／1M、output $0.50／1M token 估算，非 CLIProxyAPI 帳單',
     };
     const value: LiveSnapshot = {
       election: config.election, recognizer: legacy ? 'legacy-ocr' : visionModel, mode: replay ? 'replay' : 'live', generatedAt: new Date().toISOString(),

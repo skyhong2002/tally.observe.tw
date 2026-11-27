@@ -42,9 +42,8 @@ export type LiveSnapshot = {
     inputTokens?: number;
     outputTokens?: number;
     totalTokens?: number;
-    inputTokens?: number;
-    outputTokens?: number;
-    totalTokens?: number;
+    inputUsdPerMillion?: number;
+    outputUsdPerMillion?: number;
     estimatedCostUsd?: number;
     costBasis: string;
   };
