@@ -3,30 +3,78 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="從臺灣選舉地圖查縣市、鄉鎮市區與村里的正式得票，以及各家媒體與中選會的逐時開票畫面。">
+  <meta name="description" content="查看 2026 各家媒體與中選會的開票畫面、票數與來源狀態，並回顧臺灣歷屆選舉報票。">
   <title>開票畫面觀測站｜tally.observe.tw</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./assets/site.js"></script>
   <script type="module" src="./assets/map.js"></script>
 </head>
 <body>
-  <a class="skip" href="#election-map">跳至選舉地圖</a>
-  <div class="front">
-    <header class="masthead wrap">
-      <a class="wordmark" href="https://observe.tw/">observe.tw <span>／ 觀測站群</span></a>
+  <a class="skip" href="#live-monitor">跳至即時報票</a>
+  <header class="site-header">
+    <div class="masthead wrap">
+      <a class="wordmark" href="https://observe.tw/">observe.tw <span>／ 選舉</span></a>
       <nav aria-label="站內導覽">
+        <a href="#live-monitor">即時報票</a>
+        <a href="#index-plate">歷史趨勢</a>
         <a href="#election-map">選舉地圖</a>
-        <a href="#index-plate">頻道折線</a>
-        <a href="#official">中選會報票</a>
-        <a href="#cadence">逐時截圖</a>
-        <a href="#sources">畫面索引</a>
         <a href="#evidence-section">取樣紀錄</a>
-        <a href="#methods">觀測方法</a>
       </nav>
-    </header>
-    <section class="map-hero wrap" id="election-map" aria-labelledby="map-title">
+    </div>
+  </header>
+  <section class="election-hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <p class="hero-date"><time datetime="2026-11-28">2026 年 11 月 28 日</time> <span>地方選舉與全國性公投</span></p>
+      <h1 id="hero-title">開票畫面觀測站</h1>
+      <p class="hero-description">看各家媒體與中選會畫面上的票數，回查原始截圖與時間。</p>
+      <nav class="election-actions" aria-label="開票資料入口">
+        <a class="election-primary" href="#live-monitor">看各台報票 <span aria-hidden="true">↓</span></a>
+        <a href="https://www.cec.gov.tw/">中選會即時開票 ↗</a>
+      </nav>
+    </div>
+  </section>
+
+  <main id="observation" class="wrap">
+    <section class="workspace live-monitor" id="live-monitor" aria-labelledby="live-monitor-title">
+      <div class="section-head">
+        <div><h2 id="live-monitor-title">2026 即時報票</h2><p id="live-monitor-status" role="status">等候採集資料…</p></div>
+      </div>
+      <div id="live-monitor-controls" class="filters" hidden>
+        <label>選區與選舉<select id="live-race"></select></label>
+        <label>候選人或選項<select id="live-choice"></select></label>
+      </div>
+      <p id="live-monitor-note" hidden>以下為畫面 OCR 候補，待複核。每個來源獨立保留最近一次讀值，缺值留白。</p>
+      <div id="live-monitor-votes"></div>
+      <details id="live-monitor-comparison" hidden>
+        <summary>每十分鐘來源比較</summary>
+        <p>以擷取時間分組，每組只比較同一選區且完整顯示全部選項的來源。比值 1 代表該組來源平均。</p>
+        <div id="live-monitor-chart" hidden>
+          <label>圖表指標<select id="live-monitor-metric"><option value="ratio">總票數／平均</option><option value="share">候選人得票比例</option></select></label>
+          <canvas id="live-monitor-canvas" width="960" height="300" role="img" aria-label="各來源每十分鐘的報票走勢，完整數值列於下方"></canvas>
+          <ul id="live-monitor-legend" class="live-monitor-legend" aria-label="圖例"></ul>
+        </div>
+        <div id="live-monitor-trend"></div>
+      </details>
+      <details id="live-monitor-sources" hidden>
+        <summary>來源擷取狀態</summary>
+        <div id="live-monitor-source-rows"></div>
+      </details>
+    </section>
+
+    <section id="live-replay-2020" class="chapter replay-check" aria-labelledby="replay-check-title">
+      <div class="section-head">
+        <h2 id="replay-check-title">2020 總統開票回放</h2>
+        <a href="./research/2020/replay-drill.json">回放驗證資料 ↗</a>
+      </div>
+      <details id="pts-reference" hidden>
+        <summary>2020 各台報票比較</summary>
+        <div id="pts-reference-content"></div>
+      </details>
+    </section>
+
+    <section class="map-hero chapter" id="election-map" aria-labelledby="map-title">
       <div class="map-heading">
-        <div><p class="kicker">開票畫面觀測站・2022</p><h1 id="map-title">臺灣選舉地圖</h1></div>
+        <div><p class="kicker">2022 正式得票</p><h2 id="map-title">臺灣選舉地圖</h2></div>
         <nav class="map-modes" aria-label="選舉類型">
           <a href="?map=mayor#election-map" data-map-mode="mayor" aria-current="page">縣市長</a>
           <a href="?map=council#election-map" data-map-mode="council">議員</a>
@@ -60,22 +108,7 @@
         </aside>
       </div>
     </section>
-  </div>
 
-  <main id="observation" class="wrap">
-    <figure class="index-plate archive-plate" id="index-plate" aria-labelledby="plate-title">
-      <figcaption>
-        <div><strong id="plate-title">各頻道的開票走勢</strong><p id="stack-context"></p></div>
-        <div class="stack-controls">
-          <span id="plate-date"></span>
-          <label>圖表指標<select id="stack-metric"><option value="votes">票數</option><option value="share">得票比例</option></select></label>
-        </div>
-      </figcaption>
-      <div id="stack-legend" class="stack-legend" aria-label="頻道與回放影片"></div>
-      <div id="plate" class="stack-plot" role="region" aria-label="堆疊折線圖，可左右滑動" tabindex="0">讀取回放資料中…</div>
-      <p id="stack-note" class="stack-note"></p>
-      <div id="stack-proof" class="stack-proof" tabindex="-1" hidden></div>
-    </figure>
     <section class="edition-bar" aria-label="年度">
       <button type="button" data-year="2022" aria-pressed="true" disabled>
         <span class="year">2022</span><span class="edition-name">開票回放</span><span class="edition-state" id="state-2022">歷史回放</span>
@@ -99,6 +132,28 @@
       </div>
       <p id="coverage" class="coverage" aria-live="polite"></p>
     </section>
+
+    <nav class="archive-navigation" aria-label="開票紀錄">
+      <a href="#index-plate">頻道折線</a>
+      <a href="#official">中選會報票</a>
+      <a href="#cadence">逐時截圖</a>
+      <a href="#sources">畫面索引</a>
+      <a href="#methods">觀測方法</a>
+    </nav>
+
+    <figure class="index-plate archive-plate" id="index-plate" aria-labelledby="plate-title">
+      <figcaption>
+        <div><strong id="plate-title">各頻道的開票走勢</strong><p id="stack-context"></p></div>
+        <div class="stack-controls">
+          <span id="plate-date"></span>
+          <label>圖表指標<select id="stack-metric"><option value="votes">票數</option><option value="share">得票比例</option></select></label>
+        </div>
+      </figcaption>
+      <div id="stack-legend" class="stack-legend" aria-label="頻道與回放影片"></div>
+      <div id="plate" class="stack-plot" role="region" aria-label="堆疊折線圖，可左右滑動" tabindex="0">讀取回放資料中…</div>
+      <p id="stack-note" class="stack-note"></p>
+      <div id="stack-proof" class="stack-proof" tabindex="-1" hidden></div>
+    </figure>
 
     <section id="cadence" class="chapter" aria-labelledby="cadence-title">
       <div class="section-head">

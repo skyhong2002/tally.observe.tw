@@ -1,3 +1,5 @@
+import './live-view.ts';
+import './reference-2020-view.ts';
 import { compareChannelStacks, channelBridges, channelStacks } from './channel-stacks.ts';
 import type { StackPoint } from './channel-stacks.ts';
 import { cadenceCoverage, cadenceEnd, cadenceStart, cadences, districtStatus, frameScreenshot, groupCadence, minuteLabel, minuteOf } from './cadence.ts';

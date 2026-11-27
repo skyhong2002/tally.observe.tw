@@ -1,0 +1,5740 @@
+{
+  "electionDate": "2020-01-11",
+  "timeZone": "Asia/Taipei",
+  "archiveUrl": "https://2020election.pts.org.tw/open/",
+  "scope": {
+    "start": "16:00",
+    "end": "22:30",
+    "intervalMinutes": 10,
+    "completeArchiveSlots": 40,
+    "expectedArchiveSlots": 40,
+    "notes": [
+      "時間格使用公視原站的檔名。17:00 格只採其檔案第一筆、登錄時間在 16:50 至 17:00 前的資料，其他時間格依此類推。缺格不補值。",
+      "登錄時間為公視檔內的 created_at。媒體是公視當年觀測登錄；中選會兩列分別為公視登錄和公視保存的即時資料。媒體資料登錄時間不等於原始播出時間。",
+      "每格以其他可比媒體與本來源的總票數平均為 1，至少須有兩家媒體，並允許並列領先。19:00 前的排行只計入 19:00 以前登錄的資料。",
+      "誤差為各格登錄的蔡英文得票率減去中選會正式得票率，單位為百分點。進入 ±1 個百分點的起點只依後續現存樣本計算。下修表示相鄰可用樣本至少一位候選人票數減少，原因不明。"
+    ]
+  },
+  "official": {
+    "url": "https://web.cec.gov.tw/central/article/30476",
+    "total": 14300940,
+    "tsaiSharePercent": 57.13072707108764,
+    "votes": {
+      "宋楚瑜": 608590,
+      "韓國瑜": 5522119,
+      "蔡英文": 8170231
+    }
+  },
+  "sources": [
+    {
+      "id": "ttv",
+      "name": "台視",
+      "kind": "media"
+    },
+    {
+      "id": "ftv",
+      "name": "民視",
+      "kind": "media"
+    },
+    {
+      "id": "setn",
+      "name": "三立",
+      "kind": "media"
+    },
+    {
+      "id": "ebc",
+      "name": "東森",
+      "kind": "media"
+    },
+    {
+      "id": "ctinews",
+      "name": "中天",
+      "kind": "media"
+    },
+    {
+      "id": "pts",
+      "name": "公視",
+      "kind": "media"
+    },
+    {
+      "id": "tvbs",
+      "name": "TVBS",
+      "kind": "media"
+    },
+    {
+      "id": "cts",
+      "name": "華視",
+      "kind": "media"
+    },
+    {
+      "id": "cec-entry",
+      "name": "中選會（公視登錄）",
+      "kind": "official-entry"
+    },
+    {
+      "id": "cec-feed",
+      "name": "中選會（即時資料）",
+      "kind": "official-feed"
+    }
+  ],
+  "slots": [
+    {
+      "time": "16:00",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111600.json",
+      "archiveSha256": "181a5726c69f6d7158fbd5128f7c40c0cc5fc32452f907724619efed8c168a86",
+      "comparableMediaCount": 0,
+      "readings": []
+    },
+    {
+      "time": "16:10",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111610.json",
+      "archiveSha256": "c1fd0c8b9448313bde7ed8506fb6b32f1219329214b0dddc8b5f9498300a3f1f",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "16:05:06",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "16:05:15",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "16:05:06",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "16:00:59",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "16:05:35",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "16:05:19",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "16:00:54",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "16:05:09",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "16:08:50",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "16:09:02",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "16:20",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111620.json",
+      "archiveSha256": "19d8fc555cf6ad97eb1a21d2549e57de46a9785941d134506db6e7938c7a74e8",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "16:11:41",
+          "votes": {
+            "宋楚瑜": 49,
+            "韓國瑜": 405,
+            "蔡英文": 533
+          },
+          "total": 987,
+          "tsaiSharePercent": 54.00202634245187,
+          "errorPoints": -3.1287007286357706,
+          "totalRatio": 0.07719380572501174,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "16:11:38",
+          "votes": {
+            "宋楚瑜": 44,
+            "韓國瑜": 230,
+            "蔡英文": 371
+          },
+          "total": 645,
+          "tsaiSharePercent": 57.519379844961236,
+          "errorPoints": 0.388652773873595,
+          "totalRatio": 0.050445800093852654,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "16:12:15",
+          "votes": {
+            "宋楚瑜": 4787,
+            "韓國瑜": 17715,
+            "蔡英文": 21830
+          },
+          "total": 44332,
+          "tsaiSharePercent": 49.24208246864568,
+          "errorPoints": -7.888644602441964,
+          "totalRatio": 3.467229782574691,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "16:11:17",
+          "votes": {
+            "宋楚瑜": 504,
+            "韓國瑜": 2079,
+            "蔡英文": 3534
+          },
+          "total": 6117,
+          "tsaiSharePercent": 57.77341834232467,
+          "errorPoints": 0.6426912712370267,
+          "totalRatio": 0.47841389019239794,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "16:11:03",
+          "votes": {
+            "宋楚瑜": 221,
+            "韓國瑜": 2168,
+            "蔡英文": 3423
+          },
+          "total": 5812,
+          "tsaiSharePercent": 58.895388850653816,
+          "errorPoints": 1.7646617795661754,
+          "totalRatio": 0.45455967464414204,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "16:10:29",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": 0,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "16:11:31",
+          "votes": {
+            "宋楚瑜": 2769,
+            "韓國瑜": 16267,
+            "蔡英文": 25359
+          },
+          "total": 44395,
+          "tsaiSharePercent": 57.121297443405794,
+          "errorPoints": -0.009429627681846853,
+          "totalRatio": 3.4721570467699046,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "16:10:39",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": 0,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "16:18:03",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "16:30",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111630.json",
+      "archiveSha256": "ddb360d574a0f5518fe6d77e1cfac6667e722ad991a863c7795f8fcb73a696dc",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "16:21:41",
+          "votes": {
+            "宋楚瑜": 20508,
+            "韓國瑜": 123681,
+            "蔡英文": 170478
+          },
+          "total": 314667,
+          "tsaiSharePercent": 54.17727311729542,
+          "errorPoints": -2.95345395379222,
+          "totalRatio": 1.4829841883262247,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "16:21:07",
+          "votes": {
+            "宋楚瑜": 2511,
+            "韓國瑜": 13734,
+            "蔡英文": 20253
+          },
+          "total": 36498,
+          "tsaiSharePercent": 55.49071181982575,
+          "errorPoints": -1.640015251261893,
+          "totalRatio": 0.17201027405330255,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "16:24:44",
+          "votes": {
+            "宋楚瑜": 30863,
+            "韓國瑜": 210874,
+            "蔡英文": 300147
+          },
+          "total": 541884,
+          "tsaiSharePercent": 55.38952986247979,
+          "errorPoints": -1.7411972086078507,
+          "totalRatio": 2.5538280274288945,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "16:21:28",
+          "votes": {
+            "宋楚瑜": 15094,
+            "韓國瑜": 105106,
+            "蔡英文": 172866
+          },
+          "total": 293066,
+          "tsaiSharePercent": 58.985348010345795,
+          "errorPoints": 1.8546209392581545,
+          "totalRatio": 1.3811815161297925,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "16:20:52",
+          "votes": {
+            "宋楚瑜": 3629,
+            "韓國瑜": 31008,
+            "蔡英文": 37016
+          },
+          "total": 71653,
+          "tsaiSharePercent": 51.660084016021656,
+          "errorPoints": -5.470643055065985,
+          "totalRatio": 0.3376911657280204,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "16:20:15",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": 0,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "16:21:36",
+          "votes": {
+            "宋楚瑜": 23991,
+            "韓國瑜": 166042,
+            "蔡英文": 246425
+          },
+          "total": 436458,
+          "tsaiSharePercent": 56.46018631804206,
+          "errorPoints": -0.6705407530455787,
+          "totalRatio": 2.05696915427575,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "16:23:25",
+          "votes": {
+            "宋楚瑜": 138,
+            "韓國瑜": 1558,
+            "蔡英文": 1558
+          },
+          "total": 3254,
+          "tsaiSharePercent": 47.87953288260602,
+          "errorPoints": -9.25119418848162,
+          "totalRatio": 0.01533567405801541,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "16:25:42",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "16:27:03",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "16:40",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111640.json",
+      "archiveSha256": "885012c706c7bee03093a88ecaa374ca554a6ca592fc8231954eb0e2931983f1",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "16:32:45",
+          "votes": {
+            "宋楚瑜": 38035,
+            "韓國瑜": 300121,
+            "蔡英文": 415103
+          },
+          "total": 753259,
+          "tsaiSharePercent": 55.10760575047892,
+          "errorPoints": -2.0231213206087233,
+          "totalRatio": 1.1555114611139374,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "16:32:06",
+          "votes": {
+            "宋楚瑜": 17167,
+            "韓國瑜": 116124,
+            "蔡英文": 150115
+          },
+          "total": 283406,
+          "tsaiSharePercent": 52.968179925619076,
+          "errorPoints": -4.162547145468565,
+          "totalRatio": 0.4347493772373865,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "16:31:22",
+          "votes": {
+            "宋楚瑜": 55216,
+            "韓國瑜": 387254,
+            "蔡英文": 560098
+          },
+          "total": 1002568,
+          "tsaiSharePercent": 55.86633525107524,
+          "errorPoints": -1.2643918200123991,
+          "totalRatio": 1.5379554901382897,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "16:31:13",
+          "votes": {
+            "宋楚瑜": 39503,
+            "韓國瑜": 279094,
+            "蔡英文": 424860
+          },
+          "total": 743457,
+          "tsaiSharePercent": 57.146546471416634,
+          "errorPoints": 0.015819400328993538,
+          "totalRatio": 1.1404750349420114,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "16:31:03",
+          "votes": {
+            "宋楚瑜": 15150,
+            "韓國瑜": 318884,
+            "蔡英文": 857464
+          },
+          "total": 1191498,
+          "tsaiSharePercent": 71.9652068236791,
+          "errorPoints": 14.834479752591456,
+          "totalRatio": 1.8277771588448781,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "16:30:42",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": 0,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "16:34:07",
+          "votes": {
+            "宋楚瑜": 63582,
+            "韓國瑜": 471534,
+            "蔡英文": 691356
+          },
+          "total": 1226472,
+          "tsaiSharePercent": 56.369489071091714,
+          "errorPoints": -0.7612379999959273,
+          "totalRatio": 1.8814278392097976,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "16:30:33",
+          "votes": {
+            "宋楚瑜": 550,
+            "韓國瑜": 7275,
+            "蔡英文": 6584
+          },
+          "total": 14409,
+          "tsaiSharePercent": 45.69366368242071,
+          "errorPoints": -11.437063388666928,
+          "totalRatio": 0.022103638513699436,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "16:33:34",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "16:39:02",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "16:50",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111650.json",
+      "archiveSha256": "b045df3ee9435a317ec91d642e3443cdfbf648f1a81eaa5a897db2cb91be243a",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "16:41:45",
+          "votes": {
+            "宋楚瑜": 66932,
+            "韓國瑜": 530798,
+            "蔡英文": 741052
+          },
+          "total": 1338782,
+          "tsaiSharePercent": 55.35270118660095,
+          "errorPoints": -1.7780258844866879,
+          "totalRatio": 1.1696475950228589,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "16:41:16",
+          "votes": {
+            "宋楚瑜": 49505,
+            "韓國瑜": 489238,
+            "蔡英文": 644850
+          },
+          "total": 1183593,
+          "tsaiSharePercent": 54.482410761131575,
+          "errorPoints": -2.6483163099560656,
+          "totalRatio": 1.0340643255854132,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "16:42:07",
+          "votes": {
+            "宋楚瑜": 73245,
+            "韓國瑜": 630057,
+            "蔡英文": 926984
+          },
+          "total": 1630286,
+          "tsaiSharePercent": 56.86020735012139,
+          "errorPoints": -0.27051972096624866,
+          "totalRatio": 1.4243245719612578,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "16:41:23",
+          "votes": {
+            "宋楚瑜": 83362,
+            "韓國瑜": 632699,
+            "蔡英文": 925255
+          },
+          "total": 1641316,
+          "tsaiSharePercent": 56.37275210867377,
+          "errorPoints": -0.7579749624138685,
+          "totalRatio": 1.4339611020110359,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "16:40:57",
+          "votes": {
+            "宋楚瑜": 31278,
+            "韓國瑜": 649559,
+            "蔡英文": 927552
+          },
+          "total": 1608389,
+          "tsaiSharePercent": 57.66963091640144,
+          "errorPoints": 0.5389038453137971,
+          "totalRatio": 1.4051939193320653,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "16:41:18",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": 0,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "16:41:13",
+          "votes": {
+            "宋楚瑜": 85092,
+            "韓國瑜": 656477,
+            "蔡英文": 955137
+          },
+          "total": 1696706,
+          "tsaiSharePercent": 56.29360655293256,
+          "errorPoints": -0.837120518155082,
+          "totalRatio": 1.482353431970892,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "16:41:09",
+          "votes": {
+            "宋楚瑜": 2598,
+            "韓國瑜": 25277,
+            "蔡英文": 29876
+          },
+          "total": 57751,
+          "tsaiSharePercent": 51.7324375335492,
+          "errorPoints": -5.398289537538439,
+          "totalRatio": 0.05045505411647686,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "16:40:45",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "16:48:02",
+          "votes": {
+            "宋楚瑜": 0,
+            "韓國瑜": 0,
+            "蔡英文": 0
+          },
+          "total": 0,
+          "tsaiSharePercent": null,
+          "errorPoints": null,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "17:00",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111700.json",
+      "archiveSha256": "77f00c8d3c1354498ff4f6099bdb25a6343fba186077d079a540b79c00cbfb40",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "16:51:45",
+          "votes": {
+            "宋楚瑜": 87044,
+            "韓國瑜": 768850,
+            "蔡英文": 1070150
+          },
+          "total": 1926044,
+          "tsaiSharePercent": 55.56207438667029,
+          "errorPoints": -1.5686526844173514,
+          "totalRatio": 1.1563124112457819,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "16:51:08",
+          "votes": {
+            "宋楚瑜": 53579,
+            "韓國瑜": 597940,
+            "蔡英文": 850519
+          },
+          "total": 1502038,
+          "tsaiSharePercent": 56.62433307279843,
+          "errorPoints": -0.5063939982892123,
+          "totalRatio": 0.9017577903530717,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "16:52:15",
+          "votes": {
+            "宋楚瑜": 150301,
+            "韓國瑜": 1165910,
+            "蔡英文": 1741385
+          },
+          "total": 3057596,
+          "tsaiSharePercent": 56.952749807365,
+          "errorPoints": -0.17797726372263867,
+          "totalRatio": 1.8356466432622813,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "16:51:28",
+          "votes": {
+            "宋楚瑜": 109423,
+            "韓國瑜": 848472,
+            "蔡英文": 1235530
+          },
+          "total": 2193425,
+          "tsaiSharePercent": 56.32880084798888,
+          "errorPoints": -0.8019262230987607,
+          "totalRatio": 1.3168362460238598,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "16:51:01",
+          "votes": {
+            "宋楚瑜": 77057,
+            "韓國瑜": 929868,
+            "蔡英文": 1112391
+          },
+          "total": 2119316,
+          "tsaiSharePercent": 52.488208459710584,
+          "errorPoints": -4.6425186113770565,
+          "totalRatio": 1.272344450153665,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "16:50:56",
+          "votes": {
+            "宋楚瑜": 16,
+            "韓國瑜": 48,
+            "蔡英文": 87
+          },
+          "total": 151,
+          "tsaiSharePercent": 57.615894039735096,
+          "errorPoints": 0.4851669686474551,
+          "totalRatio": 0.0000906537826228856,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "16:51:42",
+          "votes": {
+            "宋楚瑜": 112626,
+            "韓國瑜": 911884,
+            "蔡英文": 1313600
+          },
+          "total": 2338110,
+          "tsaiSharePercent": 56.182130010991784,
+          "errorPoints": -0.9485970600958566,
+          "totalRatio": 1.4036987793933446,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "16:50:38",
+          "votes": {
+            "宋楚瑜": 7788,
+            "韓國瑜": 78823,
+            "蔡英文": 102132
+          },
+          "total": 188743,
+          "tsaiSharePercent": 54.11167566479287,
+          "errorPoints": -3.0190514062947713,
+          "totalRatio": 0.11331302578537282,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "16:51:06",
+          "votes": {
+            "宋楚瑜": 16,
+            "韓國瑜": 48,
+            "蔡英文": 87
+          },
+          "total": 151,
+          "tsaiSharePercent": 57.615894039735096,
+          "errorPoints": 0.4851669686474551,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "16:57:02",
+          "votes": {
+            "宋楚瑜": 33,
+            "韓國瑜": 283,
+            "蔡英文": 207
+          },
+          "total": 523,
+          "tsaiSharePercent": 39.5793499043977,
+          "errorPoints": -17.55137716668994,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "17:10",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111710.json",
+      "archiveSha256": "28012aefac82e573837936d3bac013dfa6f31d07f417e70263b1bdae905c38bf",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "17:02:02",
+          "votes": {
+            "宋楚瑜": 118956,
+            "韓國瑜": 1040478,
+            "蔡英文": 1496016
+          },
+          "total": 2655450,
+          "tsaiSharePercent": 56.337569903406205,
+          "errorPoints": -0.7931571676814357,
+          "totalRatio": 1.2144104136224612,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "17:01:21",
+          "votes": {
+            "宋楚瑜": 67007,
+            "韓國瑜": 683324,
+            "蔡英文": 1035515
+          },
+          "total": 1785846,
+          "tsaiSharePercent": 57.984563058628794,
+          "errorPoints": 0.853835987541153,
+          "totalRatio": 0.8167165563373506,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "17:02:01",
+          "votes": {
+            "宋楚瑜": 175332,
+            "韓國瑜": 1386791,
+            "蔡英文": 2083873
+          },
+          "total": 3645996,
+          "tsaiSharePercent": 57.155109330893396,
+          "errorPoints": 0.024382259805754813,
+          "totalRatio": 1.6674143781377313,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "17:01:20",
+          "votes": {
+            "宋楚瑜": 138030,
+            "韓國瑜": 1090016,
+            "蔡英文": 1586099
+          },
+          "total": 2814145,
+          "tsaiSharePercent": 56.36166579902599,
+          "errorPoints": -0.7690612720616485,
+          "totalRatio": 1.2869860074351167,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "17:01:16",
+          "votes": {
+            "宋楚瑜": 143838,
+            "韓國瑜": 1340703,
+            "蔡英文": 1650469
+          },
+          "total": 3135010,
+          "tsaiSharePercent": 52.6463711439517,
+          "errorPoints": -4.484355927135944,
+          "totalRatio": 1.4337264082586951,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "17:01:14",
+          "votes": {
+            "宋楚瑜": 50,
+            "韓國瑜": 550,
+            "蔡英文": 404
+          },
+          "total": 1004,
+          "tsaiSharePercent": 40.23904382470119,
+          "errorPoints": -16.89168324638645,
+          "totalRatio": 0.0004591568492259131,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "17:01:17",
+          "votes": {
+            "宋楚瑜": 136412,
+            "韓國瑜": 1139852,
+            "蔡英文": 1648813
+          },
+          "total": 2925077,
+          "tsaiSharePercent": 56.36819133308285,
+          "errorPoints": -0.762535738004793,
+          "totalRatio": 1.3377182659991895,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "17:00:49",
+          "votes": {
+            "宋楚瑜": 22367,
+            "韓國瑜": 211759,
+            "蔡英文": 296279
+          },
+          "total": 530405,
+          "tsaiSharePercent": 55.85901339542425,
+          "errorPoints": -1.271713675663392,
+          "totalRatio": 0.24256881336022953,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "17:00:42",
+          "votes": {
+            "宋楚瑜": 50,
+            "韓國瑜": 550,
+            "蔡英文": 404
+          },
+          "total": 1004,
+          "tsaiSharePercent": 40.23904382470119,
+          "errorPoints": -16.89168324638645,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "17:07:32",
+          "votes": {
+            "宋楚瑜": 106,
+            "韓國瑜": 1215,
+            "蔡英文": 1059
+          },
+          "total": 2380,
+          "tsaiSharePercent": 44.495798319327726,
+          "errorPoints": -12.634928751759915,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "17:20",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111720.json",
+      "archiveSha256": "9b18159d9de433f3c2a68436dd09cd976c0ec99e27d12bf652c2c866e2e52d68",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "17:11:59",
+          "votes": {
+            "宋楚瑜": 139706,
+            "韓國瑜": 1346920,
+            "蔡英文": 1920939
+          },
+          "total": 3407565,
+          "tsaiSharePercent": 56.37277645474115,
+          "errorPoints": -0.7579506163464913,
+          "totalRatio": 1.2348574305924611,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "17:10:57",
+          "votes": {
+            "宋楚瑜": 78289,
+            "韓國瑜": 776226,
+            "蔡英文": 1236797
+          },
+          "total": 2091312,
+          "tsaiSharePercent": 59.139764893999555,
+          "errorPoints": 2.009037822911914,
+          "totalRatio": 0.757864387880255,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "17:12:17",
+          "votes": {
+            "宋楚瑜": 181198,
+            "韓國瑜": 1696479,
+            "蔡英文": 2556056
+          },
+          "total": 4433733,
+          "tsaiSharePercent": 57.65020130891959,
+          "errorPoints": 0.5194742378319503,
+          "totalRatio": 1.6067274256875523,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "17:11:30",
+          "votes": {
+            "宋楚瑜": 172990,
+            "韓國瑜": 1383320,
+            "蔡英文": 2012956
+          },
+          "total": 3569266,
+          "tsaiSharePercent": 56.39691746146126,
+          "errorPoints": -0.733809609626384,
+          "totalRatio": 1.2934557790859547,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "17:11:10",
+          "votes": {
+            "宋楚瑜": 180359,
+            "韓國瑜": 1766898,
+            "蔡英文": 2103051
+          },
+          "total": 4050308,
+          "tsaiSharePercent": 51.92323645510416,
+          "errorPoints": -5.207490615983481,
+          "totalRatio": 1.4677791707533356,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "17:11:33",
+          "votes": {
+            "宋楚瑜": 106,
+            "韓國瑜": 1215,
+            "蔡英文": 1059
+          },
+          "total": 2380,
+          "tsaiSharePercent": 44.495798319327726,
+          "errorPoints": -12.634928751759915,
+          "totalRatio": 0.0008624811807874707,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "17:11:14",
+          "votes": {
+            "宋楚瑜": 156724,
+            "韓國瑜": 1324654,
+            "蔡英文": 1926834
+          },
+          "total": 3408212,
+          "tsaiSharePercent": 56.53503948698027,
+          "errorPoints": -0.5956875841073739,
+          "totalRatio": 1.235091895014297,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "17:11:11",
+          "votes": {
+            "宋楚瑜": 47936,
+            "韓國瑜": 436930,
+            "蔡英文": 628202
+          },
+          "total": 1113068,
+          "tsaiSharePercent": 56.43878002062767,
+          "errorPoints": -0.691947050459973,
+          "totalRatio": 0.4033614298053565,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "17:11:32",
+          "votes": {
+            "宋楚瑜": 166,
+            "韓國瑜": 2070,
+            "蔡英文": 1761
+          },
+          "total": 3997,
+          "tsaiSharePercent": 44.058043532649485,
+          "errorPoints": -13.072683538438156,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "17:17:02",
+          "votes": {
+            "宋楚瑜": 331,
+            "韓國瑜": 4585,
+            "蔡英文": 3918
+          },
+          "total": 8834,
+          "tsaiSharePercent": 44.35136970794657,
+          "errorPoints": -12.779357363141074,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "17:30",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111730.json",
+      "archiveSha256": "d40e24293a454350596c9da2fb62528322d359c0b1a12a992ce79cf0dde82759",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "17:21:59",
+          "votes": {
+            "宋楚瑜": 146722,
+            "韓國瑜": 1447184,
+            "蔡英文": 2056797
+          },
+          "total": 3650703,
+          "tsaiSharePercent": 56.339751549222164,
+          "errorPoints": -0.7909755218654766,
+          "totalRatio": 1.1752790790548133,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "17:21:17",
+          "votes": {
+            "宋楚瑜": 82503,
+            "韓國瑜": 853078,
+            "蔡英文": 1403305
+          },
+          "total": 2338886,
+          "tsaiSharePercent": 59.99886270643374,
+          "errorPoints": 2.8681356353461,
+          "totalRatio": 0.7529628633428126,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "17:22:13",
+          "votes": {
+            "宋楚瑜": 216157,
+            "韓國瑜": 1891073,
+            "蔡英文": 2740158
+          },
+          "total": 4847388,
+          "tsaiSharePercent": 56.5285469205271,
+          "errorPoints": -0.6021801505605424,
+          "totalRatio": 1.5605305894402677,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "17:21:14",
+          "votes": {
+            "宋楚瑜": 191161,
+            "韓國瑜": 1543915,
+            "蔡英文": 2245349
+          },
+          "total": 3980425,
+          "tsaiSharePercent": 56.40978036264972,
+          "errorPoints": -0.7209467084379213,
+          "totalRatio": 1.2814272287410822,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "17:21:08",
+          "votes": {
+            "宋楚瑜": 192007,
+            "韓國瑜": 1853658,
+            "蔡英文": 2247179
+          },
+          "total": 4292844,
+          "tsaiSharePercent": 52.3470920443417,
+          "errorPoints": -4.783635026745941,
+          "totalRatio": 1.382004984477231,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "17:21:29",
+          "votes": {
+            "宋楚瑜": 444,
+            "韓國瑜": 5833,
+            "蔡英文": 5167
+          },
+          "total": 11444,
+          "tsaiSharePercent": 45.15029709891646,
+          "errorPoints": -11.98042997217118,
+          "totalRatio": 0.0036841928200413137,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "17:25:02",
+          "votes": {
+            "宋楚瑜": 172683,
+            "韓國瑜": 1487195,
+            "蔡英文": 2167904
+          },
+          "total": 3827782,
+          "tsaiSharePercent": 56.63603622149851,
+          "errorPoints": -0.49469084958913356,
+          "totalRatio": 1.2322865222897046,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "17:21:04",
+          "votes": {
+            "宋楚瑜": 82503,
+            "韓國瑜": 735883,
+            "蔡英文": 1082090
+          },
+          "total": 1900476,
+          "tsaiSharePercent": 56.93784083566433,
+          "errorPoints": -0.19288623542330896,
+          "totalRatio": 0.6118245398340472,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "17:20:37",
+          "votes": {
+            "宋楚瑜": 444,
+            "韓國瑜": 5833,
+            "蔡英文": 5167
+          },
+          "total": 11444,
+          "tsaiSharePercent": 45.15029709891646,
+          "errorPoints": -11.98042997217118,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "17:29:02",
+          "votes": {
+            "宋楚瑜": 1234,
+            "韓國瑜": 15483,
+            "蔡英文": 16794
+          },
+          "total": 33511,
+          "tsaiSharePercent": 50.11488764883173,
+          "errorPoints": -7.015839422255908,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "17:40",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111740.json",
+      "archiveSha256": "bc9358304493b7ec35d4c89ade68310fe27f1e9589432990a6734a611f366d56",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "17:32:10",
+          "votes": {
+            "宋楚瑜": 156768,
+            "韓國瑜": 1571425,
+            "蔡英文": 2262542
+          },
+          "total": 3990735,
+          "tsaiSharePercent": 56.6948694914596,
+          "errorPoints": -0.43585757962804195,
+          "totalRatio": 1.1485204478491116,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "17:31:24",
+          "votes": {
+            "宋楚瑜": 119360,
+            "韓國瑜": 1060651,
+            "蔡英文": 1556771
+          },
+          "total": 2736782,
+          "tsaiSharePercent": 56.8832665517385,
+          "errorPoints": -0.24746051934913993,
+          "totalRatio": 0.7876368860135758,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "17:31:57",
+          "votes": {
+            "宋楚瑜": 227411,
+            "韓國瑜": 2001763,
+            "蔡英文": 2899674
+          },
+          "total": 5128848,
+          "tsaiSharePercent": 56.536555577392825,
+          "errorPoints": -0.5941714936948159,
+          "totalRatio": 1.4760656375103887,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "17:31:42",
+          "votes": {
+            "宋楚瑜": 213223,
+            "韓國瑜": 1751107,
+            "蔡英文": 2486035
+          },
+          "total": 4450365,
+          "tsaiSharePercent": 55.86137316826822,
+          "errorPoints": -1.269353902819418,
+          "totalRatio": 1.2808004547763787,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "17:31:26",
+          "votes": {
+            "宋楚瑜": 212621,
+            "韓國瑜": 2016443,
+            "蔡英文": 2546086
+          },
+          "total": 4775150,
+          "tsaiSharePercent": 53.319497816822505,
+          "errorPoints": -3.811229254265136,
+          "totalRatio": 1.3742725128445474,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "17:31:29",
+          "votes": {
+            "宋楚瑜": 1234,
+            "韓國瑜": 15483,
+            "蔡英文": 16794
+          },
+          "total": 33511,
+          "tsaiSharePercent": 50.11488764883173,
+          "errorPoints": -7.015839422255908,
+          "totalRatio": 0.00964435592137077,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "17:31:25",
+          "votes": {
+            "宋楚瑜": 177339,
+            "韓國瑜": 1532237,
+            "蔡英文": 2235649
+          },
+          "total": 3945225,
+          "tsaiSharePercent": 56.667211629248015,
+          "errorPoints": -0.46351544183962545,
+          "totalRatio": 1.1354228190710511,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "17:31:00",
+          "votes": {
+            "宋楚瑜": 119360,
+            "韓國瑜": 1060651,
+            "蔡英文": 1556771
+          },
+          "total": 2736782,
+          "tsaiSharePercent": 56.8832665517385,
+          "errorPoints": -0.24746051934913993,
+          "totalRatio": 0.7876368860135758,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "17:30:51",
+          "votes": {
+            "宋楚瑜": 1234,
+            "韓國瑜": 15483,
+            "蔡英文": 16794
+          },
+          "total": 33511,
+          "tsaiSharePercent": 50.11488764883173,
+          "errorPoints": -7.015839422255908,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "17:38:02",
+          "votes": {
+            "宋楚瑜": 3043,
+            "韓國瑜": 35487,
+            "蔡英文": 46039
+          },
+          "total": 84569,
+          "tsaiSharePercent": 54.439570055221175,
+          "errorPoints": -2.691157015866466,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "17:50",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111750.json",
+      "archiveSha256": "542b10838e7acfde293366967b6b801decd81e594fc69f59d562f1b542b70c83",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "17:42:15",
+          "votes": {
+            "宋楚瑜": 227411,
+            "韓國瑜": 2001763,
+            "蔡英文": 2968789
+          },
+          "total": 5197963,
+          "tsaiSharePercent": 57.114469648975955,
+          "errorPoints": -0.01625742211168557,
+          "totalRatio": 1.2180629380740173,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "17:41:26",
+          "votes": {
+            "宋楚瑜": 152444,
+            "韓國瑜": 1347726,
+            "蔡英文": 1979385
+          },
+          "total": 3479555,
+          "tsaiSharePercent": 56.88615354549648,
+          "errorPoints": -0.2445735255911643,
+          "totalRatio": 0.8153803685193869,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "17:41:43",
+          "votes": {
+            "宋楚瑜": 265823,
+            "韓國瑜": 2262817,
+            "蔡英文": 3397504
+          },
+          "total": 5926144,
+          "tsaiSharePercent": 57.33077022765563,
+          "errorPoints": 0.2000431565679861,
+          "totalRatio": 1.3887009915402841,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "17:44:26",
+          "votes": {
+            "宋楚瑜": 250648,
+            "韓國瑜": 2064635,
+            "蔡英文": 3005307
+          },
+          "total": 5320590,
+          "tsaiSharePercent": 56.4844688277052,
+          "errorPoints": -0.6462582433824409,
+          "totalRatio": 1.2467986955057657,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "17:41:20",
+          "votes": {
+            "宋楚瑜": 242078,
+            "韓國瑜": 2213445,
+            "蔡英文": 2911268
+          },
+          "total": 5366791,
+          "tsaiSharePercent": 54.245973059133476,
+          "errorPoints": -2.884754011954165,
+          "totalRatio": 1.2576251915393,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "17:41:27",
+          "votes": {
+            "宋楚瑜": 3043,
+            "韓國瑜": 35487,
+            "蔡英文": 46039
+          },
+          "total": 84569,
+          "tsaiSharePercent": 54.439570055221175,
+          "errorPoints": -2.691157015866466,
+          "totalRatio": 0.019817448606306274,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "17:41:31",
+          "votes": {
+            "宋楚瑜": 227500,
+            "韓國瑜": 2001837,
+            "蔡英文": 2987069
+          },
+          "total": 5216406,
+          "tsaiSharePercent": 57.26296994520749,
+          "errorPoints": 0.13224287411984648,
+          "totalRatio": 1.2223847723708177,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "17:40:58",
+          "votes": {
+            "宋楚瑜": 156020,
+            "韓國瑜": 1374001,
+            "蔡英文": 2017169
+          },
+          "total": 3547190,
+          "tsaiSharePercent": 56.866674748180955,
+          "errorPoints": -0.2640523229066858,
+          "totalRatio": 0.831229593844122,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "17:40:49",
+          "votes": {
+            "宋楚瑜": 3862,
+            "韓國瑜": 44730,
+            "蔡英文": 58804
+          },
+          "total": 107396,
+          "tsaiSharePercent": 54.7543670155313,
+          "errorPoints": -2.37636005555634,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "17:44:02",
+          "votes": {
+            "宋楚瑜": 5069,
+            "韓國瑜": 58846,
+            "蔡英文": 78552
+          },
+          "total": 142467,
+          "tsaiSharePercent": 55.1369790898945,
+          "errorPoints": -1.9937479811931382,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "18:00",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111800.json",
+      "archiveSha256": "0f10a56832787a123a2273545b19eaea44d831b017806e50fad065740dc8ecea",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "17:52:05",
+          "votes": {
+            "宋楚瑜": 227411,
+            "韓國瑜": 2001763,
+            "蔡英文": 2968789
+          },
+          "total": 5197963,
+          "tsaiSharePercent": 57.114469648975955,
+          "errorPoints": -0.01625742211168557,
+          "totalRatio": 1.1215532436271352,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "17:51:17",
+          "votes": {
+            "宋楚瑜": 187855,
+            "韓國瑜": 1654015,
+            "蔡英文": 2420831
+          },
+          "total": 4262701,
+          "tsaiSharePercent": 56.79101114528089,
+          "errorPoints": -0.33971592580675036,
+          "totalRatio": 0.9197537830035789,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "17:51:59",
+          "votes": {
+            "宋楚瑜": 271929,
+            "韓國瑜": 2340039,
+            "蔡英文": 3526884
+          },
+          "total": 6138852,
+          "tsaiSharePercent": 57.451849303420246,
+          "errorPoints": 0.3211222323326055,
+          "totalRatio": 1.3245668298806523,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "17:51:18",
+          "votes": {
+            "宋楚瑜": 264876,
+            "韓國瑜": 2186702,
+            "蔡英文": 3192464
+          },
+          "total": 5644042,
+          "tsaiSharePercent": 56.56343450314508,
+          "errorPoints": -0.5672925679425589,
+          "totalRatio": 1.2178027454731368,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "17:51:27",
+          "votes": {
+            "宋楚瑜": 272093,
+            "韓國瑜": 2482665,
+            "蔡英文": 3300244
+          },
+          "total": 6055002,
+          "tsaiSharePercent": 54.5044246063007,
+          "errorPoints": -2.6263024647869386,
+          "totalRatio": 1.3064746965818705,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "17:51:41",
+          "votes": {
+            "宋楚瑜": 8137,
+            "韓國瑜": 92718,
+            "蔡英文": 130379
+          },
+          "total": 231234,
+          "tsaiSharePercent": 56.38400927199287,
+          "errorPoints": -0.7467177990947675,
+          "totalRatio": 0.04989286047955265,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "17:51:33",
+          "votes": {
+            "宋楚瑜": 227500,
+            "韓國瑜": 2001837,
+            "蔡英文": 2987069
+          },
+          "total": 5216406,
+          "tsaiSharePercent": 57.26296994520749,
+          "errorPoints": 0.13224287411984648,
+          "totalRatio": 1.125532649881511,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "17:51:06",
+          "votes": {
+            "宋楚瑜": 190792,
+            "韓國瑜": 1679415,
+            "蔡英文": 2460481
+          },
+          "total": 4330688,
+          "tsaiSharePercent": 56.8150141501766,
+          "errorPoints": -0.3157129209110394,
+          "totalRatio": 0.9344231910725626,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "17:50:58",
+          "votes": {
+            "宋楚瑜": 8137,
+            "韓國瑜": 92718,
+            "蔡英文": 130379
+          },
+          "total": 231234,
+          "tsaiSharePercent": 56.38400927199287,
+          "errorPoints": -0.7467177990947675,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "18:10",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111810.json",
+      "archiveSha256": "858022225aebff101121ca2d9bc788ef89bf348dc8b2ddd05fee0a5be869337b",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "18:01:54",
+          "votes": {
+            "宋楚瑜": 227411,
+            "韓國瑜": 2001763,
+            "蔡英文": 3010120
+          },
+          "total": 5239294,
+          "tsaiSharePercent": 57.452778943117146,
+          "errorPoints": 0.3220518720295047,
+          "totalRatio": 1.0466160742388506,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "18:01:35",
+          "votes": {
+            "宋楚瑜": 221525,
+            "韓國瑜": 1957880,
+            "蔡英文": 2853868
+          },
+          "total": 5033273,
+          "tsaiSharePercent": 56.700043887943295,
+          "errorPoints": -0.43068318314434606,
+          "totalRatio": 1.0054607410525926,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "18:08:03",
+          "votes": {
+            "宋楚瑜": 295280,
+            "韓國瑜": 2530819,
+            "蔡英文": 3792075
+          },
+          "total": 6618174,
+          "tsaiSharePercent": 57.297904225546205,
+          "errorPoints": 0.16717715445856385,
+          "totalRatio": 1.3220650130551237,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "18:01:16",
+          "votes": {
+            "宋楚瑜": 272366,
+            "韓國瑜": 2291120,
+            "蔡英文": 3343433
+          },
+          "total": 5906919,
+          "tsaiSharePercent": 56.6019781209121,
+          "errorPoints": -0.5287489501755402,
+          "totalRatio": 1.1799827180201907,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "18:01:16",
+          "votes": {
+            "宋楚瑜": 293650,
+            "韓國瑜": 2686716,
+            "蔡英文": 3586902
+          },
+          "total": 6567268,
+          "tsaiSharePercent": 54.61787154110355,
+          "errorPoints": -2.512855529984094,
+          "totalRatio": 1.3118958876204367,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "18:01:47",
+          "votes": {
+            "宋楚瑜": 15689,
+            "韓國瑜": 168349,
+            "蔡英文": 248850
+          },
+          "total": 432888,
+          "tsaiSharePercent": 57.48600099794866,
+          "errorPoints": 0.3552739268610168,
+          "totalRatio": 0.08647492183968061,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "18:01:22",
+          "votes": {
+            "宋楚瑜": 227500,
+            "韓國瑜": 2001837,
+            "蔡英文": 2987069
+          },
+          "total": 5216406,
+          "tsaiSharePercent": 57.26296994520749,
+          "errorPoints": 0.13224287411984648,
+          "totalRatio": 1.0420439031205322,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "18:01:02",
+          "votes": {
+            "宋楚瑜": 221525,
+            "韓國瑜": 1957880,
+            "蔡英文": 2853868
+          },
+          "total": 5033273,
+          "tsaiSharePercent": 56.700043887943295,
+          "errorPoints": -0.43068318314434606,
+          "totalRatio": 1.0054607410525926,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "18:01:04",
+          "votes": {
+            "宋楚瑜": 15689,
+            "韓國瑜": 168349,
+            "蔡英文": 248850
+          },
+          "total": 432888,
+          "tsaiSharePercent": 57.48600099794866,
+          "errorPoints": 0.3552739268610168,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "18:20",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111820.json",
+      "archiveSha256": "b4f8ddd4f093886df3e34c316b8df7c9f9b0f753aaac2564f4868d8eb945d6e2",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "18:11:47",
+          "votes": {
+            "宋楚瑜": 249911,
+            "韓國瑜": 2216493,
+            "蔡英文": 3203500
+          },
+          "total": 5669904,
+          "tsaiSharePercent": 56.50007478080757,
+          "errorPoints": -0.630652290280068,
+          "totalRatio": 1.0712209125889245,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "18:10:55",
+          "votes": {
+            "宋楚瑜": 245165,
+            "韓國瑜": 2172424,
+            "蔡英文": 3144038
+          },
+          "total": 5561627,
+          "tsaiSharePercent": 56.53090363665165,
+          "errorPoints": -0.5998234344359901,
+          "totalRatio": 1.0507640253554915,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "18:12:50",
+          "votes": {
+            "宋楚瑜": 299001,
+            "韓國瑜": 2733804,
+            "蔡英文": 3911058
+          },
+          "total": 6943863,
+          "tsaiSharePercent": 56.32395109177701,
+          "errorPoints": -0.806775979310629,
+          "totalRatio": 1.3119113233226642,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "18:10:49",
+          "votes": {
+            "宋楚瑜": 284082,
+            "韓國瑜": 2423546,
+            "蔡英文": 3529026
+          },
+          "total": 6236654,
+          "tsaiSharePercent": 56.585245870622295,
+          "errorPoints": -0.5454812004653462,
+          "totalRatio": 1.1782975848235466,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "18:11:12",
+          "votes": {
+            "宋楚瑜": 315589,
+            "韓國瑜": 2338112,
+            "蔡英文": 3312238
+          },
+          "total": 5965939,
+          "tsaiSharePercent": 55.51913956880886,
+          "errorPoints": -1.6115875022787804,
+          "totalRatio": 1.127151115791353,
+          "totalLeader": false,
+          "declinedCandidates": [
+            "韓國瑜",
+            "蔡英文"
+          ]
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "18:11:53",
+          "votes": {
+            "宋楚瑜": 27151,
+            "韓國瑜": 283252,
+            "蔡英文": 426666
+          },
+          "total": 737069,
+          "tsaiSharePercent": 57.88684641465046,
+          "errorPoints": 0.7561193435628226,
+          "totalRatio": 0.13925521963352572,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "18:11:18",
+          "votes": {
+            "宋楚瑜": 247454,
+            "韓國瑜": 2194860,
+            "蔡英文": 3171903
+          },
+          "total": 5614217,
+          "tsaiSharePercent": 56.497691485740575,
+          "errorPoints": -0.6330355853470664,
+          "totalRatio": 1.060699909242247,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "18:11:09",
+          "votes": {
+            "宋楚瑜": 247454,
+            "韓國瑜": 2194860,
+            "蔡英文": 3171903
+          },
+          "total": 5614217,
+          "tsaiSharePercent": 56.497691485740575,
+          "errorPoints": -0.6330355853470664,
+          "totalRatio": 1.060699909242247,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "18:10:58",
+          "votes": {
+            "宋楚瑜": 27151,
+            "韓國瑜": 283252,
+            "蔡英文": 426666
+          },
+          "total": 737069,
+          "tsaiSharePercent": 57.88684641465046,
+          "errorPoints": 0.7561193435628226,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "18:30",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111830.json",
+      "archiveSha256": "c86b2948267ca55576defc67143ccd1b997382023f03e5b97262a35d3fcf47c9",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "18:21:52",
+          "votes": {
+            "宋楚瑜": 274731,
+            "韓國瑜": 2438202,
+            "蔡英文": 3519174
+          },
+          "total": 6232107,
+          "tsaiSharePercent": 56.46844638578895,
+          "errorPoints": -0.6622806852986898,
+          "totalRatio": 1.0776859547006152,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "18:21:06",
+          "votes": {
+            "宋楚瑜": 272573,
+            "韓國瑜": 2419415,
+            "蔡英文": 3490607
+          },
+          "total": 6182595,
+          "tsaiSharePercent": 56.458606782427125,
+          "errorPoints": -0.6721202886605155,
+          "totalRatio": 1.0691241012232702,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "18:21:48",
+          "votes": {
+            "宋楚瑜": 299219,
+            "韓國瑜": 2733511,
+            "蔡英文": 3927985
+          },
+          "total": 6960715,
+          "tsaiSharePercent": 56.43076896554449,
+          "errorPoints": -0.6999581055431534,
+          "totalRatio": 1.2036803588535776,
+          "totalLeader": true,
+          "declinedCandidates": [
+            "韓國瑜"
+          ]
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "18:21:32",
+          "votes": {
+            "宋楚瑜": 302904,
+            "韓國瑜": 2616077,
+            "蔡英文": 3797107
+          },
+          "total": 6716088,
+          "tsaiSharePercent": 56.53748134330581,
+          "errorPoints": -0.5932457277818344,
+          "totalRatio": 1.1613782799514427,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "18:21:17",
+          "votes": {
+            "宋楚瑜": 333932,
+            "韓國瑜": 2520955,
+            "蔡英文": 3576535
+          },
+          "total": 6431422,
+          "tsaiSharePercent": 55.61033003276725,
+          "errorPoints": -1.5203970383203895,
+          "totalRatio": 1.1121524643515492,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "18:21:52",
+          "votes": {
+            "宋楚瑜": 51606,
+            "韓國瑜": 523596,
+            "蔡英文": 799561
+          },
+          "total": 1374763,
+          "tsaiSharePercent": 58.15991556362806,
+          "errorPoints": 1.0291884925404204,
+          "totalRatio": 0.2377306384730047,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "18:21:19",
+          "votes": {
+            "宋楚瑜": 272573,
+            "韓國瑜": 2419415,
+            "蔡英文": 3490607
+          },
+          "total": 6182595,
+          "tsaiSharePercent": 56.458606782427125,
+          "errorPoints": -0.6721202886605155,
+          "totalRatio": 1.0691241012232702,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "18:21:19",
+          "votes": {
+            "宋楚瑜": 272573,
+            "韓國瑜": 2419415,
+            "蔡英文": 3490607
+          },
+          "total": 6182595,
+          "tsaiSharePercent": 56.458606782427125,
+          "errorPoints": -0.6721202886605155,
+          "totalRatio": 1.0691241012232702,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "18:21:13",
+          "votes": {
+            "宋楚瑜": 51606,
+            "韓國瑜": 523596,
+            "蔡英文": 799561
+          },
+          "total": 1374763,
+          "tsaiSharePercent": 58.15991556362806,
+          "errorPoints": 1.0291884925404204,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "18:29:23",
+          "votes": {
+            "宋楚瑜": 76996,
+            "韓國瑜": 768408,
+            "蔡英文": 1176429
+          },
+          "total": 2021833,
+          "tsaiSharePercent": 58.18625969602831,
+          "errorPoints": 1.0555326249406676,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "18:40",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111840.json",
+      "archiveSha256": "988d069230ca6a4fe0711780eca305328f4bded7d91e332f4d6e7174f2558c7a",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "18:31:55",
+          "votes": {
+            "宋楚瑜": 291553,
+            "韓國瑜": 2591887,
+            "蔡英文": 3732316
+          },
+          "total": 6615756,
+          "tsaiSharePercent": 56.41556308908612,
+          "errorPoints": -0.7151639820015205,
+          "totalRatio": 1.0663927728592708,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "18:31:12",
+          "votes": {
+            "宋楚瑜": 293920,
+            "韓國瑜": 2612716,
+            "蔡英文": 3762133
+          },
+          "total": 6668769,
+          "tsaiSharePercent": 56.41420478052246,
+          "errorPoints": -0.7165222905651802,
+          "totalRatio": 1.0749379308227127,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "18:31:21",
+          "votes": {
+            "宋楚瑜": 303441,
+            "韓國瑜": 2763901,
+            "蔡英文": 3991483
+          },
+          "total": 7058825,
+          "tsaiSharePercent": 56.54599738625055,
+          "errorPoints": -0.5847296848370931,
+          "totalRatio": 1.1378110022313914,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "18:31:33",
+          "votes": {
+            "宋楚瑜": 317993,
+            "韓國瑜": 2755720,
+            "蔡英文": 3988462
+          },
+          "total": 7062175,
+          "tsaiSharePercent": 56.47639714393937,
+          "errorPoints": -0.6543299271482681,
+          "totalRatio": 1.1383509882570366,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "18:31:17",
+          "votes": {
+            "宋楚瑜": 350042,
+            "韓國瑜": 2693090,
+            "蔡英文": 3822886
+          },
+          "total": 6866018,
+          "tsaiSharePercent": 55.67835680011325,
+          "errorPoints": -1.4523702709743915,
+          "totalRatio": 1.106732469202562,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "18:31:49",
+          "votes": {
+            "宋楚瑜": 76996,
+            "韓國瑜": 768408,
+            "蔡英文": 1176429
+          },
+          "total": 2021833,
+          "tsaiSharePercent": 58.18625969602831,
+          "errorPoints": 1.0555326249406676,
+          "totalRatio": 0.3258989749816012,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "18:31:08",
+          "votes": {
+            "宋楚瑜": 293920,
+            "韓國瑜": 2612716,
+            "蔡英文": 3762133
+          },
+          "total": 6668769,
+          "tsaiSharePercent": 56.41420478052246,
+          "errorPoints": -0.7165222905651802,
+          "totalRatio": 1.0749379308227127,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "18:31:12",
+          "votes": {
+            "宋楚瑜": 293920,
+            "韓國瑜": 2612716,
+            "蔡英文": 3762133
+          },
+          "total": 6668769,
+          "tsaiSharePercent": 56.41420478052246,
+          "errorPoints": -0.7165222905651802,
+          "totalRatio": 1.0749379308227127,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "18:31:12",
+          "votes": {
+            "宋楚瑜": 76996,
+            "韓國瑜": 768408,
+            "蔡英文": 1176429
+          },
+          "total": 2021833,
+          "tsaiSharePercent": 58.18625969602831,
+          "errorPoints": 1.0555326249406676,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "18:36:56",
+          "votes": {
+            "宋楚瑜": 97100,
+            "韓國瑜": 960099,
+            "蔡英文": 1469821
+          },
+          "total": 2527020,
+          "tsaiSharePercent": 58.16420131221756,
+          "errorPoints": 1.033474241129916,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "18:50",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111850.json",
+      "archiveSha256": "67c44f4b5a7c550778668238afba5693d8999333f7bd02ae8615d46e7a7c9a44",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "18:41:56",
+          "votes": {
+            "宋楚瑜": 315162,
+            "韓國瑜": 2801730,
+            "蔡英文": 4030980
+          },
+          "total": 7147872,
+          "tsaiSharePercent": 56.39412681144822,
+          "errorPoints": -0.7366002596394239,
+          "totalRatio": 1.077736613070625,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "18:41:04",
+          "votes": {
+            "宋楚瑜": 313171,
+            "韓國瑜": 2784134,
+            "蔡英文": 4004304
+          },
+          "total": 7101609,
+          "tsaiSharePercent": 56.385869737407404,
+          "errorPoints": -0.7448573336802369,
+          "totalRatio": 1.0707612043153358,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "18:42:02",
+          "votes": {
+            "宋楚瑜": 308462,
+            "韓國瑜": 2784938,
+            "蔡英文": 4100479
+          },
+          "total": 7193879,
+          "tsaiSharePercent": 56.99955476037337,
+          "errorPoints": -0.1311723107142697,
+          "totalRatio": 1.0846734228452741,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "18:41:20",
+          "votes": {
+            "宋楚瑜": 325747,
+            "韓國瑜": 2826647,
+            "蔡英文": 4084680
+          },
+          "total": 7237074,
+          "tsaiSharePercent": 56.44104233285441,
+          "errorPoints": -0.6896847382332325,
+          "totalRatio": 1.0911862469419542,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "18:41:13",
+          "votes": {
+            "宋楚瑜": 366922,
+            "韓國瑜": 2860420,
+            "蔡英文": 4064739
+          },
+          "total": 7292081,
+          "tsaiSharePercent": 55.74182459026442,
+          "errorPoints": -1.3889024808232193,
+          "totalRatio": 1.0994800521297328,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "18:41:46",
+          "votes": {
+            "宋楚瑜": 107687,
+            "韓國瑜": 1060920,
+            "蔡英文": 1621530
+          },
+          "total": 2790137,
+          "tsaiSharePercent": 58.11650108937303,
+          "errorPoints": 0.9857740182853902,
+          "totalRatio": 0.4206892345558279,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "18:41:05",
+          "votes": {
+            "宋楚瑜": 315162,
+            "韓國瑜": 2801730,
+            "蔡英文": 4030980
+          },
+          "total": 7147872,
+          "tsaiSharePercent": 56.39412681144822,
+          "errorPoints": -0.7366002596394239,
+          "totalRatio": 1.077736613070625,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "18:41:04",
+          "votes": {
+            "宋楚瑜": 315162,
+            "韓國瑜": 2801730,
+            "蔡英文": 4030980
+          },
+          "total": 7147872,
+          "tsaiSharePercent": 56.39412681144822,
+          "errorPoints": -0.7366002596394239,
+          "totalRatio": 1.077736613070625,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "18:40:51",
+          "votes": {
+            "宋楚瑜": 97100,
+            "韓國瑜": 960099,
+            "蔡英文": 1469821
+          },
+          "total": 2527020,
+          "tsaiSharePercent": 58.16420131221756,
+          "errorPoints": 1.033474241129916,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "18:49:11",
+          "votes": {
+            "宋楚瑜": 156230,
+            "韓國瑜": 1509931,
+            "蔡英文": 2312191
+          },
+          "total": 3978352,
+          "tsaiSharePercent": 58.11931674220884,
+          "errorPoints": 0.988589671121197,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "19:00",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111900.json",
+      "archiveSha256": "bfb547604a83a63e165afebaaec63662e14270c2ea9b6077686efd9bfead20df",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "18:52:09",
+          "votes": {
+            "宋楚瑜": 337911,
+            "韓國瑜": 3007585,
+            "蔡英文": 4331421
+          },
+          "total": 7676917,
+          "tsaiSharePercent": 56.421360293461554,
+          "errorPoints": -0.7093667776260872,
+          "totalRatio": 1.0656171397285108,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "18:52:02",
+          "votes": {
+            "宋楚瑜": 336136,
+            "韓國瑜": 2991646,
+            "蔡英文": 4304627
+          },
+          "total": 7632409,
+          "tsaiSharePercent": 56.39932293984769,
+          "errorPoints": -0.7314041312399482,
+          "totalRatio": 1.0594390753238758,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "18:52:00",
+          "votes": {
+            "宋楚瑜": 354873,
+            "韓國瑜": 2983052,
+            "蔡英文": 4335077
+          },
+          "total": 7673002,
+          "tsaiSharePercent": 56.49779577797581,
+          "errorPoints": -0.6329312931118309,
+          "totalRatio": 1.065073706589656,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "18:51:25",
+          "votes": {
+            "宋楚瑜": 336136,
+            "韓國瑜": 2991646,
+            "蔡英文": 4304627
+          },
+          "total": 7632409,
+          "tsaiSharePercent": 56.39932293984769,
+          "errorPoints": -0.7314041312399482,
+          "totalRatio": 1.0594390753238758,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "18:51:30",
+          "votes": {
+            "宋楚瑜": 384594,
+            "韓國瑜": 3031487,
+            "蔡英文": 4315089
+          },
+          "total": 7731170,
+          "tsaiSharePercent": 55.81417819036446,
+          "errorPoints": -1.3165488807231824,
+          "totalRatio": 1.0731478876422489,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "18:51:51",
+          "votes": {
+            "宋楚瑜": 156230,
+            "韓國瑜": 1509931,
+            "蔡英文": 2312191
+          },
+          "total": 3978352,
+          "tsaiSharePercent": 58.11931674220884,
+          "errorPoints": 0.988589671121197,
+          "totalRatio": 0.5522269003394462,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "18:51:08",
+          "votes": {
+            "宋楚瑜": 336136,
+            "韓國瑜": 2991646,
+            "蔡英文": 4304627
+          },
+          "total": 7632409,
+          "tsaiSharePercent": 56.39932293984769,
+          "errorPoints": -0.7314041312399482,
+          "totalRatio": 1.0594390753238758,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "18:51:15",
+          "votes": {
+            "宋楚瑜": 337911,
+            "韓國瑜": 3007585,
+            "蔡英文": 4331421
+          },
+          "total": 7676917,
+          "tsaiSharePercent": 56.421360293461554,
+          "errorPoints": -0.7093667776260872,
+          "totalRatio": 1.0656171397285108,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "18:51:27",
+          "votes": {
+            "宋楚瑜": 156230,
+            "韓國瑜": 1509931,
+            "蔡英文": 2312191
+          },
+          "total": 3978352,
+          "tsaiSharePercent": 58.11931674220884,
+          "errorPoints": 0.988589671121197,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "18:56:44",
+          "votes": {
+            "宋楚瑜": 184002,
+            "韓國瑜": 1764614,
+            "蔡英文": 2706785
+          },
+          "total": 4655401,
+          "tsaiSharePercent": 58.14289682027392,
+          "errorPoints": 1.0121697491862776,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "19:10",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111910.json",
+      "archiveSha256": "267f70fbd1b7834390652abd60657dd19bb182b24bf2f4e1e2092ab772563e3b",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "19:01:54",
+          "votes": {
+            "宋楚瑜": 357390,
+            "韓國瑜": 3182938,
+            "蔡英文": 4601555
+          },
+          "total": 8141883,
+          "tsaiSharePercent": 56.51708578961402,
+          "errorPoints": -0.613641281473619,
+          "totalRatio": 1.0552755153412299,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "19:04:47",
+          "votes": {
+            "宋楚瑜": 353373,
+            "韓國瑜": 3146560,
+            "蔡英文": 4548964
+          },
+          "total": 8048897,
+          "tsaiSharePercent": 56.516613394357016,
+          "errorPoints": -0.614113676730625,
+          "totalRatio": 1.0432235306750883,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "19:01:44",
+          "votes": {
+            "宋楚瑜": 355294,
+            "韓國瑜": 3162519,
+            "蔡英文": 4581457
+          },
+          "total": 8099270,
+          "tsaiSharePercent": 56.56629548095076,
+          "errorPoints": -0.5644315901368842,
+          "totalRatio": 1.049752412695904,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "19:01:27",
+          "votes": {
+            "宋楚瑜": 355149,
+            "韓國瑜": 3162519,
+            "蔡英文": 4572642
+          },
+          "total": 8090310,
+          "tsaiSharePercent": 56.51998501911546,
+          "errorPoints": -0.6107420519721813,
+          "totalRatio": 1.0485911004272974,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "19:01:12",
+          "votes": {
+            "宋楚瑜": 401817,
+            "韓國瑜": 3180889,
+            "蔡英文": 4570087
+          },
+          "total": 8152793,
+          "tsaiSharePercent": 56.055476939007285,
+          "errorPoints": -1.075250132080356,
+          "totalRatio": 1.0566895685611513,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "19:01:53",
+          "votes": {
+            "宋楚瑜": 198645,
+            "韓國瑜": 1897663,
+            "蔡英文": 2913197
+          },
+          "total": 5009505,
+          "tsaiSharePercent": 58.1533904048404,
+          "errorPoints": 1.0226633337527602,
+          "totalRatio": 0.6492856714447344,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "19:01:21",
+          "votes": {
+            "宋楚瑜": 355149,
+            "韓國瑜": 3162519,
+            "蔡英文": 4572642
+          },
+          "total": 8090310,
+          "tsaiSharePercent": 56.51998501911546,
+          "errorPoints": -0.6107420519721813,
+          "totalRatio": 1.0485911004272974,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "19:01:20",
+          "votes": {
+            "宋楚瑜": 355149,
+            "韓國瑜": 3162519,
+            "蔡英文": 4572642
+          },
+          "total": 8090310,
+          "tsaiSharePercent": 56.51998501911546,
+          "errorPoints": -0.6107420519721813,
+          "totalRatio": 1.0485911004272974,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "19:01:19",
+          "votes": {
+            "宋楚瑜": 198645,
+            "韓國瑜": 1897663,
+            "蔡英文": 2913197
+          },
+          "total": 5009505,
+          "tsaiSharePercent": 58.1533904048404,
+          "errorPoints": 1.0226633337527602,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "19:20",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111920.json",
+      "archiveSha256": "2f720f2fba630ef7fc2b02f69aef2f9343ad205766a18e735437e0ada1213f17",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "19:11:58",
+          "votes": {
+            "宋楚瑜": 375798,
+            "韓國瑜": 3345267,
+            "蔡英文": 4836833
+          },
+          "total": 8557898,
+          "tsaiSharePercent": 56.518937243701664,
+          "errorPoints": -0.6117898273859765,
+          "totalRatio": 1.0445504298340242,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "19:10:59",
+          "votes": {
+            "宋楚瑜": 372242,
+            "韓國瑜": 3315627,
+            "蔡英文": 4795552
+          },
+          "total": 8483421,
+          "tsaiSharePercent": 56.52851603144533,
+          "errorPoints": -0.602211039642313,
+          "totalRatio": 1.0354599987068072,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "19:11:18",
+          "votes": {
+            "宋楚瑜": 372242,
+            "韓國瑜": 3315627,
+            "蔡英文": 4795552
+          },
+          "total": 8483421,
+          "tsaiSharePercent": 56.52851603144533,
+          "errorPoints": -0.602211039642313,
+          "totalRatio": 1.0354599987068072,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "19:11:25",
+          "votes": {
+            "宋楚瑜": 372242,
+            "韓國瑜": 3315627,
+            "蔡英文": 4795552
+          },
+          "total": 8483421,
+          "tsaiSharePercent": 56.52851603144533,
+          "errorPoints": -0.602211039642313,
+          "totalRatio": 1.0354599987068072,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "19:11:15",
+          "votes": {
+            "宋楚瑜": 417666,
+            "韓國瑜": 3317393,
+            "蔡英文": 4792634
+          },
+          "total": 8527693,
+          "tsaiSharePercent": 56.20082711701746,
+          "errorPoints": -0.92989995407018,
+          "totalRatio": 1.0408637014185727,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "19:11:54",
+          "votes": {
+            "宋楚瑜": 241537,
+            "韓國瑜": 2288279,
+            "蔡英文": 3510694
+          },
+          "total": 6040510,
+          "tsaiSharePercent": 58.11916543470667,
+          "errorPoints": 0.9884383636190321,
+          "totalRatio": 0.7372858752133669,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "19:11:13",
+          "votes": {
+            "宋楚瑜": 372242,
+            "韓國瑜": 3315627,
+            "蔡英文": 4795552
+          },
+          "total": 8483421,
+          "tsaiSharePercent": 56.52851603144533,
+          "errorPoints": -0.602211039642313,
+          "totalRatio": 1.0354599987068072,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "19:11:14",
+          "votes": {
+            "宋楚瑜": 372242,
+            "韓國瑜": 3315627,
+            "蔡英文": 4795552
+          },
+          "total": 8483421,
+          "tsaiSharePercent": 56.52851603144533,
+          "errorPoints": -0.602211039642313,
+          "totalRatio": 1.0354599987068072,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "19:11:24",
+          "votes": {
+            "宋楚瑜": 257233,
+            "韓國瑜": 2427504,
+            "蔡英文": 3719126
+          },
+          "total": 6403863,
+          "tsaiSharePercent": 58.07628926477659,
+          "errorPoints": 0.94556219368895,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "19:10:48",
+          "votes": {
+            "宋楚瑜": 257233,
+            "韓國瑜": 2427504,
+            "蔡英文": 3719126
+          },
+          "total": 6403863,
+          "tsaiSharePercent": 58.07628926477659,
+          "errorPoints": 0.94556219368895,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "19:30",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111930.json",
+      "archiveSha256": "d578df2fa298939463326e3a58b8e2406d236145e68206b7bbb0c467d74ab8f8",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "19:22:11",
+          "votes": {
+            "宋楚瑜": 394660,
+            "韓國瑜": 3515571,
+            "蔡英文": 5089709
+          },
+          "total": 8999940,
+          "tsaiSharePercent": 56.55269924021715,
+          "errorPoints": -0.5780278308704894,
+          "totalRatio": 1.024930781834655,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "19:21:20",
+          "votes": {
+            "宋楚瑜": 391060,
+            "韓國瑜": 3483181,
+            "蔡英文": 5038198
+          },
+          "total": 8912439,
+          "tsaiSharePercent": 56.52995773659713,
+          "errorPoints": -0.6007693344905078,
+          "totalRatio": 1.0149659966981635,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "19:22:18",
+          "votes": {
+            "宋楚瑜": 394660,
+            "韓國瑜": 3515571,
+            "蔡英文": 5089709
+          },
+          "total": 8999940,
+          "tsaiSharePercent": 56.55269924021715,
+          "errorPoints": -0.5780278308704894,
+          "totalRatio": 1.024930781834655,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "19:21:14",
+          "votes": {
+            "宋楚瑜": 392883,
+            "韓國瑜": 3499766,
+            "蔡英文": 5064208
+          },
+          "total": 8956857,
+          "tsaiSharePercent": 56.540011747424344,
+          "errorPoints": -0.5907153236632965,
+          "totalRatio": 1.0200244054728367,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "19:21:30",
+          "votes": {
+            "宋楚瑜": 437304,
+            "韓國瑜": 3497895,
+            "蔡英文": 5061597
+          },
+          "total": 8996796,
+          "tsaiSharePercent": 56.25999522496675,
+          "errorPoints": -0.8707318461208899,
+          "totalRatio": 1.0245727369612347,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "19:22:00",
+          "votes": {
+            "宋楚瑜": 302185,
+            "韓國瑜": 2832773,
+            "蔡英文": 4333534
+          },
+          "total": 7468492,
+          "tsaiSharePercent": 58.02421693696665,
+          "errorPoints": 0.8934898658790118,
+          "totalRatio": 0.8505264862527823,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "19:21:21",
+          "votes": {
+            "宋楚瑜": 392883,
+            "韓國瑜": 3499766,
+            "蔡英文": 5064208
+          },
+          "total": 8956857,
+          "tsaiSharePercent": 56.540011747424344,
+          "errorPoints": -0.5907153236632965,
+          "totalRatio": 1.0200244054728367,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "19:21:21",
+          "votes": {
+            "宋楚瑜": 392883,
+            "韓國瑜": 3499766,
+            "蔡英文": 5064208
+          },
+          "total": 8956857,
+          "tsaiSharePercent": 56.540011747424344,
+          "errorPoints": -0.5907153236632965,
+          "totalRatio": 1.0200244054728367,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "19:21:00",
+          "votes": {
+            "宋楚瑜": 302185,
+            "韓國瑜": 2832773,
+            "蔡英文": 4333534
+          },
+          "total": 7468492,
+          "tsaiSharePercent": 58.02421693696665,
+          "errorPoints": 0.8934898658790118,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "19:26:11",
+          "votes": {
+            "宋楚瑜": 331773,
+            "韓國瑜": 3099232,
+            "蔡英文": 4726238
+          },
+          "total": 8157243,
+          "tsaiSharePercent": 57.93915910069125,
+          "errorPoints": 0.8084320296036083,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "19:40",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111940.json",
+      "archiveSha256": "382fe7b1356d23639fbd6d804dfa23a1ab92586aad076dc766f09f8abffe365d",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "19:31:43",
+          "votes": {
+            "宋楚瑜": 410286,
+            "韓國瑜": 3654772,
+            "蔡英文": 5291454
+          },
+          "total": 9356512,
+          "tsaiSharePercent": 56.55370291835248,
+          "errorPoints": -0.5770241527351629,
+          "totalRatio": 1.0114899882997466,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "19:31:20",
+          "votes": {
+            "宋楚瑜": 410286,
+            "韓國瑜": 3654772,
+            "蔡英文": 5291454
+          },
+          "total": 9356512,
+          "tsaiSharePercent": 56.55370291835248,
+          "errorPoints": -0.5770241527351629,
+          "totalRatio": 1.0114899882997466,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "19:32:00",
+          "votes": {
+            "宋楚瑜": 410286,
+            "韓國瑜": 3654772,
+            "蔡英文": 5291454
+          },
+          "total": 9356512,
+          "tsaiSharePercent": 56.55370291835248,
+          "errorPoints": -0.5770241527351629,
+          "totalRatio": 1.0114899882997466,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "19:31:25",
+          "votes": {
+            "宋楚瑜": 410286,
+            "韓國瑜": 3654772,
+            "蔡英文": 5291454
+          },
+          "total": 9356512,
+          "tsaiSharePercent": 56.55370291835248,
+          "errorPoints": -0.5770241527351629,
+          "totalRatio": 1.0114899882997466,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "19:31:10",
+          "votes": {
+            "宋楚瑜": 410193,
+            "韓國瑜": 3654012,
+            "蔡英文": 5290364
+          },
+          "total": 9354569,
+          "tsaiSharePercent": 56.55379740103472,
+          "errorPoints": -0.5769296700529196,
+          "totalRatio": 1.0112799394004062,
+          "totalLeader": false,
+          "declinedCandidates": [
+            "宋楚瑜"
+          ]
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "19:31:56",
+          "votes": {
+            "宋楚瑜": 346720,
+            "韓國瑜": 3234726,
+            "蔡英文": 4926729
+          },
+          "total": 8508175,
+          "tsaiSharePercent": 57.90582586747451,
+          "errorPoints": 0.775098796386871,
+          "totalRatio": 0.9197801308011144,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "19:31:10",
+          "votes": {
+            "宋楚瑜": 410286,
+            "韓國瑜": 3654772,
+            "蔡英文": 5291454
+          },
+          "total": 9356512,
+          "tsaiSharePercent": 56.55370291835248,
+          "errorPoints": -0.5770241527351629,
+          "totalRatio": 1.0114899882997466,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "19:31:16",
+          "votes": {
+            "宋楚瑜": 410286,
+            "韓國瑜": 3654772,
+            "蔡英文": 5291454
+          },
+          "total": 9356512,
+          "tsaiSharePercent": 56.55370291835248,
+          "errorPoints": -0.5770241527351629,
+          "totalRatio": 1.0114899882997466,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "19:31:09",
+          "votes": {
+            "宋楚瑜": 346720,
+            "韓國瑜": 3234726,
+            "蔡英文": 4926729
+          },
+          "total": 8508175,
+          "tsaiSharePercent": 57.90582586747451,
+          "errorPoints": 0.775098796386871,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "19:31:32",
+          "votes": {
+            "宋楚瑜": 360975,
+            "韓國瑜": 3361386,
+            "蔡英文": 5116083
+          },
+          "total": 8838444,
+          "tsaiSharePercent": 57.884430788948826,
+          "errorPoints": 0.7537037178611854,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "19:50",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001111950.json",
+      "archiveSha256": "f1a0e85e50ffeee47f1e484b23abc97ed70ade254ee85b0aff8da17901c4eb61",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "19:44:04",
+          "votes": {
+            "宋楚瑜": 433698,
+            "韓國瑜": 3864824,
+            "蔡英文": 5685392
+          },
+          "total": 9983914,
+          "tsaiSharePercent": 56.94552256760225,
+          "errorPoints": -0.1852045034853944,
+          "totalRatio": 1.0186236466553493,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "19:41:26",
+          "votes": {
+            "宋楚瑜": 428674,
+            "韓國瑜": 3818844,
+            "蔡英文": 5550256
+          },
+          "total": 9797774,
+          "tsaiSharePercent": 56.64813252479593,
+          "errorPoints": -0.4825945462917076,
+          "totalRatio": 0.9996324368363918,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "19:41:54",
+          "votes": {
+            "宋楚瑜": 428674,
+            "韓國瑜": 3818844,
+            "蔡英文": 5550256
+          },
+          "total": 9797774,
+          "tsaiSharePercent": 56.64813252479593,
+          "errorPoints": -0.4825945462917076,
+          "totalRatio": 0.9996324368363918,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "19:41:37",
+          "votes": {
+            "宋楚瑜": 428674,
+            "韓國瑜": 3818844,
+            "蔡英文": 5550256
+          },
+          "total": 9797774,
+          "tsaiSharePercent": 56.64813252479593,
+          "errorPoints": -0.4825945462917076,
+          "totalRatio": 0.9996324368363918,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "19:43:21",
+          "votes": {
+            "宋楚瑜": 431852,
+            "韓國瑜": 3848444,
+            "蔡英文": 5593172
+          },
+          "total": 9873468,
+          "tsaiSharePercent": 56.64850486171626,
+          "errorPoints": -0.48222220937137905,
+          "totalRatio": 1.0073552295517467,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "19:42:39",
+          "votes": {
+            "宋楚瑜": 389783,
+            "韓國瑜": 3619668,
+            "蔡英文": 5493415
+          },
+          "total": 9502866,
+          "tsaiSharePercent": 57.807981297431745,
+          "errorPoints": 0.6772542263441039,
+          "totalRatio": 0.9695440103547699,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "19:41:56",
+          "votes": {
+            "宋楚瑜": 428674,
+            "韓國瑜": 3818844,
+            "蔡英文": 5612151
+          },
+          "total": 9859669,
+          "tsaiSharePercent": 56.92027795253573,
+          "errorPoints": -0.21044911855191373,
+          "totalRatio": 1.0059473660925666,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "19:41:44",
+          "votes": {
+            "宋楚瑜": 428674,
+            "韓國瑜": 3818844,
+            "蔡英文": 5550256
+          },
+          "total": 9797774,
+          "tsaiSharePercent": 56.64813252479593,
+          "errorPoints": -0.4825945462917076,
+          "totalRatio": 0.9996324368363918,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "19:44:08",
+          "votes": {
+            "宋楚瑜": 417713,
+            "韓國瑜": 3866258,
+            "蔡英文": 5854006
+          },
+          "total": 10137977,
+          "tsaiSharePercent": 57.74333478957389,
+          "errorPoints": 0.6126077184862524,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "20:00",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112000.json",
+      "archiveSha256": "7c31107c292457d710b0988163e7721a36461f4ef2548c040fb51794944a24d4",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "19:53:00",
+          "votes": {
+            "宋楚瑜": 447153,
+            "韓國瑜": 4095032,
+            "蔡英文": 6188961
+          },
+          "total": 10731146,
+          "tsaiSharePercent": 57.67288041743165,
+          "errorPoints": 0.5421533463440085,
+          "totalRatio": 1.006865977708768,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "19:51:08",
+          "votes": {
+            "宋楚瑜": 443780,
+            "韓國瑜": 4095032,
+            "蔡英文": 6188961
+          },
+          "total": 10727773,
+          "tsaiSharePercent": 57.6910137826369,
+          "errorPoints": 0.56028671154926,
+          "totalRatio": 1.0065495008904664,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "19:51:51",
+          "votes": {
+            "宋楚瑜": 443780,
+            "韓國瑜": 4095032,
+            "蔡英文": 6188961
+          },
+          "total": 10727773,
+          "tsaiSharePercent": 57.6910137826369,
+          "errorPoints": 0.56028671154926,
+          "totalRatio": 1.0065495008904664,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "19:51:16",
+          "votes": {
+            "宋楚瑜": 444128,
+            "韓國瑜": 4095032,
+            "蔡英文": 6188961
+          },
+          "total": 10728121,
+          "tsaiSharePercent": 57.6891423950196,
+          "errorPoints": 0.5584153239319605,
+          "totalRatio": 1.0065821525159537,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "19:52:13",
+          "votes": {
+            "宋楚瑜": 444016,
+            "韓國瑜": 3962079,
+            "蔡英文": 5759174
+          },
+          "total": 10165269,
+          "tsaiSharePercent": 56.655401839341394,
+          "errorPoints": -0.47532523174624686,
+          "totalRatio": 0.953771713697459,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "19:51:44",
+          "votes": {
+            "宋楚瑜": 443780,
+            "韓國瑜": 4095032,
+            "蔡英文": 6188961
+          },
+          "total": 10727773,
+          "tsaiSharePercent": 57.6910137826369,
+          "errorPoints": 0.56028671154926,
+          "totalRatio": 1.0065495008904664,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "19:51:32",
+          "votes": {
+            "宋楚瑜": 444128,
+            "韓國瑜": 4095032,
+            "蔡英文": 6188961
+          },
+          "total": 10728121,
+          "tsaiSharePercent": 57.6891423950196,
+          "errorPoints": 0.5584153239319605,
+          "totalRatio": 1.0065821525159537,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "19:51:07",
+          "votes": {
+            "宋楚瑜": 443780,
+            "韓國瑜": 4095032,
+            "蔡英文": 6188961
+          },
+          "total": 10727773,
+          "tsaiSharePercent": 57.6910137826369,
+          "errorPoints": 0.56028671154926,
+          "totalRatio": 1.0065495008904664,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "19:50:49",
+          "votes": {
+            "宋楚瑜": 443780,
+            "韓國瑜": 4095032,
+            "蔡英文": 6188961
+          },
+          "total": 10727773,
+          "tsaiSharePercent": 57.6910137826369,
+          "errorPoints": 0.56028671154926,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-feed",
+          "recordedAt": "19:52:02",
+          "votes": {
+            "宋楚瑜": 456713,
+            "韓國瑜": 4209228,
+            "蔡英文": 6350901
+          },
+          "total": 11016842,
+          "tsaiSharePercent": 57.64720053169502,
+          "errorPoints": 0.5164734606073793,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "20:10",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112010.json",
+      "archiveSha256": "3b8d736f6456092d563576bf9b2839948270936aeb5e34f0b822d225e962b6cf",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "20:02:09",
+          "votes": {
+            "宋楚瑜": 480632,
+            "韓國瑜": 4417136,
+            "蔡英文": 6644304
+          },
+          "total": 11542072,
+          "tsaiSharePercent": 57.56595522883586,
+          "errorPoints": 0.4352281577482202,
+          "totalRatio": 1.0138676522490344,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "20:02:39",
+          "votes": {
+            "宋楚瑜": 468941,
+            "韓國瑜": 4315557,
+            "蔡英文": 6500638
+          },
+          "total": 11285136,
+          "tsaiSharePercent": 57.603541508050945,
+          "errorPoints": 0.4728144369633043,
+          "totalRatio": 0.9912981258158031,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "20:01:56",
+          "votes": {
+            "宋楚瑜": 480632,
+            "韓國瑜": 4417136,
+            "蔡英文": 6644304
+          },
+          "total": 11542072,
+          "tsaiSharePercent": 57.56595522883586,
+          "errorPoints": 0.4352281577482202,
+          "totalRatio": 1.0138676522490344,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "20:01:31",
+          "votes": {
+            "宋楚瑜": 480632,
+            "韓國瑜": 4417136,
+            "蔡英文": 6644304
+          },
+          "total": 11542072,
+          "tsaiSharePercent": 57.56595522883586,
+          "errorPoints": 0.4352281577482202,
+          "totalRatio": 1.0138676522490344,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "20:01:28",
+          "votes": {
+            "宋楚瑜": 480632,
+            "韓國瑜": 4417136,
+            "蔡英文": 6644304
+          },
+          "total": 11542072,
+          "tsaiSharePercent": 57.56595522883586,
+          "errorPoints": 0.4352281577482202,
+          "totalRatio": 1.0138676522490344,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "20:02:13",
+          "votes": {
+            "宋楚瑜": 480632,
+            "韓國瑜": 4417136,
+            "蔡英文": 6644304
+          },
+          "total": 11542072,
+          "tsaiSharePercent": 57.56595522883586,
+          "errorPoints": 0.4352281577482202,
+          "totalRatio": 1.0138676522490344,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "20:01:18",
+          "votes": {
+            "宋楚瑜": 480632,
+            "韓國瑜": 4417136,
+            "蔡英文": 6644304
+          },
+          "total": 11542072,
+          "tsaiSharePercent": 57.56595522883586,
+          "errorPoints": 0.4352281577482202,
+          "totalRatio": 1.0138676522490344,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "20:01:34",
+          "votes": {
+            "宋楚瑜": 460002,
+            "韓國瑜": 4102280,
+            "蔡英文": 5973749
+          },
+          "total": 10536031,
+          "tsaiSharePercent": 56.698286100335125,
+          "errorPoints": -0.4324409707525163,
+          "totalRatio": 0.925495960689991,
+          "totalLeader": false,
+          "declinedCandidates": [
+            "蔡英文"
+          ]
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "20:01:49",
+          "votes": {
+            "宋楚瑜": 480632,
+            "韓國瑜": 4417136,
+            "蔡英文": 6644304
+          },
+          "total": 11542072,
+          "tsaiSharePercent": 57.56595522883586,
+          "errorPoints": 0.4352281577482202,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "20:20",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112020.json",
+      "archiveSha256": "a4ac238d61449da7c773209039a1adca8b8ca78691152bf452ab4a70f1c4df48",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "20:12:13",
+          "votes": {
+            "宋楚瑜": 520247,
+            "韓國瑜": 4756810,
+            "蔡英文": 7127975
+          },
+          "total": 12405032,
+          "tsaiSharePercent": 57.460351573458254,
+          "errorPoints": 0.32962450237061347,
+          "totalRatio": 1.0119025804621835,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "20:11:09",
+          "votes": {
+            "宋楚瑜": 511790,
+            "韓國瑜": 4685682,
+            "蔡英文": 7024450
+          },
+          "total": 12221922,
+          "tsaiSharePercent": 57.47418450224113,
+          "errorPoints": 0.3434574311534888,
+          "totalRatio": 0.9969659417249009,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "20:12:01",
+          "votes": {
+            "宋楚瑜": 511790,
+            "韓國瑜": 4685682,
+            "蔡英文": 7024450
+          },
+          "total": 12221922,
+          "tsaiSharePercent": 57.47418450224113,
+          "errorPoints": 0.3434574311534888,
+          "totalRatio": 0.9969659417249009,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "20:11:20",
+          "votes": {
+            "宋楚瑜": 511790,
+            "韓國瑜": 4685682,
+            "蔡英文": 7024450
+          },
+          "total": 12221922,
+          "tsaiSharePercent": 57.47418450224113,
+          "errorPoints": 0.3434574311534888,
+          "totalRatio": 0.9969659417249009,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "20:11:11",
+          "votes": {
+            "宋楚瑜": 511790,
+            "韓國瑜": 4685682,
+            "蔡英文": 7024450
+          },
+          "total": 12221922,
+          "tsaiSharePercent": 57.47418450224113,
+          "errorPoints": 0.3434574311534888,
+          "totalRatio": 0.9969659417249009,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "20:11:53",
+          "votes": {
+            "宋楚瑜": 511790,
+            "韓國瑜": 4685682,
+            "蔡英文": 7024450
+          },
+          "total": 12221922,
+          "tsaiSharePercent": 57.47418450224113,
+          "errorPoints": 0.3434574311534888,
+          "totalRatio": 0.9969659417249009,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "20:11:11",
+          "votes": {
+            "宋楚瑜": 517076,
+            "韓國瑜": 4730139,
+            "蔡英文": 7089156
+          },
+          "total": 12336371,
+          "tsaiSharePercent": 57.46548964845496,
+          "errorPoints": 0.3347625773673215,
+          "totalRatio": 1.0063017691884106,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "20:11:23",
+          "votes": {
+            "宋楚瑜": 511790,
+            "韓國瑜": 4685682,
+            "蔡英文": 7024450
+          },
+          "total": 12221922,
+          "tsaiSharePercent": 57.47418450224113,
+          "errorPoints": 0.3434574311534888,
+          "totalRatio": 0.9969659417249009,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "20:11:29",
+          "votes": {
+            "宋楚瑜": 520247,
+            "韓國瑜": 4756810,
+            "蔡英文": 7127975
+          },
+          "total": 12405032,
+          "tsaiSharePercent": 57.460351573458254,
+          "errorPoints": 0.32962450237061347,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "20:30",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112030.json",
+      "archiveSha256": "0e397d6d5cda20ba91007a2831a8670bd5507ef9fd7a9a9c716c3388f715b13b",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "20:22:52",
+          "votes": {
+            "宋楚瑜": 544038,
+            "韓國瑜": 4964780,
+            "蔡英文": 7415912
+          },
+          "total": 12924730,
+          "tsaiSharePercent": 57.37769377000526,
+          "errorPoints": 0.24696669891761758,
+          "totalRatio": 1.001920753215184,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "20:21:08",
+          "votes": {
+            "宋楚瑜": 536215,
+            "韓國瑜": 4897264,
+            "蔡英文": 7318784
+          },
+          "total": 12752263,
+          "tsaiSharePercent": 57.392040926383025,
+          "errorPoints": 0.2613138552953842,
+          "totalRatio": 0.9885511689728235,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "20:23:25",
+          "votes": {
+            "宋楚瑜": 544038,
+            "韓國瑜": 4964780,
+            "蔡英文": 7415912
+          },
+          "total": 12924730,
+          "tsaiSharePercent": 57.37769377000526,
+          "errorPoints": 0.24696669891761758,
+          "totalRatio": 1.001920753215184,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "20:21:29",
+          "votes": {
+            "宋楚瑜": 544038,
+            "韓國瑜": 4964780,
+            "蔡英文": 7415912
+          },
+          "total": 12924730,
+          "tsaiSharePercent": 57.37769377000526,
+          "errorPoints": 0.24696669891761758,
+          "totalRatio": 1.001920753215184,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "20:21:53",
+          "votes": {
+            "宋楚瑜": 536215,
+            "韓國瑜": 4897264,
+            "蔡英文": 7318784
+          },
+          "total": 12752263,
+          "tsaiSharePercent": 57.392040926383025,
+          "errorPoints": 0.2613138552953842,
+          "totalRatio": 0.9885511689728235,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "20:22:25",
+          "votes": {
+            "宋楚瑜": 544038,
+            "韓國瑜": 4964780,
+            "蔡英文": 7415912
+          },
+          "total": 12924730,
+          "tsaiSharePercent": 57.37769377000526,
+          "errorPoints": 0.24696669891761758,
+          "totalRatio": 1.001920753215184,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "20:24:05",
+          "votes": {
+            "宋楚瑜": 550860,
+            "韓國瑜": 5022919,
+            "蔡英文": 7497664
+          },
+          "total": 13071443,
+          "tsaiSharePercent": 57.359114827643744,
+          "errorPoints": 0.22838775655610277,
+          "totalRatio": 1.013293895978434,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "20:21:59",
+          "votes": {
+            "宋楚瑜": 544038,
+            "韓國瑜": 4964780,
+            "蔡英文": 7415912
+          },
+          "total": 12924730,
+          "tsaiSharePercent": 57.37769377000526,
+          "errorPoints": 0.24696669891761758,
+          "totalRatio": 1.001920753215184,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "20:20:48",
+          "votes": {
+            "宋楚瑜": 544038,
+            "韓國瑜": 4964780,
+            "蔡英文": 7415912
+          },
+          "total": 12924730,
+          "tsaiSharePercent": 57.37769377000526,
+          "errorPoints": 0.24696669891761758,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "20:40",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112040.json",
+      "archiveSha256": "71c69a1af30a2e184701c6101e29503fa62bc2612b73e673a54e7870f2289bcc",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "20:32:18",
+          "votes": {
+            "宋楚瑜": 562440,
+            "韓國瑜": 5123044,
+            "蔡英文": 7635416
+          },
+          "total": 13320900,
+          "tsaiSharePercent": 57.319070032805584,
+          "errorPoints": 0.18834296171794307,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "20:31:21",
+          "votes": {
+            "宋楚瑜": 562440,
+            "韓國瑜": 5123044,
+            "蔡英文": 7635416
+          },
+          "total": 13320900,
+          "tsaiSharePercent": 57.319070032805584,
+          "errorPoints": 0.18834296171794307,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "20:34:50",
+          "votes": {
+            "宋楚瑜": 562440,
+            "韓國瑜": 5123044,
+            "蔡英文": 7635416
+          },
+          "total": 13320900,
+          "tsaiSharePercent": 57.319070032805584,
+          "errorPoints": 0.18834296171794307,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "20:32:03",
+          "votes": {
+            "宋楚瑜": 562440,
+            "韓國瑜": 5123044,
+            "蔡英文": 7635416
+          },
+          "total": 13320900,
+          "tsaiSharePercent": 57.319070032805584,
+          "errorPoints": 0.18834296171794307,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "20:31:25",
+          "votes": {
+            "宋楚瑜": 562440,
+            "韓國瑜": 5123044,
+            "蔡英文": 7635416
+          },
+          "total": 13320900,
+          "tsaiSharePercent": 57.319070032805584,
+          "errorPoints": 0.18834296171794307,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "20:32:12",
+          "votes": {
+            "宋楚瑜": 562440,
+            "韓國瑜": 5123044,
+            "蔡英文": 7635416
+          },
+          "total": 13320900,
+          "tsaiSharePercent": 57.319070032805584,
+          "errorPoints": 0.18834296171794307,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "20:31:11",
+          "votes": {
+            "宋楚瑜": 562440,
+            "韓國瑜": 5123044,
+            "蔡英文": 7635416
+          },
+          "total": 13320900,
+          "tsaiSharePercent": 57.319070032805584,
+          "errorPoints": 0.18834296171794307,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "20:31:43",
+          "votes": {
+            "宋楚瑜": 562440,
+            "韓國瑜": 5123044,
+            "蔡英文": 7635416
+          },
+          "total": 13320900,
+          "tsaiSharePercent": 57.319070032805584,
+          "errorPoints": 0.18834296171794307,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "20:32:11",
+          "votes": {
+            "宋楚瑜": 567700,
+            "韓國瑜": 5170195,
+            "蔡英文": 7701820
+          },
+          "total": 13439715,
+          "tsaiSharePercent": 57.306423536511005,
+          "errorPoints": 0.17569646542336415,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "20:50",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112050.json",
+      "archiveSha256": "c85e476c727e4dfeddac7329be07639d9ce8997173bffc7e21afdb33d8c70b0c",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "20:42:11",
+          "votes": {
+            "宋楚瑜": 581645,
+            "韓國瑜": 5289748,
+            "蔡英文": 7870628
+          },
+          "total": 13742021,
+          "tsaiSharePercent": 57.27416658728727,
+          "errorPoints": 0.1434395161996278,
+          "totalRatio": 1.0043063166857196,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "20:41:09",
+          "votes": {
+            "宋楚瑜": 578008,
+            "韓國瑜": 5257881,
+            "蔡英文": 7827567
+          },
+          "total": 13663456,
+          "tsaiSharePercent": 57.28833905565327,
+          "errorPoints": 0.15761198456562653,
+          "totalRatio": 0.9985645611047601,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "20:42:26",
+          "votes": {
+            "宋楚瑜": 578008,
+            "韓國瑜": 5257881,
+            "蔡英文": 7827567
+          },
+          "total": 13663456,
+          "tsaiSharePercent": 57.28833905565327,
+          "errorPoints": 0.15761198456562653,
+          "totalRatio": 0.9985645611047601,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "20:41:21",
+          "votes": {
+            "宋楚瑜": 578008,
+            "韓國瑜": 5257881,
+            "蔡英文": 7827567
+          },
+          "total": 13663456,
+          "tsaiSharePercent": 57.28833905565327,
+          "errorPoints": 0.15761198456562653,
+          "totalRatio": 0.9985645611047601,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "20:41:09",
+          "votes": {
+            "宋楚瑜": 578008,
+            "韓國瑜": 5257881,
+            "蔡英文": 7827567
+          },
+          "total": 13663456,
+          "tsaiSharePercent": 57.28833905565327,
+          "errorPoints": 0.15761198456562653,
+          "totalRatio": 0.9985645611047601,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "20:41:48",
+          "votes": {
+            "宋楚瑜": 578008,
+            "韓國瑜": 5257881,
+            "蔡英文": 7827567
+          },
+          "total": 13663456,
+          "tsaiSharePercent": 57.28833905565327,
+          "errorPoints": 0.15761198456562653,
+          "totalRatio": 0.9985645611047601,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "20:41:16",
+          "votes": {
+            "宋楚瑜": 581645,
+            "韓國瑜": 5289748,
+            "蔡英文": 7870628
+          },
+          "total": 13742021,
+          "tsaiSharePercent": 57.27416658728727,
+          "errorPoints": 0.1434395161996278,
+          "totalRatio": 1.0043063166857196,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "20:41:22",
+          "votes": {
+            "宋楚瑜": 578008,
+            "韓國瑜": 5257881,
+            "蔡英文": 7827567
+          },
+          "total": 13663456,
+          "tsaiSharePercent": 57.28833905565327,
+          "errorPoints": 0.15761198456562653,
+          "totalRatio": 0.9985645611047601,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "20:41:31",
+          "votes": {
+            "宋楚瑜": 581645,
+            "韓國瑜": 5289748,
+            "蔡英文": 7870628
+          },
+          "total": 13742021,
+          "tsaiSharePercent": 57.27416658728727,
+          "errorPoints": 0.1434395161996278,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "21:00",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112100.json",
+      "archiveSha256": "08acb472c1c935d39f32b165fd22ca1faf0cf55eeb69ac6b9edeeb3e0a3a6361",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "20:52:31",
+          "votes": {
+            "宋楚瑜": 590259,
+            "韓國瑜": 5359919,
+            "蔡英文": 7969787
+          },
+          "total": 13919965,
+          "tsaiSharePercent": 57.2543609125454,
+          "errorPoints": 0.12363384145776024,
+          "totalRatio": 0.9996019175888622,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "20:55:22",
+          "votes": {
+            "宋楚瑜": 590259,
+            "韓國瑜": 5359919,
+            "蔡英文": 7969787
+          },
+          "total": 13919965,
+          "tsaiSharePercent": 57.2543609125454,
+          "errorPoints": 0.12363384145776024,
+          "totalRatio": 0.9996019175888622,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "20:53:29",
+          "votes": {
+            "宋楚瑜": 590259,
+            "韓國瑜": 5359919,
+            "蔡英文": 7969787
+          },
+          "total": 13919965,
+          "tsaiSharePercent": 57.2543609125454,
+          "errorPoints": 0.12363384145776024,
+          "totalRatio": 0.9996019175888622,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "20:51:53",
+          "votes": {
+            "宋楚瑜": 590259,
+            "韓國瑜": 5359919,
+            "蔡英文": 7969787
+          },
+          "total": 13919965,
+          "tsaiSharePercent": 57.2543609125454,
+          "errorPoints": 0.12363384145776024,
+          "totalRatio": 0.9996019175888622,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "20:51:27",
+          "votes": {
+            "宋楚瑜": 590259,
+            "韓國瑜": 5359919,
+            "蔡英文": 7969787
+          },
+          "total": 13919965,
+          "tsaiSharePercent": 57.2543609125454,
+          "errorPoints": 0.12363384145776024,
+          "totalRatio": 0.9996019175888622,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "20:52:52",
+          "votes": {
+            "宋楚瑜": 590259,
+            "韓國瑜": 5359919,
+            "蔡英文": 7969787
+          },
+          "total": 13919965,
+          "tsaiSharePercent": 57.2543609125454,
+          "errorPoints": 0.12363384145776024,
+          "totalRatio": 0.9996019175888622,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "20:54:16",
+          "votes": {
+            "宋楚瑜": 592332,
+            "韓國瑜": 5378975,
+            "蔡英文": 7993006
+          },
+          "total": 13964313,
+          "tsaiSharePercent": 57.23880580448175,
+          "errorPoints": 0.1080787333941089,
+          "totalRatio": 1.0027865768779647,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "20:52:14",
+          "votes": {
+            "宋楚瑜": 590259,
+            "韓國瑜": 5359919,
+            "蔡英文": 7969787
+          },
+          "total": 13919965,
+          "tsaiSharePercent": 57.2543609125454,
+          "errorPoints": 0.12363384145776024,
+          "totalRatio": 0.9996019175888622,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "20:51:37",
+          "votes": {
+            "宋楚瑜": 592332,
+            "韓國瑜": 5378975,
+            "蔡英文": 7993006
+          },
+          "total": 13964313,
+          "tsaiSharePercent": 57.23880580448175,
+          "errorPoints": 0.1080787333941089,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "21:10",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112110.json",
+      "archiveSha256": "c956dcfccf6b808f754d3538ed36601e8217545caad0f940f6f5b287bdf9cea1",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "21:02:28",
+          "votes": {
+            "宋楚瑜": 596188,
+            "韓國瑜": 5412402,
+            "蔡英文": 8036805
+          },
+          "total": 14045395,
+          "tsaiSharePercent": 57.220213457862876,
+          "errorPoints": 0.0894863867752349,
+          "totalRatio": 1.0003524727744362,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "21:01:32",
+          "votes": {
+            "宋楚瑜": 594188,
+            "韓國瑜": 5396602,
+            "蔡英文": 8015014
+          },
+          "total": 14005804,
+          "tsaiSharePercent": 57.22637557972396,
+          "errorPoints": 0.09564850863631591,
+          "totalRatio": 0.997532690578947,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "21:05:02",
+          "votes": {
+            "宋楚瑜": 596188,
+            "韓國瑜": 5412402,
+            "蔡英文": 8036805
+          },
+          "total": 14045395,
+          "tsaiSharePercent": 57.220213457862876,
+          "errorPoints": 0.0894863867752349,
+          "totalRatio": 1.0003524727744362,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "21:01:33",
+          "votes": {
+            "宋楚瑜": 596188,
+            "韓國瑜": 5412402,
+            "蔡英文": 8036805
+          },
+          "total": 14045395,
+          "tsaiSharePercent": 57.220213457862876,
+          "errorPoints": 0.0894863867752349,
+          "totalRatio": 1.0003524727744362,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "21:01:30",
+          "votes": {
+            "宋楚瑜": 596188,
+            "韓國瑜": 5412402,
+            "蔡英文": 8036805
+          },
+          "total": 14045395,
+          "tsaiSharePercent": 57.220213457862876,
+          "errorPoints": 0.0894863867752349,
+          "totalRatio": 1.0003524727744362,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "21:01:40",
+          "votes": {
+            "宋楚瑜": 596188,
+            "韓國瑜": 5412402,
+            "蔡英文": 8036805
+          },
+          "total": 14045395,
+          "tsaiSharePercent": 57.220213457862876,
+          "errorPoints": 0.0894863867752349,
+          "totalRatio": 1.0003524727744362,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "21:01:22",
+          "votes": {
+            "宋楚瑜": 596188,
+            "韓國瑜": 5412402,
+            "蔡英文": 8036805
+          },
+          "total": 14045395,
+          "tsaiSharePercent": 57.220213457862876,
+          "errorPoints": 0.0894863867752349,
+          "totalRatio": 1.0003524727744362,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "21:01:09",
+          "votes": {
+            "宋楚瑜": 596188,
+            "韓國瑜": 5412402,
+            "蔡英文": 8036805
+          },
+          "total": 14045395,
+          "tsaiSharePercent": 57.220213457862876,
+          "errorPoints": 0.0894863867752349,
+          "totalRatio": 1.0003524727744362,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "21:00:50",
+          "votes": {
+            "宋楚瑜": 596188,
+            "韓國瑜": 5412402,
+            "蔡英文": 8036805
+          },
+          "total": 14045395,
+          "tsaiSharePercent": 57.220213457862876,
+          "errorPoints": 0.0894863867752349,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "21:20",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112120.json",
+      "archiveSha256": "64035ba25ebe5ca6ab1a8d922f9516183fcc50c039bd2413859e249da9991fd3",
+      "comparableMediaCount": 7,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "21:12:24",
+          "votes": {
+            "宋楚瑜": 601451,
+            "韓國瑜": 5458885,
+            "蔡英文": 8094279
+          },
+          "total": 14154615,
+          "tsaiSharePercent": 57.184734448799915,
+          "errorPoints": 0.05400737771227426,
+          "totalRatio": 1.001045375003656,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "21:11:59",
+          "votes": {
+            "宋楚瑜": 600628,
+            "韓國瑜": 5451642,
+            "蔡英文": 8085100
+          },
+          "total": 14137370,
+          "tsaiSharePercent": 57.18956213213632,
+          "errorPoints": 0.05883506104867564,
+          "totalRatio": 0.9998257708327241,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "21:11:28",
+          "votes": {
+            "宋楚瑜": 600628,
+            "韓國瑜": 5451642,
+            "蔡英文": 8085100
+          },
+          "total": 14137370,
+          "tsaiSharePercent": 57.18956213213632,
+          "errorPoints": 0.05883506104867564,
+          "totalRatio": 0.9998257708327241,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "21:11:40",
+          "votes": {
+            "宋楚瑜": 600628,
+            "韓國瑜": 5451642,
+            "蔡英文": 8085100
+          },
+          "total": 14137370,
+          "tsaiSharePercent": 57.18956213213632,
+          "errorPoints": 0.05883506104867564,
+          "totalRatio": 0.9998257708327241,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "21:13:00",
+          "votes": {
+            "宋楚瑜": 600628,
+            "韓國瑜": 5451642,
+            "蔡英文": 8085100
+          },
+          "total": 14137370,
+          "tsaiSharePercent": 57.18956213213632,
+          "errorPoints": 0.05883506104867564,
+          "totalRatio": 0.9998257708327241,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "21:11:18",
+          "votes": {
+            "宋楚瑜": 600628,
+            "韓國瑜": 5451642,
+            "蔡英文": 8085100
+          },
+          "total": 14137370,
+          "tsaiSharePercent": 57.18956213213632,
+          "errorPoints": 0.05883506104867564,
+          "totalRatio": 0.9998257708327241,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "21:12:33",
+          "votes": {
+            "宋楚瑜": 600628,
+            "韓國瑜": 5451642,
+            "蔡英文": 8085100
+          },
+          "total": 14137370,
+          "tsaiSharePercent": 57.18956213213632,
+          "errorPoints": 0.05883506104867564,
+          "totalRatio": 0.9998257708327241,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "21:12:11",
+          "votes": {
+            "宋楚瑜": 601451,
+            "韓國瑜": 5458885,
+            "蔡英文": 8094279
+          },
+          "total": 14154615,
+          "tsaiSharePercent": 57.184734448799915,
+          "errorPoints": 0.05400737771227426,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "21:30",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112130.json",
+      "archiveSha256": "50c0658d1d7de3e428251c3322084f79fa46824c07356c3c3e19db36aada0927",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "21:22:36",
+          "votes": {
+            "宋楚瑜": 604020,
+            "韓國瑜": 5480702,
+            "蔡英文": 8122275
+          },
+          "total": 14206997,
+          "tsaiSharePercent": 57.17094893452853,
+          "errorPoints": 0.04022186344089107,
+          "totalRatio": 1.0000217855147444,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "21:21:52",
+          "votes": {
+            "宋楚瑜": 603187,
+            "韓國瑜": 5473545,
+            "蔡英文": 8114009
+          },
+          "total": 14190741,
+          "tsaiSharePercent": 57.178191047246926,
+          "errorPoints": 0.04746397615928544,
+          "totalRatio": 0.9988775356676213,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "21:22:41",
+          "votes": {
+            "宋楚瑜": 604020,
+            "韓國瑜": 5480702,
+            "蔡英文": 8122275
+          },
+          "total": 14206997,
+          "tsaiSharePercent": 57.17094893452853,
+          "errorPoints": 0.04022186344089107,
+          "totalRatio": 1.0000217855147444,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "21:24:09",
+          "votes": {
+            "宋楚瑜": 604709,
+            "韓國瑜": 5486486,
+            "蔡英文": 8129582
+          },
+          "total": 14220777,
+          "tsaiSharePercent": 57.16693258040683,
+          "errorPoints": 0.03620550931918842,
+          "totalRatio": 1.0009917512439124,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "21:21:14",
+          "votes": {
+            "宋楚瑜": 604020,
+            "韓國瑜": 5480702,
+            "蔡英文": 8122275
+          },
+          "total": 14206997,
+          "tsaiSharePercent": 57.17094893452853,
+          "errorPoints": 0.04022186344089107,
+          "totalRatio": 1.0000217855147444,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "21:22:30",
+          "votes": {
+            "宋楚瑜": 604020,
+            "韓國瑜": 5480702,
+            "蔡英文": 8122275
+          },
+          "total": 14206997,
+          "tsaiSharePercent": 57.17094893452853,
+          "errorPoints": 0.04022186344089107,
+          "totalRatio": 1.0000217855147444,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "21:21:23",
+          "votes": {
+            "宋楚瑜": 604020,
+            "韓國瑜": 5480702,
+            "蔡英文": 8122275
+          },
+          "total": 14206997,
+          "tsaiSharePercent": 57.17094893452853,
+          "errorPoints": 0.04022186344089107,
+          "totalRatio": 1.0000217855147444,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "21:22:04",
+          "votes": {
+            "宋楚瑜": 604020,
+            "韓國瑜": 5480702,
+            "蔡英文": 8122275
+          },
+          "total": 14206997,
+          "tsaiSharePercent": 57.17094893452853,
+          "errorPoints": 0.04022186344089107,
+          "totalRatio": 1.0000217855147444,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "21:21:21",
+          "votes": {
+            "宋楚瑜": 604020,
+            "韓國瑜": 5480702,
+            "蔡英文": 8122275
+          },
+          "total": 14206997,
+          "tsaiSharePercent": 57.17094893452853,
+          "errorPoints": 0.04022186344089107,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "21:40",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112140.json",
+      "archiveSha256": "ced6bc0bf0f63e32105ce3fadfc2d0b1b34554b3ed23927a45dfc74c0c1c2a87",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "21:32:00",
+          "votes": {
+            "宋楚瑜": 606012,
+            "韓國瑜": 5498675,
+            "蔡英文": 8143513
+          },
+          "total": 14248200,
+          "tsaiSharePercent": 57.1546791875465,
+          "errorPoints": 0.023952116458858086,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "21:31:15",
+          "votes": {
+            "宋楚瑜": 606012,
+            "韓國瑜": 5498675,
+            "蔡英文": 8143513
+          },
+          "total": 14248200,
+          "tsaiSharePercent": 57.1546791875465,
+          "errorPoints": 0.023952116458858086,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "21:31:59",
+          "votes": {
+            "宋楚瑜": 606012,
+            "韓國瑜": 5498675,
+            "蔡英文": 8143513
+          },
+          "total": 14248200,
+          "tsaiSharePercent": 57.1546791875465,
+          "errorPoints": 0.023952116458858086,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "21:31:22",
+          "votes": {
+            "宋楚瑜": 606012,
+            "韓國瑜": 5498675,
+            "蔡英文": 8143513
+          },
+          "total": 14248200,
+          "tsaiSharePercent": 57.1546791875465,
+          "errorPoints": 0.023952116458858086,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "21:31:05",
+          "votes": {
+            "宋楚瑜": 606012,
+            "韓國瑜": 5498675,
+            "蔡英文": 8143513
+          },
+          "total": 14248200,
+          "tsaiSharePercent": 57.1546791875465,
+          "errorPoints": 0.023952116458858086,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "21:32:02",
+          "votes": {
+            "宋楚瑜": 606012,
+            "韓國瑜": 5498675,
+            "蔡英文": 8143513
+          },
+          "total": 14248200,
+          "tsaiSharePercent": 57.1546791875465,
+          "errorPoints": 0.023952116458858086,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "21:32:02",
+          "votes": {
+            "宋楚瑜": 606012,
+            "韓國瑜": 5498675,
+            "蔡英文": 8143513
+          },
+          "total": 14248200,
+          "tsaiSharePercent": 57.1546791875465,
+          "errorPoints": 0.023952116458858086,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "21:31:42",
+          "votes": {
+            "宋楚瑜": 606012,
+            "韓國瑜": 5498675,
+            "蔡英文": 8143513
+          },
+          "total": 14248200,
+          "tsaiSharePercent": 57.1546791875465,
+          "errorPoints": 0.023952116458858086,
+          "totalRatio": 1,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "21:31:26",
+          "votes": {
+            "宋楚瑜": 606012,
+            "韓國瑜": 5498675,
+            "蔡英文": 8143513
+          },
+          "total": 14248200,
+          "tsaiSharePercent": 57.1546791875465,
+          "errorPoints": 0.023952116458858086,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "21:50",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112150.json",
+      "archiveSha256": "0333a204a00ac9c2bd81239dfb1da1ad4d370874094e50c4456c39b5225c64bc",
+      "comparableMediaCount": 7,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "21:44:39",
+          "votes": {
+            "宋楚瑜": 606012,
+            "韓國瑜": 5498675,
+            "蔡英文": 8143513
+          },
+          "total": 14248200,
+          "tsaiSharePercent": 57.1546791875465,
+          "errorPoints": 0.023952116458858086,
+          "totalRatio": 0.9988217921877761,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "21:41:12",
+          "votes": {
+            "宋楚瑜": 606871,
+            "韓國瑜": 5506531,
+            "蔡英文": 8152000
+          },
+          "total": 14265402,
+          "tsaiSharePercent": 57.14525254878902,
+          "errorPoints": 0.014525477701376133,
+          "totalRatio": 1.0000276801223373,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "21:45:46",
+          "votes": {
+            "宋楚瑜": 607204,
+            "韓國瑜": 5509633,
+            "蔡英文": 8155784
+          },
+          "total": 14272621,
+          "tsaiSharePercent": 57.14286114652663,
+          "errorPoints": 0.012134075438986258,
+          "totalRatio": 1.0005337436614372,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "21:41:23",
+          "votes": {
+            "宋楚瑜": 606871,
+            "韓國瑜": 5506531,
+            "蔡英文": 8152000
+          },
+          "total": 14265402,
+          "tsaiSharePercent": 57.14525254878902,
+          "errorPoints": 0.014525477701376133,
+          "totalRatio": 1.0000276801223373,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "21:43:04",
+          "votes": {
+            "宋楚瑜": 606871,
+            "韓國瑜": 5506531,
+            "蔡英文": 8152000
+          },
+          "total": 14265402,
+          "tsaiSharePercent": 57.14525254878902,
+          "errorPoints": 0.014525477701376133,
+          "totalRatio": 1.0000276801223373,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "21:42:26",
+          "votes": {
+            "宋楚瑜": 607204,
+            "韓國瑜": 5509633,
+            "蔡英文": 8155784
+          },
+          "total": 14272621,
+          "tsaiSharePercent": 57.14286114652663,
+          "errorPoints": 0.012134075438986258,
+          "totalRatio": 1.0005337436614372,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "21:42:40",
+          "votes": {
+            "宋楚瑜": 606871,
+            "韓國瑜": 5506531,
+            "蔡英文": 8152000
+          },
+          "total": 14265402,
+          "tsaiSharePercent": 57.14525254878902,
+          "errorPoints": 0.014525477701376133,
+          "totalRatio": 1.0000276801223373,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "21:40:40",
+          "votes": {
+            "宋楚瑜": 606871,
+            "韓國瑜": 5506531,
+            "蔡英文": 8152000
+          },
+          "total": 14265402,
+          "tsaiSharePercent": 57.14525254878902,
+          "errorPoints": 0.014525477701376133,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "22:00",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112200.json",
+      "archiveSha256": "418f48c7d43b62a6f4fff9a315817534b03aacd2c422b0a84e8f4e7f27b9c4f0",
+      "comparableMediaCount": 7,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "21:54:11",
+          "votes": {
+            "宋楚瑜": 607705,
+            "韓國瑜": 5513995,
+            "蔡英文": 8161234
+          },
+          "total": 14282934,
+          "tsaiSharePercent": 57.13975853980702,
+          "errorPoints": 0.00903146871937821,
+          "totalRatio": 1.000276600303637,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "21:51:44",
+          "votes": {
+            "宋楚瑜": 607705,
+            "韓國瑜": 5513995,
+            "蔡英文": 8161234
+          },
+          "total": 14282934,
+          "tsaiSharePercent": 57.13975853980702,
+          "errorPoints": 0.00903146871937821,
+          "totalRatio": 1.000276600303637,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "21:52:10",
+          "votes": {
+            "宋楚瑜": 607903,
+            "韓國瑜": 5513995,
+            "蔡英文": 8161234
+          },
+          "total": 14283132,
+          "tsaiSharePercent": 57.138966439573615,
+          "errorPoints": 0.008239368485973841,
+          "totalRatio": 1.0002904668360217,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "21:53:30",
+          "votes": {
+            "宋楚瑜": 606871,
+            "韓國瑜": 5506531,
+            "蔡英文": 8152000
+          },
+          "total": 14265402,
+          "tsaiSharePercent": 57.14525254878902,
+          "errorPoints": 0.014525477701376133,
+          "totalRatio": 0.9990487818906608,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "21:53:39",
+          "votes": {
+            "宋楚瑜": 607705,
+            "韓國瑜": 5513995,
+            "蔡英文": 8161234
+          },
+          "total": 14282934,
+          "tsaiSharePercent": 57.13975853980702,
+          "errorPoints": 0.00903146871937821,
+          "totalRatio": 1.000276600303637,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "21:55:56",
+          "votes": {
+            "宋楚瑜": 607204,
+            "韓國瑜": 5509633,
+            "蔡英文": 8155784
+          },
+          "total": 14272621,
+          "tsaiSharePercent": 57.14286114652663,
+          "errorPoints": 0.012134075438986258,
+          "totalRatio": 0.9995543500587691,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "21:53:04",
+          "votes": {
+            "宋楚瑜": 607705,
+            "韓國瑜": 5513995,
+            "蔡英文": 8161234
+          },
+          "total": 14282934,
+          "tsaiSharePercent": 57.13975853980702,
+          "errorPoints": 0.00903146871937821,
+          "totalRatio": 1.000276600303637,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "21:50:58",
+          "votes": {
+            "宋楚瑜": 608124,
+            "韓國瑜": 5517537,
+            "蔡英文": 8165390
+          },
+          "total": 14291051,
+          "tsaiSharePercent": 57.13638556044618,
+          "errorPoints": 0.005658489358538077,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "22:10",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112210.json",
+      "archiveSha256": "5ebb8c9a973acda8095f68ac95e004a98f1a6de13f6cfd95b88994affb4871ca",
+      "comparableMediaCount": 8,
+      "readings": [
+        {
+          "sourceId": "ttv",
+          "recordedAt": "22:01:44",
+          "votes": {
+            "宋楚瑜": 608229,
+            "韓國瑜": 5518675,
+            "蔡英文": 8166519
+          },
+          "total": 14293423,
+          "tsaiSharePercent": 57.13480248922879,
+          "errorPoints": 0.004075418141148646,
+          "totalRatio": 1.000000883274157,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ftv",
+          "recordedAt": "22:02:00",
+          "votes": {
+            "宋楚瑜": 608229,
+            "韓國瑜": 5518675,
+            "蔡英文": 8166519
+          },
+          "total": 14293423,
+          "tsaiSharePercent": 57.13480248922879,
+          "errorPoints": 0.004075418141148646,
+          "totalRatio": 1.000000883274157,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "setn",
+          "recordedAt": "22:02:09",
+          "votes": {
+            "宋楚瑜": 608229,
+            "韓國瑜": 5518675,
+            "蔡英文": 8166519
+          },
+          "total": 14293423,
+          "tsaiSharePercent": 57.13480248922879,
+          "errorPoints": 0.004075418141148646,
+          "totalRatio": 1.000000883274157,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ebc",
+          "recordedAt": "22:02:07",
+          "votes": {
+            "宋楚瑜": 608229,
+            "韓國瑜": 5518675,
+            "蔡英文": 8166519
+          },
+          "total": 14293423,
+          "tsaiSharePercent": 57.13480248922879,
+          "errorPoints": 0.004075418141148646,
+          "totalRatio": 1.000000883274157,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "ctinews",
+          "recordedAt": "22:03:16",
+          "votes": {
+            "宋楚瑜": 608229,
+            "韓國瑜": 5518675,
+            "蔡英文": 8166519
+          },
+          "total": 14293423,
+          "tsaiSharePercent": 57.13480248922879,
+          "errorPoints": 0.004075418141148646,
+          "totalRatio": 1.000000883274157,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "pts",
+          "recordedAt": "22:03:47",
+          "votes": {
+            "宋楚瑜": 608331,
+            "韓國瑜": 5519709,
+            "蔡英文": 8167654
+          },
+          "total": 14295694,
+          "tsaiSharePercent": 57.13366556391036,
+          "errorPoints": 0.002938492822721628,
+          "totalRatio": 1.0001597676789575,
+          "totalLeader": true,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "tvbs",
+          "recordedAt": "22:02:36",
+          "votes": {
+            "宋楚瑜": 608124,
+            "韓國瑜": 5517537,
+            "蔡英文": 8165390
+          },
+          "total": 14291051,
+          "tsaiSharePercent": 57.13638556044618,
+          "errorPoints": 0.005658489358538077,
+          "totalRatio": 0.9998349326761004,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cts",
+          "recordedAt": "22:03:13",
+          "votes": {
+            "宋楚瑜": 608229,
+            "韓國瑜": 5518675,
+            "蔡英文": 8166519
+          },
+          "total": 14293423,
+          "tsaiSharePercent": 57.13480248922879,
+          "errorPoints": 0.004075418141148646,
+          "totalRatio": 1.000000883274157,
+          "totalLeader": false,
+          "declinedCandidates": []
+        },
+        {
+          "sourceId": "cec-entry",
+          "recordedAt": "22:02:24",
+          "votes": {
+            "宋楚瑜": 608331,
+            "韓國瑜": 5519709,
+            "蔡英文": 8167654
+          },
+          "total": 14295694,
+          "tsaiSharePercent": 57.13366556391036,
+          "errorPoints": 0.002938492822721628,
+          "totalRatio": null,
+          "totalLeader": null,
+          "declinedCandidates": []
+        }
+      ]
+    },
+    {
+      "time": "22:20",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112220.json",
+      "archiveSha256": "5ebb8c9a973acda8095f68ac95e004a98f1a6de13f6cfd95b88994affb4871ca",
+      "comparableMediaCount": 0,
+      "readings": []
+    },
+    {
+      "time": "22:30",
+      "archiveUrl": "https://2020election.pts.org.tw/storage/data/tv/202001112230.json",
+      "archiveSha256": "5ebb8c9a973acda8095f68ac95e004a98f1a6de13f6cfd95b88994affb4871ca",
+      "comparableMediaCount": 0,
+      "readings": []
+    }
+  ],
+  "summaries": [
+    {
+      "sourceId": "ttv",
+      "samples": 37,
+      "firstRecordedAt": "16:05:06",
+      "lastRecordedAt": "22:01:44",
+      "meanAbsoluteErrorPoints": 0.6349535982492761,
+      "meanAbsoluteError17To18Points": 0.4684092882908028,
+      "leadSlotsBefore19": 0,
+      "declineCount": 0,
+      "earliestObservedStableWithinOnePoint": "17:10"
+    },
+    {
+      "sourceId": "ftv",
+      "samples": 37,
+      "firstRecordedAt": "16:05:15",
+      "lastRecordedAt": "22:02:00",
+      "meanAbsoluteErrorPoints": 0.6956055987938858,
+      "meanAbsoluteError17To18Points": 1.093793236091037,
+      "leadSlotsBefore19": 0,
+      "declineCount": 0,
+      "earliestObservedStableWithinOnePoint": "17:40"
+    },
+    {
+      "sourceId": "setn",
+      "samples": 35,
+      "firstRecordedAt": "16:05:06",
+      "lastRecordedAt": "22:02:09",
+      "meanAbsoluteErrorPoints": 0.6369569259282909,
+      "meanAbsoluteError17To18Points": 0.37689558846560917,
+      "leadSlotsBefore19": 11,
+      "declineCount": 1,
+      "earliestObservedStableWithinOnePoint": "16:50"
+    },
+    {
+      "sourceId": "ebc",
+      "samples": 36,
+      "firstRecordedAt": "16:00:59",
+      "lastRecordedAt": "22:02:07",
+      "meanAbsoluteErrorPoints": 0.5045824899907915,
+      "meanAbsoluteError17To18Points": 0.7844537173783953,
+      "leadSlotsBefore19": 1,
+      "declineCount": 0,
+      "earliestObservedStableWithinOnePoint": "17:50"
+    },
+    {
+      "sourceId": "ctinews",
+      "samples": 37,
+      "firstRecordedAt": "16:05:35",
+      "lastRecordedAt": "22:03:16",
+      "meanAbsoluteErrorPoints": 1.8615890312371686,
+      "meanAbsoluteError17To18Points": 3.9662945501452676,
+      "leadSlotsBefore19": 2,
+      "declineCount": 2,
+      "earliestObservedStableWithinOnePoint": "19:20"
+    },
+    {
+      "sourceId": "pts",
+      "samples": 37,
+      "firstRecordedAt": "16:05:19",
+      "lastRecordedAt": "22:03:47",
+      "meanAbsoluteErrorPoints": 2.008370765423515,
+      "meanAbsoluteError17To18Points": 8.660126034589114,
+      "leadSlotsBefore19": 0,
+      "declineCount": 0,
+      "earliestObservedStableWithinOnePoint": "19:20"
+    },
+    {
+      "sourceId": "tvbs",
+      "samples": 37,
+      "firstRecordedAt": "16:00:54",
+      "lastRecordedAt": "22:02:36",
+      "meanAbsoluteErrorPoints": 0.3961107092157559,
+      "meanAbsoluteError17To18Points": 0.4301525602967698,
+      "leadSlotsBefore19": 3,
+      "declineCount": 0,
+      "earliestObservedStableWithinOnePoint": "16:20"
+    },
+    {
+      "sourceId": "cts",
+      "samples": 37,
+      "firstRecordedAt": "16:05:09",
+      "lastRecordedAt": "22:03:13",
+      "meanAbsoluteErrorPoints": 1.1755387182109243,
+      "meanAbsoluteError17To18Points": 0.4972954541189232,
+      "leadSlotsBefore19": 0,
+      "declineCount": 1,
+      "earliestObservedStableWithinOnePoint": "17:20"
+    },
+    {
+      "sourceId": "cec-entry",
+      "samples": 36,
+      "firstRecordedAt": "16:08:50",
+      "lastRecordedAt": "22:02:24",
+      "meanAbsoluteErrorPoints": 2.0083310062741515,
+      "meanAbsoluteError17To18Points": 8.680619005650467,
+      "leadSlotsBefore19": 0,
+      "declineCount": 0,
+      "earliestObservedStableWithinOnePoint": "19:20"
+    },
+    {
+      "sourceId": "cec-feed",
+      "samples": 19,
+      "firstRecordedAt": "16:09:02",
+      "lastRecordedAt": "19:52:02",
+      "meanAbsoluteErrorPoints": 4.412881813503259,
+      "meanAbsoluteError17To18Points": 7.4230061068433,
+      "leadSlotsBefore19": 0,
+      "declineCount": 0,
+      "earliestObservedStableWithinOnePoint": "19:20"
+    }
+  ]
+}

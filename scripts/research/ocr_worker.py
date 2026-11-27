@@ -85,6 +85,31 @@ for line in sys.stdin:
             for b in boxes:
                 b["norm"] = norm(b["text"])
             response = {"file": request["file"], "engine": engine_id, "boxes": boxes}
+        elif request["op"] == "replay-colors":
+            import cv2
+            image = cv2.imread(request["file"])
+            if image is None or image.shape[:2] != (720, 1280):
+                response = {"colors": []}
+            else:
+                hsv = cv2.cvtColor(image, cv2.COLOR_BGR2HSV)
+                colors = []
+                for x, y in request["points"]:
+                    h, s, v = hsv[y, x]
+                    colors.append(None if s < 100 or v < 100 else
+                                  1 if h < 28 else 3 if 32 <= h <= 90 else 2 if 95 <= h <= 135 else None)
+                response = {"colors": colors}
+        elif request["op"] == "replay-digits":
+            digits = []
+            for width, height, x, y in request["crops"]:
+                crop = f"crop={width}:{height}:{x}:{y},scale=iw*3:ih*3,format=gray"
+                png = subprocess.run([os.environ.get("TALLY_FFMPEG", "ffmpeg"), "-v", "error", "-i", request["file"],
+                                      "-vf", crop, "-frames:v", "1", "-f", "image2pipe", "-vcodec", "png", "-"],
+                                     capture_output=True, check=True, timeout=5).stdout
+                text = subprocess.run(["tesseract", "stdin", "stdout", "-l", "eng", "--psm", "7",
+                                       "-c", "tessedit_char_whitelist=0123456789"], input=png,
+                                      capture_output=True, check=True, timeout=5).stdout
+                digits.append(text.decode().strip())
+            response = {"digits": digits}
         elif request["op"] == "norm":
             response = {"norm": [norm(t) for t in request["texts"]]}
         else:

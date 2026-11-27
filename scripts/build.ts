@@ -16,6 +16,7 @@ writeFileSync('dist/cadence.json', JSON.stringify(buildCadence(replay)) + '\n');
 writeFileSync('dist/research.json', JSON.stringify(research) + '\n');
 
 const researchFiles = {
+  2020: ['replay-drill.json', 'pts-reference.json'],
   2022: ['official-results.json', 'expansion.json', 'coverage.json', 'sources.json', 'review-accuracy.json', 'sampling-sensitivity.json'],
   2026: ['live-smoke.json'],
 };
