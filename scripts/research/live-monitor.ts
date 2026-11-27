@@ -93,6 +93,10 @@ if (import.meta.main) {
   if (rehearsalStart !== undefined && !Number.isFinite(rehearsalStart)) throw new Error('Invalid rehearsal start');
   const deadline = flags.has('until-end') ? window.endMs + 60_000 : Infinity;
   const videoSources = config.sources.filter(source => source.kind !== 'website').length;
+  const recognitionInterval = Number(config.recognitionIntervalSeconds ?? config.intervalSeconds);
+  if (!Number.isSafeInteger(recognitionInterval) || recognitionInterval < config.intervalSeconds) {
+    throw new Error('recognitionIntervalSeconds must be an integer at least intervalSeconds');
+  }
   const workers = Number(flags.get('workers') ?? config.recognitionWorkers ?? (legacy ? 1 : Math.max(1, videoSources)));
   if (!Number.isSafeInteger(workers) || workers < 1 || workers > 32) throw new Error('Expected 1–32 recognition workers');
 
@@ -111,6 +115,7 @@ if (import.meta.main) {
   let deferred = 0;
   let dirty = true;
   const active = new Map<number, Promise<void>>();
+  const lastSubmittedAt = new Map<string, string>();
   const future: { result: Analysis; clock: string; releaseAt: number }[] = [];
   const analysisStats = { requests: 0, completed: 0, errors: 0, latencyMs: 0, latencySamples: 0 };
 
@@ -120,6 +125,7 @@ if (import.meta.main) {
     const source = sources.get(event.source);
     if (!source) return;
     source.analyzed++;
+    lastSubmittedAt.set(event.source, event.at);
     if (error) source.errors++;
     if (result.startedAt) {
       analysisStats.requests++;
@@ -249,6 +255,24 @@ if (import.meta.main) {
   }
 
   let failure: unknown;
+  function chooseRecognitionFrames() {
+    const groups = new Map<string, LiveEvent[]>();
+    for (const event of pending) (groups.get(event.source) ?? groups.set(event.source, []).get(event.source)!).push(event);
+    const selected = new Set<LiveEvent>();
+    const retained = new Set<LiveEvent>();
+    for (const [sourceId, events] of groups) {
+      events.sort((a, b) => a.at.localeCompare(b.at));
+      const newest = events.at(-1)!;
+      const last = lastSubmittedAt.get(sourceId);
+      const ready = !last || sources.get(sourceId)?.state === 'stopped'
+        || Date.parse(newest.at) - Date.parse(last) >= recognitionInterval * 1000;
+      if (ready) selected.add(newest);
+      else retained.add(newest);
+      deferred += events.length - 1;
+    }
+    pending = [...retained, ...[...selected].sort((a, b) => a.at.localeCompare(b.at))];
+  }
+
   function startAnalysis(event: LiveEvent, slot: number) {
     const startedAt = new Date().toISOString();
     const work = analyze(event, pool[slot]).then(result => {
@@ -283,6 +307,7 @@ if (import.meta.main) {
         pending = result.immediate;
         deferred += result.deferred;
       }
+      if (!legacy && pending.length) chooseRecognitionFrames();
       for (let slot = 0; slot < workers && pending.length; slot++) {
         if (!active.has(slot)) startAnalysis(pending.shift()!, slot);
       }
