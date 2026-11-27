@@ -3,17 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="逐格回查臺灣開票夜各家媒體與中選會顯示的票數，並追蹤 2026 開票畫面採集準備。">
+  <meta name="description" content="從臺灣選舉地圖查縣市、鄉鎮市區與村里的正式得票，以及各家媒體與中選會的逐時開票畫面。">
   <title>開票畫面觀測站｜tally.observe.tw</title>
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./assets/site.js"></script>
+  <script type="module" src="./assets/map.js"></script>
 </head>
 <body>
-  <a class="skip" href="#observation">跳至資料瀏覽</a>
+  <a class="skip" href="#election-map">跳至選舉地圖</a>
   <div class="front">
     <header class="masthead wrap">
       <a class="wordmark" href="https://observe.tw/">observe.tw <span>／ 觀測站群</span></a>
       <nav aria-label="站內導覽">
+        <a href="#election-map">選舉地圖</a>
         <a href="#official">中選會報票</a>
         <a href="#cadence">逐時截圖</a>
         <a href="#sources">畫面索引</a>
@@ -21,20 +23,49 @@
         <a href="#methods">觀測方法</a>
       </nav>
     </header>
-    <div class="hero wrap">
-      <div class="hero-copy">
-        <p class="kicker">臺灣地方選舉・開票影像紀錄</p>
-        <h1>開票畫面<br>觀測站</h1>
-        <p class="deck">同一場開票，各家在什麼時候顯示了多少票？並排比對，回到畫面確認。</p>
+    <section class="map-hero wrap" id="election-map" aria-labelledby="map-title">
+      <div class="map-heading">
+        <div><p class="kicker">開票畫面觀測站・2022</p><h1 id="map-title">臺灣選舉地圖</h1></div>
+        <nav class="map-modes" aria-label="選舉類型">
+          <a href="?map=mayor#election-map" data-map-mode="mayor" aria-current="page">縣市長</a>
+          <a href="?map=council#election-map" data-map-mode="council">議員</a>
+          <a href="?map=referendum#election-map" data-map-mode="referendum">公投</a>
+        </nav>
       </div>
-      <figure class="index-plate" id="index-plate" aria-labelledby="plate-title">
-        <figcaption><strong id="plate-title">開票夜取樣索引</strong><span id="plate-date"></span></figcaption>
-        <div id="plate" role="status">讀取回放資料中…</div>
-      </figure>
-    </div>
+      <div class="map-layout">
+        <div class="map-figure">
+          <div class="map-stage">
+            <canvas id="map-canvas" tabindex="0" aria-label="臺灣行政區地圖，可縮放及拖曳。也可用下方地區選單。"></canvas>
+            <div class="map-tools" aria-label="地圖縮放">
+              <button id="map-zoom-in" type="button" aria-label="放大地圖">＋</button>
+              <button id="map-zoom-out" type="button" aria-label="縮小地圖">−</button>
+              <button id="map-reset" type="button" aria-label="重設地圖視角">重設</button>
+            </div>
+            <p id="map-key" class="map-key"></p>
+          </div>
+          <div class="map-selects">
+            <label>縣市<select id="map-county" disabled><option>讀取中</option></select></label>
+            <label>鄉鎮市區<select id="map-town" disabled><option>先選縣市</option></select></label>
+            <label>村里<select id="map-village" disabled><option>先選鄉鎮市區</option></select></label>
+          </div>
+        </div>
+        <aside class="map-panel" aria-labelledby="map-region">
+          <nav id="map-crumbs" aria-label="地區層級"></nav>
+          <p id="map-page" class="map-office">縣市長</p>
+          <h2 id="map-region" aria-live="polite">全臺</h2>
+          <p id="map-status" role="status">讀取地圖資料中…</p>
+          <div id="map-results"></div>
+          <p class="map-citation"><a href="https://data.gov.tw/dataset/13119">中選會 2022 正式得票</a>・<a href="https://data.gov.tw/dataset/7438">國土測繪中心 2026 年圖界</a></p>
+        </aside>
+      </div>
+    </section>
   </div>
 
   <main id="observation" class="wrap">
+    <figure class="index-plate archive-plate" id="index-plate" aria-labelledby="plate-title">
+      <figcaption><strong id="plate-title">開票夜取樣索引</strong><span id="plate-date"></span></figcaption>
+      <div id="plate" role="status">讀取回放資料中…</div>
+    </figure>
     <section class="edition-bar" aria-label="年度">
       <button type="button" data-year="2022" aria-pressed="true" disabled>
         <span class="year">2022</span><span class="edition-name">開票回放</span><span class="edition-state" id="state-2022">歷史回放</span>
