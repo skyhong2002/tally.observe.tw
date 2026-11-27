@@ -145,22 +145,23 @@ function scoreboard(edition: Edition | undefined, contest: Contest | undefined, 
   const root = get('scoreboard');
   const officialVotes = contest?.official?.votes;
   const sources = orderedReadings(readings);
-  options(featured, sources.map(reading => [reading.source, edition?.sourceNames[reading.source] ?? reading.source]));
-  if (sources.some(row => row.source === sourcePreference)) {
-    featured.value = sourcePreference;
-  } else if (sources.some(row => row.source === 'tvbs')) {
-    featured.value = 'tvbs';
-  } else if (sources.length) {
-    featured.value = sources[0].source;
+  const byId = new Map(sources.map(reading => [reading.source, reading]));
+  const labels = new Map(sources.map(reading => [reading.source, edition?.sourceNames[reading.source] ?? reading.source]));
+  for (const source of contest?.latest !== undefined ? edition?.sources ?? [] : []) {
+    if (!labels.has(source.id)) labels.set(source.id, source.name);
   }
-  featured.disabled = sources.length < 2;
-  const reading = sources.find(row => row.source === featured.value);
+  options(featured, [...labels]);
+  featured.value = labels.has(sourcePreference) ? sourcePreference : byId.has('tvbs') ? 'tvbs'
+    : sources[0]?.source ?? labels.keys().next().value ?? '';
+  featured.disabled = labels.size < 2;
+  const reading = byId.get(featured.value);
   const values = reading?.votes ?? (contest?.latest === undefined ? officialVotes : undefined);
   const names = contest?.choices ?? [];
   const total = reading && contest ? completeTotal(reading, names) : values && Object.values(values).reduce((sum, votes) => sum + votes, 0);
   const caption = reading
     ? `${edition?.sourceNames[reading.source] ?? reading.source}・${edition?.timeLabel} ${reading.time}${edition?.year === '2020' ? '' : '・畫面辨識待複核'}`
-    : values ? '中選會正式結果' : '目前尚無來源報票';
+    : values ? '中選會正式結果'
+      : labels.has(featured.value) ? `${labels.get(featured.value)}・此選區與時段尚無可用票數` : '目前尚無來源報票';
   const tiles = (values && !reading ? [...names].sort((a, b) => values[b] - values[a]).slice(0, 6) : names).map(name => {
     const value = values && Object.hasOwn(values, name) ? values[name] : undefined;
     const ratio = total && value !== undefined ? value / total : undefined;
@@ -202,14 +203,14 @@ function sourceLabel(id: string, label: string) {
 function reportTable(edition: Edition, contest: Contest, readings: Reading[], followLatest: boolean) {
   const root = get('votes');
   const coverage = get('coverage');
-  const monitoring = followLatest ? edition.sources ?? [] : [];
+  const monitoring = contest.latest !== undefined ? edition.sources ?? [] : [];
   const bySource = new Map(readings.map(reading => [reading.source, reading]));
   const statusBySource = new Map(monitoring.map(source => [source.id, source]));
   const rows = [...new Set([...orderedReadings(readings, featured.value).map(reading => reading.source),
     ...statusBySource.keys()])];
   coverage.textContent = monitoring.length ? `${bySource.size}／${rows.length} 個來源有票數` : `${bySource.size} 個來源`;
-  const reportKey = JSON.stringify([edition.year, contest.id, readings, featured.value,
-    monitoring.map(source => [source.id, source.state, source.lastCapture])]);
+  const reportKey = JSON.stringify([edition.year, contest.id, readings, featured.value, followLatest,
+    monitoring.map(source => [source.id, source.name, ...(followLatest ? [source.state, source.lastCapture] : [])])]);
   if (root.dataset.report === reportKey) return;
   root.dataset.report = reportKey;
   if (!rows.length) {
@@ -231,14 +232,15 @@ function reportTable(edition: Edition, contest: Contest, readings: Reading[], fo
     const source = element('th');
     source.scope = 'row';
     source.append(sourceLabel(id, edition.sourceNames[id] ?? id));
-    if (status) {
+    if (status && followLatest) {
       const labels = { waiting: '等候開播', connecting: '連線中', capturing: '採集中', gap: '擷取中斷', stopped: '已停止' };
       const last = status.lastCapture ? `・最近擷取 ${taipeiTime(status.lastCapture)}` : '';
       source.append(element('small', `${labels[status.state]}${last}`, 'source-caption'));
     }
     row.dataset.featured = String(id === featured.value);
+    row.dataset.source = id;
     row.append(source);
-    const proof = element('span', reading ? '—' : '尚無可用票數');
+    const proof = element('span', reading ? '—' : followLatest ? '尚無可用票數' : '此時段無報票資料');
     if (reading && (reading.evidence || reading.screenClock || reading.capturedAt)) {
       const details = element('details');
       details.dataset.source = reading.source;
@@ -478,7 +480,7 @@ function render() {
     latest = hasLive && !(requestedTime && index >= 0);
     time.value = String(latest ? max : Math.max(0, index));
     selection = key;
-    contestPreference = contest.id;
+    if (!contestPreference && (edition.year !== '2026' || contest.latest?.length)) contestPreference = contest.id;
     const officialLeader = Object.entries(contest.official?.votes ?? {})
       .filter(([name]) => contest.choices.includes(name)).sort((a, b) => b[1] - a[1])[0];
     if (officialLeader) choice.value = officialLeader[0];

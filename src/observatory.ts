@@ -99,8 +99,10 @@ export function make2022(snapshot: LiveSnapshot | undefined, official: Result): 
     evidence: item.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}&t=${item.offsetSeconds ?? 0}s` : undefined,
     evidenceLabel: '原始回放',
   });
-  const withinHour = (item: LiveSnapshot['latest'][number]) => rehearsalClock.test(item.screenClock ?? '');
-  for (const entry of snapshot?.samples.filter(withinHour) ?? []) {
+  const isTaipeiMayoralReading = (item: LiveSnapshot['latest'][number]) =>
+    item.raceId === '2022-C1-63_000' && rehearsalClock.test(item.screenClock ?? '');
+
+  for (const entry of snapshot?.samples.filter(isTaipeiMayoralReading) ?? []) {
     const bucket = Number(entry.screenClock!.slice(3, 4));
     slots[bucket].readings.push(reading(entry));
   }
@@ -110,7 +112,7 @@ export function make2022(snapshot: LiveSnapshot | undefined, official: Result): 
       : '等候即時演練・每 5 秒截圖',
     sourceNames: Object.fromEntries(snapshot?.sources.map(source => [source.id, source.name]) ?? []), sources: snapshot?.sources,
     contests: [{ id: 'taipei-mayor', label: '臺北市長', choices, official, slots, kind: '縣市首長', county: '臺北市',
-      latest: snapshot?.latest.filter(withinHour).map(reading) ?? [] }],
+      latest: snapshot?.latest.filter(isTaipeiMayoralReading).map(reading) ?? [] }],
   };
 }
 
