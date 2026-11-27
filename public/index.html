@@ -3,51 +3,102 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="同時比較臺灣選舉各來源的報票、時間與證據。">
+  <meta name="description" content="比較各家媒體與中選會在臺灣選舉開票時顯示的票數、時間與原始證據。">
+  <meta name="theme-color" content="#171923">
   <title>臺灣開票觀測站｜tally.observe.tw</title>
   <link rel="stylesheet" href="/observatory.css">
   <script type="module" src="/assets/observatory-view.js"></script>
 </head>
 <body>
-  <a class="skip" href="#board">跳至各來源票數</a>
-  <header><div class="wrap header"><a href="/" class="brand">observe.tw</a><h1>臺灣開票觀測站</h1></div></header>
-  <main class="wrap">
-    <section class="controls" aria-label="觀測條件">
-      <div class="selectors">
-        <label>年份<select id="year"><option>2020</option><option>2022</option><option>2026</option></select></label>
-        <label>選舉與選區<select id="contest" disabled></select></label>
+  <a class="skip" href="#board">跳至報票總覽</a>
+  <header class="masthead">
+    <div class="wrap masthead-inner">
+      <a href="/" class="brand"><span class="brand-mark" aria-hidden="true">▥</span> observe.tw</a>
+      <nav aria-label="站內導覽">
+        <a href="#board">報票總覽</a>
+        <a href="#compare">各台比較</a>
+        <a href="#results">正式結果</a>
+      </nav>
+      <a class="election-link" href="/?year=2026#board"><i aria-hidden="true"></i>2026 開票</a>
+    </div>
+  </header>
+  <main>
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap hero-grid">
+        <div>
+          <p class="eyebrow"><span id="election-badge">歷史回放</span><time id="election-date" datetime="2020-01-11">2020.01.11</time></p>
+          <h1 id="hero-title">臺灣開票<br class="hero-break">觀測站<span aria-hidden="true">.</span></h1>
+          <p class="hero-blurb">各台報到哪裡，一起看。</p>
+        </div>
+        <div class="hero-monitor">
+          <h2>觀測狀態</h2>
+          <div class="hero-stats">
+            <div><strong id="hero-source-count">—</strong><span id="hero-source-caption">觀測來源</span></div>
+            <div><strong id="hero-time">—</strong><span id="hero-time-caption">報票時段</span></div>
+          </div>
+          <p id="status" class="status" role="status">載入報票資料中…</p>
+        </div>
       </div>
-      <p id="status" class="status" role="status">載入報票資料…</p>
-      <details id="source-details" hidden><summary>來源採集狀態</summary><ul id="source-list"></ul></details>
-      <div class="timeline">
-        <button id="play" type="button" disabled>播放</button>
-        <label for="time">報票時段 <output id="time-label" for="time">—</output>
-          <input id="time" type="range" min="0" max="0" value="0" step="1" disabled>
-        </label>
-        <span id="range" class="status"></span>
+    </section>
+
+    <div class="wrap workspace">
+      <section class="election-picker" aria-label="選舉與選區">
+        <div class="year-tabs" role="group" aria-label="選舉年度">
+          <button type="button" data-year="2026" aria-pressed="false"><strong>2026</strong><span>地方選舉暨公投</span></button>
+          <button type="button" data-year="2022" aria-pressed="false"><strong>2022</strong><span>即時演練</span></button>
+          <button type="button" data-year="2020" aria-pressed="true"><strong>2020</strong><span>總統與立委</span></button>
+        </div>
+        <div class="pickers">
+          <label>選舉類別<select id="kind" disabled></select></label>
+          <label>縣市<select id="county" disabled></select></label>
+          <label class="district-picker">選區<select id="contest" disabled></select></label>
+        </div>
+      </section>
+
+      <span id="live-monitor" aria-hidden="true"></span><span id="replay" aria-hidden="true"></span>
+      <div class="dashboard" id="board">
+        <section class="panel tally-panel" aria-labelledby="board-title">
+          <div class="panel-head">
+            <div><p class="eyebrow">報票總覽</p><h2 id="board-title">總統・全臺</h2></div>
+            <label class="featured-source">報票來源<select id="featured-source" disabled></select></label>
+          </div>
+          <div id="scoreboard" class="scoreboard" aria-label="所選來源票數"></div>
+          <div class="timeline">
+            <button id="play" type="button" disabled>▶ 播放</button>
+            <label for="time"><span>報票時間軸 <output id="time-label" for="time">—</output></span><input id="time" type="range" min="0" max="0" value="0" step="1" disabled></label>
+            <div class="timeline-side"><button id="latest-button" type="button" hidden>回到最新</button><span id="range"></span></div>
+          </div>
+        </section>
+
+        <aside class="panel region-panel" aria-labelledby="region-title">
+          <div class="panel-head"><div><p class="eyebrow">全臺 22 縣市</p><h2 id="region-title">找選區</h2></div><span id="map-selection">全臺</span></div>
+          <canvas id="region-map" width="330" height="290" aria-label="臺灣縣市地圖，亦可使用選區按鈕或上方縣市選單" role="img"></canvas>
+          <div id="quick-counties" class="quick-counties" aria-label="常用縣市"></div>
+          <a class="map-credit" href="https://data.gov.tw/dataset/7438" target="_blank" rel="noopener">圖界來源：國土測繪中心 ↗</a>
+        </aside>
       </div>
-    </section>
 
-    <section id="board" aria-labelledby="board-title">
-      <div class="section-title"><h2 id="board-title">各來源報票</h2><span id="coverage" class="status"></span></div>
-      <div id="votes"></div>
-    </section>
+      <section class="panel compare-panel" id="compare" aria-labelledby="compare-title">
+        <div class="panel-head"><div><p class="eyebrow">同一選區・各台數字</p><h2 id="compare-title">各台報票比較</h2></div><span id="coverage" class="tag"></span></div>
+        <div id="votes"></div>
+        <details id="source-details" hidden><summary>來源採集狀態</summary><ul id="source-list"></ul></details>
+      </section>
 
-    <section aria-labelledby="trend-title">
-      <div class="section-title"><h2 id="trend-title">報票走勢</h2><div class="chart-controls">
-        <label>候選人或選項<select id="choice" disabled></select></label>
-        <label>指標<select id="metric"><option value="votes">票數</option><option value="share">得票率</option><option value="total">報票總數</option></select></label>
-      </div></div>
-      <div id="chart" class="chart" hidden><canvas id="plot" width="1040" height="320" role="img" aria-label="各來源的票數走勢"></canvas><ul id="legend" aria-label="來源圖例"></ul></div>
-      <p class="status">趨勢按十分鐘時段彙整，票數表依所選時段顯示。</p>
-      <p id="chart-empty" class="status">目前沒有可繪製的報票資料。</p>
-    </section>
-
-    <section aria-labelledby="official-title">
-      <div class="section-title"><h2 id="official-title">中選會正式結果</h2></div>
-      <div id="official"><p class="status">目前沒有正式結果可對照。</p></div>
-    </section>
+      <div class="analysis-grid">
+        <section class="panel trend-panel" id="trend" aria-labelledby="trend-title">
+          <div class="panel-head"><div><p class="eyebrow">隨時間觀察</p><h2 id="trend-title">報票走勢</h2></div>
+            <div class="chart-controls"><label>候選人或選項<select id="choice" disabled></select></label><label>指標<select id="metric"><option value="votes">票數</option><option value="share">得票率</option><option value="total">表列總票數</option><option value="ratio">各台票量／媒體平均</option></select></label></div>
+          </div>
+          <div id="chart" hidden><canvas id="plot" width="980" height="315" role="img" aria-label="各來源的報票走勢"></canvas><ul id="legend" aria-label="切換圖表來源"></ul><p id="trend-note" hidden>1 倍代表該時段可比較媒體的平均報票量。</p></div>
+          <p id="chart-empty" class="empty-state">有足夠的報票時間點後才顯示走勢。</p>
+        </section>
+        <section class="panel results-panel" id="results" aria-labelledby="official-title">
+          <div class="panel-head"><div><p class="eyebrow">選後核定</p><h2 id="official-title">中選會正式結果</h2></div></div>
+          <div id="official"></div>
+        </section>
+      </div>
+    </div>
   </main>
-  <footer class="wrap">報票時間採臺灣時間。缺漏資料以「—」表示。</footer>
+  <footer class="footer"><div class="wrap"><strong>臺灣開票觀測站</strong><p>時間採臺灣時間。各來源票數依畫面或原始登錄呈現。</p><a href="https://www.cec.gov.tw/" target="_blank" rel="noopener">中選會 ↗</a></div></footer>
 </body>
 </html>

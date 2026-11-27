@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chartPoints, completeTotal, make2022 } from '../src/observatory.ts';
+import { chartPoints, completeTotal, make2022, make2026 } from '../src/observatory.ts';
+import type { Reading } from '../src/observatory.ts';
 import type { LiveSnapshot } from '../src/live-monitor.ts';
 import { associateVotes } from '../scripts/research/detect.ts';
 import type { Box } from '../scripts/research/detect.ts';
@@ -29,4 +30,31 @@ test('live vote association rejects a distant number from another graphic', () =
   const nearby = { box: box([110, 100, 153, 124], '42'), value: 42 };
   assert.deepEqual(associateVotes([candidate], [distant], true), {});
   assert.deepEqual(associateVotes([candidate], [distant, nearby], true), { 甲: 42 });
+});
+
+test('volume ratio compares complete media rows from the same slot', () => {
+  const time = '17:00';
+  const readings: Reading[] = [
+    { source: 'ttv', time, votes: { 甲: 20, 乙: 10 } },
+    { source: 'tvbs', time, votes: { 甲: 50, 乙: 20 } },
+    { source: 'ftv', time, votes: { 甲: 34 } },
+    { source: 'cec-entry', time, votes: { 甲: 500, 乙: 500 } },
+  ];
+  assert.deepEqual(chartPoints([{ time, readings }], ['甲', '乙'], '甲', 'ratio'), [
+    { time, source: 'ttv', value: 0.6 },
+    { time, source: 'tvbs', value: 1.4 },
+  ]);
+});
+
+test('a 2026 roster is browsable before reports and keeps its geography as readings arrive', () => {
+  const catalog = [{ id: 'taipei', county: '臺北市', label: '臺北市長', kind: '縣市首長' as const, choices: ['甲', '乙'] }];
+  assert.deepEqual(make2026(undefined, catalog).contests[0].latest, []);
+  const frame = { raceId: 'taipei', source: 'tvbs', capturedAt: '2026-11-28T08:00:00Z', votes: { 甲: 0 } };
+  const result = make2026({
+    election: '2026-11-28', mode: 'live', generatedAt: frame.capturedAt, pending: 0, sources: [],
+    contests: [{ id: 'taipei', label: '臺北市長', choices: ['甲', '乙'] }], latest: [frame], samples: [],
+  }, catalog).contests[0];
+  assert.equal(result.county, '臺北市');
+  assert.equal(result.latest?.[0].votes.甲, 0);
+  assert.equal(completeTotal(result.latest![0], result.choices), undefined);
 });
