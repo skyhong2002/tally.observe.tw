@@ -75,3 +75,21 @@ test('channel comparisons retain independent times and a fixed set of common can
   assert.ok(shares.every(point => point.total > 0 && point.bands.at(-1)?.upper === 1));
   assert.ok(compareChannelStacks(channels.slice(0, 1), 'votes').matches[0].length);
 });
+
+test('additional broadcasters plot reviewed points without changing the Taipei candidate cohort', () => {
+  const base = ['ttv', 'ctv', 'cec'].map(id => channelStacks(taipei, source(id), 'votes'));
+  const { candidates, matches: baseMatches } = compareChannelStacks(base, 'votes');
+  const added = ['tvbs', 'cts', 'setn', 'ctinews', 'ebc-news', 'global-news', 'era', 'nexttv'];
+  const additional = added.map(id => channelStacks(taipei, source(id), 'votes'));
+  const { matches } = compareChannelStacks([...base, ...additional], 'votes', candidates);
+
+  assert.deepEqual(matches.slice(0, base.length), baseMatches);
+  for (const [index, id] of added.entries()) {
+    const points = matches[base.length + index].flat();
+    assert.ok(new Set(points.map(point => point.clock)).size >= 2, id);
+    assert.ok(points.every(point => point.bands.map(band => band.name).join() === candidates.join()), id);
+  }
+  const tvbs = matches[base.length].flat().find(point => point.href.endsWith('t=17765s'));
+  assert.equal(tvbs?.clock, '19:55');
+  assert.equal(tvbs?.total, 855136);
+});

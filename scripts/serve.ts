@@ -19,7 +19,7 @@ createServer(async (request, response) => {
   const research = /^\/research\/20\d\d\/[\w-]+\.json$/.test(path) ? [path.slice(1), 'application/json'] : undefined;
   const shot = /^\/frames\/[\w-]{11}\/\d+\.webp$/.test(path) ? [path.slice(1), 'image/webp'] : undefined;
   const geography = /^\/map\/(?:taiwan|[a-z0-9-]{5,24})\.json$/.test(path) ? [path.slice(1), 'application/json'] : undefined;
-  const logo = /^\/logos\/(?:ttv|ctv|cec)\.png$/.test(path) ? [path.slice(1), 'image/png'] : undefined;
+  const logo = /^\/logos\/[\w-]+\.png$/.test(path) ? [path.slice(1), 'image/png'] : undefined;
   const asset = assets.get(path) ?? research ?? shot ?? geography ?? logo;
   if (!asset || !['GET', 'HEAD'].includes(request.method ?? '')) {
     response.writeHead(404).end('Not found');

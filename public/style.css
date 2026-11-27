@@ -75,7 +75,7 @@ button, select { font: inherit; }
 .stack-toggle[aria-pressed="false"] img, .stack-toggle[aria-pressed="false"] .stack-swatch { opacity: .42; }
 .stack-toggle[aria-pressed="false"] img { filter: grayscale(1); }
 .stack-toggle:focus-visible { outline-color: var(--gold); }
-.stack-channel img { width: 2rem; height: 1.65rem; object-fit: contain; padding: .1rem; box-sizing: border-box; background: #fbf8f1; }
+.stack-channel img { width: 2.5rem; height: 1.65rem; object-fit: contain; padding: .1rem; box-sizing: border-box; background: #fbf8f1; }
 .stack-channel a, .stack-proof a { color: var(--gold); }
 .stack-channel a { font-size: .76rem; }
 .stack-swatch { width: 1.15rem; height: .17rem; }

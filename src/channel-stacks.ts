@@ -50,7 +50,7 @@ export function channelStacks(district: District | undefined, source: Source, me
   return groups;
 }
 
-export function channelBridges(groups: StackPoint[][], metric: StackMetric) {
+export function channelBridges(groups: StackPoint[][], metric: StackMetric, fixedCandidates?: string[]) {
   const samples = groups.flatMap(group => group.map(point => ({ point, group })))
     .sort((a, b) => a.point.second - b.point.second);
   const byPanel = new Map<string, typeof samples[number]>();
@@ -85,28 +85,11 @@ export function channelBridges(groups: StackPoint[][], metric: StackMetric) {
   return bridges;
 }
 
-export function compareChannelStacks(channels: StackPoint[][][], metric: StackMetric) {
+export function compareChannelStacks(channels: StackPoint[][][], metric: StackMetric, fixedCandidates?: string[]) {
   const samples = channels.map(groups => groups.flat()
     .filter(point => point.clockBasis !== 'capture')
     .sort((a, b) => a.second - b.second));
-  const signatures = samples.map(points => new Map(points.map(point => {
-    const names = point.bands.map(band => band.name);
-    return [JSON.stringify(names), names];
-  })));
-  let cohorts = signatures[0] ?? new Map<string, string[]>();
-  for (const other of signatures.slice(1)) {
-    const common = new Map<string, string[]>();
-    for (const names of cohorts.values()) for (const panel of other.values()) {
-      const match = names.filter(name => panel.includes(name));
-      if (match.length) common.set(JSON.stringify(match), match);
-    }
-    cohorts = common;
-  }
-  const has = (point: StackPoint, names: string[]) => names.every(name => point.bands.some(band => band.name === name));
-  // Prefer a cohort that keeps more candidate readings in the least-covered channel.
-  const candidates = [...cohorts.values()].map(names => ({
-    names, coverage: names.length * Math.min(...samples.map(points => points.filter(point => has(point, names)).length)),
-  })).sort((a, b) => b.coverage - a.coverage || b.names.length - a.names.length)[0]?.names ?? [];
+  const candidates = fixedCandidates ?? selectStackCandidates(samples.filter(points => points.length));
 
   const matches = samples.map(points => {
     const groups: StackPoint[][] = [];
@@ -138,4 +121,28 @@ export function compareChannelStacks(channels: StackPoint[][][], metric: StackMe
     return groups;
   });
   return { matches, candidates };
+}
+
+function has(point: StackPoint, names: string[]) {
+  return names.every(name => point.bands.some(band => band.name === name));
+}
+
+function selectStackCandidates(samples: StackPoint[][]) {
+  const signatures = samples.map(points => new Map(points.map(point => {
+    const names = point.bands.map(band => band.name);
+    return [JSON.stringify(names), names];
+  })));
+  let cohorts = signatures[0] ?? new Map<string, string[]>();
+  for (const other of signatures.slice(1)) {
+    const common = new Map<string, string[]>();
+    for (const names of cohorts.values()) for (const panel of other.values()) {
+      const match = names.filter(name => panel.includes(name));
+      if (match.length) common.set(JSON.stringify(match), match);
+    }
+    cohorts = common;
+  }
+  // Prefer a cohort that keeps more candidate readings in the least-covered channel.
+  return [...cohorts.values()].map(names => ({
+    names, coverage: names.length * Math.min(...samples.map(points => points.filter(point => has(point, names)).length)),
+  })).sort((a, b) => b.coverage - a.coverage || b.names.length - a.names.length)[0]?.names ?? [];
 }

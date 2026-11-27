@@ -76,7 +76,13 @@ function field(label: string, value: string) {
 }
 
 const hiddenStackSources = new Set<string>();
-const channelColors: Record<string, string> = { ttv: '#f0a675', ctv: '#76dbc7', cec: '#b4b7ff' };
+const channelLogoIds = new Set(['ttv', 'ctv', 'cec', 'tvbs', 'cts', 'setn', 'ctinews', 'ebc-news', 'global-news', 'era', 'nexttv']);
+const channelColors: Record<string, string> = {
+  ttv: '#f0a675', ctv: '#76dbc7', cec: '#b4b7ff',
+  tvbs: '#eb83b3', cts: '#79baff', setn: '#f48d91', ctinews: '#c9d577',
+  'ebc-news': '#eac157', 'global-news': '#69c9ec', era: '#a3d78c', nexttv: '#e0a0f1',
+};
+const additionalChannelColors = ['#d6b672', '#a2bcff', '#b5d79b', '#ed9bad', '#e3b3fc'];
 const shareFormat = new Intl.NumberFormat('zh-TW', { style: 'percent', maximumFractionDigits: 1 });
 
 function previewStack(point: StackPoint, source: Source) {
@@ -112,7 +118,7 @@ function previewStack(point: StackPoint, source: Source) {
   panel.scrollIntoView({ block: 'nearest' });
 }
 
-function drawStacks(district: District | undefined, sources: Source[], activeSource: string) {
+function drawStacks(district: District | undefined, sources: Source[]) {
   const chart = byId('plate');
   const legend = byId('stack-legend');
   const note = byId('stack-note');
@@ -127,16 +133,19 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
   proof.hidden = true;
   note.textContent = '';
 
-  const archiveSources = district?.replay?.sources ?? [];
-  const selected = !activeSource && archiveSources.length
-    ? archiveSources.flatMap(item => sources.filter(source => source.id === item.id)) : sources;
-  const catalog = selected.map((source, i) => ({
-    source, groups: channelStacks(district, source, 'votes'),
-    color: channelColors[source.id] ?? chartColors[i % chartColors.length],
+  const replaySources = district?.replay?.sources ?? [];
+  const original = replaySources.map(source => channelStacks(district, source, 'votes')).filter(groups => groups.length);
+  const fixed = original.length ? compareChannelStacks(original, 'votes').candidates : undefined;
+  const replayOrder = new Map(replaySources.map((source, index) => [source.id, index]));
+  const ordered = [...sources].sort((a, b) => (replayOrder.get(a.id) ?? Infinity) - (replayOrder.get(b.id) ?? Infinity));
+  const recorded = ordered.map(source => ({ source, groups: channelStacks(district, source, 'votes') }))
+    .filter(({ groups }) => groups.length);
+  const { matches, candidates } = compareChannelStacks(recorded.map(({ groups }) => groups), metric, fixed?.length ? fixed : undefined);
+  const catalog = recorded.map(({ source }, index) => ({
+    source, groups: matches[index],
+    color: channelColors[source.id] ?? additionalChannelColors[index % additionalChannelColors.length],
   })).filter(({ groups }) => groups.length);
-  const { matches, candidates } = compareChannelStacks(catalog.map(item => item.groups), metric);
-  const series = catalog.map((item, index) => ({ ...item, groups: matches[index] }))
-    .filter(({ source }) => !hiddenStackSources.has(source.id));
+  const series = catalog.filter(({ source }) => !hiddenStackSources.has(source.id));
   const observed = matches.flat(2);
   const empty = element('p', undefined, 'stack-empty');
   empty.setAttribute('role', 'status');
@@ -150,7 +159,7 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
     const button = element('button', undefined, 'stack-toggle');
     button.type = 'button';
     button.dataset.source = source.id;
-    if (Object.hasOwn(channelColors, source.id)) {
+    if (channelLogoIds.has(source.id)) {
       const logo = element('img');
       logo.src = `./logos/${source.id}.png`;
       logo.alt = '';
@@ -162,7 +171,7 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
     button.setAttribute('aria-pressed', String(!hiddenStackSources.has(source.id)));
     button.addEventListener('click', () => {
       if (!hiddenStackSources.delete(source.id)) hiddenStackSources.add(source.id);
-      drawStacks(district, sources, activeSource);
+      drawStacks(district, sources);
       legend.querySelector<HTMLButtonElement>(`[data-source="${source.id}"]`)?.focus();
     });
     item.append(button);
@@ -171,10 +180,11 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
     legend.append(item);
   }
 
-  if (!series.some(({ groups }) => groups.length)) {
-    empty.textContent = !catalog.length ? '此選區與來源尚無已複核的開票票數。'
-      : !series.length ? '目前所有頻道都已隱藏。點選圖例可重新顯示。'
-        : metric === 'share' && candidates.length ? '共同候選人尚無可計算比例的票數。' : '所選頻道尚無可比較的共同候選人畫面。';
+  if (!series.length) {
+    empty.textContent = !recorded.length ? '此選區與來源尚無已複核的開票票數。'
+      : catalog.length ? '目前所有頻道都已隱藏。點選圖例可重新顯示。'
+        : metric === 'share' && candidates.length ? '共同候選人尚無可計算比例的票數。'
+          : '所選頻道尚無可比較的共同候選人畫面。';
     chart.append(empty);
     return;
   }
@@ -871,7 +881,7 @@ function render(persist = true) {
   activeSource = sourceSelect.value;
   const sources = activeSource ? allSources.filter(source => source.id === activeSource) : allSources;
   scope(edition, district);
-  drawStacks(district, sources, activeSource);
+  drawStacks(district, sources);
   renderCadence(year, district, sources);
   renderOfficial(edition, district, allSources, activeCandidate);
 

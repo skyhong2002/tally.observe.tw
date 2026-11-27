@@ -1,0 +1,1307 @@
+{
+  "version": 1,
+  "frames": [
+    {
+      "id": "tvbs/FNoZAiCCi4s/10861",
+      "source": "tvbs",
+      "videoId": "FNoZAiCCi4s",
+      "offsetSeconds": 10861,
+      "capturedAt": "2026-11-27T09:51:45.592Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 386444,
+            "陳時中": 294736,
+            "黃珊珊": 239733
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-tvbs-10861"
+      ],
+      "screenClock": "18:00",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "tvbs/FNoZAiCCi4s/13275",
+      "source": "tvbs",
+      "videoId": "FNoZAiCCi4s",
+      "offsetSeconds": 13275,
+      "capturedAt": "2026-11-27T13:18:57.048Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:40:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 391625,
+            "陳時中": 298603,
+            "黃珊珊": 242490
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-tvbs-13275"
+      ],
+      "screenClock": "18:40",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "tvbs/FNoZAiCCi4s/16580",
+      "source": "tvbs",
+      "videoId": "FNoZAiCCi4s",
+      "offsetSeconds": 16580,
+      "capturedAt": "2026-11-27T13:18:57.775Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:35:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 435035,
+            "陳時中": 324986
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-tvbs-16580"
+      ],
+      "screenClock": "19:35",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "tvbs/FNoZAiCCi4s/17735",
+      "source": "tvbs",
+      "videoId": "FNoZAiCCi4s",
+      "offsetSeconds": 17735,
+      "capturedAt": "2026-11-27T13:15:17.081Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:50:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 489396,
+            "陳時中": 365740,
+            "黃珊珊": 289811
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-tvbs-17735"
+      ],
+      "screenClock": "19:54",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "tvbs/FNoZAiCCi4s/17765",
+      "source": "tvbs",
+      "videoId": "FNoZAiCCi4s",
+      "offsetSeconds": 17765,
+      "capturedAt": "2026-11-27T13:15:16.647Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:55:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 489396,
+            "陳時中": 365740,
+            "黃珊珊": 289811
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-tvbs-17765"
+      ],
+      "screenClock": "19:55",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cts/gyweyg2wr4E/4440",
+      "source": "cts",
+      "videoId": "gyweyg2wr4E",
+      "offsetSeconds": 4440,
+      "capturedAt": "2026-11-26T20:57:35.858Z",
+      "timeBasis": "screen-clock",
+      "slot": "17:10:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 30818,
+            "陳時中": 23072,
+            "黃珊珊": 16536
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-cts-4440"
+      ],
+      "screenClock": "17:11",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cts/gyweyg2wr4E/7380",
+      "source": "cts",
+      "videoId": "gyweyg2wr4E",
+      "offsetSeconds": 7380,
+      "capturedAt": "2026-11-26T20:57:50.711Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 154624,
+            "陳時中": 117048,
+            "黃珊珊": 87737
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-cts-7380"
+      ],
+      "screenClock": "18:00",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cts/gyweyg2wr4E/9780",
+      "source": "cts",
+      "videoId": "gyweyg2wr4E",
+      "offsetSeconds": 9780,
+      "capturedAt": "2026-11-26T20:58:03.589Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:40:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 242122,
+            "陳時中": 183190,
+            "黃珊珊": 137597
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-cts-9780"
+      ],
+      "screenClock": "18:40",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cts/gyweyg2wr4E/11880",
+      "source": "cts",
+      "videoId": "gyweyg2wr4E",
+      "offsetSeconds": 11880,
+      "capturedAt": "2026-11-26T20:58:12.735Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:15:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 334254,
+            "陳時中": 253442,
+            "黃珊珊": 199051
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-cts-11880"
+      ],
+      "screenClock": "19:15",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cts/gyweyg2wr4E/13680",
+      "source": "cts",
+      "videoId": "gyweyg2wr4E",
+      "offsetSeconds": 13680,
+      "capturedAt": "2026-11-26T20:58:19.642Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:45:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 467868,
+            "陳時中": 349257,
+            "黃珊珊": 277179
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-cts-13680"
+      ],
+      "screenClock": "19:45",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "cts/gyweyg2wr4E/14205",
+      "source": "cts",
+      "videoId": "gyweyg2wr4E",
+      "offsetSeconds": 14205,
+      "capturedAt": "2026-11-27T13:15:20.303Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:50:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 489396,
+            "陳時中": 365740
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-cts-14205"
+      ],
+      "screenClock": "19:53",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "setn/tmbzKj6ILT4/28800",
+      "source": "setn",
+      "videoId": "tmbzKj6ILT4",
+      "offsetSeconds": 28800,
+      "capturedAt": "2026-11-26T21:02:28.464Z",
+      "timeBasis": "screen-clock",
+      "slot": "16:30:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 79241,
+            "陳時中": 80692,
+            "黃珊珊": 70214
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-setn-28800"
+      ],
+      "screenClock": "16:30:08",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "setn/tmbzKj6ILT4/30900",
+      "source": "setn",
+      "videoId": "tmbzKj6ILT4",
+      "offsetSeconds": 30900,
+      "capturedAt": "2026-11-26T21:02:38.178Z",
+      "timeBasis": "screen-clock",
+      "slot": "17:05:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 348692,
+            "陳時中": 320618
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-setn-30900"
+      ],
+      "screenClock": "17:05:08",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "setn/tmbzKj6ILT4/34189",
+      "source": "setn",
+      "videoId": "tmbzKj6ILT4",
+      "offsetSeconds": 34189,
+      "capturedAt": "2026-11-27T09:51:37.162Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 399845,
+            "陳時中": 376971
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-setn-34189"
+      ],
+      "screenClock": "18:00:10",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "setn/tmbzKj6ILT4/36780",
+      "source": "setn",
+      "videoId": "tmbzKj6ILT4",
+      "offsetSeconds": 36780,
+      "capturedAt": "2026-11-26T21:03:06.342Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:40:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 411122,
+            "陳時中": 378127,
+            "黃珊珊": 300263
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-setn-36780"
+      ],
+      "screenClock": "18:43:09",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "setn/tmbzKj6ILT4/40260",
+      "source": "setn",
+      "videoId": "tmbzKj6ILT4",
+      "offsetSeconds": 40260,
+      "capturedAt": "2026-11-26T21:03:22.853Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:40:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 458927,
+            "陳時中": 378845
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-setn-40260"
+      ],
+      "screenClock": "19:41:29",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ctinews/hvDyrIOothY/2460",
+      "source": "ctinews",
+      "videoId": "hvDyrIOothY",
+      "offsetSeconds": 2460,
+      "capturedAt": "2026-11-26T21:09:57.612Z",
+      "timeBasis": "screen-clock",
+      "slot": "16:30:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 80234,
+            "陳時中": 66213,
+            "黃珊珊": 67248
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-ctinews-2460"
+      ],
+      "screenClock": "16:30",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ctinews/hvDyrIOothY/4260",
+      "source": "ctinews",
+      "videoId": "hvDyrIOothY",
+      "offsetSeconds": 4260,
+      "capturedAt": "2026-11-26T21:10:07.984Z",
+      "timeBasis": "screen-clock",
+      "slot": "17:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 275854,
+            "陳時中": 224854,
+            "黃珊珊": 197999
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-ctinews-4260"
+      ],
+      "screenClock": "17:00",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ctinews/hvDyrIOothY/7837",
+      "source": "ctinews",
+      "videoId": "hvDyrIOothY",
+      "offsetSeconds": 7837,
+      "capturedAt": "2026-11-27T09:52:18.583Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 389151,
+            "陳時中": 318625,
+            "黃珊珊": 259039
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-ctinews-7837"
+      ],
+      "screenClock": "18:00",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ctinews/hvDyrIOothY/14580",
+      "source": "ctinews",
+      "videoId": "hvDyrIOothY",
+      "offsetSeconds": 14580,
+      "capturedAt": "2026-11-26T21:10:50.524Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:50:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 485243,
+            "陳時中": 363016
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-ctinews-14580"
+      ],
+      "screenClock": "19:52",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ebc-news/dPGURLi_q2k/9900",
+      "source": "ebc-news",
+      "videoId": "dPGURLi_q2k",
+      "offsetSeconds": 9900,
+      "capturedAt": "2026-11-27T10:07:45.597Z",
+      "timeBasis": "screen-clock",
+      "slot": "16:40:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 132576,
+            "陳時中": 93328,
+            "黃珊珊": 100037
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-ebc-news-9900"
+      ],
+      "screenClock": "16:40:22",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ebc-news/dPGURLi_q2k/11700",
+      "source": "ebc-news",
+      "videoId": "dPGURLi_q2k",
+      "offsetSeconds": 11700,
+      "capturedAt": "2026-11-27T10:07:48.409Z",
+      "timeBasis": "screen-clock",
+      "slot": "17:10:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 311923,
+            "陳時中": 248204,
+            "黃珊珊": 200113
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-ebc-news-11700"
+      ],
+      "screenClock": "17:10:22",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ebc-news/dPGURLi_q2k/14700",
+      "source": "ebc-news",
+      "videoId": "dPGURLi_q2k",
+      "offsetSeconds": 14700,
+      "capturedAt": "2026-11-27T10:07:54.862Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 389102,
+            "陳時中": 306148,
+            "黃珊珊": 231213
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-ebc-news-14700"
+      ],
+      "screenClock": "18:00:22",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ebc-news/dPGURLi_q2k/17100",
+      "source": "ebc-news",
+      "videoId": "dPGURLi_q2k",
+      "offsetSeconds": 17100,
+      "capturedAt": "2026-11-27T10:08:03.823Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:40:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 395023,
+            "陳時中": 308801,
+            "黃珊珊": 239844
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-ebc-news-17100"
+      ],
+      "screenClock": "18:40:24",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "ebc-news/dPGURLi_q2k/19500",
+      "source": "ebc-news",
+      "videoId": "dPGURLi_q2k",
+      "offsetSeconds": 19500,
+      "capturedAt": "2026-11-27T10:08:06.952Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:20:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 395023,
+            "陳時中": 308801
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-ebc-news-19500"
+      ],
+      "screenClock": "19:20:24",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "global-news/_fkCuKsqpU8/3000",
+      "source": "global-news",
+      "videoId": "_fkCuKsqpU8",
+      "offsetSeconds": 3000,
+      "capturedAt": "2026-11-27T10:08:22.379Z",
+      "timeBasis": "screen-clock",
+      "slot": "16:45:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 199927,
+            "陳時中": 139967,
+            "黃珊珊": 139942
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-global-news-3000"
+      ],
+      "screenClock": "16:49",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "global-news/_fkCuKsqpU8/5100",
+      "source": "global-news",
+      "videoId": "_fkCuKsqpU8",
+      "offsetSeconds": 5100,
+      "capturedAt": "2026-11-27T10:08:25.444Z",
+      "timeBasis": "screen-clock",
+      "slot": "17:20:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 362169,
+            "陳時中": 273192,
+            "黃珊珊": 218003
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-global-news-5100"
+      ],
+      "screenClock": "17:24",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "global-news/_fkCuKsqpU8/7857",
+      "source": "global-news",
+      "videoId": "_fkCuKsqpU8",
+      "offsetSeconds": 7857,
+      "capturedAt": "2026-11-27T10:22:45.401Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:10:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 389604,
+            "陳時中": 306241,
+            "黃珊珊": 235223
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-global-news-7857"
+      ],
+      "screenClock": "18:10",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "global-news/_fkCuKsqpU8/10500",
+      "source": "global-news",
+      "videoId": "_fkCuKsqpU8",
+      "offsetSeconds": 10500,
+      "capturedAt": "2026-11-27T10:08:42.360Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:50:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 395023,
+            "陳時中": 308801,
+            "黃珊珊": 239844
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "臺北市",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-global-news-10500"
+      ],
+      "screenClock": "18:54",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "era/f28CEi0N8Go/2460",
+      "source": "era",
+      "videoId": "f28CEi0N8Go",
+      "offsetSeconds": 2460,
+      "capturedAt": "2026-11-26T21:06:14.075Z",
+      "timeBasis": "screen-clock",
+      "slot": "16:40:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 131522,
+            "陳時中": 132248,
+            "黃珊珊": 104356
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-era-2460"
+      ],
+      "screenClock": "16:40:14",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "era/f28CEi0N8Go/4260",
+      "source": "era",
+      "videoId": "f28CEi0N8Go",
+      "offsetSeconds": 4260,
+      "capturedAt": "2026-11-26T21:06:33.102Z",
+      "timeBasis": "screen-clock",
+      "slot": "17:10:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 347284,
+            "陳時中": 335231,
+            "黃珊珊": 277043
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-era-4260"
+      ],
+      "screenClock": "17:10:14",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "era/f28CEi0N8Go/7262",
+      "source": "era",
+      "videoId": "f28CEi0N8Go",
+      "offsetSeconds": 7262,
+      "capturedAt": "2026-11-27T09:51:52.884Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 380716,
+            "陳時中": 353683,
+            "黃珊珊": 277168
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-era-7262"
+      ],
+      "screenClock": "18:00:16",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "era/f28CEi0N8Go/8460",
+      "source": "era",
+      "videoId": "f28CEi0N8Go",
+      "offsetSeconds": 8460,
+      "capturedAt": "2026-11-26T21:07:29.642Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:20:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 380745,
+            "陳時中": 353818,
+            "黃珊珊": 277181
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-era-8460"
+      ],
+      "screenClock": "18:20:54",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "era/f28CEi0N8Go/9660",
+      "source": "era",
+      "videoId": "f28CEi0N8Go",
+      "offsetSeconds": 9660,
+      "capturedAt": "2026-11-26T21:07:43.852Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:40:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 380745,
+            "陳時中": 353818,
+            "黃珊珊": 277181
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-era-9660"
+      ],
+      "screenClock": "18:40:54",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "era/f28CEi0N8Go/10260",
+      "source": "era",
+      "videoId": "f28CEi0N8Go",
+      "offsetSeconds": 10260,
+      "capturedAt": "2026-11-26T21:07:50.854Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:50:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 380745,
+            "陳時中": 353818,
+            "黃珊珊": 277181
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-era-10260"
+      ],
+      "screenClock": "18:50:54",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "nexttv/QZErAm8xmjc/2400",
+      "source": "nexttv",
+      "videoId": "QZErAm8xmjc",
+      "offsetSeconds": 2400,
+      "capturedAt": "2026-11-26T21:08:20.671Z",
+      "timeBasis": "screen-clock",
+      "slot": "16:30:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 82215,
+            "陳時中": 79285,
+            "黃珊珊": 72514
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市長",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-nexttv-2400"
+      ],
+      "screenClock": "16:30",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "nexttv/QZErAm8xmjc/4800",
+      "source": "nexttv",
+      "videoId": "QZErAm8xmjc",
+      "offsetSeconds": 4800,
+      "capturedAt": "2026-11-26T21:08:34.895Z",
+      "timeBasis": "screen-clock",
+      "slot": "17:10:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 350801,
+            "陳時中": 338654,
+            "黃珊珊": 279844
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市長",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-nexttv-4800"
+      ],
+      "screenClock": "17:10",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "nexttv/QZErAm8xmjc/7320",
+      "source": "nexttv",
+      "videoId": "QZErAm8xmjc",
+      "offsetSeconds": 7320,
+      "capturedAt": "2026-11-26T21:08:51.759Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:00:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 384354,
+            "陳時中": 357256
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-nexttv-7320"
+      ],
+      "screenClock": "18:00",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "nexttv/QZErAm8xmjc/9720",
+      "source": "nexttv",
+      "videoId": "QZErAm8xmjc",
+      "offsetSeconds": 9720,
+      "capturedAt": "2026-11-26T21:09:08.825Z",
+      "timeBasis": "screen-clock",
+      "slot": "18:40:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 384591,
+            "陳時中": 357392,
+            "黃珊珊": 279981
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北市長",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-nexttv-9720"
+      ],
+      "screenClock": "18:40",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "nexttv/QZErAm8xmjc/12720",
+      "source": "nexttv",
+      "videoId": "QZErAm8xmjc",
+      "offsetSeconds": 12720,
+      "capturedAt": "2026-11-26T21:09:31.554Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:30:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 411507,
+            "陳時中": 357392
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-nexttv-12720"
+      ],
+      "screenClock": "19:30",
+      "screenClockBasis": "reviewed"
+    },
+    {
+      "id": "nexttv/QZErAm8xmjc/14040",
+      "source": "nexttv",
+      "videoId": "QZErAm8xmjc",
+      "offsetSeconds": 14040,
+      "capturedAt": "2026-11-26T21:09:40.198Z",
+      "timeBasis": "screen-clock",
+      "slot": "19:50:00",
+      "flags": [],
+      "races": [
+        {
+          "raceId": "2022-C1-63_000",
+          "status": "confirmed-panel",
+          "evidence": [
+            "added-by-review"
+          ],
+          "votes": {
+            "蔣萬安": 480103,
+            "陳時中": 359681
+          },
+          "votesBasis": "reviewed",
+          "panelLabel": "台北",
+          "reviewer": "model:gpt-6.2-sol"
+        }
+      ],
+      "reviewIds": [
+        "extra-nexttv-14040"
+      ],
+      "screenClock": "19:52",
+      "screenClockBasis": "reviewed"
+    }
+  ]
+}

@@ -47,3 +47,5 @@ cp data/research/2022/population.json scratch/sequence/analysis/population.json
 後續補上臺北市長 17:54、17:59、18:03、19:00 四個分鐘的跨台目視複核，以及各來源獨有時刻的畫面。紀錄保留原片位置與畫面鐘，見 `data/research/2022/more-reviewed-panels.json`。
 
 來源標誌來自[台視](https://www.ttv.com.tw/group/images/ttvlogo_fb.jpg)、[中視](https://www.ctv.com.tw/Cms_Data/Sites/CTV4/Files/images/favicon-32x32.ico)與[中選會](https://web.cec.gov.tw/central)的官方網站，供辨識各條折線來源。
+
+臺北市長的折線圖另納入 TVBS、華視、三立、中天、東森新聞、寰宇新聞、年代與壹電視。新增來源沿用臺北回放三個來源共有的候選人組合，每個圓點都需同一畫面有這組候選人的票數、選區及畫面鐘。新增目視複核紀錄見 `data/research/2022/extra-channel-panels.json`。八家新增來源的標誌取自各自的開票畫面。
