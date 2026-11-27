@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFrameWithLuna, resolveVisionReading } from '../scripts/research/luna-vision.ts';
+import { LunaRequestLimiter, readFrameWithLuna, resolveVisionReading } from '../scripts/research/luna-vision.ts';
 import type { Race } from '../src/capture-research.ts';
 
 const race = { id: 'taipei', kind: 'mayor', city: '臺北市', candidates: [{ name: '甲' }, { name: '乙' }, { name: '丙' }] } as Race;
@@ -47,4 +47,22 @@ test('recognizes the constitutional referendum as separate national data', () =>
   const referendum = { ...race, id: 'referendum', kind: 'referendum', areaCode: '01', candidates: [{ name: '同意' }, { name: '不同意' }] } as Race;
   const referendumPanel = { ...panel, city: null, office: 'referendum', referendum: 1, votes: [{ name: '同意', votes: 429 }] };
   assert.deepEqual(resolveVisionReading({ clock: null, panels: [referendumPanel] }, [race, referendum]).panels[0]?.votes, { 同意: 429 });
+});
+
+test('limits concurrent Luna requests and spaces their starts', async () => {
+  const limiter = new LunaRequestLimiter({ maxConcurrent: 2, minIntervalMs: 10 });
+  let active = 0;
+  let peak = 0;
+  const starts: number[] = [];
+  const results = await Promise.all(Array.from({ length: 6 }, (_, index) => limiter.run(async () => {
+    starts.push(Date.now());
+    active++;
+    peak = Math.max(peak, active);
+    await new Promise(resolve => setTimeout(resolve, 15));
+    active--;
+    return index;
+  })));
+  assert.deepEqual(results, [0, 1, 2, 3, 4, 5]);
+  assert.ok(peak <= 2);
+  assert.ok(starts.slice(1).every((start, index) => start - starts[index] >= 8));
 });

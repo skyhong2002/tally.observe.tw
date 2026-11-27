@@ -3,6 +3,7 @@
   "election": "2022-11-26",
   "timezone": "Asia/Taipei",
   "intervalSeconds": 5,
+  "recognitionIntervalSeconds": 20,
   "recognitionWorkers": 32,
   "window": { "start": "16:00:00", "end": "17:00:00" },
   "sources": [

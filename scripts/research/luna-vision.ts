@@ -105,6 +105,60 @@ export function resolveVisionReading(value: unknown, races: Race[]) {
   return { screenClock, panels: [...found.values()].filter(panel => !ambiguous.has(panel.raceId)) };
 }
 
+export type LunaLimiterOptions = {
+  maxConcurrent?: number;
+  minIntervalMs?: number;
+};
+
+type QueuedRequest<T> = {
+  run: () => Promise<T>;
+  resolve: (value: T) => void;
+  reject: (error: unknown) => void;
+};
+
+export class LunaRequestLimiter {
+  private readonly maxConcurrent: number;
+  private readonly minIntervalMs: number;
+  private readonly queue: QueuedRequest<unknown>[] = [];
+  private active = 0;
+  private nextStart = 0;
+  private timer: ReturnType<typeof setTimeout> | undefined;
+
+  constructor(options: LunaLimiterOptions = {}) {
+    this.maxConcurrent = Math.max(1, Math.min(32, Math.floor(options.maxConcurrent ?? Number(process.env.TALLY_LUNA_MAX_CONCURRENCY ?? 12))));
+    this.minIntervalMs = Math.max(0, Math.min(10_000, Math.floor(options.minIntervalMs ?? Number(process.env.TALLY_LUNA_MIN_INTERVAL_MS ?? 250))));
+  }
+
+  run<T>(run: () => Promise<T>): Promise<T> {
+    return new Promise<T>((resolve, reject) => {
+      this.queue.push({ run, resolve: resolve as (value: unknown) => void, reject });
+      this.pump();
+    });
+  }
+
+  private pump() {
+    if (this.active >= this.maxConcurrent || !this.queue.length) return;
+    const wait = this.nextStart - Date.now();
+    if (wait > 0) {
+      if (this.timer === undefined) this.timer = setTimeout(() => {
+        this.timer = undefined;
+        this.pump();
+      }, wait);
+      return;
+    }
+    const request = this.queue.shift()!;
+    this.active++;
+    this.nextStart = Date.now() + this.minIntervalMs;
+    void request.run().then(request.resolve, request.reject).finally(() => {
+      this.active--;
+      this.pump();
+    });
+    this.pump();
+  }
+}
+
+export const lunaRequestLimiter = new LunaRequestLimiter();
+
 export type Gateway = { responses: string; key: string };
 export function cliProxyGateway(): Gateway {
   const directory = join(homedir(), '.config', 'ai-gateway');
@@ -123,7 +177,9 @@ type ResponseBody = { id?: string; model?: string; status?: string; output?: { c
 export async function readFrameWithLuna(
   bytes: Buffer, gateway: Gateway, races: Race[], send: typeof fetch = fetch,
 ): Promise<VisionResult> {
-  const response = await send(gateway.responses, {
+  let response: Response | undefined;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    response = await lunaRequestLimiter.run(() => send(gateway.responses, {
     method: 'POST', signal: AbortSignal.timeout(25_000),
     headers: { Authorization: `Bearer ${gateway.key}`, 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -134,8 +190,12 @@ export async function readFrameWithLuna(
       ] }],
       text: { format: { type: 'json_schema', name: 'broadcast_tally', strict: true, schema } },
     }),
-  });
-  if (!response.ok) throw new Error(`GPT-6 Luna API HTTP ${response.status}`);
+    }));
+    if (response.status !== 429 || attempt === 3) break;
+    const retryAfter = Number(response.headers.get('retry-after'));
+    await new Promise(resolve => setTimeout(resolve, Number.isFinite(retryAfter) ? Math.max(250, retryAfter * 1000) : 1000 * 2 ** attempt));
+  }
+  if (!response?.ok) throw new Error(`GPT-6 Luna API HTTP ${response?.status ?? 'no response'}`);
   const result = await response.json() as ResponseBody;
   const content = result.output?.flatMap(item => item.content ?? []).find(item => item.type === 'output_text')?.text;
   if (result.status !== 'completed' || !content || !result.model?.startsWith(visionModel)) throw new Error('GPT-6 Luna did not return a complete JSON response');

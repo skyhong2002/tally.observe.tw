@@ -32,7 +32,7 @@ export type LiveSource = {
 export type LiveConfig = {
   schema: 'tally-live-config/1';
   websiteIntervalSeconds?: number;
-  election: string; timezone: string; intervalSeconds: number; recognitionWorkers?: number;
+  election: string; timezone: string; intervalSeconds: number; recognitionIntervalSeconds?: number; recognitionWorkers?: number;
   window: { start: string; end: string };   // Asia/Taipei wall clock; end may exceed 24:00
   sources: LiveSource[];
 };
