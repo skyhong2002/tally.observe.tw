@@ -50,3 +50,5 @@ footer { padding-block: .4rem 1.2rem; color: var(--subtle); font-size: .84rem; }
   .report-table td { text-align: left; white-space: normal; }
   .report-table td::before { content: attr(data-label); display: block; font-size: .76rem; color: var(--subtle); }
 }
+
+.source-caption { display: block; color: var(--subtle); font-weight: 500; }

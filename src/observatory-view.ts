@@ -21,6 +21,7 @@ year.value = yearLocked ? requestedYear! : '2020';
 let timer: number | undefined;
 let selection = '';
 let latest = true;
+let reportKey = '';
 
 function element<K extends keyof HTMLElementTagNameMap>(tag: K, text?: string, name?: string) {
   const node = document.createElement(tag);
@@ -43,38 +44,57 @@ function options(select: HTMLSelectElement, next: [string, string][]) {
 }
 const number = (value: number | undefined) => value === undefined ? '—' : dateFormat.format(value);
 
-function reportTable(edition: Edition, contest: Contest, readings: Reading[]) {
+function reportTable(edition: Edition, contest: Contest, readings: Reading[], followLatest: boolean) {
   const root = get('votes');
   const coverage = get('coverage');
-  coverage.textContent = readings.length ? `${readings.length} 個來源` : '';
-  if (!readings.length) {
+  const sources = followLatest ? edition.sources ?? [] : [];
+  const bySource = new Map(readings.map(reading => [reading.source, reading]));
+  const sourceInfo = new Map(sources.map(source => [source.id, source]));
+  const rows = [...new Set([...sources.map(source => source.id), ...bySource.keys()])];
+  coverage.textContent = sources.length
+    ? `${readings.length}／${rows.length} 個來源有票數`
+    : readings.length ? `${readings.length} 個來源` : '';
+  const key = JSON.stringify([edition.year, contest.id, readings, sources]);
+  if (reportKey === key && root.childElementCount) return;
+  reportKey = key;
+  if (!rows.length) {
     root.replaceChildren(element('p', '這個時段尚無報票。', 'status'));
     return;
   }
   const opened = new Set([...root.querySelectorAll<HTMLDetailsElement>('details[open]')].map(details => details.dataset.source));
+  const focused = document.activeElement;
+  const focusedDetails = focused?.closest<HTMLDetailsElement>('details[data-source]');
+  const focusedSource = root.contains(focused) ? focusedDetails?.dataset.source : undefined;
   const headers = ['來源', ...contest.choices, '表列票數合計', edition.timeLabel, '證據'];
   const table = element('table');
   const heading = table.createTHead().insertRow();
   headers.forEach(label => { const cell = element('th', label); cell.scope = 'col'; heading.append(cell); });
   const body = table.createTBody();
-  for (const reading of readings) {
+  for (const id of rows) {
+    const reading = bySource.get(id);
+    const info = sourceInfo.get(id);
     const row = body.insertRow();
-    const source = element('th', edition.sourceNames[reading.source] ?? reading.source);
+    const source = element('th', edition.sourceNames[id] ?? id);
     source.scope = 'row';
+    if (info) {
+      const labels = { waiting: '等候開播', connecting: '連線中', capturing: '採集中', gap: '擷取中斷', stopped: '已停止' };
+      const last = info.lastCapture ? `・最近擷取 ${taipeiTime(info.lastCapture)}` : '';
+      source.append(element('small', `${labels[info.state]}${last}`, 'source-caption'));
+    }
     row.append(source);
-    const proof = element('span', '—');
-    if (reading.evidence || reading.screenClock || reading.capturedAt) {
+    const proof = element('span', reading ? '—' : '尚無可用票數');
+    if (reading && (reading.evidence || reading.screenClock || reading.capturedAt)) {
       const details = element('details');
       details.dataset.source = reading.source;
       details.open = opened.has(reading.source);
       details.append(element('summary', '來源細節'));
       if (reading.screenClock) details.append(element('small', `畫面鐘 ${reading.screenClock}`));
-      if (reading.capturedAt) details.append(element('small', `本機擷取 ${taipeiTime(reading.capturedAt)}`));
+      if (reading.capturedAt) details.append(element('small', `票數擷取於 ${taipeiTime(reading.capturedAt)}`));
       if (reading.evidence) details.append(external(reading.evidence, `${reading.evidenceLabel ?? '開啟證據'} ↗`));
       proof.replaceChildren(details);
     }
-    const votes = contest.choices.map(name => number(reading.votes[name]));
-    [...votes, number(completeTotal(reading, contest.choices)), reading.time, proof].forEach((value, i) => {
+    const votes = contest.choices.map(name => number(reading?.votes[name]));
+    [...votes, number(reading ? completeTotal(reading, contest.choices) : undefined), reading?.time ?? '—', proof].forEach((value, i) => {
       const cell = row.insertCell();
       cell.dataset.label = headers[i + 1];
       cell.append(value);
@@ -83,6 +103,11 @@ function reportTable(edition: Edition, contest: Contest, readings: Reading[]) {
   const scroll = element('div', undefined, 'table-wrap report-table');
   scroll.append(table);
   root.replaceChildren(scroll);
+  if (focusedSource) {
+    const details = [...root.querySelectorAll<HTMLDetailsElement>('details[data-source]')].find(item => item.dataset.source === focusedSource);
+    const target = focused instanceof HTMLAnchorElement ? details?.querySelector('a') : details?.querySelector('summary');
+    target?.focus({ preventScroll: true });
+  }
 }
 function official(contest: Contest | undefined) {
   const panel = get('official');
@@ -117,8 +142,9 @@ function trend(edition: Edition, contest: Contest, slotIndex: number) {
   context.clearRect(0, 0, width, height);
   context.font = '16px system-ui';
   context.fillStyle = '#3f5a66';
-  for (let i = 0; i <= 4; i++) {
-    const v = i / 4 * limit;
+  const steps = mode === 'share' ? 4 : Math.min(4, limit);
+  for (let i = 0; i <= steps; i++) {
+    const v = mode === 'share' ? i / steps * limit : Math.round(i / steps * limit);
     context.strokeStyle = '#c4d8da';
     context.beginPath();
     context.moveTo(68, y(v));
@@ -183,6 +209,7 @@ function render() {
     get('source-list').replaceChildren(...edition.sources.map(source => element('li', `${source.name}・${names[source.state]}・${source.frames} 張截圖／${source.analyzed} 張已辨識${source.lastCapture ? `・最近擷取 ${taipeiTime(source.lastCapture)}` : ''}`)));
   }
   if (!edition || !contest) {
+    reportKey = '';
     get('votes').replaceChildren(element('p', '目前沒有報票資料。', 'status'));
     get('coverage').textContent = '';
     time.disabled = play.disabled = true;
@@ -216,10 +243,7 @@ function render() {
   time.setAttribute('aria-valuetext', label);
   get('range').textContent = edition.year === '2022' ? '測試時窗 16:00–17:00'
     : contest.slots.length ? `${contest.slots[0].time}–${contest.slots.at(-1)!.time}` : '';
-  const focused = document.activeElement;
-  if (!(focused instanceof HTMLElement && get('votes').contains(focused) && hasLive && atLatest)) {
-    reportTable(edition, contest, atLatest ? contest.latest! : slot?.readings ?? []);
-  }
+  reportTable(edition, contest, atLatest ? contest.latest! : slot?.readings ?? [], atLatest);
   trend(edition, contest, index);
   official(contest);
 }
