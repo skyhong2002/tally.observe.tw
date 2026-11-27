@@ -31,7 +31,8 @@ test('candidate shares use exact displayed votes and the chart breaks across mis
   assert.ok(!early.bands.some(band => band.name === '黃珊珊'));
   assert.equal(early.bands.at(-1)?.upper, 1);
   for (const band of early.bands) assert.ok(Math.abs(band.upper - band.lower - band.votes / early.total) < 1e-12);
-  assert.ok(!groups.some(group => group.some(point => point.clock === '16:39') && group.some(point => point.clock === '16:50')));
+  assert.ok(groups.some(group => group.some(point => point.clock === '16:44') && group.some(point => point.clock === '16:50')));
+  assert.ok(!groups.some(group => group.some(point => point.clock === '20:00') && group.some(point => point.clock === '21:51')));
   assert.ok(channelStacks(taipei, source('ttv'), 'votes').flat().some(point => point.clock === '16:59:57' && point.total === 479165));
 });
 
@@ -92,4 +93,18 @@ test('additional broadcasters plot reviewed points without changing the Taipei c
   const tvbs = matches[base.length].flat().find(point => point.href.endsWith('t=17765s'));
   assert.equal(tvbs?.clock, '19:55');
   assert.equal(tvbs?.total, 855136);
+});
+
+test('dense archive reviews fill the Taipei live-broadcast gaps with timestamped evidence', () => {
+  const common = ['蔣萬安', '陳時中'];
+  const ids = ['ttv', 'ctv', 'cts', 'setn', 'tvbs', 'nexttv', 'ctinews', 'ebc-news'];
+  const channels = ids.map(id => channelStacks(taipei, source(id), 'votes'));
+  const { matches } = compareChannelStacks(channels, 'votes', common);
+  const start = 16 * 3600 + 10 * 60;
+  const end = 20 * 3600;
+  for (const [index, groups] of matches.entries()) {
+    const seconds = groups.flat().map(point => point.second).filter(second => second >= start && second <= end);
+    const ordered = [...new Set([start, ...seconds, end])].sort((a, b) => a - b);
+    assert.ok(ordered.slice(1).every((second, i) => second - ordered[i] <= 600), ids[index]);
+  }
 });

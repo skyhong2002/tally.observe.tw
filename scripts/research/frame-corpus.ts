@@ -15,7 +15,8 @@ export function readFrameCorpus() {
   const aligned = read('aligned-panels.json');
   const reviewed = read('more-reviewed-panels.json');
   const extraChannels = read('extra-channel-panels.json');
-  const supplements = [...expansion, ...dense, ...additional, ...sequences, ...aligned, ...reviewed, ...extraChannels];
+  const tenMinute = read('ten-minute-panels.json');
+  const supplements = [...expansion, ...dense, ...additional, ...sequences, ...aligned, ...reviewed, ...extraChannels, ...tenMinute];
   const frames = new Map(read('frames.json').map(frame => [frame.id, frame]));
   for (const frame of supplements) {
     const prior = frames.get(frame.id);
