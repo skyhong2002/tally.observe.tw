@@ -79,7 +79,15 @@ type RehearsalProgress = {
   position?: number;
 };
 const rehearsalClock = /^16:([0-5]\d)(?::([0-5]\d))?$/;
-const rehearsalSlots: Slot[] = Array.from({ length: 6 }, (_, index) => ({ time: `16:${index}0`, readings: [] }));
+function rehearsalSlots(snapshot?: LiveSnapshot): Slot[] {
+  let max = 0;
+  for (const item of [...(snapshot?.latest ?? []), ...(snapshot?.samples ?? [])]) {
+    const match = rehearsalClock.exec(replayTime(item) ?? '');
+    if (match) max = Math.max(max, Number(match[1]) * 60 + Number(match[2] ?? 0));
+  }
+  const count = Math.max(1, Math.min(6, Math.floor(max / 600) + 1));
+  return Array.from({ length: count }, (_, index) => ({ time: `16:${String(index * 10).padStart(2, '0')}`, readings: [] }));
+}
 
 function replayTime(item: LiveSnapshot['latest'][number]) {
   return item.screenClock ?? item.replayClock;
@@ -118,6 +126,7 @@ export function rehearsalProgress(snapshot?: LiveSnapshot, now = Date.now()): Re
 export function make2022(snapshot?: LiveSnapshot, catalog: ContestCatalog = []): Edition {
   const latest = new Map<string, Reading[]>();
   const samples = new Map<string, Slot[]>();
+  const slots = rehearsalSlots(snapshot);
   const prepare = (item: LiveSnapshot['latest'][number], time: string): Reading => ({
     source: item.source, time, votes: item.votes, capturedAt: item.capturedAt,
     screenClock: item.screenClock, replayClock: item.replayClock,
@@ -132,16 +141,15 @@ export function make2022(snapshot?: LiveSnapshot, catalog: ContestCatalog = []):
   for (const item of snapshot?.samples ?? []) {
     const time = replayTime(item);
     if (!time || !rehearsalClock.test(time)) continue;
-    if (!samples.has(item.raceId)) samples.set(item.raceId, rehearsalSlots.map(slot => ({ time: slot.time, readings: [] })));
-    samples.get(item.raceId)![Number(time[3])].readings.push(prepare(item, time));
+    if (!samples.has(item.raceId)) samples.set(item.raceId, slots.map(slot => ({ time: slot.time, readings: [] })));
+    samples.get(item.raceId)![Math.min(Number(time[3]), slots.length - 1)].readings.push(prepare(item, time));
   }
   return {
     year: '2022', date: '2022-11-26', timeLabel: '報票時間', rehearsal: rehearsalProgress(snapshot),
     status: snapshot ? `${snapshot.sources.length && snapshot.sources.every(source => source.state === 'stopped') ? '演練已結束' : Date.now() - Date.parse(snapshot.generatedAt) > 20_000 ? '演練資料更新延遲' : '即時演練'}・每 5 秒截圖・${recognitionStatus(snapshot)}・更新於 ${taipeiTime(snapshot.generatedAt)}・待辨識 ${snapshot.pending} 張${snapshot.deferred ? `・留待補辨識 ${snapshot.deferred} 張` : ''}`
       : '等候即時演練・每 5 秒截圖',
-    sourceNames: Object.fromEntries(snapshot?.sources.map(source => [source.id, source.name]) ?? []), sources: snapshot?.sources,
-    analysis: snapshot?.analysis,
-    contests: catalog.map(contest => ({ ...contest, slots: samples.get(contest.id) ?? rehearsalSlots, latest: latest.get(contest.id) ?? [] })),
+    sourceNames: Object.fromEntries(snapshot?.sources.map(source => [source.id, source.name]) ?? []), sources: snapshot?.sources, analysis: snapshot?.analysis,
+    contests: catalog.map(contest => ({ ...contest, slots: samples.get(contest.id) ?? slots, latest: latest.get(contest.id) ?? [] })),
   };
 }
 
@@ -176,8 +184,7 @@ export function make2026(snapshot?: LiveSnapshot, catalog: ContestCatalog = []):
   for (const item of snapshot?.contests ?? []) contests.set(item.id, { ...contests.get(item.id), ...item });
   return {
     year: '2026', date: snapshot?.election ?? '2026-11-28', status, sourceNames, sources,
-    scheduledStart: snapshot?.scheduledStart, timeLabel: '擷取時間',
-    analysis: snapshot?.analysis,
+    scheduledStart: snapshot?.scheduledStart, timeLabel: '擷取時間', analysis: snapshot?.analysis,
     contests: [...contests.values()].map(contest => {
       const group = buckets.get(contest.id);
       const times = [...(group?.keys() ?? [])];

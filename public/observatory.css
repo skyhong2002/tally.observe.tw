@@ -67,6 +67,27 @@ select { min-height: 38px; border: 1px solid #c8c1bc; border-radius: 3px; backgr
 .pickers label { flex: 0 1 150px; }
 .pickers .district-picker { flex: 0 1 410px; }
 .dashboard, .analysis-grid { display: grid; grid-template-columns: minmax(0, 2.44fr) minmax(245px, 1fr); gap: 1rem; align-items: start; }
+.nationwide { margin-bottom: 1rem; }
+.nationwide .panel-head { align-items: start; }
+.nationwide .status { margin: .45rem 0 0; }
+.nationwide-counties { display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: .4rem; padding: 0 1.35rem; }
+.nationwide-counties button { display: grid; text-align: left; gap: .2rem; padding: .5rem; border: 1px solid var(--line); border-radius: 3px; background: var(--white); color: var(--ink); }
+.nationwide-counties button:hover { border-color: var(--red); }
+.nationwide-counties strong { font-size: .85rem; }
+.nationwide-counties small { color: var(--muted); font-size: .68rem; }
+.nationwide-readings { margin: .75rem 1.35rem 1rem; font-size: .85rem; }
+.nationwide-table-wrap { overflow-x: auto; margin: .8rem 1.35rem 1.1rem; }
+.nationwide-votes { min-width: 720px; }
+.nationwide-votes th, .nationwide-votes td { text-align: left; }
+.nationwide-votes td:last-child { white-space: normal; min-width: 240px; }
+.nationwide-votes .empty-row td { color: var(--muted); text-align: center; }
+.nationwide-readings ul { margin: .6rem 0 0; padding-left: 1.2rem; columns: 2; }
+.nationwide-readings li { margin: .35rem 0; break-inside: avoid; }
+@media (max-width: 670px) {
+  .nationwide-counties { padding-inline: .85rem; }
+  .nationwide-readings, .nationwide-table-wrap { margin-inline: .85rem; }
+  .nationwide-readings ul { columns: 1; }
+}
 .dashboard { scroll-margin-top: 1rem; align-items: stretch; }
 .panel { background: var(--white); border: 1px solid var(--line); border-radius: 4px; min-width: 0; }
 .panel-head { padding: 1.22rem 1.35rem .95rem; display: flex; align-items: end; justify-content: space-between; gap: .9rem; }
@@ -187,6 +208,7 @@ tr[data-featured="true"] { background: #f8eeee; }
   .report-table th, .report-table td { min-width: 0; border: 0; padding: .3rem; white-space: normal; text-align: left; }
   .report-table th { grid-column: 1 / -1; border-bottom: 1px solid var(--line); }
   .report-table td::before { content: attr(data-label); display: block; font-size: .7rem; color: var(--muted); }
-  .trend-panel .panel-head { flex-wrap: wrap; align-items: start; }
+  .tally-panel .panel-head, .trend-panel .panel-head { flex-wrap: wrap; align-items: start; }
+  .tally-panel .panel-head > div { flex: 1 0 100%; min-width: 0; overflow-wrap: anywhere; }
   #source-list { columns: 1; }
 }
