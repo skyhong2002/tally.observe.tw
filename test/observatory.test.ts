@@ -8,16 +8,17 @@ import type { Box } from '../scripts/research/detect.ts';
 
 test('rehearsal only admits 16:00–17:00 screen-clock readings and keeps explicit zero', () => {
   const frame = (screenClock?: string) => ({
-    source: 'example', raceId: 'taipei', capturedAt: '2026-11-28T02:00:00Z', screenClock, votes: { 陳時中: 0, 黃珊珊: 1 },
+    source: 'example', raceId: '2022-C1-63_000', capturedAt: '2026-11-28T02:00:00Z', screenClock, votes: { 陳時中: 0, 黃珊珊: 1 },
   });
   const snapshot: LiveSnapshot = {
     mode: 'replay', election: '2022-11-26', generatedAt: new Date().toISOString(), pending: 0, sources: [], contests: [],
-    latest: [frame('15:59:59'), frame('16:00'), frame('16:59:59'), frame('17:00'), frame()],
-    samples: [frame('16:58')],
+    latest: [frame('15:59:59'), frame('16:00'), frame('16:59:59'), frame('17:00'), frame(), { ...frame('16:20'), raceId: 'other-race' }],
+    samples: [frame('16:58'), { ...frame('16:25'), raceId: 'other-race' }],
   };
   const contest = make2022(snapshot, { url: 'https://www.cec.gov.tw/', votes: {} }).contests[0];
   assert.deepEqual(contest.latest?.map(reading => reading.time), ['16:00', '16:59:59']);
   assert.equal(contest.slots.at(-1)?.time, '16:50');
+  assert.equal(contest.slots[2].readings.length, 0);
   assert.equal(completeTotal(contest.latest![0], contest.choices), undefined);
   assert.equal(chartPoints(contest.slots, contest.choices, '陳時中', 'votes')[0].value, 0);
   assert.deepEqual(chartPoints(contest.slots, contest.choices, '陳時中', 'share'), []);
