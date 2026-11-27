@@ -1,4 +1,4 @@
-import { channelBridges, channelStacks } from './channel-stacks.ts';
+import { alignChannelStacks, channelBridges, channelStacks } from './channel-stacks.ts';
 import type { StackPoint } from './channel-stacks.ts';
 import { cadenceCoverage, cadenceEnd, cadenceStart, cadences, districtStatus, frameScreenshot, groupCadence, minuteLabel, minuteOf } from './cadence.ts';
 import type { CadenceData, CadenceFrame } from './cadence.ts';
@@ -19,6 +19,7 @@ const candidateSelect = byId<HTMLSelectElement>('candidate');
 const sourceSelect = byId<HTMLSelectElement>('source');
 const cadenceStep = byId<HTMLSelectElement>('cadence-step');
 const cadenceSlot = byId<HTMLSelectElement>('cadence-slot');
+const stackPrecision = byId<HTMLSelectElement>('stack-precision');
 const stackMetric = byId<HTMLSelectElement>('stack-metric');
 const metricSelect = byId<HTMLSelectElement>('metric');
 const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-year]'));
@@ -79,11 +80,11 @@ const hiddenStackSources = new Set<string>();
 const channelColors: Record<string, string> = { ttv: '#f0a675', ctv: '#76dbc7', cec: '#b4b7ff' };
 const shareFormat = new Intl.NumberFormat('zh-TW', { style: 'percent', maximumFractionDigits: 1 });
 
-function previewStack(point: StackPoint, source: Source, full: boolean) {
+function previewStack(point: StackPoint, source: Source) {
   const panel = byId('stack-proof');
   const clock = chartClock[point.clockBasis];
   const title = element('strong', `${source.name}・${point.clock}・${clock}`);
-  const summary = element('p', `${full ? '合計' : '已辨讀小計'} ${format.format(point.total)} 票・${chartReview[point.review]}`);
+  const summary = element('p', `共同候選人小計 ${format.format(point.total)} 票・${chartReview[point.review]}`);
   const candidates = element('ul', undefined, 'stack-candidates');
   for (const { name, votes } of point.bands) {
     const percent = point.total ? `（${shareFormat.format(votes / point.total)}）` : '';
@@ -130,28 +131,24 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
   const archiveSources = district?.replay?.sources ?? [];
   const selected = !activeSource && archiveSources.length
     ? archiveSources.flatMap(item => sources.filter(source => source.id === item.id)) : sources;
-  const series = selected.map((source, i) => ({
-    source, groups: channelStacks(district, source, metric),
+  const catalog = selected.map((source, i) => ({
+    source, groups: channelStacks(district, source, 'votes'),
     color: channelColors[source.id] ?? chartColors[i % chartColors.length],
   })).filter(({ groups }) => groups.length);
+  const visible = catalog.filter(({ source }) => !hiddenStackSources.has(source.id));
+  const precision = stackPrecision.value === 'second' ? 'second' : 'minute';
+  const { matches, candidates } = alignChannelStacks(visible.map(item => item.groups), metric, precision);
+  const series = visible.map((item, index) => ({ ...item, groups: matches[index] }));
   const observed = series.flatMap(({ groups }) => groups.flat());
-  if (!observed.length) {
-    chart.append(element('p', metric === 'share' ? '目前沒有可計算占比的已辨讀票數。' : '此選區與來源尚無已複核的開票票數。', 'stack-empty'));
-    return;
-  }
-
-  const empty = element('p', '目前所有頻道都已隱藏。點選圖例可重新顯示。', 'stack-empty');
+  const empty = element('p', undefined, 'stack-empty');
   empty.setAttribute('role', 'status');
+  const resolution = precision === 'second' ? '同秒' : '同分鐘';
+  const scope = candidates.length ? `共同候選人 ${candidates.join('、')}。` : '';
+  note.textContent = `以畫面鐘${resolution}對齊，${scope}圓點可回查各頻道原始時間與截圖。${precision === 'minute' ? '只顯示分鐘的畫面也可在此模式比較。' : ''}` +
+    (metric === 'share' ? ' 比例以共同候選人小計為分母。' : '');
+  note.textContent += ' 虛線只跨越兩筆可比較的取樣。';
   const layers = new Map(series.map(({ source }) => [source.id, { lines: svg('g'), points: svg('g') }]));
-  const syncLayer = (sourceId: string, button: HTMLButtonElement) => {
-    const hidden = hiddenStackSources.has(sourceId);
-    const layer = layers.get(sourceId)!;
-    layer.lines.toggleAttribute('hidden', hidden);
-    layer.points.toggleAttribute('hidden', hidden);
-    button.setAttribute('aria-pressed', String(!hidden));
-    empty.hidden = series.some(({ source }) => !hiddenStackSources.has(source.id));
-  };
-  for (const { source, color } of series) {
+  for (const { source, color } of catalog) {
     const item = element('div', undefined, 'stack-channel');
     const button = element('button', undefined, 'stack-toggle');
     button.type = 'button';
@@ -165,21 +162,25 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
     const stroke = element('span', undefined, 'stack-swatch');
     stroke.style.backgroundColor = color;
     button.append(stroke, element('span', source.name));
-    syncLayer(source.id, button);
+    button.setAttribute('aria-pressed', String(!hiddenStackSources.has(source.id)));
     button.addEventListener('click', () => {
-      if (!hiddenStackSources.delete(source.id)) {
-        hiddenStackSources.add(source.id);
-        if (proof.dataset.source === source.id) {
-          proof.replaceChildren();
-          proof.hidden = true;
-        }
-      }
-      syncLayer(source.id, button);
+      if (!hiddenStackSources.delete(source.id)) hiddenStackSources.add(source.id);
+      drawStacks(district, sources, activeSource);
+      legend.querySelector<HTMLButtonElement>(`[data-source="${source.id}"]`)?.focus();
     });
     item.append(button);
     const url = sourceLink(source);
     if (url) item.append(external(url, '回放 ↗'));
     legend.append(item);
+  }
+
+  if (!observed.length) {
+    empty.textContent = !catalog.length ? '此選區與來源尚無已複核的開票票數。'
+      : !visible.length ? '目前所有頻道都已隱藏。點選圖例可重新顯示。'
+        : visible.length < 2 ? '請開啟至少兩個頻道，才能比較同一時間的票數。'
+          : `所選頻道沒有可比較的${resolution}取樣。缺漏時段沒有票數點。`;
+    chart.append(empty);
+    return;
   }
 
   const board = svg('svg', { viewBox: '0 0 960 320', role: 'group', 'aria-label': '各頻道候選人堆疊折線圖' });
@@ -198,8 +199,7 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
   for (let second = Math.ceil(first / tick) * tick; second <= last; second += tick) {
     board.append(svg('text', { x: x(second), y: bottom + 23, 'text-anchor': 'middle' }, minuteLabel(second / 60)));
   }
-  const candidateCount = district?.candidates?.length ?? district?.replay?.candidates.length ?? 0;
-  for (const { source, groups, color } of series) for (const bridge of channelBridges(groups, metric)) {
+  for (const { source, groups, color } of series) for (const bridge of channelBridges(groups, metric).filter(item => !item.common)) {
     const line = svg('line', {
       x1: x(bridge.from.second), y1: y(bridge.start), x2: x(bridge.to.second), y2: y(bridge.end),
       stroke: color, 'stroke-width': bridge.edge ? 2.3 : 1.1,
@@ -220,14 +220,13 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
           'stroke-width': edge ? 2.8 : 1.3, 'stroke-opacity': edge ? 1 : 0.65 }));
     }
     for (const point of group) {
-      const full = point.bands.length === candidateCount;
       const votes = point.bands.map(({ name, votes }) => `${name} ${format.format(votes)} 票`).join('、');
-      const label = `${source.name}・${point.clock}・${chartClock[point.clockBasis]}・${full ? '合計' : '已辨讀小計'} ${format.format(point.total)} 票・${votes}`;
+      const label = `${source.name}・${point.clock}・${chartClock[point.clockBasis]}・共同候選人小計 ${format.format(point.total)} 票・${votes}`;
       const item = svg('a', { href: point.href, 'aria-label': label, target: '_blank', rel: 'noopener noreferrer' });
       item.addEventListener('click', event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
-        previewStack(point, source, full);
+        previewStack(point, source);
       });
       const cx = x(point.second);
       const topY = y(point.bands.at(-1)!.upper);
@@ -247,10 +246,7 @@ function drawStacks(district: District | undefined, sources: Source[], activeSou
   }
   for (const { lines } of layers.values()) board.append(lines);
   for (const { points } of layers.values()) board.append(points);
-  chart.append(board, empty);
-  note.textContent = metric === 'share'
-    ? '占比以同一畫面已辨讀的候選人票數合計為分母。虛線連接相同票欄的取樣，圓點可回查影片。全零畫面只在票數模式顯示。'
-    : '上緣是已辨讀票數小計。虛線跨越取樣缺口，點線接共同候選人的小計。圓點是實際取樣，可回查截圖與影片。';
+  chart.append(board);
 }
 
 function showPlayer(source: Source, offset: number) {
@@ -843,6 +839,7 @@ byId('research-download').hidden = !research;
 
 const editions = assembleEditions(legacy, research ?? []);
 const params = new URL(location.href).searchParams;
+stackPrecision.value = params.get('align') === 'second' ? 'second' : 'minute';
 stackMetric.value = params.get('stack') === 'share' ? 'share' : 'votes';
 const requestedMinute = Number(params.get('slot'));
 let activeCadenceMinute = Number.isInteger(requestedMinute) && requestedMinute >= cadenceStart && requestedMinute < cadenceEnd
@@ -899,7 +896,7 @@ function render(persist = true) {
   listEvidence(replay, sources, activeCandidate);
   if (persist) {
     const url = new URL(location.href);
-    for (const [key, value] of Object.entries({ year, district: activeDistrict, candidate: activeCandidate, source: activeSource, metric: metricSelect.value, stack: stackMetric.value === 'share' ? 'share' : '' })) {
+    for (const [key, value] of Object.entries({ year, district: activeDistrict, candidate: activeCandidate, source: activeSource, metric: metricSelect.value, stack: stackMetric.value === 'share' ? 'share' : '', align: stackPrecision.value === 'second' ? 'second' : '' })) {
       if (value) url.searchParams.set(key, String(value));
       else url.searchParams.delete(key);
     }
@@ -930,6 +927,7 @@ candidateSelect.addEventListener('change', () => { activeCandidate = candidateSe
 sourceSelect.addEventListener('change', () => { activeSource = sourceSelect.value; render(); });
 metricSelect.addEventListener('change', () => render());
 stackMetric.addEventListener('change', () => render());
+stackPrecision.addEventListener('change', () => render());
 cadenceStep.addEventListener('change', () => render());
 cadenceSlot.addEventListener('change', () => { activeCadenceMinute = Number(cadenceSlot.value); render(); });
 render(false);
