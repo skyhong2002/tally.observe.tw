@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chartPoints, completeTotal, make2022, make2026 } from '../src/observatory.ts';
+import { chartPoints, completeTotal, make2022, make2026, rehearsalProgress } from '../src/observatory.ts';
 import type { Reading } from '../src/observatory.ts';
 import type { LiveSnapshot } from '../src/live-monitor.ts';
 import { associateVotes } from '../scripts/research/detect.ts';
@@ -57,4 +57,23 @@ test('a 2026 roster is browsable before reports and keeps its geography as readi
   assert.equal(result.county, '臺北市');
   assert.equal(result.latest?.[0].votes.甲, 0);
   assert.equal(completeTotal(result.latest![0], result.choices), undefined);
+});
+
+test('rehearsal progress uses observed clocks and distinguishes a stale capture', () => {
+  const capturedAt = '2026-11-28T02:02:00Z';
+  const snapshot: LiveSnapshot = {
+    mode: 'replay', election: '2022-11-26', generatedAt: capturedAt, pending: 0,
+    contests: [], samples: [],
+    sources: [{ id: 'era', name: '年代', state: 'capturing', lastCapture: capturedAt, frames: 19, analyzed: 18, errors: 0 }],
+    latest: [
+      { source: 'era', raceId: 'taipei', capturedAt, screenClock: '16:01:30', votes: { 陳時中: 0 } },
+      { source: 'era', raceId: 'taipei', capturedAt, screenClock: '17:01', votes: { 陳時中: 15 } },
+    ],
+  };
+  assert.deepEqual(rehearsalProgress(snapshot, Date.parse(capturedAt) + 1000), {
+    phase: 'running', frames: 19, lastCapture: capturedAt, clock: '16:01:30', position: 90,
+  });
+  assert.equal(rehearsalProgress(snapshot, Date.parse(capturedAt) + 21_000).phase, 'delayed');
+  snapshot.sources[0].state = 'stopped';
+  assert.equal(rehearsalProgress(snapshot).phase, 'finished');
 });

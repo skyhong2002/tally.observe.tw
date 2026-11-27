@@ -403,8 +403,27 @@ function pickContest(edition: Edition | undefined) {
   return selected;
 }
 
+function renderRehearsal(edition?: Edition) {
+  const panel = get('rehearsal-progress');
+  panel.hidden = year !== '2022';
+  const data = edition?.rehearsal;
+  const label = { waiting: '等候演練資料', running: '演練進行中', delayed: '演練資料更新延遲', finished: '演練已結束' }[data?.phase ?? 'waiting'];
+  const state = get('rehearsal-state');
+  if (state.textContent !== label) state.textContent = label;
+  get('rehearsal-clock').textContent = data?.clock ?? '—';
+  get('rehearsal-frames').textContent = number(data?.frames);
+  get('rehearsal-capture').textContent = data?.lastCapture ? taipeiTime(data.lastCapture) : '—';
+  const position = get<HTMLProgressElement>('rehearsal-position');
+  position.hidden = data?.position === undefined;
+  get('chart-empty').textContent = year === '2022'
+    ? '趨勢每十分鐘彙整。演練期間可在上方查看逐步更新的票數和擷取時間。'
+    : '有足夠的報票時間點後才顯示走勢。';
+  if (data?.position !== undefined) position.value = data.position;
+}
+
 function render() {
   const edition = editions.get(year);
+  renderRehearsal(edition);
   tabs.forEach(tab => tab.setAttribute('aria-pressed', String(tab.dataset.year === year)));
   const contest = pickContest(edition);
   const date = edition?.date ?? { '2020': '2020-01-11', '2022': '2022-11-26', '2026': '2026-11-28' }[year];

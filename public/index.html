@@ -62,6 +62,16 @@
             <div><p class="eyebrow">報票總覽</p><h2 id="board-title">總統・全臺</h2></div>
             <label class="featured-source">報票來源<select id="featured-source" disabled></select></label>
           </div>
+          <div id="rehearsal-progress" class="rehearsal-progress" hidden>
+            <div class="rehearsal-meta">
+              <strong id="rehearsal-state" role="status"></strong>
+              <span>畫面鐘 <b id="rehearsal-clock">—</b></span>
+              <span>已截圖 <b id="rehearsal-frames">—</b> 張</span>
+              <span>最近擷取 <b id="rehearsal-capture">—</b></span>
+            </div>
+            <progress id="rehearsal-position" max="3600" aria-label="依畫面鐘計算的演練進度"></progress>
+            <div class="rehearsal-range"><span>16:00</span><span>17:00</span></div>
+          </div>
           <div id="scoreboard" class="scoreboard" aria-label="所選來源票數"></div>
           <div class="timeline">
             <button id="play" type="button" disabled>▶ 播放</button>

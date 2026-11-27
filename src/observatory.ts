@@ -22,6 +22,7 @@ export type Edition = {
   status: string;
   timeLabel: string;
   scheduledStart?: string;
+  rehearsal?: RehearsalProgress;
   sources?: LiveSnapshot['sources'];
 };
 
@@ -65,6 +66,31 @@ function recognitionStatus(snapshot: LiveSnapshot) {
   return snapshot.recognizer === 'gpt-6-luna' ? 'GPT-6 Luna 讀圖待複核' : '畫面辨識待複核';
 }
 
+type RehearsalProgress = {
+  phase: 'waiting' | 'running' | 'delayed' | 'finished';
+  frames: number;
+  lastCapture?: string;
+  clock?: string;
+  position?: number;
+};
+const rehearsalClock = /^16:([0-5]\d)(?::([0-5]\d))?$/;
+
+export function rehearsalProgress(snapshot?: LiveSnapshot, now = Date.now()): RehearsalProgress {
+  const sources = snapshot?.sources ?? [];
+  const frames = sources.reduce((sum, source) => sum + source.frames, 0);
+  const lastCapture = sources.map(source => source.lastCapture ?? '').sort().at(-1) || undefined;
+  const phase = !snapshot || !sources.length ? 'waiting'
+    : sources.every(source => source.state === 'stopped') ? 'finished'
+      : Date.parse(lastCapture ?? snapshot.generatedAt) + 20_000 < now ? 'delayed'
+        : sources.some(source => source.state === 'capturing') ? 'running' : 'waiting';
+  const clocks = [...(snapshot?.latest ?? []), ...(snapshot?.samples ?? [])].flatMap(item => {
+    const match = rehearsalClock.exec(item.screenClock ?? '');
+    return match ? [{ clock: match[0], position: Number(match[1]) * 60 + Number(match[2] ?? 0) }] : [];
+  });
+  const latest = clocks.sort((a, b) => b.position - a.position)[0];
+  return { phase, frames, lastCapture, ...latest };
+}
+
 export function make2022(snapshot: LiveSnapshot | undefined, official: Result): Edition {
   const slots: Slot[] = Array.from({ length: 6 }, (_, index) => ({ time: `16:${index}0`, readings: [] }));
   const choices = ['陳時中', '黃珊珊', '蔣萬安'];
@@ -73,13 +99,13 @@ export function make2022(snapshot: LiveSnapshot | undefined, official: Result): 
     evidence: item.videoId ? `https://www.youtube.com/watch?v=${encodeURIComponent(item.videoId)}&t=${item.offsetSeconds ?? 0}s` : undefined,
     evidenceLabel: '原始回放',
   });
-  const withinHour = (item: LiveSnapshot['latest'][number]) => /^16:[0-5]\d(?::[0-5]\d)?$/.test(item.screenClock ?? '');
+  const withinHour = (item: LiveSnapshot['latest'][number]) => rehearsalClock.test(item.screenClock ?? '');
   for (const entry of snapshot?.samples.filter(withinHour) ?? []) {
     const bucket = Number(entry.screenClock!.slice(3, 4));
     slots[bucket].readings.push(reading(entry));
   }
   return {
-    year: '2022', date: '2022-11-26', timeLabel: '畫面鐘',
+    year: '2022', date: '2022-11-26', timeLabel: '畫面鐘', rehearsal: rehearsalProgress(snapshot),
     status: snapshot ? `${snapshot.sources.every(source => source.state === 'stopped') ? '演練已結束' : Date.now() - Date.parse(snapshot.generatedAt) > 20_000 ? '演練資料更新延遲' : '即時演練'}・每 5 秒截圖・${recognitionStatus(snapshot)}・更新於 ${taipeiTime(snapshot.generatedAt)}`
       : '等候即時演練・每 5 秒截圖',
     sourceNames: Object.fromEntries(snapshot?.sources.map(source => [source.id, source.name]) ?? []), sources: snapshot?.sources,
