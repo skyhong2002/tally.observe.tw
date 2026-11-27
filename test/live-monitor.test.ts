@@ -5,8 +5,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { compareLiveSamples, isLiveFramePath } from '../src/live-monitor.ts';
+import type { LiveReading } from '../src/live-monitor.ts';
 import { buildLiveRoster } from '../scripts/research/live-population.ts';
-import { deferOlderFrames, tailEvents } from '../scripts/research/live-monitor.ts';
+import { compareLiveReading, deferOlderFrames, tailEvents } from '../scripts/research/live-monitor.ts';
 import type { LiveEvent } from '../scripts/research/live.ts';
 import { recoverJsonLineTail } from '../scripts/research/live.ts';
 import { detectLocal } from '../scripts/research/detect-live.ts';
@@ -144,4 +145,20 @@ test('under load a fresher frame defers old captures without starving quiet sour
   const result = deferOlderFrames(pending, '2026-11-28T08:00:15Z');
   assert.equal(result.deferred, 2);
   assert.deepEqual(result.immediate, [pending[1], pending[2], pending[4]]);
+});
+
+test('a late response updates the baseline without replacing a newer reading', () => {
+  const reading = (seconds: string, votes: number): LiveReading => ({
+    raceId: 'taipei', source: 'pts', capturedAt: `2026-11-28T08:00:${seconds}Z`, votes: { '甲': votes },
+  });
+  const original = reading('05', 50);
+  const newest = reading('15', 100);
+  const delayed = reading('10', 110);
+  let state = compareLiveReading(newest, original);
+  assert.equal(state.newest.decreased, undefined);
+  state = compareLiveReading(delayed, state.newest, state.previous);
+  assert.equal(state.newest, newest);
+  assert.deepEqual(state.newest.decreased, ['甲']);
+  state = compareLiveReading(reading('01', 150), state.newest, state.previous);
+  assert.equal(state.previous, delayed);
 });

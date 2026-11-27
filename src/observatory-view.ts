@@ -576,9 +576,10 @@ async function json<T>(path: string): Promise<T> {
   if (!response.ok) throw new Error(path);
   return response.json();
 }
-async function put(key: Year, data: Promise<Edition>) {
+async function put(key: Year, data: Promise<Edition | undefined>) {
   try {
     const edition = await data;
+    if (!edition) return;
     editions.set(key, edition);
     failed.delete(key);
     if (key === '2026' && year !== key && !yearLocked && edition.contests.some(contest => contest.latest?.length)) setYear(key);
@@ -592,9 +593,15 @@ async function put(key: Year, data: Promise<Edition>) {
   if (year === key) render();
 }
 const catalog = json<ContestCatalog>('/contests-2026.json').catch(() => []);
+let lastLiveUpdate: string | undefined;
 async function refresh() {
-  await put('2026', Promise.all([catalog, json<LiveSnapshot>('/live-monitor.json')]).then(([roster, snapshot]) => make2026(snapshot, roster)));
-  window.setTimeout(() => void refresh(), 5000);
+  await put('2026', Promise.all([catalog, json<LiveSnapshot>('/live-monitor.json')]).then(([roster, snapshot]) => {
+    if (snapshot.generatedAt === lastLiveUpdate && editions.has('2026') && !failed.has('2026')) return;
+    const edition = make2026(snapshot, roster);
+    lastLiveUpdate = snapshot.generatedAt;
+    return edition;
+  }));
+  window.setTimeout(() => void refresh(), year === '2026' && !document.hidden ? 1000 : 5000);
 }
 render();
 void json<{ counties: Region[] }>('/regions.json').then(data => {

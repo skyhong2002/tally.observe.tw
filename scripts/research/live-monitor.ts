@@ -13,7 +13,7 @@ import { OcrWorker } from './ocr-client.ts';
 import { cliProxyGateway, readFrameWithLuna, rehearsalChoices, visionModel } from './luna-vision.ts';
 import { argMap, readJson, readJsonl, sleep } from './tools.ts';
 
-type Analysis = { event: LiveEvent; panels: FrameRace[]; screenClock?: string; error?: string; responseId?: string; model?: string };
+type Analysis = { event: LiveEvent; panels: FrameRace[]; screenClock?: string; error?: string; responseId?: string; model?: string; startedAt?: string; finishedAt?: string };
 
 export function tailEvents(file: string) {
   let position = 0;
@@ -44,6 +44,22 @@ export function deferOlderFrames(pending: LiveEvent[], before: string) {
   return { immediate, deferred: pending.length - immediate.length };
 }
 
+// Keep the latest two observations because concurrent requests can finish out of order.
+export function compareLiveReading(reading: LiveReading, newest?: LiveReading, previous?: LiveReading) {
+  if (!newest || reading.capturedAt >= newest.capturedAt) {
+    previous = newest;
+    newest = reading;
+  } else if (!previous || reading.capturedAt >= previous.capturedAt) {
+    previous = reading;
+  }
+  const baseline = previous?.votes;
+  const votes = newest.votes;
+  const decreased = baseline && Object.keys(votes)
+    .filter(name => Object.hasOwn(baseline, name) && votes[name] < baseline[name]);
+  newest.decreased = decreased?.length ? decreased : undefined;
+  return { newest, previous };
+}
+
 if (import.meta.main) {
   const { flags, positional } = argMap(process.argv.slice(2));
   const config = readJson<LiveConfig>(positional[0] ?? 'config/live-2026.json');
@@ -60,8 +76,9 @@ if (import.meta.main) {
   const journal = join(dir, legacy ? 'readings.jsonl' : 'readings-luna.jsonl');
   const window = windowBounds(config);
   const deadline = flags.has('until-end') ? window.endMs + 60_000 : Infinity;
-  const workers = Number(flags.get('workers') ?? (legacy ? 1 : rehearsal ? 3 : 8));
-  if (!Number.isSafeInteger(workers) || workers < 1 || workers > 12) throw new Error('Expected 1–12 recognition workers');
+  const videoSources = config.sources.filter(source => source.kind !== 'website').length;
+  const workers = Number(flags.get('workers') ?? config.recognitionWorkers ?? (legacy ? 1 : rehearsal ? 3 : Math.max(1, videoSources)));
+  if (!Number.isSafeInteger(workers) || workers < 1 || workers > 32) throw new Error('Expected 1–32 recognition workers');
 
   const sources = new Map(config.sources.map(({ id, name }) => [id,
     { id, name, state: 'waiting', frames: 0, analyzed: 0, errors: 0 } as LiveSnapshot['sources'][number]]));
@@ -69,11 +86,14 @@ if (import.meta.main) {
     : races.map(race => ({ id: race.id, label: race.themeName, choices: rehearsal ? rehearsalChoices : race.candidates.map(candidate => candidate.name) }));
   const choicesByContest = new Map(contests.map(contest => [contest.id, contest.choices]));
   const latest = new Map<string, LiveReading>();
+  const previous = new Map<string, LiveReading>();
   const samples = new Map<string, LiveReading>();
   const seen = new Set<string>();
   const follow = flags.has('follow');
   let pending: LiveEvent[] = [];
   let deferred = 0;
+  let dirty = true;
+  const active = new Map<number, Promise<void>>();
 
   function index(result: Analysis) {
     const { event, panels, screenClock, error } = result;
@@ -85,16 +105,15 @@ if (import.meta.main) {
     for (const panel of panels) {
       if (panel.status !== 'panel-detected' || !panel.votes) continue;
       const key = `${event.source}/${panel.raceId}`;
-      const previous = latest.get(key);
-      const newest = !previous || event.at >= previous.capturedAt;
-      const decreased = newest && previous ? Object.keys(panel.votes).filter(name => Object.hasOwn(previous.votes, name) && panel.votes![name] < previous.votes[name]) : undefined;
       const framePath = relative(dir, event.file!);
       const reading: LiveReading = {
         raceId: panel.raceId, source: event.source, capturedAt: event.at, screenClock, videoId: event.videoId,
         offsetSeconds: event.offsetSeconds, sha256: event.sha256, votes: panel.votes,
-        framePath: isLiveFramePath(framePath) ? framePath : undefined, decreased: decreased?.length ? decreased : undefined,
+        framePath: isLiveFramePath(framePath) ? framePath : undefined,
       };
-      if (newest) latest.set(key, reading);
+      const compared = compareLiveReading(reading, latest.get(key), previous.get(key));
+      latest.set(key, compared.newest);
+      if (compared.previous) previous.set(key, compared.previous);
       if ((event.mode === 'live' || rehearsal && screenClock) && choicesByContest.get(panel.raceId)?.every(choice => Object.hasOwn(panel.votes!, choice))) {
         const bucket = `${key}/${rehearsal ? screenClock!.slice(0, 4) : event.at.slice(0, 15)}`;
         if ((samples.get(bucket)?.capturedAt ?? '') <= event.at) samples.set(bucket, reading);
@@ -112,6 +131,7 @@ if (import.meta.main) {
     while ((records = poll()).length) for (const event of records) {
       const source = sources.get(event.source);
       if (!source || (!replay && event.mode === 'replay-simulation')) continue;
+      dirty = true;
       if (event.type === 'frame') {
         source.state = 'capturing';
         source.reason = undefined;
@@ -139,12 +159,13 @@ if (import.meta.main) {
     const value: LiveSnapshot = {
       election: config.election, recognizer: legacy ? 'legacy-ocr' : visionModel, mode: replay ? 'replay' : 'live', generatedAt: new Date().toISOString(),
       scheduledStart: !replay ? new Date(window.startMs).toISOString() : undefined,
-      sources: [...sources.values()], contests: contests.filter(contest => observedIds.has(contest.id)), latest: [...latest.values()], samples: [...samples.values()], pending: pending.length, deferred,
+      sources: [...sources.values()], contests: contests.filter(contest => observedIds.has(contest.id)), latest: [...latest.values()], samples: [...samples.values()], pending: pending.length + active.size, deferred,
     };
     const temporary = `${snapshotFile}.${process.pid}.tmp`;
     writeFileSync(temporary, JSON.stringify(value) + '\n');
     renameSync(temporary, snapshotFile);
     lastSnapshotAt = Date.now();
+    dirty = false;
   }
 
   // Only the legacy 2020 evidence verification uses local OCR.
@@ -153,55 +174,69 @@ if (import.meta.main) {
   let stopping = false;
   process.once('SIGTERM', () => { stopping = true; });
   process.once('SIGINT', () => { stopping = true; });
+  async function analyze(event: LiveEvent, worker?: OcrWorker): Promise<Analysis> {
+    try {
+      const bytes = readFileSync(event.file!);
+      if (event.sha256 && createHash('sha256').update(bytes).digest('hex') !== event.sha256) {
+        return { event, panels: [], error: 'Frame hash mismatch' };
+      }
+      if (!worker) {
+        const result = await readFrameWithLuna(bytes, gateway!, races, scope);
+        if (rehearsal && !/^16:[0-5]\d(?::[0-5]\d)?$/.test(result.screenClock ?? '')) {
+          return { event, ...result, panels: [] };
+        }
+        return { event, ...result };
+      }
+      const { boxes } = await worker.ocr(event.file!);
+      const clock = readScreenClock(boxes).sort((a, b) => a.box.box[1] - b.box.box[1])[0]?.clock;
+      const panels = await detect2020(event.source, boxes, event.file!, worker);
+      return { event, panels, screenClock: clock };
+    } catch (error) {
+      if (!existsSync(event.file!)) return { event, panels: [], error: 'Frame file missing' };
+      if (worker) await worker.info(); // A terminated worker fails the service so a supervised restart can retry.
+      return { event, panels: [], error: String((error as Error).message) };
+    }
+  }
+
+  let failure: unknown;
+  function startAnalysis(event: LiveEvent, slot: number) {
+    const startedAt = new Date().toISOString();
+    const work = analyze(event, pool[slot]).then(result => {
+      result.startedAt = startedAt;
+      result.finishedAt = new Date().toISOString();
+      appendFileSync(journal, JSON.stringify(result) + '\n');
+      index(result);
+    }).catch(error => {
+      failure = error;
+      stopping = true;
+    }).finally(() => {
+      active.delete(slot);
+      dirty = true;
+    });
+    active.set(slot, work);
+  }
+
   try {
     await Promise.all(pool.map(worker => worker.info()));
-    do {
+    while (!stopping) {
       updateCapture();
-      if (follow && !legacy && pending.length > workers) {
-        const cutoff = new Date(Date.now() - config.intervalSeconds * 3000).toISOString();
+      if (follow && !legacy && pending.length > workers - active.size) {
+        const cutoff = new Date(Date.now() - config.intervalSeconds * 1000).toISOString();
         const result = deferOlderFrames(pending, cutoff);
         pending = result.immediate;
         deferred += result.deferred;
       }
-      if (!pending.length) {
-        writeSnapshot();
-        if (!follow || Date.now() >= deadline || rehearsal && [...sources.values()].every(source => source.state === 'stopped')) break;
-        await sleep(500);
-        continue;
+      for (let slot = 0; slot < workers && pending.length; slot++) {
+        if (!active.has(slot)) startAnalysis(pending.shift()!, slot);
       }
-
-      const batch = pending.splice(0, workers);
-      const analyzed = await Promise.all(batch.map(async (event, index): Promise<Analysis> => {
-        const worker = pool[index];
-        try {
-          const bytes = readFileSync(event.file!);
-          if (event.sha256 && createHash('sha256').update(bytes).digest('hex') !== event.sha256) {
-            return { event, panels: [], error: 'Frame hash mismatch' };
-          }
-          if (!legacy) {
-            const result = await readFrameWithLuna(bytes, gateway!, races, scope);
-            if (rehearsal && !/^16:[0-5]\d(?::[0-5]\d)?$/.test(result.screenClock ?? '')) {
-              return { event, ...result, panels: [] };
-            }
-            return { event, ...result };
-          }
-          const { boxes } = await worker.ocr(event.file!);
-          const clock = readScreenClock(boxes).sort((a, b) => a.box.box[1] - b.box.box[1])[0]?.clock;
-          const panels = await detect2020(event.source, boxes, event.file!, worker);
-          return { event, panels, screenClock: clock };
-        } catch (error) {
-          if (!existsSync(event.file!)) return { event, panels: [], error: 'Frame file missing' };
-          if (legacy) await worker.info(); // A terminated worker fails the service so a supervised restart can retry.
-          return { event, panels: [], error: String((error as Error).message) };
-        }
-      }));
-      for (const result of analyzed) {
-        appendFileSync(journal, JSON.stringify(result) + '\n');
-        index(result);
-      }
-      if (!pending.length || !existsSync(snapshotFile)) writeSnapshot();
-      else if (Date.now() - lastSnapshotAt > 5000) writeSnapshot();
-    } while (!stopping);
+      if (dirty || Date.now() - lastSnapshotAt >= 5000) writeSnapshot();
+      if (!pending.length && !active.size &&
+          (!follow || Date.now() >= deadline || rehearsal && [...sources.values()].every(source => source.state === 'stopped'))) break;
+      await sleep(200);
+    }
+    await Promise.all(active.values());
+    if (failure) throw failure;
+    if (dirty) writeSnapshot();
   } finally {
     for (const worker of pool) worker.close();
   }

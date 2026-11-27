@@ -43,7 +43,7 @@ node scripts/research/live.ts config/live-2026.json --out scratch/live/2026-11-2
 # 依設定在 15:45 開始、25:30（隔日 01:30）結束；直播每來源以每 5 秒一張為目標，網站每 60 秒一筆
 ```
 
-每個來源以獨立的 ffmpeg 連線解碼，預設每五秒影片時間留一張。串流失敗時寫入 `gap` 事件，以 5 至 60 秒指數退避並重新解析串流。缺漏**不補**。`events.jsonl` 每行包含 `at`（我方 UTC）、`taipeiTime`、`videoId`、`liveStatus`、檔案雜湊。畫面鐘稍後由 OCR 讀出，與我方時間並列，不互相取代。
+每個來源以獨立的 ffmpeg 連線解碼，預設每五秒影片時間留一張。串流失敗時寫入 `gap` 事件，以 5 至 60 秒指數退避並重新解析串流。缺漏**不補**。`events.jsonl` 每行包含 `at`（我方 UTC）、`taipeiTime`、`videoId`、`liveStatus`、檔案雜湊。畫面鐘稍後由模型讀出，與我方時間並列，不互相取代。
 
 注意：直播畫面有傳輸延遲。2026-11-27 冒煙測試中，中視 24 小時台畫面鐘比我方擷取時間慢約 49 秒（畫面標示「錄影重播」），不同串流的延遲需各自量測，不能套用。
 
@@ -86,7 +86,7 @@ node scripts/research/analyze.ts --dir scratch/research/2026 --data data/researc
 
 全國、縣市長、議員、鄉鎮市區、村里長與全國性公投第 22 案使用同一個候選人索引。2026-11-28 選前重建得到 19,285 位候選人、8,781 個地方選舉選區，外加全國性公投第 22 案。名冊來自 [中選會候選人清單](https://info.cec.gov.tw/vote2026/static/json/cand/00000.json) 與 [第 22 案公告](https://web.cec.gov.tw/api/file/3aac4557-ce05-4a2e-9ac2-cd1aa3e8900b.pdf)。
 
-採集、模型辨識及網站分別執行。辨識程序追蹤 `events.jsonl`，將完整截圖送到 CLIProxyAPI 的 `/v1/responses`，指定 `gpt-6-luna` 並要求嚴格 JSON 格式。結果經候選人名冊核對後才會納入快照。每筆辨識保存在 `readings-luna.jsonl`，重啟可繼續處理。畫面候補、排隊數、來源缺漏與擷取時間約每五秒更新。相同十分鐘內須有至少兩路獨立來源各自顯示完整面板，才比較報票總量、相對平均比例及所選候選人得票比例。媒體畫面與本機時鐘可能有落差。顯示票數下降時保留原讀值，供後續複核。
+採集、模型辨識及網站分別執行。辨識程序追蹤 `events.jsonl`，將完整截圖送到 CLIProxyAPI 的 `/v1/responses`，指定 `gpt-6-luna` 並要求嚴格 JSON 格式。結果經候選人名冊核對後才會納入快照。每筆辨識保存在 `readings-luna.jsonl`，重啟可繼續處理。2026 場次設定最多 32 筆並行辨識，每筆完成時即更新快照。辨識日誌記錄每筆辨識的開始和結束時間，前台可同時看到報票候補、排隊數、來源缺漏及擷取時間。相同十分鐘內須有至少兩路獨立來源各自顯示完整面板，才比較報票總量、相對平均比例及所選候選人得票比例。媒體畫面與本機時鐘可能有落差。顯示票數下降時保留原讀值，供後續複核。
 
 ```sh
 node scripts/research/live-population.ts
@@ -108,6 +108,6 @@ TESSDATA_PREFIX=/path/to/tessdata node scripts/research/live-monitor.ts config/r
 
 2020 年版面測試需 RapidOCR、ffmpeg、Tesseract 與英文 `eng.traineddata`。演練擷取公視、華視及民視三部真實回放共 20 張，16 張辨識出三位候選人的票數。逐台核對 7200 秒的第一張，三台共九個候選人票數均吻合。華視第一格畫面鐘為 16:45，公視和民視第一格沒有可用的畫面鐘。影片秒數逐台獨立，因此演練結果不做跨台時點排名。[回放驗證資料](../data/research/2020/replay-drill.json)
 
-以兩路 1080p 常態直播的快照組成 18 路、108 張的本機負載演練，舊 OCR 的 4 個辨識程序處理約 58 秒。這筆歷史量測和 Luna 代理的處理能力是不同測試。即時值班會在某來源已有更新畫面時，將超過三個擷取間隔的舊畫面留待離線處理，並顯示張數。原始截圖與採集日誌完整保留。開票結束、值班程序停止後，以相同場次目錄執行 `node scripts/research/live-monitor.ts config/live-2026.json` 可補辨識剩餘畫面。
+以兩路 1080p 常態直播的快照組成 18 路、108 張的本機負載演練，舊 OCR 的 4 個辨識程序處理約 58 秒。這筆歷史量測和 Luna 代理的處理能力是不同測試。即時值班遇到併發額度用滿時，若同一來源已有更新畫面，會把在佇列等候超過一個擷取間隔的舊畫面留待離線處理，並顯示張數。原始截圖與採集日誌完整保留。開票結束、值班程序停止後，以相同場次目錄執行 `node scripts/research/live-monitor.ts config/live-2026.json` 可補辨識剩餘畫面。
 
 2020 回放頁也整理了公視原站的 40 份十分鐘存檔，共 348 筆可用登錄。八家媒體可比較報票總量、得票率與正式結果差距，另保留兩路中選會登錄供對照。這些時間取自公視存檔的登錄欄位。重建使用 `node scripts/research/reference-2020.ts`。[公視原始頁](https://2020election.pts.org.tw/open/) [中選會正式結果](https://web.cec.gov.tw/central/article/30476)

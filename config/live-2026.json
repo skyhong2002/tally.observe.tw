@@ -3,6 +3,7 @@
   "election": "2026-11-28",
   "timezone": "Asia/Taipei",
   "intervalSeconds": 5,
+  "recognitionWorkers": 32,
   "websiteIntervalSeconds": 60,
   "window": { "start": "15:45:00", "end": "25:30:00" },
   "note": "Resolve options are tried in order at every (re)connect. channel-streams only accepts a stream that is live AND whose title matches; channel-live is the channel's current main live, which may be a 24h news feed rather than the election special. Official categories are matched independently. Video ids below were seen as is_upcoming on 2026-11-27 and may change; replace freely.",
