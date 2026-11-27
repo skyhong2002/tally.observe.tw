@@ -16,6 +16,7 @@
       <a class="wordmark" href="https://observe.tw/">observe.tw <span>／ 觀測站群</span></a>
       <nav aria-label="站內導覽">
         <a href="#election-map">選舉地圖</a>
+        <a href="#index-plate">頻道折線</a>
         <a href="#official">中選會報票</a>
         <a href="#cadence">逐時截圖</a>
         <a href="#sources">畫面索引</a>
@@ -63,8 +64,17 @@
 
   <main id="observation" class="wrap">
     <figure class="index-plate archive-plate" id="index-plate" aria-labelledby="plate-title">
-      <figcaption><strong id="plate-title">開票夜取樣索引</strong><span id="plate-date"></span></figcaption>
-      <div id="plate" role="status">讀取回放資料中…</div>
+      <figcaption>
+        <div><strong id="plate-title">各頻道的開票走勢</strong><p id="stack-context"></p></div>
+        <div class="stack-controls">
+          <span id="plate-date"></span>
+          <label>圖表指標<select id="stack-metric"><option value="votes">票數</option><option value="share">得票比例</option></select></label>
+        </div>
+      </figcaption>
+      <div id="stack-legend" class="stack-legend" aria-label="頻道與回放影片"></div>
+      <div id="plate" class="stack-plot" role="region" aria-label="堆疊折線圖，可左右滑動" tabindex="0">讀取回放資料中…</div>
+      <p id="stack-note" class="stack-note"></p>
+      <div id="stack-proof" class="stack-proof" tabindex="-1" hidden></div>
     </figure>
     <section class="edition-bar" aria-label="年度">
       <button type="button" data-year="2022" aria-pressed="true" disabled>

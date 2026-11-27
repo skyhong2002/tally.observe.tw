@@ -1,3 +1,5 @@
+import { channelStacks } from './channel-stacks.ts';
+import type { StackPoint } from './channel-stacks.ts';
 import { cadenceCoverage, cadenceEnd, cadenceStart, cadences, districtStatus, frameScreenshot, groupCadence, minuteLabel, minuteOf } from './cadence.ts';
 import type { CadenceData, CadenceFrame } from './cadence.ts';
 import { seconds, statusNames, targets, timestamp, validate } from './replay.ts';
@@ -17,6 +19,7 @@ const candidateSelect = byId<HTMLSelectElement>('candidate');
 const sourceSelect = byId<HTMLSelectElement>('source');
 const cadenceStep = byId<HTMLSelectElement>('cadence-step');
 const cadenceSlot = byId<HTMLSelectElement>('cadence-slot');
+const stackMetric = byId<HTMLSelectElement>('stack-metric');
 const metricSelect = byId<HTMLSelectElement>('metric');
 const yearButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-year]'));
 const format = new Intl.NumberFormat('zh-TW');
@@ -72,55 +75,156 @@ function field(label: string, value: string) {
   return item;
 }
 
-function archiveIndex(replay: Replay | undefined) {
-  const plate = byId('plate');
-  byId('plate-date').textContent = replay?.date ?? '';
-  if (!replay) {
-    plate.textContent = '目前無法顯示 2022 歷史取樣索引。';
-    return;
+const channelColors: Record<string, string> = { ttv: '#f0a675', ctv: '#76dbc7', cec: '#b4b7ff' };
+const shareFormat = new Intl.NumberFormat('zh-TW', { style: 'percent', maximumFractionDigits: 1 });
+
+function previewStack(point: StackPoint, source: Source, full: boolean) {
+  const panel = byId('stack-proof');
+  const clock = chartClock[point.clockBasis];
+  const title = element('strong', `${source.name}・${point.clock}・${clock}`);
+  const summary = element('p', `${full ? '合計' : '已辨讀小計'} ${format.format(point.total)} 票・${chartReview[point.review]}`);
+  const candidates = element('ul', undefined, 'stack-candidates');
+  for (const { name, votes } of point.bands) {
+    const percent = point.total ? `（${shareFormat.format(votes / point.total)}）` : '';
+    candidates.append(element('li', `${name} ${format.format(votes)} 票${percent}`));
   }
-  const grid = targets(replay);
-  const rows = new Map(replay.observations.map(entry => [observationId(entry.source, entry.target), entry]));
-  const film = element('div', undefined, 'film');
-  for (const source of replay.sources) {
-    const strip = element('div', undefined, 'film-row');
-    const cells = element('div', undefined, 'film-cells');
-    for (const target of grid) {
-      const entry = rows.get(observationId(source.id, target));
-      const url = entry && evidenceLink(source, entry);
-      const chip = url ? external(url, '') : element('span');
-      const label = `${source.name} ${shortTime(target)} ${statusNames[entry?.status ?? 'pending']}`;
-      chip.className = `film-cell ${entry?.status === 'observed' ? 'observed' : url ? 'verified-gap' : 'no-frame'}`;
-      chip.title = label;
-      if (url) chip.setAttribute('aria-label', `${label}，回看畫面`);
-      cells.append(chip);
-    }
-    cells.style.setProperty('--slots', String(grid.length));
-    strip.append(element('span', source.name, 'film-source'), cells);
-    film.append(strip);
+  panel.replaceChildren(title, summary, candidates);
+  const screenshot = frameScreenshot(point.href, frameImages);
+  if (screenshot) {
+    const image = element('img');
+    image.src = screenshot;
+    image.alt = `${source.name} ${point.clock} 的票數畫面`;
+    const anchor = external(screenshot, '');
+    anchor.append(image);
+    panel.append(anchor);
   }
-  const scale = element('div', undefined, 'film-scale');
-  scale.append(element('span', shortTime(replay.start)), element('span', shortTime(replay.end)));
-  const key = element('div', undefined, 'film-key');
-  for (const [status, label] of [['observed', '讀到票數'], ['other-district', '已查畫面／無目標票數'], ['pending', '無可定位畫面']]) {
-    const item = element('span', label);
-    item.className = status;
-    key.append(item);
+  panel.append(external(point.href, '回到原影片 ↗'));
+  const link = new URL(point.href);
+  const videoId = link.searchParams.get('v') ?? '';
+  const time = link.searchParams.get('t')?.match(/^(\d+)s$/)?.[1];
+  if (link.hostname === 'www.youtube.com' && /^[\w-]{11}$/.test(videoId) && time !== undefined) {
+    panel.append(showPlayer({ ...source, videoId }, Number(time)));
   }
-  plate.replaceChildren(element('p', `${replay.district}長・每五分鐘一格`, 'film-scope'), film, scale, key);
-  plate.removeAttribute('role');
+  panel.hidden = false;
+  panel.focus();
+  panel.scrollIntoView({ block: 'nearest' });
 }
 
-function showPlayer(source: Source, entry: Observation) {
+function drawStacks(district: District | undefined, sources: Source[], activeSource: string) {
+  const chart = byId('plate');
+  const legend = byId('stack-legend');
+  const note = byId('stack-note');
+  const proof = byId('stack-proof');
+  const metric = stackMetric.value === 'share' ? 'share' : 'votes';
+  const date = district?.replay?.date ?? (district?.id.startsWith('2022-') ? district.id.slice(0, 10) : '');
+  byId('plate-date').textContent = date;
+  byId('stack-context').textContent = district ? `${district.name}・${district.election}` : '';
+  chart.replaceChildren();
+  legend.replaceChildren();
+  proof.replaceChildren();
+  proof.hidden = true;
+  note.textContent = '';
+
+  const archiveSources = district?.replay?.sources ?? [];
+  const selected = !activeSource && archiveSources.length
+    ? archiveSources.flatMap(item => sources.filter(source => source.id === item.id)) : sources;
+  const series = selected.map((source, i) => ({
+    source, groups: channelStacks(district, source, metric),
+    color: channelColors[source.id] ?? chartColors[i % chartColors.length],
+  })).filter(({ groups }) => groups.length);
+  const observed = series.flatMap(({ groups }) => groups.flat());
+  if (!observed.length) {
+    chart.append(element('p', metric === 'share' ? '目前沒有可計算占比的已辨讀票數。' : '此選區與來源尚無已複核的開票票數。', 'stack-empty'));
+    return;
+  }
+
+  for (const { source, color } of series) {
+    const item = element('div', undefined, 'stack-channel');
+    if (Object.hasOwn(channelColors, source.id)) {
+      const logo = element('img');
+      logo.src = `./logos/${source.id}.png`;
+      logo.alt = '';
+      item.append(logo);
+    }
+    const stroke = element('span', undefined, 'stack-swatch');
+    stroke.style.backgroundColor = color;
+    const url = sourceLink(source);
+    item.append(stroke, element('span', source.name));
+    if (url) item.append(external(url, '回放 ↗'));
+    legend.append(item);
+  }
+
+  const board = svg('svg', { viewBox: '0 0 960 320', role: 'group', 'aria-label': '各頻道候選人堆疊折線圖' });
+  const left = 81, right = 918, top = 20, bottom = 266;
+  const times = observed.map(point => point.second);
+  const first = Math.floor(Math.min(...times) / 300) * 300;
+  const last = Math.max(first + 300, Math.ceil(Math.max(...times) / 300) * 300);
+  const { upper, step } = metric === 'share' ? { upper: 1, step: .25 } : scaleFor(observed.map(point => point.total));
+  const x = (t: number) => left + (t - first) / (last - first) * (right - left);
+  const y = (n: number) => bottom - n / upper * (bottom - top);
+  for (let value = 0; value <= upper; value += step) {
+    board.append(svg('line', { x1: left, x2: right, y1: y(value), y2: y(value), class: 'stack-grid' }),
+      svg('text', { x: left - 12, y: y(value) + 4, 'text-anchor': 'end' }, (metric === 'share' ? shareFormat : format).format(value)));
+  }
+  const tick = ([5, 10, 15, 30, 60, 120, 240].find(minutes => minutes * 60 * 7 >= last - first) ?? 240) * 60;
+  for (let second = Math.ceil(first / tick) * tick; second <= last; second += tick) {
+    board.append(svg('text', { x: x(second), y: bottom + 23, 'text-anchor': 'middle' }, minuteLabel(second / 60)));
+  }
+  const candidateCount = district?.candidates?.length ?? district?.replay?.candidates.length ?? 0;
+  const dotLayer = svg('g');
+  for (const { source, groups, color } of series) for (const group of groups) {
+    if (group.length > 1) for (const [index] of group[0].bands.entries()) {
+      const high = group.map(point => `${x(point.second)},${y(point.bands[index].upper)}`);
+      const low = group.map(point => `${x(point.second)},${y(point.bands[index].lower)}`).reverse();
+      const edge = index === group[0].bands.length - 1;
+      board.append(svg('polygon', { points: [...high, ...low].join(' '), fill: color, opacity: 0.045 + (index % 3) * 0.03 }),
+        svg('polyline', { points: high.join(' '), fill: 'none', stroke: color,
+          'stroke-width': edge ? 2.8 : 1.3, 'stroke-opacity': edge ? 1 : 0.65,
+          'stroke-dasharray': edge ? (source.dash || (source.id === 'cec' ? '3 3' : '')) : '' }));
+    }
+    for (const point of group) {
+      const full = point.bands.length === candidateCount;
+      const votes = point.bands.map(({ name, votes }) => `${name} ${format.format(votes)} 票`).join('、');
+      const label = `${source.name}・${point.clock}・${chartClock[point.clockBasis]}・${full ? '合計' : '已辨讀小計'} ${format.format(point.total)} 票・${votes}`;
+      const item = svg('a', { href: point.href, 'aria-label': label, target: '_blank', rel: 'noopener noreferrer' });
+      item.addEventListener('click', event => {
+        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        event.preventDefault();
+        previewStack(point, source, full);
+      });
+      const cx = x(point.second);
+      const topY = y(point.bands.at(-1)!.upper);
+      item.append(svg('title', {}, label));
+      for (const [index, band] of point.bands.entries()) {
+        const edge = index === point.bands.length - 1;
+        const marker = svg('circle', { cx, cy: y(band.upper), r: edge ? 4.3 : 2.1,
+          fill: edge && point.clockBasis === 'ocr' ? '#171d29' : color, stroke: color, 'stroke-width': 1.5 });
+        marker.append(svg('title', {}, `${source.name}・${point.clock}・${band.name} ${format.format(band.votes)} 票${point.total ? `（${shareFormat.format(band.votes / point.total)}）` : ''}`));
+        item.append(marker);
+      }
+      if (group.length === 1) {
+        item.prepend(svg('line', { x1: cx, x2: cx, y1: bottom, y2: topY, stroke: color, 'stroke-opacity': 0.42, 'stroke-width': 2 }));
+      }
+      dotLayer.append(item);
+    }
+  }
+  board.append(dotLayer);
+  chart.append(board);
+  note.textContent = metric === 'share'
+    ? '占比以同一畫面已辨讀的候選人票數合計為分母。票欄缺漏留空，全零畫面只顯示於票數模式。點選圖上資料可核對候選人與影片。'
+    : '同一畫面的候選人票數依序堆疊。上緣為已辨讀小計，缺漏票欄留空。相同票欄相隔至多七分鐘才連線。點選可回查截圖與影片。';
+}
+
+function showPlayer(source: Source, offset: number) {
   const details = element('details', undefined, 'player');
   details.append(element('summary', '在此播放這一格'));
   details.addEventListener('toggle', () => {
     if (!details.open || details.querySelector('iframe')) return;
     const frame = element('iframe');
     const url = new URL(`https://www.youtube-nocookie.com/embed/${source.videoId}`);
-    url.searchParams.set('start', String(entry.offsetSeconds));
+    url.searchParams.set('start', String(offset));
     frame.src = url.href;
-    frame.title = `${source.name}回放 ${offsetLabel(entry.offsetSeconds!)}`;
+    frame.title = `${source.name}回放 ${offsetLabel(offset)}`;
     frame.referrerPolicy = 'strict-origin-when-cross-origin';
     frame.allowFullscreen = true;
     details.append(frame, element('p', '若播放受限，可用上方連結開啟原始回放。', 'caption'));
@@ -195,7 +299,7 @@ function sourceCard(source: Source, replay: Replay | undefined, candidate: strin
   const proof = frame && evidenceLink(source, frame);
   if (proof) links.append(external(proof, frame.evidenceUrl ? '查看當次證據 ↗' : '跳至回放畫面 ↗'));
   if (links.childElementCount) card.append(links);
-  if (source.videoId && frame?.offsetSeconds !== undefined) card.append(showPlayer(source, frame));
+  if (source.videoId && frame?.offsetSeconds !== undefined) card.append(showPlayer(source, frame.offsetSeconds));
   return card;
 }
 
@@ -698,10 +802,10 @@ alert.hidden = !messages.length;
 const legacy = legacyResult.status === 'fulfilled' ? legacyResult.value : undefined;
 const research = researchResult.status === 'fulfilled' ? researchResult.value : undefined;
 byId('research-download').hidden = !research;
-archiveIndex(legacy);
 
 const editions = assembleEditions(legacy, research ?? []);
 const params = new URL(location.href).searchParams;
+stackMetric.value = params.get('stack') === 'share' ? 'share' : 'votes';
 const requestedMinute = Number(params.get('slot'));
 let activeCadenceMinute = Number.isInteger(requestedMinute) && requestedMinute >= cadenceStart && requestedMinute < cadenceEnd
   ? requestedMinute : 18 * 60;
@@ -737,6 +841,7 @@ function render(persist = true) {
   activeSource = sourceSelect.value;
   const sources = activeSource ? allSources.filter(source => source.id === activeSource) : allSources;
   scope(edition, district);
+  drawStacks(district, sources, activeSource);
   renderCadence(year, district, sources);
   renderOfficial(edition, district, allSources, activeCandidate);
 
@@ -756,7 +861,7 @@ function render(persist = true) {
   listEvidence(replay, sources, activeCandidate);
   if (persist) {
     const url = new URL(location.href);
-    for (const [key, value] of Object.entries({ year, district: activeDistrict, candidate: activeCandidate, source: activeSource, metric: metricSelect.value })) {
+    for (const [key, value] of Object.entries({ year, district: activeDistrict, candidate: activeCandidate, source: activeSource, metric: metricSelect.value, stack: stackMetric.value === 'share' ? 'share' : '' })) {
       if (value) url.searchParams.set(key, String(value));
       else url.searchParams.delete(key);
     }
@@ -786,6 +891,7 @@ districtSelect.addEventListener('change', () => {
 candidateSelect.addEventListener('change', () => { activeCandidate = candidateSelect.value; render(); });
 sourceSelect.addEventListener('change', () => { activeSource = sourceSelect.value; render(); });
 metricSelect.addEventListener('change', () => render());
+stackMetric.addEventListener('change', () => render());
 cadenceStep.addEventListener('change', () => render());
 cadenceSlot.addEventListener('change', () => { activeCadenceMinute = Number(cadenceSlot.value); render(); });
 render(false);

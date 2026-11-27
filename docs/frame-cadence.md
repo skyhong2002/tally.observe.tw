@@ -37,3 +37,9 @@ cp data/research/2022/population.json scratch/sequence/analysis/population.json
 `capture-sequence.ts` 用每個回放片段獨立的持續解碼連線，每隔約五秒存一張，影片定位依實際解碼時間戳取至秒。可選用 `--vaapi /dev/dri/renderD128` 加速，失敗後改用 CPU 重試。半小時加密批次每六張選一張做 OCR。可複製其選樣行的 `captures.jsonl` 至另一個暫存目錄並執行 `ocr.ts --dir`，再把輸出的 `ocr.jsonl` 放回原擷取目錄。對全部擷取記錄執行 `analyze.ts --dir scratch/sequence --data scratch/sequence/analysis`，並以 `publish-expansion.ts scratch/sequence/analysis data/research/2022/five-second-sequences.json` 匯出。每張截圖仍可回查。尚待 OCR 的畫面不算已辨讀票數，只有平台開始時間的則標為推算。
 
 準備網站圖片時，在已保存原始擷取紀錄的環境，將早期研究、臺北回放、加密、五秒擷取與全晚補取的 `captures.jsonl` 路徑提供給 `node scripts/research/prepare-frame-images.ts scratch/frame-images <manifest ...>`。它核對原圖雜湊，再建立顯示尺寸的 WebP。 `npm run build` 只上架可對應到時間點或票數證據的圖檔。原圖、影片與 OCR 原文留在 `scratch/`。乾淨的 Git checkout 仍能建置時間索引及回放連結，另開工作樹部署時，可將 `TALLY_FRAME_IMAGE_DIR` 指向已有的 WebP 目錄，或在本機從擷取紀錄重建。
+
+## 各頻道堆疊折線
+
+同一來源、同一張證據畫面內的已複核票數，按候選人順序堆疊。每個來源使用同一條時間和票數刻度。相同候選人票欄與時間依據，相隔至多七分鐘才連線。比例以該畫面已辨讀票數的小計為分母。畫面缺少的候選人及不確定讀值保留缺漏，全零畫面在票數模式仍可回查。點選資料點可看候選人明細、截圖和原片定位。
+
+來源標誌來自[台視](https://www.ttv.com.tw/group/images/ttvlogo_fb.jpg)、[中視](https://www.ctv.com.tw/Cms_Data/Sites/CTV4/Files/images/favicon-32x32.ico)與[中選會](https://web.cec.gov.tw/central)的官方網站，供辨識各條折線來源。
