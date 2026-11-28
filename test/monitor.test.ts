@@ -28,7 +28,7 @@ test('pipeline health flags a stale monitor before per-source problems', () => {
 
 test('homepage defaults to 2026 and no longer carries operator sections', () => {
   const home = readFileSync('public/index.html', 'utf8');
-  assert.match(home, /開票畫面觀測站・2026/);
+  assert.match(home, /2026 臺灣選舉地圖/);
   assert.match(home, /2026 結果待中選會公布/);
   for (const id of ['cadence', 'sources', 'evidence-section', 'index-plate']) assert.doesNotMatch(home, new RegExp(`id="${id}"`));
   const status = readFileSync('public/status.html', 'utf8');
