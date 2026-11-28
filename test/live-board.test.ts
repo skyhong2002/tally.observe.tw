@@ -69,3 +69,15 @@ test('falls back to built-in candidate lists when contests are absent', () => {
   const board = summarizeBoard({ ...prestart, contests: [] });
   assert.deepEqual(board[2].rows.map(r => r.name), ['黃世杰', '張善政']);
 });
+
+test('a source still showing an old pre-count panel does not drag the median to zero', async () => {
+  const { summarizeRace, MAYOR_RACES } = await import('../src/live-board.ts');
+  const race = MAYOR_RACES[2];
+  const reading = (source: string, at: string, a: number, b: number) => ({ source, raceId: race.id, capturedAt: at, votes: { 黃世杰: a, 張善政: b } });
+  const summary = summarizeRace({ contests: [], samples: [], latest: [
+    reading('ttv', '2026-11-28T07:50:00Z', 0, 0), reading('ctv', '2026-11-28T07:51:00Z', 0, 0),
+    reading('setn', '2026-11-28T08:02:00Z', 10, 15),
+  ] }, race);
+  assert.deepEqual(summary.sources, ['setn']);
+  assert.equal(summary.rows[0].votes, 15);
+});

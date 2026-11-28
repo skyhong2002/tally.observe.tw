@@ -11,12 +11,30 @@ export const MAYOR_RACES: readonly { id: string; city: string; choices: readonly
 
 export const STALE_AFTER_MS = 2 * 60_000;
 export const POLL_MS = 10_000;
+/** Only sources whose latest panel is within this window of the race's newest panel count. */
+export const RECENT_WINDOW_MS = 5 * 60_000;
 export const FOOTNOTE = '票數為各電視台與中選會直播畫面上顯示的數字，經畫面辨識取得，非官方結果。';
 
 export type CandidateRow = { name: string; votes?: number; min?: number; max?: number; reported: number; share?: number; leader: boolean };
 export type RaceSummary = { id: string; city: string; sources: string[]; latestAt?: string; latestClock?: string; rows: CandidateRow[] };
 
 const time = (value: string) => Date.parse(value);
+
+export type CandidateInfo = { race: string; no: number; party: string | null; avatar?: string;
+  credit?: { source: string; photo?: string; artist?: string; license?: string } };
+export type CandidateBook = Record<string, CandidateInfo>;
+
+/** Party colours: `mark` reads on the dark board, `ink` draws the sketch on its white silhouette. */
+export const PARTY_STYLE: Record<string, { short: string; mark: string; ink: string }> = {
+  中國國民黨: { short: '國民黨', mark: '#5b84ff', ink: '#1f3c9e' },
+  民主進步黨: { short: '民進黨', mark: '#3fbf63', ink: '#1b7a34' },
+  台灣民眾黨: { short: '民眾黨', mark: '#2fc6c6', ink: '#137f80' },
+  時代力量: { short: '時代力量', mark: '#f4c430', ink: '#8a6a00' },
+};
+export const UNKNOWN_PARTY = { short: '', mark: '#8b919c', ink: '#4b5058' };
+export function partyStyle(party: string | null | undefined) {
+  return (party && PARTY_STYLE[party]) || UNKNOWN_PARTY;
+}
 
 /** Latest reading per source for one race (by capturedAt). */
 export function latestPerSource(readings: readonly LiveReading[], raceId: string): LiveReading[] {
@@ -39,7 +57,10 @@ export function median(values: readonly number[]): number | undefined {
 export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest' | 'samples'>, race: (typeof MAYOR_RACES)[number]): RaceSummary {
   const contest = snapshot.contests?.find(item => item.id === race.id);
   const choices = contest?.choices?.length ? contest.choices : race.choices;
-  const readings = latestPerSource([...(snapshot.samples ?? []), ...(snapshot.latest ?? [])], race.id);
+  const all = latestPerSource([...(snapshot.samples ?? []), ...(snapshot.latest ?? [])], race.id);
+  // A source whose latest panel is much older than the newest one (e.g. a pre-count 0) would drag the median down.
+  const newestAt = Math.max(...all.map(reading => time(reading.capturedAt)));
+  const readings = all.filter(reading => newestAt - time(reading.capturedAt) <= RECENT_WINDOW_MS);
   const rows: CandidateRow[] = choices.map(name => {
     const values = readings.map(reading => reading.votes[name]).filter((value): value is number => Number.isFinite(value));
     return { name, votes: median(values), min: values.length ? Math.min(...values) : undefined,
@@ -113,7 +134,27 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
-function renderCard(summary: RaceSummary): HTMLElement {
+function renderAvatar(info: CandidateInfo, name: string, ink: string): HTMLElement {
+  const wrap = info.credit?.photo ? el('a', 'lb-avatar') : el('span', 'lb-avatar');
+  if (wrap instanceof HTMLAnchorElement) {
+    wrap.href = info.credit!.photo!;
+    wrap.target = '_blank';
+    wrap.rel = 'noopener';
+    const credit = [info.credit!.artist, info.credit!.license].filter(Boolean).join('・');
+    wrap.title = `${name}素描（tag.observe.tw）・照片：${credit || 'Wikimedia Commons'}`;
+    wrap.setAttribute('aria-label', `${name}照片出處`);
+  }
+  for (const layer of ['fill', 'ink'] as const) {
+    const span = el('span', `lb-avatar-${layer}`);
+    span.setAttribute('aria-hidden', 'true');
+    span.style.setProperty('--layer', `url("/candidates/${info.avatar}-${layer}.webp")`);
+    if (layer === 'ink') span.style.background = ink;
+    wrap.append(span);
+  }
+  return wrap;
+}
+
+function renderCard(summary: RaceSummary, book: CandidateBook = {}): HTMLElement {
   const card = el('li', 'lb-card');
   const head = el('div', 'lb-head');
   const title = el('h3', 'lb-city', summary.city);
@@ -123,7 +164,15 @@ function renderCard(summary: RaceSummary): HTMLElement {
   list.setAttribute('aria-labelledby', title.id);
   for (const row of summary.rows) {
     const item = el('li', row.leader ? 'lb-row is-leader' : 'lb-row');
-    const name = el('span', 'lb-name', row.name);
+    const info = book[row.name];
+    const style = partyStyle(info?.party);
+    item.style.setProperty('--party', style.mark);
+    if (info?.avatar) item.append(renderAvatar(info, row.name, style.ink));
+    else item.append(el('span', 'lb-avatar is-blank', info ? String(info.no) : ''));
+    const name = el('span', 'lb-name');
+    if (info) name.append(el('span', 'lb-no', `${info.no}號`));
+    name.append(el('span', 'lb-person', row.name));
+    if (style.short) name.append(el('span', 'lb-party', style.short));
     const votes = el('span', 'lb-votes', row.votes === undefined ? (summary.sources.length ? '未顯示' : '尚未開出') : formatVotes(row.votes));
     if (row.votes === undefined) votes.classList.add('is-empty');
     item.append(name, votes);
@@ -149,16 +198,21 @@ export function mountLiveBoard(root: HTMLElement): void {
   status.setAttribute('aria-live', 'polite');
   const grid = root.querySelector<HTMLElement>('[data-live-grid]') ?? root.appendChild(el('ol', 'lb-grid'));
   let last: LiveSnapshot | undefined;
+  let book: CandidateBook = {};
+  void fetch('/candidates/2026-mayors.json').then(response => response.ok ? response.json() : {}).then((data: CandidateBook) => {
+    book = data;
+    render(false);
+  }).catch(() => undefined);
   let lastStatus = '';
   const setStatus = (text: string) => { if (text !== lastStatus) status.textContent = lastStatus = text; };
   const render = (fetchFailed: boolean) => {
     if (!last) {
-      if (!grid.childElementCount) grid.replaceChildren(...MAYOR_RACES.map(race => renderCard({ id: race.id, city: race.city, sources: [],
-        rows: race.choices.map(name => ({ name, reported: 0, leader: false })) })));
+      grid.replaceChildren(...MAYOR_RACES.map(race => renderCard({ id: race.id, city: race.city, sources: [],
+        rows: race.choices.map(name => ({ name, reported: 0, leader: false })) }, book)));
       setStatus(fetchFailed ? '暫時無法取得開票資料，稍後自動重試' : '載入中…');
       return;
     }
-    grid.replaceChildren(...summarizeBoard(last).map(renderCard));
+    grid.replaceChildren(...summarizeBoard(last).map(summary => renderCard(summary, book)));
     setStatus(boardStatus(last, Date.now(), fetchFailed));
   };
   const poll = async () => {

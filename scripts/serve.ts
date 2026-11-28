@@ -67,7 +67,9 @@ createServer(async (request, response) => {
   const brand = brandMatch ? [path.slice(1), ({ svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' } as const)[brandMatch[1] as 'svg' | 'png' | 'ico']] : undefined;
   // Compiled modules import each other by relative path; serve any built module name.
   const script = /^\/assets\/[a-z0-9-]+\.js$/.test(path) ? [path.slice(1), 'text/javascript'] : undefined;
-  const asset = assets.get(path) ?? research ?? shot ?? geography ?? logo ?? brand ?? script;
+  const candidate = /^\/candidates\/c\d{2}-(?:fill|ink)\.webp$/.test(path) ? [path.slice(1), 'image/webp']
+    : path === '/candidates/2026-mayors.json' ? [path.slice(1), 'application/json'] : undefined;
+  const asset = assets.get(path) ?? research ?? shot ?? geography ?? logo ?? brand ?? script ?? candidate;
   if (!asset || !['GET', 'HEAD'].includes(request.method ?? '')) {
     notFound(request, response);
     return;
@@ -82,7 +84,7 @@ createServer(async (request, response) => {
     });
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch (error) {
-    const missing = (optional.has(file) || Boolean(research ?? shot ?? geography ?? logo ?? brand ?? script)) && (error as NodeJS.ErrnoException).code === 'ENOENT';
+    const missing = (optional.has(file) || Boolean(research ?? shot ?? geography ?? logo ?? brand ?? script ?? candidate)) && (error as NodeJS.ErrnoException).code === 'ENOENT';
     if (missing) notFound(request, response);
     else response.writeHead(500).end('Build assets unavailable');
   }
