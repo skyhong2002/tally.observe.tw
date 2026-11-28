@@ -1,0 +1,16 @@
+/* Status page (/status) — loaded after style.css and reuses its tokens. */
+.monitor h1 { font: 700 clamp(1.6rem, 3.5vw, 2.3rem)/1.2 var(--serif); }
+.monitor-health { border: 1px solid var(--strong-line); padding: .2rem .6rem; font-size: .8rem; font-weight: 800; }
+.monitor-health[data-health="ok"] { color: #1f6b3a; border-color: #1f6b3a; }
+.monitor-health[data-health="degraded"] { color: #8a5a00; border-color: #8a5a00; }
+.monitor-health[data-health="stale"] { color: var(--red); border-color: var(--red); background: var(--red-soft); }
+.monitor-subhead { font: 700 1.1rem var(--serif); margin-top: 1.2rem; }
+.monitor-table th small, .monitor-table td small { display: block; color: var(--quiet); font-size: .72rem; font-weight: 400; }
+.monitor-table td { font-variant-numeric: tabular-nums; }
+.monitor-state { font-size: .8rem; font-weight: 800; }
+.monitor-state.capturing { color: #1f6b3a; }
+.monitor-state.gap, .monitor-errors { color: var(--red); font-weight: 800; }
+.monitor-state.waiting, .monitor-state.stopped, .monitor-state.connecting { color: var(--quiet); }
+.monitor [data-monitor="metrics"], .monitor [data-monitor="analysis"] { margin-block: .8rem; }
+.status-plate { background: var(--navy); padding: 1rem; margin-block: 1rem; }
+.status-plate .archive-plate { margin-block: 0; }

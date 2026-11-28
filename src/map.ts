@@ -77,7 +77,7 @@ function makeContest(contest: Contest, votes: Vote[], atCounty: boolean) {
     row.insertCell().textContent = number.format(count);
     row.insertCell().textContent = formatPercent(count, total);
   }
-  const url = new URL(location.href);
+  const url = new URL('/status.html', location.href);
   url.searchParams.set('year', '2022');
   url.searchParams.set('district', contest.district);
   for (const key of ['candidate', 'source', 'metric']) url.searchParams.delete(key);
