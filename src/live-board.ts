@@ -398,11 +398,24 @@ function renderBox(row: CandidateRow, scale: number): HTMLElement {
   return box;
 }
 
-function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: OfficialRace): HTMLElement {
+export type RaceCardOptions = { book?: CandidateBook; official?: OfficialRace; numbers?: Record<string, number> };
+
+/** The shared race card: used by the mayor board, the map panel and the council board. */
+export function renderRaceCard(summary: RaceSummary, options: RaceCardOptions = {}): HTMLElement {
+  return renderCard(summary, options.book, options.official, options.numbers);
+}
+
+/** Channel names for popovers; call with each fresh snapshot. */
+export function useSourceNames(snapshot: Pick<LiveSnapshot, 'sources'>) {
+  sourceNames = new Map((snapshot.sources ?? []).map(source => [source.id, source.name]));
+}
+
+let cardSerial = 0;
+function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: OfficialRace, numbers?: Record<string, number>): HTMLElement {
   const card = el('li', 'lb-card');
   const head = el('div', 'lb-head');
   const title = el('h3', 'lb-city', summary.city);
-  title.id = `lb-${summary.city}`;
+  title.id = `lb-card-${++cardSerial}`;
   head.append(title, el('p', 'lb-meta', reportLine(summary)));
   if (official) {
     const progress = el('a', 'lb-official', `中選會 ${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)} 所`);
@@ -419,13 +432,16 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
   for (const row of summary.rows) {
     const item = el('li', row.leader ? 'lb-row is-leader' : 'lb-row');
     const officialParty = official?.candidates.find(candidate => candidate.name === row.name)?.party;
-    const info = book[row.name] && officialParty ? { ...book[row.name], party: officialParty } : book[row.name];
+    const number = book[row.name]?.no ?? numbers?.[row.name];
+    const info: CandidateInfo | undefined = book[row.name]
+      ? { ...book[row.name], ...(officialParty ? { party: officialParty } : {}) }
+      : number !== undefined || officialParty ? { race: summary.id, no: number ?? 0, party: officialParty ?? null } : undefined;
     const style = partyStyle(info?.party);
     item.style.setProperty('--party', style.mark);
     if (info?.avatar) item.append(renderAvatar(info, row.name, style.ink));
     else item.append(el('span', 'lb-avatar is-none'));
     const name = el('span', 'lb-name');
-    if (info) name.append(el('span', 'lb-no', `${info.no}號`));
+    if (info?.no) name.append(el('span', 'lb-no', `${info.no}號`));
     const person = personLink(row.name, 'lb-person');
     person.textContent = row.name;
     name.append(person);

@@ -3,6 +3,7 @@ import type { MapArea } from './map-view.ts';
 import { ballotNumber, councilDistrictsOf, officeLabel, ownRaces, racesFor, reportingRaces } from './map-2026.ts';
 import type { Place, RosterFile, RosterRace } from './map-2026.ts';
 import type { LiveSnapshot } from './live-snapshot.ts';
+import type { OfficialRace, OfficialSnapshot } from './cec-official.ts';
 import type * as Board from './live-board.ts';
 
 const modes = { mayor: '縣市長', council: '議員', referendum: '公投' } as const;
@@ -123,7 +124,7 @@ function loadBoard(): Promise<typeof Board> {
   return import(tag?.src ?? './live-board.js') as Promise<typeof Board>;
 }
 
-function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnapshot | undefined, compact: boolean) {
+function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnapshot | undefined, compact: boolean, official?: OfficialRace) {
   const details = document.createElement('details');
   details.className = 'm26-race';
   details.dataset.race = race.id;
@@ -139,37 +140,18 @@ function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnaps
   meta.className = summary.sources.length ? 'm26-meta m26-on' : 'm26-meta';
   head.append(title, meta);
   details.append(head);
-  if (!compact) details.append(text('p', `${officeLabel[race.s] ?? race.s}・${race.c.length} 位候選人`));
-  const list = document.createElement('ol');
-  list.className = 'm26-candidates';
-  for (const row of summary.rows) {
-    const item = document.createElement('li');
-    if (row.leader) item.className = 'm26-leader';
-    const no = ballotNumber(race, row.name);
-    const who = document.createElement('span');
-    who.className = 'm26-who';
-    const person = document.createElement('a');
-    person.href = board.personUrl(row.name);
-    person.target = '_blank';
-    person.rel = 'noopener';
-    person.className = 'm26-person';
-    person.append(text('strong', row.name));
-    who.append(text('b', no === undefined ? '' : `${no}號`), person);
-    const votes = document.createElement('span');
-    votes.className = 'm26-votes';
-    if (row.votes === undefined) votes.append(text('small', '尚未有畫面'));
-    else {
-      votes.append(text('strong', board.formatVotes(row.votes)));
-      const share = row.share === undefined ? '' : percentage.format(row.share);
-      const note = share;
-      const spread = board.spreadLine(row);
-      if (spread) item.title = spread;
-      if (note) votes.append(text('small', note));
-    }
-    item.append(who, votes);
-    list.append(item);
-  }
-  details.append(list);
+  // Same race card as the live board at the top of the page.
+  const scope = document.createElement('div');
+  scope.className = 'lb-scope';
+  const grid = document.createElement('ol');
+  grid.className = 'lb-grid';
+  const numbers = Object.fromEntries(race.c.flatMap(name => {
+    const no = ballotNumber(race, name);
+    return no === undefined ? [] : [[name, no]];
+  }));
+  grid.append(board.renderRaceCard({ ...summary, city: compact ? race.t.split(' ')[0] : race.t }, { numbers, official }));
+  scope.append(grid);
+  details.append(scope);
   return details;
 }
 
@@ -206,6 +188,7 @@ async function start() {
   };
   const board = loadBoard();
   let snapshot: LiveSnapshot | undefined;
+  let official: OfficialSnapshot | undefined;
   let liveFailed = false;
   const opened = new Map<string, boolean>();
   const poll = async () => {
@@ -215,6 +198,8 @@ async function start() {
       const live = await response.json() as LiveSnapshot;
       const media = await fetch('/media-official.json', { cache: 'no-store' }).then(reply => reply.ok ? reply.json() : undefined).catch(() => undefined);
       snapshot = (await board).withMediaReadings(live, media);
+      official = await fetch('/cec-official.json', { cache: 'no-store' }).then(reply => reply.ok ? reply.json() as Promise<OfficialSnapshot> : official).catch(() => official);
+      (await board).useSourceNames(live);
       liveFailed = false;
     } catch {
       liveFailed = true;
@@ -311,7 +296,7 @@ async function start() {
     live2026.append(lead);
     if (liveFailed) live2026.append(text('p', '即時資料暫時無法更新，顯示上一次取得的畫面。'));
     for (const [index, race] of races.entries()) {
-      const card = makeLiveRace(live, race, snapshot, !county && selection.mode === 'mayor');
+      const card = makeLiveRace(live, race, snapshot, !county && selection.mode === 'mayor', official?.races.find(item => item.raceId === race.id));
       card.open = opened.get(race.id) ?? (index === 0 && Boolean(county));
       live2026.append(card);
     }
