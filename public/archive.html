@@ -54,6 +54,20 @@
     .ar td { border-bottom: 1px solid var(--dark-line); padding: .3rem .5rem; }
     .ar td + td { text-align: right; }
     .ar section { padding-bottom: 1rem; }
+    .ar-ch { transition: opacity .12s; }
+    .ar-chart.focus .ar-ch { opacity: .18; }
+    .ar-chart .ar-ch.on { stroke: var(--gold); stroke-width: 2.2; opacity: 1; }
+    .ar-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; }
+    .ar-chip { display: inline-flex; gap: .4rem; align-items: center; font-size: .78rem; padding: .2rem .55rem !important; }
+    .ar-chip img { width: 16px; height: 16px; border-radius: 50%; }
+    .ar-chip small { color: var(--dark-muted); font-variant-numeric: tabular-nums; }
+    .ar-chip.on { border-color: var(--gold) !important; color: var(--gold) !important; }
+    .ar-mapwrap { display: grid; grid-template-columns: minmax(280px, .75fr) minmax(0, 1.25fr); gap: .8rem; align-items: start; }
+    .ar-map { position: relative; background: var(--map-ground); }
+    .ar-map canvas { display: block; width: 100%; height: 560px; cursor: pointer; }
+    .ar-basis { display: flex; gap: .3rem; margin-bottom: .5rem; align-items: center; flex-wrap: wrap; }
+    .ar-mapnote { position: absolute; left: .6rem; bottom: .5rem; color: #3b3a33; font-size: .75rem; background: rgb(255 255 255 / .7); padding: .1rem .4rem; }
+    @media (max-width: 860px) { .ar-mapwrap { grid-template-columns: minmax(0, 1fr); } .ar-map canvas { height: 420px; } }
   </style>
 </head>
 <body id="top">
@@ -78,9 +92,15 @@
 
       <section aria-labelledby="ar-mayors">
         <h2 id="ar-mayors">縣市長</h2>
+        <div class="ar-basis" role="group" aria-label="地圖上色依據"><span class="ar-note">地圖依</span>
+          <button type="button" data-basis="cec" aria-pressed="true">中選會</button><button type="button" data-basis="median" aria-pressed="false">各台中位數</button>
+          <span class="ar-note">的領先者上色：藍 國民黨・綠 民進黨，顏色越深差距越大；灰色為尚無數字。點縣市看走勢。</span></div>
+        <div class="ar-mapwrap">
+          <div class="ar-map"><canvas id="ar-map-canvas" aria-label="各縣市長領先者地圖，隨時間軸變色"></canvas><span class="ar-mapnote" id="ar-mapnote"></span></div>
+          <div class="ar-chart" id="ar-mayor-chart" style="margin-top:0"></div>
+        </div>
         <div class="ar-head" style="max-width:260px;margin-bottom:.25rem"><span></span><span>候選人</span><span>中選會</span><span>各台中位數</span></div>
         <div class="ar-grid" id="ar-mayor-grid"><p class="ar-note">載入中…</p></div>
-        <div class="ar-chart" id="ar-mayor-chart"></div>
       </section>
 
       <section aria-labelledby="ar-councils">
@@ -124,11 +144,14 @@
       return found;
     };
     const $ = id => document.getElementById(id);
+    let names = {};
+    const nameOf = id => names[id] ?? id;
     const get = path => fetch(path, { cache: 'no-cache' }).then(reply => reply.ok ? reply.json() : Promise.reject(new Error(String(reply.status))));
 
     const [mayors, referendum, report, index] = await Promise.all(['mayors', 'referendum', 'cleaning-report', 'councils-index']
       .map(name => get(`/archive-2026/${name}.json`)));
     const last = mayors.lastMinute;
+    names = mayors.sourceNames ?? {};
     const slider = $('ar-time');
     slider.max = last;
     let minute = last, playing;
@@ -192,9 +215,11 @@
       let svg = '';
       for (let k = 0; k <= 4; k++) { const v = max * k / 4; svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3442"/><text x="${L - 6}" y="${y(v) + 4}" fill="#bdb7ad" font-size="11" text-anchor="end">${v >= 1e4 ? `${Math.round(v / 1000).toLocaleString()}k` : Math.round(v).toLocaleString()}</text>`; }
       for (let m = 0; m <= last; m += 30) svg += `<text x="${x(m)}" y="${H - 10}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m)}</text>`;
-      for (const series of Object.values(race.channels)) {
+      const channelIds = Object.keys(race.channels);
+      for (const id of channelIds) {
+        const series = race.channels[id];
         const values = series.votes[leader.name]?.map(v => v > max ? -1 : v);
-        svg += `<path d="${pathOf(series.t, values, y)}" fill="none" stroke="#5b6372" stroke-width="1" opacity=".55"/>`;
+        svg += `<path class="ar-ch" data-src="${id}" d="${pathOf(series.t, values, y)}" fill="none" stroke="#5b6372" stroke-width="1" opacity=".55"/>`;
       }
       for (const c of ranked) {
         svg += `<path d="${pathOf(medianSeries.t, medianSeries.votes[c.name], y)}" fill="none" stroke="${color(c.party)}" stroke-width="2" stroke-dasharray="5 4"/>`;
@@ -205,24 +230,55 @@
       root.innerHTML = `<div class="ar-legend"><strong style="color:var(--dark-ink)">${title}</strong>${ranked.map(c => `<span><i class="ar-sw" style="border-color:${color(c.party)}"></i>${c.name}</span>`).join('')}` +
         `<span><i class="ar-sw"></i>中選會</span><span><i class="ar-sw dash"></i>各台中位數</span><span><i class="ar-sw" style="border-color:#5b6372"></i>各台（${leader.name}）</span></div>` +
         `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}票數走勢">${svg}</svg><div class="ar-tip"></div>` +
-        `<p class="ar-note">紅線為時間軸目前位置；點圖可跳到該分鐘。</p>`;
+        `<p class="ar-note">灰線為各台（${leader.name}）：滑鼠靠近任一條線會標出是哪一台；也可以從下方選台。紅線為時間軸目前位置；點圖可跳到該分鐘。</p>` +
+        `<div class="ar-chips" role="group" aria-label="選台">${channelIds.map(id => {
+          const series = race.channels[id], value = series.votes[leader.name]?.filter(v => v >= 0).at(-1);
+          const logo = id.replace(/-api$/, '').replace(/^cec.*/, 'cec');
+          return `<button type="button" class="ar-chip" data-src="${id}" aria-pressed="false"><img src="/channels/${logo}.webp" alt="" onerror="this.remove()">${nameOf(id)}<small>${fmt(value)}</small></button>`;
+        }).join('')}</div>`;
       const box = root.querySelector('svg'), tip = root.querySelector('.ar-tip'), hover = root.querySelector('.ar-hover'), hit = root.querySelector('.ar-hit');
+      const pinned = new Set();
+      let hovered;
+      const paint = () => {
+        const lit = new Set([...pinned, ...(hovered ? [hovered] : [])]);
+        root.classList.toggle('focus', lit.size > 0);
+        for (const path of root.querySelectorAll('.ar-ch')) { path.classList.toggle('on', lit.has(path.dataset.src)); if (lit.has(path.dataset.src)) path.parentNode.appendChild(path); }
+        for (const chip of root.querySelectorAll('.ar-chip')) { chip.classList.toggle('on', lit.has(chip.dataset.src)); chip.setAttribute('aria-pressed', String(pinned.has(chip.dataset.src))); }
+        // Keep the cursor and hit area on top of re-ordered paths.
+        for (const node of root.querySelectorAll('.ar-cursor, .ar-hover, .ar-hit')) box.appendChild(node);
+      };
+      for (const chip of root.querySelectorAll('.ar-chip')) {
+        chip.addEventListener('mouseenter', () => { hovered = chip.dataset.src; paint(); });
+        chip.addEventListener('mouseleave', () => { hovered = undefined; paint(); });
+        chip.addEventListener('click', () => { pinned.has(chip.dataset.src) ? pinned.delete(chip.dataset.src) : pinned.add(chip.dataset.src); paint(); });
+      }
+      // The channel value for the leader at a minute (its latest reading at or before it).
+      const channelAt = (id, m) => { const series = race.channels[id]; const i = at(series, m); const v = i >= 0 ? series.votes[leader.name]?.[i] : -1; return v >= 0 && v <= max ? v : undefined; };
       const minuteAt = event => { const r = box.getBoundingClientRect(); return Math.max(0, Math.min(last, Math.round(((event.clientX - r.left) / r.width * W - L) / (W - L - R) * last))); };
       hit.addEventListener('mousemove', event => {
         const m = minuteAt(event), r = box.getBoundingClientRect();
         hover.setAttribute('x1', x(m)); hover.setAttribute('x2', x(m)); hover.setAttribute('opacity', '1');
-        tip.innerHTML = `<b>${clock(m)}</b>` + ranked.map(c => `<br>${c.name}：中選會 ${fmt(cecAt(race, c.name, m))}・各台 ${fmt(medianAt(race, c.name, m))}`).join('');
+        // Nearest channel line to the pointer (within 14px) is the one being pointed at.
+        const pointerY = (event.clientY - r.top) / r.height * H;
+        const near = channelIds.map(id => ({ id, v: channelAt(id, m) })).filter(item => item.v !== undefined)
+          .map(item => ({ ...item, d: Math.abs(y(item.v) - pointerY) })).sort((a, b) => a.d - b.d)[0];
+        const next = near && near.d < 14 ? near.id : undefined;
+        if (next !== hovered) { hovered = next; paint(); }
+        const ranking = channelIds.map(id => ({ id, v: channelAt(id, m) })).filter(item => item.v !== undefined).sort((a, b) => b.v - a.v);
+        tip.innerHTML = `<b>${clock(m)}</b>` + (hovered ? `<br><b style="color:var(--gold)">${nameOf(hovered)}：${leader.name} ${fmt(channelAt(hovered, m))}</b>` : '') +
+          ranked.map(c => `<br>${c.name}：中選會 ${fmt(cecAt(race, c.name, m))}・各台 ${fmt(medianAt(race, c.name, m))}`).join('') +
+          (ranking.length ? `<br><span style="color:var(--dark-muted)">各台 ${leader.name}：</span>` + ranking.slice(0, 12).map(item => `<br><span style="color:${item.id === hovered ? 'var(--gold)' : 'var(--dark-muted)'}">${nameOf(item.id)} ${fmt(item.v)}</span>`).join('') : '');
         tip.style.display = 'block';
         tip.style.left = `${Math.min(r.width - 240, event.clientX - r.left + 14)}px`;
         tip.style.top = `${event.clientY - r.top + 10}px`;
       });
-      hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; hover.setAttribute('opacity', '0'); });
+      hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; hover.setAttribute('opacity', '0'); hovered = undefined; paint(); });
       hit.addEventListener('click', event => setMinute(minuteAt(event)));
     }
 
     // ---- sections ----
     function renderMayors() {
-      $('ar-mayor-grid').replaceChildren(...mayors.races.map(race => card(race, race.city, race.id === mayorPick, id => { mayorPick = id; renderMayors(); renderMayorChart(); })));
+      $('ar-mayor-grid').replaceChildren(...mayors.races.map(race => card(race, race.city, race.id === mayorPick, id => pickMayor(id))));
     }
     const renderMayorChart = () => { const race = mayors.races.find(r => r.id === mayorPick); chart($('ar-mayor-chart'), race, `${race.city}${race.office}`); };
     const districtName = id => `第${Number(id.split('-').at(-1))}選舉區`;
@@ -271,12 +327,39 @@
         `<ol class="ar-note">${mayors.rules.map(rule => `<li>${rule}</li>`).join('')}<li>中選會票數為網站每分鐘快照，市長與議員自 ${clock(firstCec)} 起；各台畫面自 16:00 起。</li><li>畫面辨識數字未經人工複核。</li></ol>`;
     }
 
+    // ---- map: each county by its mayor race leader at the selected minute ----
+    const LEAN = { 中國國民黨: [31, 74, 191], 民主進步黨: [27, 128, 62], 台灣民眾黨: [24, 140, 140] };
+    const INSETS = { 金門縣: [987, -40], 連江縣: [308, 1006] };
+    let basis = 'cec';
+    const [atlas, { MapView, boundsOf }] = await Promise.all([get('/map/taiwan.json'), import('/assets/map-view.js')]);
+    const pickMayor = id => { mayorPick = id; renderMayors(); renderMayorChart(); };
+    const view = new MapView($('ar-map-canvas'), area => { const race = mayors.races.find(r => r.city === area.name); if (race) pickMayor(race.id); });
+    function leanAt(race, m) {
+      const values = race.candidates.map(c => ({ party: c.party, v: basis === 'cec' ? cecAt(race, c.name, m) : medianAt(race, c.name, m) }))
+        .filter(item => item.v > 0).sort((a, b) => b.v - a.v);
+      if (!values.length) return '#b5b7af';
+      const total = values.reduce((sum, item) => sum + item.v, 0);
+      const margin = (values[0].v - (values[1]?.v ?? 0)) / total;
+      const [r, g, b] = LEAN[values[0].party] ?? [110, 114, 122];
+      return `rgba(${r}, ${g}, ${b}, ${Math.min(1, 0.35 + margin * 3.25).toFixed(2)})`;
+    }
+    function paintMap(refit = false) {
+      view.setRegions(atlas.counties, area => { const race = mayors.races.find(r => r.city === area.name); return race ? leanAt(race, minute) : '#b5b7af'; },
+        boundsOf(atlas.counties), '', refit, INSETS);
+      $('ar-mapnote').textContent = `${clock(minute)}・依${basis === 'cec' ? '中選會' : '各台中位數'}`;
+    }
+    for (const button of document.querySelectorAll('[data-basis]')) button.addEventListener('click', () => {
+      basis = button.dataset.basis;
+      for (const other of document.querySelectorAll('[data-basis]')) other.setAttribute('aria-pressed', String(other === button));
+      paintMap();
+    });
+
     function setMinute(m) {
       minute = m;
       slider.value = m;
       $('ar-clock').textContent = clock(m);
       $('ar-cecnote').textContent = m < firstCec ? `中選會快照自 ${clock(firstCec)} 起` : '';
-      renderMayors(); renderCouncils(); renderReferendum();
+      renderMayors(); renderCouncils(); renderReferendum(); paintMap();
       for (const line of document.querySelectorAll('.ar-cursor')) { line.setAttribute('x1', x(m)); line.setAttribute('x2', x(m)); }
     }
     slider.addEventListener('input', () => setMinute(Number(slider.value)));
@@ -287,7 +370,7 @@
       button.textContent = '❚❚ 暫停'; button.setAttribute('aria-pressed', 'true');
       playing = setInterval(() => { setMinute(Math.min(last, minute + 1)); if (minute >= last) button.click(); }, 120);
     });
-    renderMayorChart(); renderReport();
+    renderMayorChart(); renderReport(); paintMap(true);
     await pickCity(index.counties[0].code);
     setMinute(minute);
   </script>

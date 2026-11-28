@@ -194,7 +194,11 @@ function medianLine(channels: Record<string, { t: number[]; votes: Record<string
 }
 
 let lastMinute = 0;
-for (const bySource of raw.values()) for (const points of bySource.values()) for (const point of points) lastMinute = Math.max(lastMinute, point.minute);
+let screenEnd = 0;
+for (const bySource of raw.values()) for (const points of bySource.values()) for (const point of points) {
+  lastMinute = Math.max(lastMinute, point.minute);
+  if (point.via === 'screen') screenEnd = Math.max(screenEnd, point.minute);
+}
 for (const entry of cecMayors.values()) lastMinute = Math.max(lastMinute, entry.t.at(-1) ?? 0);
 
 const mayors = roster.races.filter(race => /^2026-C[12]-/.test(race.id)).map(race => {
@@ -208,7 +212,8 @@ const mayors = roster.races.filter(race => /^2026-C[12]-/.test(race.id)).map(rac
     }),
     stationsTotal: cec?.info.stationsTotal,
     cec: cec ? { t: cec.t, stations: cec.stations, votes: Object.fromEntries(cec.votes) } : undefined,
-    median: medianLine(channels, race.c, lastMinute),
+    // Stop the median where screen capture stopped: afterwards only the lagging newsroom APIs would remain and drag it down.
+    median: medianLine(channels, race.c, screenEnd),
     channels, sources,
   };
 });
@@ -236,7 +241,7 @@ const sourceNames: Record<string, string> = {
   cec: '中選會直播', 'cec-municipal-council': '中選會議員直播', 'cec-county-council': '中選會縣市議員直播', ttv: '台視', ctv: '中視', cts: '華視', pts: '公視',
   'setn-board': '三立', setn: '三立（特別節目）', 'ctinews-api': '中天 API', 'cna-api': '中央社', 'ebc-api': '東森（聯合 API）', 'cts-api': '華視（聯合 API）', tvbs: 'TVBS', ebc: '東森', ctinews: '中天', ftv: '民視', hakka: '客家', titv: '原視', cna: '中央社', udn: '聯合',
 };
-const meta = { start: '2026-11-28T16:00:00+08:00', minuteZero: '16:00', lastMinute, sourceNames,
+const meta = { start: '2026-11-28T16:00:00+08:00', minuteZero: '16:00', lastMinute, screenEnd, sourceNames,
   rules: ['未知選區或候選人姓名（辨識錯字）剔除', '開票後全為 0 的畫面剔除', '超過中選會最終票數 110%＋1,000 的數字剔除',
     '同 5 分鐘內低於各台典型總票數 25% 的畫面剔除（其他選區或局部圖卡）', '比該台前一筆還少的票數剔除（累計票數不應下降）', '每台每分鐘只留最後一筆'] };
 writeFileSync(join(outDir, 'mayors.json'), JSON.stringify({ ...meta, races: mayors }));
