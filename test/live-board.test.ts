@@ -126,7 +126,25 @@ test('channel pace ranks channels by how far ahead of the median channel they ar
     for (const [source, scale] of [['fast', 1.5], ['mid', 1], ['slow', 0.5]] as const) latest.push({ source, raceId: race.id, capturedAt: at, votes: { [a]: 600 * scale, [b]: 400 * scale } });
   }
   const pace = channelPace({ election: '2026-11-28', mode: 'live', generatedAt: at, pending: 0, sources: [], contests: [], samples: [], latest } as never);
-  assert.deepEqual(pace.map(item => item.source), ['fast', 'mid', 'slow']);
-  assert.equal(pace[0].ratio, 1.5);
-  assert.equal(pace[2].ratio, 0.5);
+  assert.equal(pace.baseline, 'median');
+  assert.deepEqual(pace.channels.map(item => item.source), ['fast', 'mid', 'slow']);
+  assert.equal(pace.channels[0].ratio, 1.5);
+  assert.equal(pace.channels[2].ratio, 0.5);
+});
+
+test('channel counts are compared with the CEC broadcast when it shows the race', async () => {
+  const { channelPace, paceLabel, MAYOR_RACES } = await import('../src/live-board.ts');
+  const latest = [];
+  const at = '2026-11-28T09:40:00Z';
+  for (const race of MAYOR_RACES.slice(0, 2)) {
+    const [a, b] = race.id.endsWith('臺北市') ? ['蔣萬安', '沈伯洋'] : ['李四川', '蘇巧慧'];
+    for (const [source, scale] of [['cec', 1], ['tv1', 1.2], ['tv2', 0.9]] as const) latest.push({ source, raceId: race.id, capturedAt: at, videoId: `${source}-v`, votes: { [a]: 600 * scale, [b]: 400 * scale } });
+  }
+  const pace = channelPace({ election: '2026-11-28', mode: 'live', generatedAt: at, pending: 0, sources: [], contests: [], samples: [], latest } as never);
+  assert.equal(pace.baseline, 'cec');
+  assert.deepEqual(pace.channels.map(item => item.source), ['tv1', 'tv2']);
+  assert.equal(pace.channels[0].videoId, 'tv1-v');
+  assert.equal(paceLabel(pace.channels[0].ratio), '多 20%');
+  assert.equal(paceLabel(pace.channels[1].ratio), '少 10%');
+  assert.equal(paceLabel(1.002), '相同');
 });
