@@ -15,6 +15,7 @@ cpSync('data/replay.json', 'dist/replay.json');
 writeFileSync('dist/cadence.json', JSON.stringify(buildCadence(replay)) + '\n');
 writeFileSync('dist/research.json', JSON.stringify(research) + '\n');
 cpSync('data/aggregation-2026.json', 'dist/aggregation-2026.json');
+cpSync('data/roster-2026', 'dist/roster-2026', { recursive: true });
 
 const researchFiles = {
   2022: ['official-results.json', 'expansion.json', 'coverage.json', 'sources.json', 'review-accuracy.json', 'sampling-sensitivity.json'],
