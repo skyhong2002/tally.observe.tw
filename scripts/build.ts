@@ -24,3 +24,19 @@ for (const [year, files] of Object.entries(researchFiles)) {
   mkdirSync(`dist/research/${year}`, { recursive: true });
   for (const file of files) cpSync(`data/research/${year}/${file}`, `dist/research/${year}/${file}`);
 }
+
+// Version page-level CSS/JS URLs by content so a deploy can never mix a cached old script with new styles.
+{
+  const { createHash } = await import('node:crypto');
+  const { readFileSync: read, writeFileSync: write, existsSync } = await import('node:fs');
+  for (const page of ['dist/index.html', 'dist/status.html']) {
+    if (!existsSync(page)) continue;
+    const html = read(page, 'utf8').replace(/((?:href|src)=")(\.?\/(?:[\w-]+\.css|assets\/[\w-]+\.js))(")/g, (_, open, url, close) => {
+      const file = `dist/${url.replace(/^\.?\//, '')}`;
+      if (!existsSync(file)) return `${open}${url}${close}`;
+      const version = createHash('sha256').update(read(file)).digest('hex').slice(0, 10);
+      return `${open}${url}?v=${version}${close}`;
+    });
+    write(page, html);
+  }
+}
