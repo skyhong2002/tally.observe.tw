@@ -15,7 +15,7 @@ export const POLL_MS = 10_000;
 export const RECENT_WINDOW_MS = 5 * 60_000;
 export const FOOTNOTE = '票數為各電視台與中選會直播畫面上顯示的數字，經畫面辨識取得，非官方結果。';
 
-export type CandidateRow = { name: string; votes?: number; min?: number; max?: number; reported: number; share?: number; leader: boolean };
+export type CandidateRow = { name: string; votes?: number; min?: number; q1?: number; q3?: number; max?: number; reported: number; share?: number; leader: boolean };
 export type RaceSummary = { id: string; city: string; sources: string[]; latestAt?: string; latestClock?: string; rows: CandidateRow[] };
 
 const time = (value: string) => Date.parse(value);
@@ -54,6 +54,25 @@ export function median(values: readonly number[]): number | undefined {
   return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
 }
 
+/**
+ * Lower and upper quartiles by linear interpolation between order statistics (Hyndman–Fan type 7,
+ * the default in R and NumPy): for p in {0.25, 0.75}, h = (n - 1) * p and
+ * Q(p) = x[floor(h)] + (h - floor(h)) * (x[floor(h) + 1] - x[floor(h)]) over the sorted values.
+ * One value gives q1 = q3 = that value; two values give the points a quarter and three quarters of the way between them.
+ * Results are rounded to whole votes, like `median`.
+ */
+export function quartiles(values: readonly number[]): { q1: number; q3: number } | undefined {
+  if (!values.length) return undefined;
+  const sorted = [...values].sort((a, b) => a - b);
+  const at = (p: number) => {
+    const h = (sorted.length - 1) * p;
+    const lo = Math.floor(h);
+    const hi = Math.min(lo + 1, sorted.length - 1);
+    return Math.round(sorted[lo] + (h - lo) * (sorted[hi] - sorted[lo]));
+  };
+  return { q1: at(0.25), q3: at(0.75) };
+}
+
 export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest' | 'samples'>, race: (typeof MAYOR_RACES)[number]): RaceSummary {
   const contest = snapshot.contests?.find(item => item.id === race.id);
   const choices = contest?.choices?.length ? contest.choices : race.choices;
@@ -66,7 +85,8 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
   const readings = counted.length ? counted : recent;
   const rows: CandidateRow[] = choices.map(name => {
     const values = readings.map(reading => reading.votes[name]).filter((value): value is number => Number.isFinite(value));
-    return { name, votes: median(values), min: values.length ? Math.min(...values) : undefined,
+    const quarter = quartiles(values);
+    return { name, votes: median(values), min: values.length ? Math.min(...values) : undefined, q1: quarter?.q1, q3: quarter?.q3,
       max: values.length ? Math.max(...values) : undefined, reported: values.length, leader: false };
   });
   const total = rows.reduce((sum, row) => sum + (row.votes ?? 0), 0);
@@ -107,6 +127,19 @@ export function reportLine(summary: RaceSummary): string {
 export function spreadLine(row: CandidateRow): string | undefined {
   if (row.min === undefined || row.max === undefined || row.min === row.max) return undefined;
   return `各台 ${formatVotes(row.min)}–${formatVotes(row.max)}`;
+}
+
+/** Short visible caption under the box plot: full range, then the middle half of the channels. */
+export function boxCaption(row: CandidateRow): string | undefined {
+  const spread = spreadLine(row);
+  if (!spread || row.q1 === undefined || row.q3 === undefined) return spread;
+  return row.q1 === row.q3 ? spread : `${spread}・中間一半 ${formatVotes(row.q1)}–${formatVotes(row.q3)}`;
+}
+
+/** Screen-reader text for the box plot. */
+export function boxLabel(row: CandidateRow): string | undefined {
+  if (row.votes === undefined || row.min === undefined || row.max === undefined || row.q1 === undefined || row.q3 === undefined) return undefined;
+  return `各台最低 ${formatVotes(row.min)}、四分位 ${formatVotes(row.q1)}–${formatVotes(row.q3)}、中位數 ${formatVotes(row.votes)}、最高 ${formatVotes(row.max)}`;
 }
 
 /** Counting begins 16:00 Asia/Taipei (08:00Z) on election day. */
@@ -157,6 +190,25 @@ function renderAvatar(info: CandidateInfo, name: string, ink: string): HTMLEleme
   return wrap;
 }
 
+/** Horizontal box plot on a 0…scale axis: whisker min–max, box q1–q3, tick at the median. */
+function renderBox(row: CandidateRow, scale: number): HTMLElement {
+  const pct = (value: number) => `${Math.min(100, Math.max(0, (value / scale) * 100)).toFixed(2)}%`;
+  const box = el('span', 'lb-box');
+  box.setAttribute('role', 'img');
+  box.setAttribute('aria-label', boxLabel(row)!);
+  const part = (className: string, from: number, to?: number) => {
+    const span = el('span', className);
+    span.setAttribute('aria-hidden', 'true');
+    span.style.left = pct(from);
+    if (to !== undefined) span.style.width = `calc(${pct(to)} - ${pct(from)})`;
+    box.append(span);
+  };
+  part('lb-box-whisker', row.min!, row.max!);
+  part('lb-box-iqr', row.q1!, row.q3!);
+  part('lb-box-median', row.votes!);
+  return box;
+}
+
 function renderCard(summary: RaceSummary, book: CandidateBook = {}): HTMLElement {
   const card = el('li', 'lb-card');
   const head = el('div', 'lb-head');
@@ -165,6 +217,8 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}): HTMLElement
   head.append(title, el('p', 'lb-meta', reportLine(summary)));
   const list = el('ol', 'lb-rows');
   list.setAttribute('aria-labelledby', title.id);
+  // One axis per card (0 … highest single-channel number) so candidates compare by position.
+  const scale = Math.max(0, ...summary.rows.map(row => row.max ?? 0));
   for (const row of summary.rows) {
     const item = el('li', row.leader ? 'lb-row is-leader' : 'lb-row');
     const info = book[row.name];
@@ -179,17 +233,17 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}): HTMLElement
     const votes = el('span', 'lb-votes', row.votes === undefined ? (summary.sources.length ? '未顯示' : '尚未開出') : formatVotes(row.votes));
     if (row.votes === undefined) votes.classList.add('is-empty');
     item.append(name, votes);
-    if (row.share !== undefined) {
-      const bar = el('span', 'lb-bar');
-      bar.setAttribute('aria-hidden', 'true');
-      const fill = el('span');
-      fill.style.width = `${(row.share * 100).toFixed(1)}%`;
-      bar.append(fill);
-      item.append(bar, el('span', 'lb-share', `${(row.share * 100).toFixed(1)}%`));
+    const plotted = row.reported >= 2 && scale > 0 && boxLabel(row) !== undefined;
+    if (plotted) item.append(renderBox(row, scale));
+    else if (row.votes !== undefined && row.reported < summary.sources.length) item.append(el('span', 'lb-spread is-inline', `${row.reported} 台顯示`));
+    else if (row.share !== undefined) item.append(el('span', 'lb-gap'));
+    if (row.share !== undefined) item.append(el('span', 'lb-share', `${(row.share * 100).toFixed(1)}%`));
+    const caption = plotted ? boxCaption(row) : undefined;
+    if (caption) {
+      const text = el('span', 'lb-spread', caption);
+      text.setAttribute('aria-hidden', 'true');
+      item.append(text);
     }
-    const spread = spreadLine(row);
-    if (spread) item.append(el('span', 'lb-spread', spread));
-    else if (row.votes !== undefined && row.reported < summary.sources.length) item.append(el('span', 'lb-spread', `${row.reported} 台顯示`));
     list.append(item);
   }
   card.append(head, list);
