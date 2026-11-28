@@ -17,7 +17,9 @@ export const POLL_MS = 10_000;
 export const RECENT_WINDOW_MS = 5 * 60_000;
 export const FOOTNOTE = '票數為各電視台與中選會直播畫面上顯示的數字，經畫面辨識取得，非官方結果。';
 
-export type CandidateRow = { name: string; votes?: number; min?: number; q1?: number; q3?: number; max?: number; reported: number; share?: number; leader: boolean };
+export type CandidateRow = { name: string; votes?: number; min?: number; q1?: number; q3?: number; max?: number; reported: number; share?: number; leader: boolean;
+  /** Each source's value for this candidate, highest first. */
+  bySource?: { source: string; votes: number }[] };
 export type RaceSummary = { id: string; city: string; sources: string[]; latestAt?: string; latestClock?: string; rows: CandidateRow[] };
 
 const time = (value: string) => Date.parse(value);
@@ -85,12 +87,18 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
   const recent = all.filter(reading => newestAt - time(reading.capturedAt) <= RECENT_WINDOW_MS);
   // Once any source shows votes, an all-zero panel is a channel that has not started updating, not evidence of 0.
   const counted = recent.filter(reading => Object.values(reading.votes).some(value => value > 0));
-  const readings = counted.length ? counted : recent;
+  const candidates = counted.length ? counted : recent;
+  // A panel far below the other channels is showing another region or a partial graphic, not this race's count.
+  const totalOf = (reading: LiveReading) => Object.values(reading.votes).reduce((sum, value) => sum + (Number.isFinite(value) ? value : 0), 0);
+  const typical = median(candidates.map(totalOf)) ?? 0;
+  const readings = typical > 0 ? candidates.filter(reading => totalOf(reading) >= typical * 0.25) : candidates;
   const rows: CandidateRow[] = choices.map(name => {
     const values = readings.map(reading => reading.votes[name]).filter((value): value is number => Number.isFinite(value));
     const quarter = quartiles(values);
     return { name, votes: median(values), min: values.length ? Math.min(...values) : undefined, q1: quarter?.q1, q3: quarter?.q3,
-      max: values.length ? Math.max(...values) : undefined, reported: values.length, leader: false };
+      max: values.length ? Math.max(...values) : undefined, reported: values.length, leader: false,
+      bySource: readings.flatMap(reading => Number.isFinite(reading.votes[name]) ? [{ source: reading.source, votes: reading.votes[name] }] : [])
+        .sort((a, b) => b.votes - a.votes) };
   });
   const total = rows.reduce((sum, row) => sum + (row.votes ?? 0), 0);
   for (const row of rows) if (row.votes !== undefined && total > 0) row.share = row.votes / total;
@@ -153,7 +161,8 @@ export function channelPace(snapshot: LiveSnapshot, official?: OfficialSnapshot)
     }
   }
   const channels = [...perSource.entries()]
-    .filter(([, entry]) => entry.ratios.length >= 2)
+    // A channel far below the others is not showing these races (another graphic or region), not counting slowly.
+    .filter(([, entry]) => entry.ratios.length >= 2 && entry.ratios.reduce((sum, value) => sum + value, 0) / entry.ratios.length >= 0.25)
     .map(([source, entry]) => ({ source, name: (names.get(source) ?? source).replace(/新聞$/, ''), races: entry.ratios.length,
       latestAt: entry.latestAt, videoId: entry.videoId, ratio: entry.ratios.reduce((sum, value) => sum + value, 0) / entry.ratios.length }))
     .sort((a, b) => b.ratio - a.ratio || a.source.localeCompare(b.source));
@@ -184,8 +193,8 @@ function renderOfficialPace(official: OfficialPace, top: number): HTMLElement {
   fill.style.width = `${Math.min(100, (official.ratio / top) * 100).toFixed(1)}%`;
   bar.append(fill);
   link.append(thumb, el('span', 'lb-pace-name', '中選會'), bar,
-    el('span', 'lb-pace-delta', `${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)} 所`));
-  link.title = `中選會計票網站・六都已送投票所 ${official.stationsReported}/${official.stationsTotal}・票數為各台中位數的 ${Math.round(official.ratio * 100)}%`;
+    el('span', 'lb-pace-delta', `開出 ${official.stationsTotal ? ((official.stationsReported / official.stationsTotal) * 100).toFixed(1) : '0'}%`));
+  link.title = `中選會計票網站・六都已送投票所 ${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)}・票數為各台中位數的 ${Math.round(official.ratio * 100)}%`;
   item.append(link);
   return item;
 }
@@ -268,7 +277,8 @@ export const formatVotes = (votes: number) => voteFormat.format(votes);
 
 export function reportLine(summary: RaceSummary): string {
   if (!summary.sources.length) return '尚未開出';
-  const clock = summary.latestClock || (summary.latestAt ? taipeiClock(summary.latestAt) : '');
+  // Our capture time, not the on-screen clock: a replayed segment or misread clock would show a wrong time.
+  const clock = summary.latestAt ? taipeiClock(summary.latestAt) : summary.latestClock ?? '';
   return `${summary.sources.length} 台回報${clock ? `・最新 ${clock}` : ''}`;
 }
 
@@ -348,9 +358,31 @@ function renderAvatar(info: CandidateInfo, name: string, ink: string): HTMLEleme
 }
 
 /** Horizontal box plot on a 0…scale axis: whisker min–max, box q1–q3, tick at the median. */
+let sourceNames = new Map<string, string>();
+
+function renderDistribution(row: CandidateRow, scale: number): HTMLElement {
+  const panel = el('span', 'lb-dist');
+  panel.setAttribute('role', 'tooltip');
+  for (const item of row.bySource ?? []) {
+    const line = el('span', 'lb-dist-row');
+    const logo = el('img', 'lb-dist-logo');
+    logo.src = `/channels/${item.source.replace(/^cec-.*/, 'cec')}.webp`;
+    logo.alt = '';
+    logo.addEventListener('error', () => logo.remove(), { once: true });
+    const bar = el('span', 'lb-dist-bar');
+    const fill = el('span');
+    fill.style.width = `${Math.min(100, (item.votes / scale) * 100).toFixed(1)}%`;
+    bar.append(fill);
+    line.append(logo, el('span', 'lb-dist-name', (sourceNames.get(item.source) ?? item.source).replace(/新聞$/, '')), bar, el('span', 'lb-dist-votes', formatVotes(item.votes)));
+    panel.append(line);
+  }
+  return panel;
+}
+
 function renderBox(row: CandidateRow, scale: number): HTMLElement {
   const pct = (value: number) => `${Math.min(100, Math.max(0, (value / scale) * 100)).toFixed(2)}%`;
   const box = el('span', 'lb-box');
+  box.tabIndex = 0;
   box.setAttribute('role', 'img');
   box.setAttribute('aria-label', boxLabel(row)!);
   const part = (className: string, from: number, to?: number) => {
@@ -401,8 +433,8 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
     const votes = el('span', 'lb-votes', row.votes === undefined ? (summary.sources.length ? '未顯示' : '尚未開出') : formatVotes(row.votes));
     if (row.votes === undefined) votes.classList.add('is-empty');
     item.append(name, votes);
-    const plotted = row.reported >= 2 && scale > 0 && boxLabel(row) !== undefined;
-    if (plotted) item.append(renderBox(row, scale));
+    const plotted = row.reported >= 2 && scale > 0 && (row.max ?? 0) > 0 && boxLabel(row) !== undefined;
+    if (plotted) item.append(renderBox(row, scale), renderDistribution(row, scale));
     else if (row.votes !== undefined && row.reported < summary.sources.length) item.append(el('span', 'lb-spread is-inline', `${row.reported} 台顯示`));
     else if (row.share !== undefined) item.append(el('span', 'lb-gap'));
     if (row.share !== undefined) item.append(el('span', 'lb-share', `${(row.share * 100).toFixed(1)}%`));
@@ -439,7 +471,9 @@ export function mountLiveBoard(root: HTMLElement): void {
       setStatus(fetchFailed ? '暫時無法取得開票資料，稍後自動重試' : '載入中…');
       return;
     }
-    grid.replaceChildren(...summarizeBoard(last).map(summary => renderCard(summary, book, officialFor(summary.id))));
+    sourceNames = new Map((last.sources ?? []).map(source => [source.id, source.name]));
+    // Do not pull the distribution popover out from under the reader; refresh on the next poll instead.
+    if (!grid.querySelector('.lb-box:hover, .lb-box:focus')) grid.replaceChildren(...summarizeBoard(last).map(summary => renderCard(summary, book, officialFor(summary.id))));
     if (pace) {
       pace.replaceChildren(...renderPace(channelPace(last, official)));
       if (paceTitle) paceTitle.textContent = '各台票數 vs 各台中位數';

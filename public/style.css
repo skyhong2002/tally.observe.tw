@@ -365,7 +365,7 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 .live-board .lb-person { font-weight: 700; color: inherit; text-decoration: none; }
 .live-board .lb-person:hover, .live-board .lb-person:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
 .live-board .lb-party { padding: 0 .35rem; border-radius: 2px; background: var(--party); color: #0c111b; font-size: .7rem; font-weight: 800; line-height: 1.5; }
-.live-board .lb-avatar { grid-row: span 3; position: relative; align-self: start; display: block; width: 2.9rem; height: 2.9rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--party); background: rgb(255 255 255 / .04); overflow: hidden; }
+.live-board .lb-avatar { grid-row: span 3; position: relative; align-self: center; display: block; width: 2.9rem; height: 2.9rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--party); background: rgb(255 255 255 / .04); overflow: hidden; }
 .live-board .lb-avatar-fill, .live-board .lb-avatar-ink { position: absolute; inset: 3px; -webkit-mask: var(--layer) center / contain no-repeat; mask: var(--layer) center / contain no-repeat; }
 .live-board .lb-avatar-fill { background: #fff; }
 /* No portrait: keep the column so names stay aligned, but draw nothing and let the row stay short. */
@@ -408,4 +408,16 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 .live-board .lb-pace-thumb.is-official { display: grid; place-items: center; background: #26354d; color: var(--dark-ink); font-size: .78rem; font-weight: 800; }
 .live-board .is-official .lb-pace-name, .live-board .is-official .lb-pace-delta { color: var(--dark-ink); font-weight: 700; }
 .live-board .is-official .lb-pace-bar > span { background: var(--dark-ink); }
+.live-board .lb-box { position: relative; cursor: help; }
+.live-board .lb-box:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+.live-board .lb-dist { display: none; position: absolute; z-index: 5; left: 3.5rem; top: 100%; margin-top: -.6rem; width: min(19rem, 80vw); padding: .5rem .6rem; background: #0b0f17; border: 1px solid var(--dark-line); box-shadow: 0 8px 24px rgb(0 0 0 / .45); }
+.live-board .lb-box:hover + .lb-dist, .live-board .lb-box:focus + .lb-dist { display: grid; gap: .2rem; }
+.live-board .lb-row { position: relative; }
+.live-board .lb-dist-row { display: grid; grid-template-columns: 18px 5.2rem 1fr 5.2rem; align-items: center; gap: .45rem; font-size: .76rem; }
+.live-board .lb-dist-logo { width: 18px; height: 18px; border-radius: 50%; background: #fff; }
+.live-board .lb-dist-name { color: var(--dark-ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.live-board .lb-dist-bar { height: .3rem; background: var(--dark-line); }
+.live-board .lb-dist-bar > span { display: block; height: 100%; background: var(--party); }
+.live-board .lb-dist-votes { color: var(--dark-ink); text-align: right; font-variant-numeric: tabular-nums; }
+.live-board .lb-pace-delta { white-space: nowrap; }
 /* live-board end */

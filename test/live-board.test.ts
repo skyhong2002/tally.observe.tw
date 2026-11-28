@@ -107,12 +107,12 @@ test('summarizeRace reports q1 and q3 alongside min, median and max', () => {
   const reading = (source: string, a: number, b?: number) => ({ source, raceId: race.id, capturedAt: at,
     votes: b === undefined ? { 黃世杰: a } as Record<string, number> : { 黃世杰: a, 張善政: b } });
   const summary = summarizeRace({ contests: [], samples: [], latest: [
-    reading('ttv', 159, 100), reading('ctv', 3800, 200), reading('setn', 4126, 300), reading('tvbs', 4779),
+    reading('ttv', 1159, 100), reading('ctv', 3800, 200), reading('setn', 4126, 300), reading('tvbs', 4779),
   ] }, race);
   const huang = summary.rows.find(r => r.name === '黃世杰')!;
-  assert.deepEqual([huang.min, huang.q1, huang.votes, huang.q3, huang.max], [159, 2890, 3963, 4289, 4779]);
-  assert.equal(boxCaption(huang), '各台 159–4,779・中間一半 2,890–4,289');
-  assert.equal(boxLabel(huang), '各台最低 159、四分位 2,890–4,289、中位數 3,963、最高 4,779');
+  assert.deepEqual([huang.min, huang.q1, huang.votes, huang.q3, huang.max], [1159, 3140, 3963, 4289, 4779]);
+  assert.equal(boxCaption(huang), '各台 1,159–4,779・中間一半 3,140–4,289');
+  assert.equal(boxLabel(huang), '各台最低 1,159、四分位 3,140–4,289、中位數 3,963、最高 4,779');
   const chang = summary.rows.find(r => r.name === '張善政')!;
   assert.deepEqual([chang.reported, chang.q1, chang.votes, chang.q3], [3, 150, 200, 250]);
 });
@@ -160,4 +160,13 @@ test('a newsroom data feed replaces the recognized panel of that channel and kee
       { source: 'ttv', raceId: 'r', capturedAt: '2026-11-28T09:00:00Z', votes: { a: 2 } }] } as never;
   const merged = withMediaReadings(snapshot, { generatedAt: 'T', readings: [{ source: 'ctinews', raceId: 'r', capturedAt: '2026-11-28T09:01:00Z', votes: { a: 9 }, via: 'ctinews-api' }] });
   assert.deepEqual(merged.latest.map(reading => [reading.source, reading.votes.a, reading.videoId]), [['ttv', 2, undefined], ['ctinews', 9, 'v1']]);
+});
+
+test('a panel far below the other channels is left out of the race summary', async () => {
+  const { summarizeRace, MAYOR_RACES } = await import('../src/live-board.ts');
+  const race = MAYOR_RACES[2];
+  const reading = (source: string, a: number, b: number) => ({ source, raceId: race.id, capturedAt: '2026-11-28T09:06:00Z', votes: { 黃世杰: a, 張善政: b } });
+  const summary = summarizeRace({ contests: [], samples: [], latest: [reading('a', 300, 400), reading('b', 320, 410), reading('c', 310, 405), reading('pts', 1, 2)] }, race);
+  assert.deepEqual(summary.sources, ['a', 'b', 'c']);
+  assert.equal(summary.rows[0].min, 400);
 });
