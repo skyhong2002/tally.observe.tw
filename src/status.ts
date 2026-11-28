@@ -823,6 +823,13 @@ async function loadResearch() {
   return readEditions(await response.json());
 }
 
+/** Election-night replay built from the live recognition log (scripts/build-replay-2026.ts); replaces the pre-election 2026 catalogue. */
+async function loadLive2026() {
+  const response = await fetch('./replay-2026.json', { cache: 'no-store' });
+  if (!response.ok) return;
+  return readEditions(await response.json()).find(edition => edition.year === 2026);
+}
+
 async function loadCadence(): Promise<CadenceData | undefined> {
   const response = await fetch('./cadence.json');
   if (!response.ok) return;
@@ -831,7 +838,7 @@ async function loadCadence(): Promise<CadenceData | undefined> {
 }
 
 renderMonitor(byId('monitor'));
-const [legacyResult, researchResult, cadenceResult] = await Promise.allSettled([loadLegacy(), loadResearch(), loadCadence()]);
+const [legacyResult, researchResult, cadenceResult, liveResult] = await Promise.allSettled([loadLegacy(), loadResearch(), loadCadence(), loadLive2026()]);
 const cadenceData = cadenceResult.status === 'fulfilled' ? cadenceResult.value : undefined;
 const frameImages = new Set(cadenceData?.images);
 const messages: string[] = [];
@@ -844,15 +851,15 @@ const legacy = legacyResult.status === 'fulfilled' ? legacyResult.value : undefi
 const research = researchResult.status === 'fulfilled' ? researchResult.value : undefined;
 byId('research-download').hidden = !research;
 
-const editions = assembleEditions(legacy, research ?? []);
+const live2026 = liveResult.status === 'fulfilled' ? liveResult.value : undefined;
+const editions = assembleEditions(legacy, [...(research ?? []).filter(edition => !live2026 || edition.year !== 2026), ...(live2026 ? [live2026] : [])]);
 const params = new URL(location.href).searchParams;
 stackMetric.value = params.get('stack') === 'share' ? 'share' : 'votes';
 const requestedMinute = Number(params.get('slot'));
 let activeCadenceMinute = Number.isInteger(requestedMinute) && requestedMinute >= cadenceStart && requestedMinute < cadenceEnd
   ? requestedMinute : 18 * 60;
 cadenceStep.value = String(cadences.find(n => n === Number(params.get('cadence'))) ?? 5);
-// 2026 counts are on the homepage board; this replay view only carries the 2022 archive.
-let year: Year = 2022;
+let year: Year = params.get('year') === '2026' && live2026 ? 2026 : 2022;
 let activeDistrict = params.get('district') ?? '';
 let activeCandidate = params.get('candidate') ?? '';
 let activeSource = params.get('source') ?? '';
@@ -863,6 +870,7 @@ function render(persist = true) {
   const districts = edition.districts ?? [];
   for (const button of yearButtons) {
     button.disabled = false;
+    button.hidden = button.dataset.year === '2026' && !live2026;
     button.setAttribute('aria-pressed', String(button.dataset.year === String(year)));
     const item = editions.find(current => String(current.year) === button.dataset.year)!;
     byId(`state-${item.year}`).textContent = item.year === 2022 && item.phase === 'archive' ? '歷史回放' : phases[item.phase!];
