@@ -1,0 +1,437 @@
+{
+ "schema": "tally-sources/1",
+ "input": "config/sources-2022.json",
+ "election": "2022-11-26",
+ "timezone": "Asia/Taipei",
+ "generatedAt": "2026-11-26T20:52:11.947Z",
+ "tools": {
+  "node": "v24.15.0",
+  "yt-dlp": "2026.11.23",
+  "ffmpeg": "ffmpeg version n8.1.2 Copyright (c) 2000-2026 the FFmpeg developers",
+  "python": "3.14.6",
+  "rapidocr_onnxruntime": "1.2.3",
+  "tesseract": "tesseract 5.5.2"
+ },
+ "sources": [
+  {
+   "id": "cec",
+   "name": "中選會",
+   "publisher": "中央選舉委員會",
+   "kind": "official-stream",
+   "videos": [
+    {
+     "videoId": "mBxCcwCju1M",
+     "url": "https://www.youtube.com/watch?v=mBxCcwCju1M",
+     "title": "111年地方公職人員選舉 直轄市、縣（市）長｜中央選情中心直播（即時開票情形）",
+     "channel": "中央選舉委員會",
+     "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669449599,
+     "durationSeconds": 28806,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:50:56.385Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "官方選情中心輪播各縣市與送達統計；只涵蓋直轄市長、縣市長（標題）。",
+    "影片上的 0 是畫面顯示值，不代表開票所尚未開票。"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "ttv",
+   "name": "台視",
+   "publisher": "台視新聞 TTV NEWS",
+   "kind": "tv-news-stream",
+   "videos": [
+    {
+     "videoId": "rXkRzKwTW5A",
+     "url": "https://www.youtube.com/watch?v=rXkRzKwTW5A",
+     "title": "【完整公開】LIVE 九合一選戰 開票全紀錄特別報導",
+     "channel": "台視新聞 TTV NEWS",
+     "channelId": "UC8ROUUjHzEQm-ndb69CX8Ww",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669449329,
+     "durationSeconds": 25389,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:01.468Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "票數欄註明「票數來源 自行計票 各競選總部」，不是中選會數字。",
+    "主畫面與票數欄可能是不同選區。"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "ctv",
+   "name": "中視",
+   "publisher": "中視新聞",
+   "kind": "tv-news-stream",
+   "videos": [
+    {
+     "videoId": "yqafxxoylIg",
+     "url": "https://www.youtube.com/watch?v=yqafxxoylIg",
+     "title": "九合一爭霸 開票看中視11/26(六) 中視新聞 YouTube全程直播",
+     "channel": "中視新聞",
+     "channelId": "UCO3bfz4KY6zGT5IOaFJuxpA",
+     "uploadDate": "20221201",
+     "liveStatus": "not_live",
+     "releaseTimestamp": null,
+     "durationSeconds": 22767,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:05.855Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "2022-12-01 重新上傳，不是直播存檔（platform live_status=not_live），可能經剪輯；影片位置不能換算成時間。"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "cts",
+   "name": "華視",
+   "publisher": "華視新聞 CH52",
+   "kind": "tv-news-stream",
+   "videos": [
+    {
+     "videoId": "gyweyg2wr4E",
+     "url": "https://www.youtube.com/watch?v=gyweyg2wr4E",
+     "title": "16:00開票看華視｜2022決戰九合一選舉｜華視新聞｜20221126",
+     "channel": "華視新聞 CH52",
+     "channelId": "UCDCJyLpbfgeVE9iZiEam-Kg",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669449435,
+     "durationSeconds": 14293,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:10.341Z",
+     "tier": "programmatic"
+    },
+    {
+     "videoId": "UkeLZMHNJpA",
+     "url": "https://www.youtube.com/watch?v=UkeLZMHNJpA",
+     "title": "20:00華視嚴選戰報｜2022決戰九合一選舉｜華視新聞｜20221126",
+     "channel": "華視新聞 CH52",
+     "channelId": "UCDCJyLpbfgeVE9iZiEam-Kg",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669463728,
+     "durationSeconds": 7479,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:15.068Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "分成 16:00 與 20:00 兩段直播存檔。"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "pts",
+   "name": "公視",
+   "publisher": "公視 網路直播頻道",
+   "kind": "tv-news-stream",
+   "videos": [
+    {
+     "videoId": "hk7WrZEtko0",
+     "url": "https://www.youtube.com/watch?v=hk7WrZEtko0",
+     "title": "【公視直播LIVE】決戰2022九合一選舉特別報導",
+     "channel": "公視 網路直播頻道",
+     "channelId": "UCXgIO9jJVsX5_2ideiSkfvA",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669449609,
+     "durationSeconds": 23245,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:19.289Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "公視新聞網另有手語版直播 0EDRn2G-scQ（未取樣）。"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "setn",
+   "name": "三立",
+   "publisher": "三立新聞LIVE（Taiwan SETNEWS Live Channel）",
+   "kind": "tv-news-stream",
+   "videos": [
+    {
+     "videoId": "tmbzKj6ILT4",
+     "url": "https://www.youtube.com/watch?v=tmbzKj6ILT4",
+     "title": "2022爭霸九合一見真章！1126九合一選戰投開票全紀錄 三立新聞全程直播｜【直播回放】20221126｜三立新聞台",
+     "channel": "Taiwan SETNEWS Live  Channel",
+     "channelId": "UC2TuODJhC03pLgd6MpWP0iw",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669422611,
+     "durationSeconds": 42899,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:23.430Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "投開票全日直播約 11.9 小時存檔；平台結束時間晚於起點加長度，存檔可能被截斷，以畫面時鐘為準。"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "tvbs",
+   "name": "TVBS",
+   "publisher": "TVBS NEWS",
+   "kind": "tv-news-stream",
+   "videos": [
+    {
+     "videoId": "FNoZAiCCi4s",
+     "url": "https://www.youtube.com/watch?v=FNoZAiCCi4s",
+     "title": "#最快開票看TVBS【LIVE】決戰九合一  TVBS新聞網開票特別報導",
+     "channel": "TVBS NEWS",
+     "channelId": "UC5nwNW4KdC0SzrhF9BXEYOQ",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669445974,
+     "durationSeconds": 25295,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:27.779Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "標題為「TVBS新聞網開票特別報導」，可能是網路版節目而非電視頻道同步。"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "era",
+   "name": "年代",
+   "publisher": "年代新聞CH50",
+   "kind": "tv-news-stream",
+   "videos": [
+    {
+     "videoId": "f28CEi0N8Go",
+     "url": "https://www.youtube.com/watch?v=f28CEi0N8Go",
+     "title": "2022.11.26九合一選舉 開票特別報導",
+     "channel": "年代新聞CH50",
+     "channelId": "UCHBv5vSp3pETSLq8oWTsmqA",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669449563,
+     "durationSeconds": 10745,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:31.775Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "存檔約 3 小時（約 16:00–19:00）。"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "nexttv",
+   "name": "壹電視",
+   "publisher": "壹電視NEXT TV",
+   "kind": "tv-news-stream",
+   "videos": [
+    {
+     "videoId": "QZErAm8xmjc",
+     "url": "https://www.youtube.com/watch?v=QZErAm8xmjc",
+     "title": "2022.11.26九合一選舉 開票特別報導",
+     "channel": "壹電視NEXT TV",
+     "channelId": "UC6hWBu1hfbNNk8Yeokd5aZQ",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669449059,
+     "durationSeconds": 14144,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:36.062Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "存檔約 3.9 小時（約 15:51–19:47）。"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "ctinews",
+   "name": "中天",
+   "publisher": "中天新聞（CTITV NEWS）",
+   "kind": "online-media-stream",
+   "videos": [
+    {
+     "videoId": "hvDyrIOothY",
+     "url": "https://www.youtube.com/watch?v=hvDyrIOothY",
+     "title": "【9合1開票特別報導】最爽開票!盧秀芳辣晚報權威解析!北桃竹史上最激戰 民進黨一屍五命成真!下架陳時中 下架民進黨 全民炸裂!民進黨創黨以來最慘 蔡辭黨主席! 20221126 @中天新聞CtiNews 完整版",
+     "channel": "CTITV NEWS",
+     "channelId": "UCpu3bemTQwAU8PqM4kJdoEQ",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669448998,
+     "durationSeconds": 15030,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:40.689Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "中天新聞台 2020 年後無有線電視執照，此為網路節目。存檔約 4.2 小時。"
+   ],
+   "tier": "core"
+  },
+  {
+   "id": "udn",
+   "name": "聯合報 udn",
+   "publisher": "udn video",
+   "kind": "online-media-stream",
+   "videos": [
+    {
+     "videoId": "KqSW_Q0a2QE",
+     "url": "https://www.youtube.com/watch?v=KqSW_Q0a2QE",
+     "title": "1126九合一大選開票 鎖定udn直播",
+     "channel": "udn video",
+     "channelId": "UC2M61YK4ntt9iK-23XhDwcw",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669449608,
+     "durationSeconds": 21390,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:45.228Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "只建立清冊，未取樣。"
+   ],
+   "tier": "extra"
+  },
+  {
+   "id": "chinatimes",
+   "name": "中時新聞網",
+   "publisher": "中時新聞網（Infotimes）",
+   "kind": "online-media-stream",
+   "videos": [
+    {
+     "videoId": "RUbMTHlWBrw",
+     "url": "https://www.youtube.com/watch?v=RUbMTHlWBrw",
+     "title": "【LIVE直播】九合一大選風起雲湧　6hr開票直播不斷線就看中時新聞網！主持人：洪藜恩.葉宣婕 feat.王銘義.張景為.張亞中.王淺秋.施正鋒｜2022.11.26  @中時新聞網",
+     "channel": "Infotimes",
+     "channelId": "UCmdVfsLHu18lCkKYXSOGUxg",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669449317,
+     "durationSeconds": 20620,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:50.450Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "只建立清冊，未取樣。"
+   ],
+   "tier": "extra"
+  },
+  {
+   "id": "ftv-zan",
+   "name": "民視讚夯",
+   "publisher": "民視讚夯 Formosa TV Thumbs Up",
+   "kind": "online-media-stream",
+   "videos": [
+    {
+     "videoId": "MeAPdQ-yKcI",
+     "url": "https://www.youtube.com/watch?v=MeAPdQ-yKcI",
+     "title": "2022九合一大選即時開票、選情分析－許仲江4小時《開票最速報》與《台灣最前線》",
+     "channel": "民視讚夯 Formosa TV Thumbs Up",
+     "channelId": "UCS3nuaXXw7nsiSzdJ5HJaoQ",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669456515,
+     "durationSeconds": 14395,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:54.962Z",
+     "tier": "programmatic"
+    },
+    {
+     "videoId": "PHNgZiTLl0M",
+     "url": "https://www.youtube.com/watch?v=PHNgZiTLl0M",
+     "title": "2022九合一大選即時開票、選情分析－李禎偵給您第一手開票《大選看民視》",
+     "channel": "民視讚夯 Formosa TV Thumbs Up",
+     "channelId": "UCS3nuaXXw7nsiSzdJ5HJaoQ",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669449337,
+     "durationSeconds": 7495,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:51:59.249Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "民視新聞台主頻道未找到完整開票存檔；此為民視網路節目。只建立清冊，未取樣。"
+   ],
+   "tier": "extra"
+  },
+  {
+   "id": "ebc-finance",
+   "name": "東森財經",
+   "publisher": "57東森財經新聞",
+   "kind": "tv-news-stream",
+   "videos": [
+    {
+     "videoId": "7B-g4Jss8QI",
+     "url": "https://www.youtube.com/watch?v=7B-g4Jss8QI",
+     "title": "【2022九合一開票全紀錄】全台選情激戰 徐俊相張予馨全程關注最新開票結果",
+     "channel": "57東森財經新聞",
+     "channelId": "UCuzqko_GKcj9922M1gUo__w",
+     "uploadDate": "20221128",
+     "liveStatus": "not_live",
+     "releaseTimestamp": null,
+     "durationSeconds": 13169,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:52:03.563Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "2022-11-28 重新上傳（not_live）；東森新聞台 51 主頻道未找到完整存檔。只建立清冊，未取樣。"
+   ],
+   "tier": "extra"
+  },
+  {
+   "id": "pts-sign",
+   "name": "公視（手語）",
+   "publisher": "公視新聞網",
+   "kind": "tv-news-stream",
+   "videos": [
+    {
+     "videoId": "0EDRn2G-scQ",
+     "url": "https://www.youtube.com/watch?v=0EDRn2G-scQ",
+     "title": "【#PLive】決戰2022 九合一選舉特別報導（手語服務）｜#現場直播 #2022九合一大選 #公視新聞網",
+     "channel": "公視新聞網",
+     "channelId": "UCexpzYDEnfmAvPSfG4xbcjA",
+     "uploadDate": "20221126",
+     "liveStatus": "was_live",
+     "releaseTimestamp": 1669449551,
+     "durationSeconds": 23305,
+     "maxHeight": 1080,
+     "checkedAt": "2026-11-26T20:52:07.678Z",
+     "tier": "programmatic"
+    }
+   ],
+   "limitations": [
+    "手語服務版本。只建立清冊，未取樣。"
+   ],
+   "tier": "extra"
+  }
+ ]
+}

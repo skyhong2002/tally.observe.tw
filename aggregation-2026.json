@@ -1,0 +1,17 @@
+{
+  "version": 1,
+  "generatedAt": null,
+  "frameCount": 0,
+  "sourceCount": 0,
+  "aggregates": [],
+  "sampling": {
+    "intervalSeconds": 5,
+    "converged": false,
+    "stableRuns": 0,
+    "reason": "insufficient-evidence"
+  },
+  "openFindingCount": 0,
+  "correctionCount": 0,
+  "status": "preparation",
+  "note": "2026 開票前尚無公開票數；來源辨識、對齊、預測與修正規則已就緒。"
+}

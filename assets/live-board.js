@@ -1,0 +1,556 @@
+export const MAYOR_RACES = [
+    { id: '2026-C1-臺北市', city: '臺北市', choices: ['郭璽', '林志成', '沈伯洋', '蕭文乾', '蔣萬安', '唐新民'] },
+    { id: '2026-C1-新北市', city: '新北市', choices: ['蘇巧慧', '蘇輝湟', '李四川'] },
+    { id: '2026-C1-桃園市', city: '桃園市', choices: ['黃世杰', '張善政'] },
+    { id: '2026-C1-臺中市', city: '臺中市', choices: ['何欣純', '洪麗華', '江啟臣'] },
+    { id: '2026-C1-臺南市', city: '臺南市', choices: ['蕭燐洪', '謝龍介', '陳亭妃', '葉人文'] },
+    { id: '2026-C1-高雄市', city: '高雄市', choices: ['張靜', '王肇民', '柯志恩', '洪方隆', '賴瑞隆'] },
+];
+export const STALE_AFTER_MS = 2 * 60_000;
+export const POLL_MS = 10_000;
+/** Only sources whose latest panel is within this window of the race's newest panel count. */
+export const RECENT_WINDOW_MS = 5 * 60_000;
+export const FOOTNOTE = '票數為各電視台與中選會直播畫面上顯示的數字，經畫面辨識取得，非官方結果。';
+const time = (value) => Date.parse(value);
+/** Party colours: `mark` reads on the dark board, `ink` draws the sketch on its white silhouette. */
+export const PARTY_STYLE = {
+    中國國民黨: { short: '國民黨', mark: '#5b84ff', ink: '#1f3c9e' },
+    民主進步黨: { short: '民進黨', mark: '#3fbf63', ink: '#1b7a34' },
+    台灣民眾黨: { short: '民眾黨', mark: '#2fc6c6', ink: '#137f80' },
+    時代力量: { short: '時代力量', mark: '#f4c430', ink: '#8a6a00' },
+};
+export const UNKNOWN_PARTY = { short: '', mark: '#8b919c', ink: '#4b5058' };
+export function partyStyle(party) {
+    if (!party)
+        return UNKNOWN_PARTY;
+    return PARTY_STYLE[party] ?? { ...UNKNOWN_PARTY, short: /無黨籍|未經政黨推薦/.test(party) ? '無黨籍' : party };
+}
+/** Latest reading per source for one race (by capturedAt). */
+export function latestPerSource(readings, raceId) {
+    const bySource = new Map();
+    for (const reading of readings) {
+        if (reading.raceId !== raceId || !reading.votes)
+            continue;
+        const current = bySource.get(reading.source);
+        if (!current || time(reading.capturedAt) > time(current.capturedAt))
+            bySource.set(reading.source, reading);
+    }
+    return [...bySource.values()];
+}
+export function median(values) {
+    if (!values.length)
+        return undefined;
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = sorted.length >> 1;
+    return sorted.length % 2 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+}
+/**
+ * Lower and upper quartiles by linear interpolation between order statistics (Hyndman–Fan type 7,
+ * the default in R and NumPy): for p in {0.25, 0.75}, h = (n - 1) * p and
+ * Q(p) = x[floor(h)] + (h - floor(h)) * (x[floor(h) + 1] - x[floor(h)]) over the sorted values.
+ * One value gives q1 = q3 = that value; two values give the points a quarter and three quarters of the way between them.
+ * Results are rounded to whole votes, like `median`.
+ */
+export function quartiles(values) {
+    if (!values.length)
+        return undefined;
+    const sorted = [...values].sort((a, b) => a - b);
+    const at = (p) => {
+        const h = (sorted.length - 1) * p;
+        const lo = Math.floor(h);
+        const hi = Math.min(lo + 1, sorted.length - 1);
+        return Math.round(sorted[lo] + (h - lo) * (sorted[hi] - sorted[lo]));
+    };
+    return { q1: at(0.25), q3: at(0.75) };
+}
+/**
+ * Median of the channels per candidate. With `official` (the CEC result page), a candidate whose median is below the
+ * CEC's published count shows the CEC count instead: the CEC number is a floor no channel should trail.
+ */
+export function summarizeRace(snapshot, race, official) {
+    const contest = snapshot.contests?.find(item => item.id === race.id);
+    const choices = contest?.choices?.length ? contest.choices : race.choices;
+    const all = latestPerSource([...(snapshot.samples ?? []), ...(snapshot.latest ?? [])], race.id);
+    // A source whose latest panel is much older than the newest one (e.g. a pre-count 0) would drag the median down.
+    const newestAt = Math.max(...all.map(reading => time(reading.capturedAt)));
+    const recent = all.filter(reading => newestAt - time(reading.capturedAt) <= RECENT_WINDOW_MS);
+    // Once any source shows votes, an all-zero panel is a channel that has not started updating, not evidence of 0.
+    const counted = recent.filter(reading => Object.values(reading.votes).some(value => value > 0));
+    const candidates = counted.length ? counted : recent;
+    // A panel far below the other channels is showing another region or a partial graphic, not this race's count.
+    const totalOf = (reading) => Object.values(reading.votes).reduce((sum, value) => sum + (Number.isFinite(value) ? value : 0), 0);
+    const typical = median(candidates.map(totalOf)) ?? 0;
+    const readings = typical > 0 ? candidates.filter(reading => totalOf(reading) >= typical * 0.25) : candidates;
+    const rows = choices.map(name => {
+        const values = readings.map(reading => reading.votes[name]).filter((value) => Number.isFinite(value));
+        const quarter = quartiles(values);
+        const middle = median(values);
+        const cec = official?.candidates.find(candidate => candidate.name === name)?.votes;
+        const fromOfficial = cec !== undefined && cec > 0 && (middle === undefined || cec > middle);
+        return { name, votes: fromOfficial ? cec : middle, median: middle, ...(cec !== undefined ? { official: cec } : {}), ...(fromOfficial ? { fromOfficial } : {}), min: values.length ? Math.min(...values) : undefined, q1: quarter?.q1, q3: quarter?.q3,
+            max: values.length ? Math.max(...values) : undefined, reported: values.length, leader: false,
+            bySource: readings.flatMap(reading => Number.isFinite(reading.votes[name]) ? [{ source: reading.source, votes: reading.votes[name] }] : [])
+                .sort((a, b) => b.votes - a.votes) };
+    });
+    const total = rows.reduce((sum, row) => sum + (row.votes ?? 0), 0);
+    for (const row of rows)
+        if (row.votes !== undefined && total > 0)
+            row.share = row.votes / total;
+    rows.sort((a, b) => (b.votes ?? -1) - (a.votes ?? -1) || choices.indexOf(a.name) - choices.indexOf(b.name));
+    if (rows[0]?.votes)
+        rows[0].leader = true;
+    const newest = readings.reduce((best, reading) => !best || time(reading.capturedAt) > time(best.capturedAt) ? reading : best, undefined);
+    return { id: race.id, city: race.city, sources: readings.map(reading => reading.source).sort(),
+        latestAt: newest?.capturedAt, latestClock: newest?.screenClock, rows, ...(official ? { official: { url: official.url } } : {}) };
+}
+/** Ignore a channel's panel for a race when it is older than this (it may have switched to other races). */
+export const PACE_MAX_AGE_MS = 15 * 60_000;
+const isCec = (source) => source === 'cec' || source.startsWith('cec-');
+/**
+ * Each channel's six-city mayor counts relative to a baseline: the CEC broadcast when it has a panel
+ * for the race, otherwise the median channel. For every race, a channel's latest top-two total is divided
+ * by the baseline total, then averaged over the races it shows. 1 = the same count as the baseline.
+ */
+export function channelPace(snapshot, official) {
+    const officialRatios = [];
+    let stationsReported = 0;
+    let stationsTotal = 0;
+    let officialUpdated;
+    const names = new Map((snapshot.sources ?? []).map(source => [source.id, source.name]));
+    const perSource = new Map();
+    for (const race of MAYOR_RACES) {
+        const summary = summarizeRace(snapshot, race);
+        const top = summary.rows.filter(row => row.votes !== undefined).slice(0, 2).map(row => row.name);
+        if (top.length < 2)
+            continue;
+        const all = latestPerSource([...(snapshot.samples ?? []), ...(snapshot.latest ?? [])], race.id);
+        const newest = Math.max(...all.map(reading => time(reading.capturedAt)));
+        const totals = all
+            .filter(reading => newest - time(reading.capturedAt) <= PACE_MAX_AGE_MS && top.every(name => Number.isFinite(reading.votes[name])))
+            .map(reading => ({ reading, total: top.reduce((sum, name) => sum + reading.votes[name], 0) }))
+            .filter(item => item.total > 0);
+        const channels = totals.filter(item => !isCec(item.reading.source));
+        const baseline = median(channels.map(item => item.total));
+        if (!baseline || channels.length < 3)
+            continue;
+        const officialRace = official?.races.find(item => item.raceId === race.id);
+        if (officialRace) {
+            const officialTotal = top.reduce((sum, name) => sum + (officialRace.candidates.find(candidate => candidate.name === name)?.votes ?? 0), 0);
+            officialRatios.push(officialTotal / baseline);
+            stationsReported += officialRace.stationsReported;
+            stationsTotal += officialRace.stationsTotal;
+            if (officialRace.updatedAt && (!officialUpdated || officialRace.updatedAt > officialUpdated))
+                officialUpdated = officialRace.updatedAt;
+        }
+        for (const { reading, total } of channels) {
+            const entry = perSource.get(reading.source) ?? { ratios: [], latestAt: reading.capturedAt, videoId: reading.videoId };
+            entry.ratios.push(total / baseline);
+            if (time(reading.capturedAt) >= time(entry.latestAt)) {
+                entry.latestAt = reading.capturedAt;
+                entry.videoId = reading.videoId ?? entry.videoId;
+            }
+            perSource.set(reading.source, entry);
+        }
+    }
+    const channels = [...perSource.entries()]
+        // A channel far below the others is not showing these races (another graphic or region), not counting slowly.
+        .filter(([, entry]) => entry.ratios.length >= 2 && entry.ratios.reduce((sum, value) => sum + value, 0) / entry.ratios.length >= 0.25)
+        .map(([source, entry]) => ({ source, name: (names.get(source) ?? source).replace(/（.*?）|\(.*?\)/g, '').replace(/新聞$/, ''), races: entry.ratios.length,
+        latestAt: entry.latestAt, videoId: entry.videoId, ratio: entry.ratios.reduce((sum, value) => sum + value, 0) / entry.ratios.length }))
+        .sort((a, b) => b.ratio - a.ratio || a.source.localeCompare(b.source));
+    const officialPace = officialRatios.length ? { ratio: officialRatios.reduce((sum, value) => sum + value, 0) / officialRatios.length,
+        stationsReported, stationsTotal, races: officialRatios.length, updatedAt: officialUpdated } : undefined;
+    return { channels, official: officialPace };
+}
+export function paceLabel(ratio) {
+    const delta = Math.round((ratio - 1) * 100);
+    return delta === 0 ? '相同' : `${delta > 0 ? '多' : '少'} ${Math.abs(delta)}%`;
+}
+function renderOfficialPace(official, top) {
+    const item = el('li', 'lb-pace-row is-official');
+    const link = el('a', 'lb-pace-link');
+    link.href = 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    const thumb = el('span', 'lb-pace-thumb is-official', '官方');
+    const logo = el('img', 'lb-pace-logo');
+    logo.src = '/channels/cec.webp';
+    logo.alt = '';
+    thumb.append(logo);
+    const bar = el('span', 'lb-pace-bar');
+    bar.setAttribute('aria-hidden', 'true');
+    const fill = el('span');
+    fill.style.width = `${Math.min(100, (official.ratio / top) * 100).toFixed(1)}%`;
+    bar.append(fill);
+    link.append(thumb, el('span', 'lb-pace-name', '中選會'), bar, el('span', 'lb-pace-delta', `開出 ${official.stationsTotal ? ((official.stationsReported / official.stationsTotal) * 100).toFixed(1) : '0'}%`));
+    link.title = `中選會計票網站・六都已送投票所 ${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)}・票數為各台中位數的 ${Math.round(official.ratio * 100)}%`;
+    item.append(link);
+    return item;
+}
+function renderPace(board) {
+    const top = Math.max(1, ...board.channels.map(pace => pace.ratio));
+    const official = board.official ? [renderOfficialPace(board.official, top)] : [];
+    return [...official, ...board.channels.map(pace => {
+            const item = el('li', 'lb-pace-row');
+            const link = el('a', 'lb-pace-link');
+            if (pace.videoId) {
+                link.href = `https://youtube.observe.tw/videos/${encodeURIComponent(pace.videoId)}`;
+                link.target = '_blank';
+                link.rel = 'noopener';
+            }
+            const thumb = el('span', 'lb-pace-thumb');
+            if (pace.videoId) {
+                const shot = el('img');
+                shot.src = `https://i.ytimg.com/vi/${encodeURIComponent(pace.videoId)}/mqdefault_live.jpg`;
+                shot.alt = '';
+                shot.loading = 'lazy';
+                shot.addEventListener('error', () => shot.remove(), { once: true });
+                thumb.append(shot);
+            }
+            const logo = el('img', 'lb-pace-logo');
+            logo.src = `/channels/${pace.source}.webp`;
+            logo.alt = '';
+            logo.addEventListener('error', () => logo.remove(), { once: true });
+            thumb.append(logo);
+            const delta = Math.round((pace.ratio - 1) * 100);
+            const bar = el('span', 'lb-pace-bar');
+            bar.setAttribute('aria-hidden', 'true');
+            const fill = el('span');
+            fill.style.width = `${Math.min(100, (pace.ratio / top) * 100).toFixed(1)}%`;
+            bar.append(fill);
+            const mid = el('i');
+            mid.style.left = `${Math.min(100, (1 / top) * 100).toFixed(1)}%`;
+            bar.append(mid);
+            item.classList.toggle('is-ahead', delta >= 5);
+            link.append(thumb, el('span', 'lb-pace-name', pace.name), bar, el('span', 'lb-pace-delta', paceLabel(pace.ratio)));
+            link.title = `${pace.races} 市・最新畫面 ${taipeiClock(pace.latestAt)}`;
+            item.append(link);
+            return item;
+        })];
+}
+/**
+ * Replace screen-recognized panels with the newsroom's own published counts where a channel publishes data
+ * (same source id), keeping the channel's stream id for thumbnails. Readings older than the window are kept as is.
+ */
+export function withMediaReadings(snapshot, media) {
+    if (!media?.readings?.length)
+        return snapshot;
+    const replaced = new Set(media.readings.map(reading => `${reading.source}|${reading.raceId}`));
+    const videoBySource = new Map();
+    for (const reading of [...(snapshot.samples ?? []), ...(snapshot.latest ?? [])])
+        if (reading.videoId)
+            videoBySource.set(reading.source, reading.videoId);
+    const keep = (reading) => !replaced.has(`${reading.source}|${reading.raceId}`);
+    const added = media.readings.map(reading => ({ source: reading.source, raceId: reading.raceId, capturedAt: reading.capturedAt,
+        votes: reading.votes, ...(videoBySource.get(reading.source) ? { videoId: videoBySource.get(reading.source) } : {}) }));
+    return { ...snapshot, latest: [...(snapshot.latest ?? []).filter(keep), ...added], samples: (snapshot.samples ?? []).filter(keep) };
+}
+export function summarizeBoard(snapshot, official) {
+    return MAYOR_RACES.map(race => summarizeRace(snapshot, race, official?.races.find(item => item.raceId === race.id)));
+}
+export function isStale(snapshot, now) {
+    if (snapshot.archivedAt)
+        return false;
+    const generated = time(snapshot.generatedAt);
+    return !Number.isFinite(generated) || now - generated > STALE_AFTER_MS;
+}
+const clockFormat = new Intl.DateTimeFormat('zh-TW', { timeZone: 'Asia/Taipei', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+const voteFormat = new Intl.NumberFormat('zh-TW');
+export function taipeiClock(iso) {
+    const value = time(iso);
+    return Number.isFinite(value) ? clockFormat.format(value) : '';
+}
+export const formatVotes = (votes) => voteFormat.format(votes);
+export function reportLine(summary) {
+    if (!summary.sources.length)
+        return '尚未開出';
+    // Our capture time, not the on-screen clock: a replayed segment or misread clock would show a wrong time.
+    const clock = summary.latestAt ? taipeiClock(summary.latestAt) : summary.latestClock ?? '';
+    return `${summary.sources.length} 台回報${clock ? `・最新 ${clock}` : ''}`;
+}
+export function spreadLine(row) {
+    if (row.min === undefined || row.max === undefined || row.min === row.max)
+        return undefined;
+    return `各台 ${formatVotes(row.min)}–${formatVotes(row.max)}`;
+}
+/** Short visible caption under the box plot: full range, then the middle half of the channels. */
+export function boxCaption(row) {
+    const spread = spreadLine(row);
+    if (!spread || row.q1 === undefined || row.q3 === undefined)
+        return spread;
+    return row.q1 === row.q3 ? spread : `${spread}・中間一半 ${formatVotes(row.q1)}–${formatVotes(row.q3)}`;
+}
+/** Screen-reader text for the box plot. */
+export function boxLabel(row) {
+    const middle = row.median ?? row.votes;
+    if (middle === undefined || row.min === undefined || row.max === undefined || row.q1 === undefined || row.q3 === undefined)
+        return undefined;
+    return `各台最低 ${formatVotes(row.min)}、四分位 ${formatVotes(row.q1)}–${formatVotes(row.q3)}、中位數 ${formatVotes(middle)}、最高 ${formatVotes(row.max)}`
+        + (row.official !== undefined ? `、中選會 ${formatVotes(row.official)}` : '');
+}
+/** Counting begins 16:00 Asia/Taipei (08:00Z) on election day. */
+export function countingStart(snapshot) {
+    return Date.parse(`${snapshot.election}T08:00:00Z`);
+}
+export function boardStatus(snapshot, now, fetchFailed = false) {
+    const parts = [];
+    const summaries = summarizeBoard(snapshot);
+    const reporting = summaries.filter(summary => summary.sources.length).length;
+    if (snapshot.archivedAt) {
+        parts.push(`開票已結束・各台畫面辨識至 ${taipeiClock(snapshot.generatedAt)}，資料已封存`);
+    }
+    else if (!reporting) {
+        const start = countingStart(snapshot);
+        parts.push(Number.isFinite(start) && now < start ? '16:00 開票，等候第一筆畫面' : '已開票，等候第一筆畫面');
+    }
+    else {
+        const capturing = snapshot.sources.filter(source => source.state === 'capturing').length;
+        parts.push(`${reporting} / 6 市已有畫面・${capturing} 個來源擷取中・資料更新 ${taipeiClock(snapshot.generatedAt)}`);
+    }
+    if (fetchFailed)
+        parts.push('暫時無法取得最新資料，顯示上一次結果');
+    else if (isStale(snapshot, now))
+        parts.push(`資料已超過 2 分鐘未更新`);
+    return parts.join('。');
+}
+function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className)
+        node.className = className;
+    if (text !== undefined)
+        node.textContent = text;
+    return node;
+}
+/**
+ * The CEC result pages we poll (…/TC/<code>….html) are fragments the CEC app loads into its shell; opened directly
+ * they render unstyled. Link readers to the app instead, opened on the county ("依地區", cr=1) by its tree node id.
+ */
+const CEC_AREA_NODES = {
+    臺北市: 'i000', 新北市: 'j000', 桃園市: 'k000', 臺中市: 'l000', 臺南市: 'm000', 高雄市: 'n000', 新竹縣: 'o000', 苗栗縣: 'p000',
+    彰化縣: 'q000', 南投縣: 'r000', 雲林縣: 's000', 嘉義縣: 't000', 屏東縣: 'u000', 宜蘭縣: 'v000', 花蓮縣: 'w000', 臺東縣: 'x000',
+    澎湖縣: 'y000', 金門縣: 'z000', 連江縣: 'A000', 基隆市: 'B000', 新竹市: 'C000', 嘉義市: 'D000',
+};
+export function cecViewUrl(raceId) {
+    const place = raceId.split('-')[2] ?? '';
+    // Township and village race ids name the place as 縣市+鄉鎮(+村里): the county is the first three characters.
+    const node = CEC_AREA_NODES[place] ?? CEC_AREA_NODES[place.slice(0, 3)];
+    return node ? `https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html?cr=1&nid=${node}` : undefined;
+}
+/** Every candidate links to their person page on tag.observe.tw. */
+export function personUrl(name) {
+    return `https://tag.observe.tw/tag/${encodeURIComponent(name)}/`;
+}
+function personLink(name, className) {
+    const link = el('a', className);
+    link.href = personUrl(name);
+    link.target = '_blank';
+    link.rel = 'noopener';
+    return link;
+}
+function renderAvatar(info, name, ink) {
+    const wrap = personLink(name, 'lb-avatar');
+    const credit = [info.credit?.artist, info.credit?.license].filter(Boolean).join('・');
+    wrap.title = `${name}・素描取自 tag.observe.tw，照片：${credit || 'Wikimedia Commons'}`;
+    wrap.setAttribute('aria-hidden', 'true');
+    wrap.tabIndex = -1;
+    for (const layer of ['fill', 'ink']) {
+        const span = el('span', `lb-avatar-${layer}`);
+        span.setAttribute('aria-hidden', 'true');
+        span.style.setProperty('--layer', `url("/candidates/${info.avatar}-${layer}.webp")`);
+        if (layer === 'ink')
+            span.style.background = ink;
+        wrap.append(span);
+    }
+    return wrap;
+}
+/** Horizontal box plot on a 0…scale axis: whisker min–max, box q1–q3, tick at the median. */
+let sourceNames = new Map();
+function renderDistribution(row, scale) {
+    const panel = el('span', 'lb-dist');
+    panel.setAttribute('role', 'tooltip');
+    const items = [...(row.official !== undefined ? [{ source: 'cec', votes: row.official }] : []), ...(row.bySource ?? [])];
+    for (const item of items) {
+        const line = el('span', item.source === 'cec' ? 'lb-dist-row is-official' : 'lb-dist-row');
+        const logo = el('img', 'lb-dist-logo');
+        logo.src = `/channels/${item.source.replace(/^cec-.*/, 'cec')}.webp`;
+        logo.alt = '';
+        logo.addEventListener('error', () => logo.remove(), { once: true });
+        const bar = el('span', 'lb-dist-bar');
+        const fill = el('span');
+        fill.style.width = `${Math.min(100, (item.votes / scale) * 100).toFixed(1)}%`;
+        bar.append(fill);
+        line.append(logo, el('span', 'lb-dist-name', (item.source === 'cec' ? '中選會' : sourceNames.get(item.source) ?? item.source).replace(/（.*?）|\(.*?\)/g, '').replace(/新聞$/, '')), bar, el('span', 'lb-dist-votes', formatVotes(item.votes)));
+        panel.append(line);
+    }
+    return panel;
+}
+function renderBox(row, scale) {
+    const pct = (value) => `${Math.min(100, Math.max(0, (value / scale) * 100)).toFixed(2)}%`;
+    const box = el('span', 'lb-box');
+    box.tabIndex = 0;
+    box.setAttribute('role', 'img');
+    box.setAttribute('aria-label', boxLabel(row));
+    const part = (className, from, to) => {
+        const span = el('span', className);
+        span.setAttribute('aria-hidden', 'true');
+        span.style.left = pct(from);
+        if (to !== undefined)
+            span.style.width = `calc(${pct(to)} - ${pct(from)})`;
+        box.append(span);
+    };
+    part('lb-box-whisker', row.min, row.max);
+    part('lb-box-iqr', row.q1, row.q3);
+    part('lb-box-median', row.median ?? row.votes);
+    if (row.official)
+        part('lb-box-official', row.official);
+    return box;
+}
+/** The shared race card: used by the mayor board, the map panel and the council board. */
+export function renderRaceCard(summary, options = {}) {
+    return renderCard(summary, options.book, options.official, options.numbers, options.officialUrl);
+}
+/** Channel names for popovers; call with each fresh snapshot. */
+export function useSourceNames(snapshot) {
+    sourceNames = new Map((snapshot.sources ?? []).map(source => [source.id, source.name]));
+}
+let cardSerial = 0;
+function renderCard(summary, book = {}, official, numbers, officialUrl) {
+    const card = el('li', 'lb-card');
+    const head = el('div', 'lb-head');
+    const title = el('h3', 'lb-city', summary.city);
+    title.id = `lb-card-${++cardSerial}`;
+    head.append(title, el('p', 'lb-meta', reportLine(summary)));
+    // Every card links to its CEC result page.
+    const cecUrl = (official?.url ?? summary.official?.url ?? officialUrl) && (cecViewUrl(summary.id) ?? 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html');
+    const cecLink = (className, text) => {
+        const link = el('a', className, text);
+        link.href = cecUrl;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        return link;
+    };
+    if (cecUrl) {
+        const progress = cecLink('lb-official', official ? `中選會 ${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)} 所` : '中選會開票');
+        progress.title = official ? '中選會已送投票所數／總投票所數' : '中選會開票結果';
+        head.append(progress);
+    }
+    const list = el('ol', 'lb-rows');
+    list.setAttribute('aria-labelledby', title.id);
+    // One axis per card (0 … highest single-channel number) so candidates compare by position.
+    const scale = Math.max(0, ...summary.rows.map(row => Math.max(row.max ?? 0, row.official ?? 0)));
+    for (const row of summary.rows) {
+        const item = el('li', row.leader ? 'lb-row is-leader' : 'lb-row');
+        const officialParty = official?.candidates.find(candidate => candidate.name === row.name)?.party;
+        const number = book[row.name]?.no ?? numbers?.[row.name];
+        const info = book[row.name]
+            ? { ...book[row.name], ...(officialParty ? { party: officialParty } : {}) }
+            : number !== undefined || officialParty ? { race: summary.id, no: number ?? 0, party: officialParty ?? null } : undefined;
+        const style = partyStyle(info?.party);
+        item.style.setProperty('--party', style.mark);
+        if (info?.avatar)
+            item.append(renderAvatar(info, row.name, style.ink));
+        else
+            item.append(el('span', 'lb-avatar is-none'));
+        const name = el('span', 'lb-name');
+        if (info?.no)
+            name.append(el('span', 'lb-no', `${info.no}號`));
+        const person = personLink(row.name, 'lb-person');
+        person.textContent = row.name;
+        name.append(person);
+        if (style.short)
+            name.append(el('span', 'lb-party', style.short));
+        const label = row.votes === undefined ? (summary.sources.length ? '未顯示' : '尚未開出') : formatVotes(row.votes);
+        const votes = cecUrl && row.votes !== undefined ? cecLink('lb-votes', label) : el('span', 'lb-votes', label);
+        if (row.votes === undefined)
+            votes.classList.add('is-empty');
+        if (row.fromOfficial) {
+            votes.classList.add('is-official');
+            votes.title = row.median === undefined ? '中選會公開票數' : `中選會公開票數（各台中位數 ${formatVotes(row.median)}）`;
+        }
+        else if (cecUrl && row.votes !== undefined)
+            votes.title = row.official !== undefined ? `各台中位數・中選會 ${formatVotes(row.official)}` : '各台中位數・點選看中選會開票';
+        item.append(name, votes);
+        const plotted = row.reported + (row.official !== undefined ? 1 : 0) >= 2 && row.reported >= 1 && scale > 0 && (row.max ?? 0) > 0 && boxLabel(row) !== undefined;
+        if (plotted)
+            item.append(renderBox(row, scale), renderDistribution(row, scale));
+        else if (row.votes !== undefined && row.reported < summary.sources.length)
+            item.append(el('span', 'lb-spread is-inline', `${row.reported} 台顯示`));
+        else if (row.share !== undefined)
+            item.append(el('span', 'lb-gap'));
+        if (row.share !== undefined)
+            item.append(el('span', 'lb-share', `${(row.share * 100).toFixed(1)}%`));
+        // Keep the board text-light: the numbers behind the plot are in its label and tooltip.
+        const caption = plotted ? boxCaption(row) : undefined;
+        if (caption)
+            item.title = caption;
+        list.append(item);
+    }
+    card.append(head, list);
+    return card;
+}
+export function mountLiveBoard(root) {
+    const status = root.querySelector('[data-live-status]') ?? root.appendChild(el('p', 'lb-status'));
+    status.setAttribute('aria-live', 'polite');
+    const pace = root.querySelector('[data-live-pace]');
+    const paceTitle = root.querySelector('[data-live-pace-title]');
+    const grid = root.querySelector('[data-live-grid]') ?? root.appendChild(el('ol', 'lb-grid'));
+    let last;
+    let official;
+    let media;
+    let book = {};
+    const officialFor = (id) => official?.races.find(race => race.raceId === id);
+    void fetch('/candidates/2026-mayors.json').then(response => response.ok ? response.json() : {}).then((data) => {
+        book = data;
+        render(false);
+    }).catch(() => undefined);
+    let lastStatus = '';
+    const setStatus = (text) => { if (text !== lastStatus)
+        status.textContent = lastStatus = text; };
+    const render = (fetchFailed) => {
+        if (!last) {
+            grid.replaceChildren(...MAYOR_RACES.map(race => renderCard({ id: race.id, city: race.city, sources: [],
+                rows: race.choices.map(name => ({ name, reported: 0, leader: false })) }, book, officialFor(race.id))));
+            setStatus(fetchFailed ? '暫時無法取得開票資料，稍後自動重試' : '載入中…');
+            return;
+        }
+        sourceNames = new Map((last.sources ?? []).map(source => [source.id, source.name]));
+        // Do not pull the distribution popover out from under the reader; refresh on the next poll instead.
+        if (!grid.querySelector('.lb-box:hover, .lb-box:focus'))
+            grid.replaceChildren(...summarizeBoard(last, official).map(summary => renderCard(summary, book, officialFor(summary.id))));
+        if (pace) {
+            pace.replaceChildren(...renderPace(channelPace(last, official)));
+            if (paceTitle)
+                paceTitle.textContent = '各台票數 vs 各台中位數';
+        }
+        setStatus(boardStatus(last, Date.now(), fetchFailed));
+    };
+    const poll = async () => {
+        if (document.hidden)
+            return;
+        try {
+            const response = await fetch('/live-monitor.json', { cache: 'no-store' });
+            if (!response.ok)
+                throw new Error(String(response.status));
+            const [live, mediaReply] = await Promise.all([response.json(),
+                fetch('/media-official.json', { cache: 'no-store' }).then(reply => reply.ok ? reply.json() : media).catch(() => media)]);
+            media = mediaReply;
+            last = withMediaReadings(live, media);
+            official = await fetch('/cec-official.json', { cache: 'no-store' })
+                .then(reply => reply.ok ? reply.json() : official).catch(() => official);
+            render(false);
+        }
+        catch {
+            render(true);
+        }
+    };
+    render(false);
+    void poll();
+    setInterval(() => void poll(), POLL_MS);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden)
+        void poll(); });
+}
+if (typeof document !== 'undefined') {
+    const root = document.getElementById('live');
+    if (root)
+        mountLiveBoard(root);
+}

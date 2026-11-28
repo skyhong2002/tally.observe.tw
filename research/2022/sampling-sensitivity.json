@@ -1,0 +1,168 @@
+{
+ "schema": "tally-sampling-sensitivity/1",
+ "generatedAt": "2026-11-26T22:06:39.679Z",
+ "baseStepSeconds": 10,
+ "note": "Counts are OCR panel detections (unreviewed proposals). Subsamples take every k-th frame of the same 10 s burst at each phase; min/max over phases show aliasing risk.",
+ "bursts": [
+  {
+   "burst": "cec/mBxCcwCju1M",
+   "fromOffset": 3600,
+   "toOffset": 5390,
+   "frames": 180,
+   "fromClock": "16:59",
+   "toClock": "17:29",
+   "mayorRaces10s": 15,
+   "councilDistricts10s": 0,
+   "mayorRaces30s": {
+    "min": 4,
+    "max": 6,
+    "mean": 5
+   },
+   "councilDistricts30s": {
+    "min": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "mayorRaces60s": {
+    "min": 3,
+    "max": 6,
+    "mean": 4.83
+   },
+   "councilDistricts60s": {
+    "min": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "mayorRaces300s": {
+    "min": 0,
+    "max": 4,
+    "mean": 2.2
+   },
+   "councilDistricts300s": {
+    "min": 0,
+    "max": 0,
+    "mean": 0
+   }
+  },
+  {
+   "burst": "cec/mBxCcwCju1M",
+   "fromOffset": 14400,
+   "toOffset": 16190,
+   "frames": 180,
+   "fromClock": "19:59",
+   "toClock": "20:29",
+   "mayorRaces10s": 19,
+   "councilDistricts10s": 0,
+   "mayorRaces30s": {
+    "min": 12,
+    "max": 14,
+    "mean": 13
+   },
+   "councilDistricts30s": {
+    "min": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "mayorRaces60s": {
+    "min": 11,
+    "max": 14,
+    "mean": 12.83
+   },
+   "councilDistricts60s": {
+    "min": 0,
+    "max": 0,
+    "mean": 0
+   },
+   "mayorRaces300s": {
+    "min": 3,
+    "max": 5,
+    "mean": 4.47
+   },
+   "councilDistricts300s": {
+    "min": 0,
+    "max": 0,
+    "mean": 0
+   }
+  },
+  {
+   "burst": "pts/hk7WrZEtko0",
+   "fromOffset": 7190,
+   "toOffset": 8980,
+   "frames": 180,
+   "fromClock": "18:06:40",
+   "toClock": "18:06:40",
+   "mayorRaces10s": 21,
+   "councilDistricts10s": 53,
+   "mayorRaces30s": {
+    "min": 21,
+    "max": 21,
+    "mean": 21
+   },
+   "councilDistricts30s": {
+    "min": 24,
+    "max": 26,
+    "mean": 25
+   },
+   "mayorRaces60s": {
+    "min": 20,
+    "max": 21,
+    "mean": 20.67
+   },
+   "councilDistricts60s": {
+    "min": 9,
+    "max": 16,
+    "mean": 12.67
+   },
+   "mayorRaces300s": {
+    "min": 10,
+    "max": 17,
+    "mean": 12.57
+   },
+   "councilDistricts300s": {
+    "min": 1,
+    "max": 6,
+    "mean": 2.53
+   }
+  },
+  {
+   "burst": "ttv/rXkRzKwTW5A",
+   "fromOffset": 3870,
+   "toOffset": 5660,
+   "frames": 180,
+   "fromClock": "16:59:48",
+   "toClock": "17:29:38",
+   "mayorRaces10s": 19,
+   "councilDistricts10s": 2,
+   "mayorRaces30s": {
+    "min": 19,
+    "max": 19,
+    "mean": 19
+   },
+   "councilDistricts30s": {
+    "min": 0,
+    "max": 1,
+    "mean": 0.67
+   },
+   "mayorRaces60s": {
+    "min": 15,
+    "max": 19,
+    "mean": 17.17
+   },
+   "councilDistricts60s": {
+    "min": 0,
+    "max": 1,
+    "mean": 0.33
+   },
+   "mayorRaces300s": {
+    "min": 9,
+    "max": 17,
+    "mean": 12.3
+   },
+   "councilDistricts300s": {
+    "min": 0,
+    "max": 1,
+    "mean": 0.07
+   }
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+  "screenFrames": 44060,
+  "panels": 181069,
+  "droppedUnknownRace": 4471,
+  "droppedUnknownNames": 38,
+  "droppedAllZero": 3439,
+  "droppedImpossible": 313,
+  "droppedPartial": 11823,
+  "droppedDecrease": 8786,
+  "keptPoints": 76103,
+  "apiReadings": 35564,
+  "lastMinute": 491
+}

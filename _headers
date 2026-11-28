@@ -1,0 +1,6 @@
+/*.json
+  Cache-Control: public, max-age=600
+/archive-2026/*
+  Cache-Control: public, max-age=600
+/map/*
+  Cache-Control: public, max-age=86400

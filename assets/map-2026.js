@@ -1,0 +1,76 @@
+const executive = new Set(['C1', 'C2', '市長', '鎮長', '鄉長', '區長', '里長', '村長']);
+const councils = new Set(['T1', 'T2']);
+const townChief = new Set(['市長', '鎮長', '鄉長', '區長']);
+const villageChief = new Set(['里長', '村長']);
+const representative = new Set(['市民代表', '鎮民代表', '鄉民代表', '區民代表']);
+export function modeOf(race) {
+    if (race.s === '公投')
+        return 'referendum';
+    return executive.has(race.s) ? 'mayor' : 'council';
+}
+export function ballotNumber(race, name) {
+    const index = race.c.indexOf(name);
+    return index < 0 ? undefined : race.n?.[index] ?? index + 1;
+}
+/** 2022 council race ids end in the district number (e.g. 2022-T1-T1-63_000-03); 2026 keeps the same numbering. */
+export function councilDistrictsOf(contestIds) {
+    const numbers = new Set();
+    for (const id of contestIds) {
+        const match = /^2022-T[12]-T\d-.*-(\d{2})$/.exec(id);
+        if (match)
+            numbers.add(match[1]);
+    }
+    return [...numbers].sort();
+}
+const isCountyMayor = (race) => race.s === 'C1' || race.s === 'C2';
+const isCouncil = (race, districts) => councils.has(race.s) && (!districts || districts.some(code => race.id.endsWith(`-${code}`)));
+/** Races that cover the selected place for the given map tab, most specific first. */
+export function racesFor(races, place, mode) {
+    if (mode === 'referendum')
+        return races.filter(race => race.s === '公投');
+    const { town, village } = place;
+    // 鄉鎮村里: village chief, township head / indigenous district chief and township representatives together.
+    if (mode === 'local') {
+        if (!place.county)
+            return [];
+        if (!town)
+            return races.filter(race => townChief.has(race.s));
+        return [
+            ...(village ? races.filter(race => villageChief.has(race.s) && race.a === town + village) : []),
+            ...races.filter(race => townChief.has(race.s) && race.a === town),
+            ...races.filter(race => representative.has(race.s) && race.a === town),
+        ];
+    }
+    if (!place.county)
+        return mode === 'mayor' ? races.filter(isCountyMayor) : [];
+    if (!town)
+        return races.filter(race => mode === 'mayor' ? isCountyMayor(race) : isCouncil(race));
+    if (mode === 'mayor') {
+        return [
+            ...(village ? races.filter(race => villageChief.has(race.s) && race.a === town + village) : []),
+            ...races.filter(race => townChief.has(race.s) && race.a === town),
+            ...races.filter(isCountyMayor),
+        ];
+    }
+    return [
+        ...races.filter(race => isCouncil(race, place.councilDistricts ?? [])),
+        ...races.filter(race => representative.has(race.s) && race.a === town),
+    ];
+}
+/** Races at this exact level (excluding the county-wide mayor below county level), used to shade the map. */
+export function ownRaces(races, place, mode) {
+    const list = racesFor(races, place, mode);
+    return place.town && mode === 'mayor' ? list.filter(race => !isCountyMayor(race)) : list;
+}
+export function reportingRaces(snapshot) {
+    const ids = new Set();
+    for (const reading of [...(snapshot?.latest ?? []), ...(snapshot?.samples ?? [])]) {
+        if (Object.keys(reading.votes).length)
+            ids.add(reading.raceId);
+    }
+    return ids;
+}
+export const officeLabel = {
+    C1: '直轄市長', C2: '縣市長', T1: '直轄市議員', T2: '縣市議員', 市長: '縣轄市長', 鎮長: '鎮長', 鄉長: '鄉長', 區長: '原住民區長',
+    市民代表: '市民代表', 鎮民代表: '鎮民代表', 鄉民代表: '鄉民代表', 區民代表: '區民代表', 里長: '里長', 村長: '村長', 公投: '全國性公投',
+};

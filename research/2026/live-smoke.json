@@ -1,0 +1,95 @@
+{
+  "schema": "tally-live-smoke/1",
+  "testedAt": "2026-11-27T05:00:48+08:00 to 05:04:03+08:00",
+  "config": "config/live-smoke.json",
+  "note": "原生直播冒煙測試：24 小時新聞台（非選舉畫面）＋ 2022 中選會回放模擬（replay-simulation）＋中選會網站端點（當時 404）。以 --simulate-drop 3 強制每個影片來源斷線一次。不含任何 2026 開票畫面。",
+  "events": [
+    {
+      "source": "cec-2022-sim",
+      "mode": "replay-simulation",
+      "frames": 8,
+      "snapshots": 0,
+      "gapEvents": 1,
+      "gapsClosed": 1,
+      "resolves": 2,
+      "videoIds": [
+        "mBxCcwCju1M"
+      ]
+    },
+    {
+      "source": "cec-site",
+      "mode": "website",
+      "frames": 0,
+      "snapshots": 6,
+      "gapEvents": 6,
+      "gapsClosed": 0,
+      "resolves": 0,
+      "videoIds": []
+    },
+    {
+      "source": "ctv-24h",
+      "mode": "live",
+      "frames": 8,
+      "snapshots": 0,
+      "gapEvents": 1,
+      "gapsClosed": 1,
+      "resolves": 2,
+      "videoIds": [
+        "baDV1O5EBP0"
+      ]
+    },
+    {
+      "source": "pnn-24h",
+      "mode": "live",
+      "frames": 8,
+      "snapshots": 0,
+      "gapEvents": 1,
+      "gapsClosed": 1,
+      "resolves": 2,
+      "videoIds": [
+        "hg4nYb3jE9A"
+      ]
+    }
+  ],
+  "analysis": [
+    {
+      "source": "ctv-24h",
+      "mode": "live",
+      "frames": 8,
+      "framesWithClock": 2,
+      "gapEvents": 1,
+      "screenMinusCapture": {
+        "samples": 2,
+        "min": -49,
+        "median": -49,
+        "max": -49
+      },
+      "racesDetected": []
+    },
+    {
+      "source": "cec-2022-sim",
+      "mode": "replay-simulation",
+      "frames": 8,
+      "framesWithClock": 7,
+      "gapEvents": 1,
+      "screenMinusCapture": null,
+      "racesDetected": [
+        "2022-C1-67_000",
+        "2022-C2-10_007",
+        "2022-C2-10_013",
+        "2022-C2-10_017",
+        "2022-C1-68_000",
+        "2022-C2-10_004"
+      ]
+    },
+    {
+      "source": "pnn-24h",
+      "mode": "live",
+      "frames": 8,
+      "framesWithClock": 0,
+      "gapEvents": 1,
+      "screenMinusCapture": null,
+      "racesDetected": []
+    }
+  ]
+}
