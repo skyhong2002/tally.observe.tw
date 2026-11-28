@@ -276,7 +276,8 @@ export function summarizeBoard(snapshot: LiveSnapshot, official?: OfficialSnapsh
   return MAYOR_RACES.map(race => summarizeRace(snapshot, race, official?.races.find(item => item.raceId === race.id)));
 }
 
-export function isStale(snapshot: Pick<LiveSnapshot, 'generatedAt'>, now: number): boolean {
+export function isStale(snapshot: Pick<LiveSnapshot, 'generatedAt' | 'archivedAt'>, now: number): boolean {
+  if (snapshot.archivedAt) return false;
   const generated = time(snapshot.generatedAt);
   return !Number.isFinite(generated) || now - generated > STALE_AFTER_MS;
 }
@@ -327,7 +328,9 @@ export function boardStatus(snapshot: LiveSnapshot, now: number, fetchFailed = f
   const parts: string[] = [];
   const summaries = summarizeBoard(snapshot);
   const reporting = summaries.filter(summary => summary.sources.length).length;
-  if (!reporting) {
+  if (snapshot.archivedAt) {
+    parts.push(`開票已結束・各台畫面辨識至 ${taipeiClock(snapshot.generatedAt)}，資料已封存`);
+  } else if (!reporting) {
     const start = countingStart(snapshot);
     parts.push(Number.isFinite(start) && now < start ? '16:00 開票，等候第一筆畫面' : '已開票，等候第一筆畫面');
   } else {

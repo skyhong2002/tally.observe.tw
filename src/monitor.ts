@@ -29,14 +29,15 @@ export function ageLabel(seconds: number | undefined) {
 }
 
 /** Overall health: stale when the monitor has not written for 2 minutes, degraded when any source has a gap or errors. */
-export function monitorHealth(snapshot: MonitorSnapshot, now: number): 'ok' | 'degraded' | 'stale' {
+export function monitorHealth(snapshot: MonitorSnapshot, now: number): 'ok' | 'degraded' | 'stale' | 'archived' {
+  if ((snapshot as { archivedAt?: string }).archivedAt) return 'archived';
   const age = ageSeconds(snapshot.generatedAt, now);
   if (age === undefined || age > 120) return 'stale';
   return snapshot.sources.some(source => source.state === 'gap' || source.errors > 0) || (snapshot.analysis?.errors ?? 0) > 0
     ? 'degraded' : 'ok';
 }
 
-const healthNames = { ok: '正常', degraded: '部分異常', stale: '資料過時' };
+const healthNames = { ok: '正常', degraded: '部分異常', stale: '資料過時', archived: '已封存' };
 const number = new Intl.NumberFormat('zh-TW');
 const clock = new Intl.DateTimeFormat('zh-TW', {
   timeZone: 'Asia/Taipei', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',

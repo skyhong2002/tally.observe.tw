@@ -190,3 +190,11 @@ test('a panel far below the other channels is left out of the race summary', asy
   assert.deepEqual(summary.sources, ['a', 'b', 'c']);
   assert.equal(summary.rows[0].min, 400);
 });
+
+test('an archived snapshot reports the end of counting instead of staleness', () => {
+  const snapshot = { election: '2026-11-28', mode: 'live', generatedAt: '2026-11-28T12:56:00Z', archivedAt: '2026-11-28T13:05:00Z', pending: 0,
+    sources: [], contests: [], latest: [], samples: [] } as unknown as LiveSnapshot;
+  const later = Date.parse('2026-11-29T03:00:00Z');
+  assert.equal(isStale(snapshot, later), false);
+  assert.equal(boardStatus(snapshot, later), '開票已結束・各台畫面辨識至 20:56，資料已封存');
+});
