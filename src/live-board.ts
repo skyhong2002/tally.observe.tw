@@ -1,5 +1,6 @@
 import type { LiveReading, LiveSnapshot } from './live-snapshot.ts';
 import type { OfficialRace, OfficialSnapshot } from './cec-official.ts';
+import type { MediaSnapshot } from './media-official.ts';
 
 export const MAYOR_RACES: readonly { id: string; city: string; choices: readonly string[] }[] = [
   { id: '2026-C1-臺北市', city: '臺北市', choices: ['郭璽', '林志成', '沈伯洋', '蕭文乾', '蔣萬安', '唐新民'] },
@@ -231,6 +232,21 @@ function renderPace(board: PaceBoard): HTMLElement[] {
   })];
 }
 
+/**
+ * Replace screen-recognized panels with the newsroom's own published counts where a channel publishes data
+ * (same source id), keeping the channel's stream id for thumbnails. Readings older than the window are kept as is.
+ */
+export function withMediaReadings(snapshot: LiveSnapshot, media?: MediaSnapshot): LiveSnapshot {
+  if (!media?.readings?.length) return snapshot;
+  const replaced = new Set(media.readings.map(reading => `${reading.source}|${reading.raceId}`));
+  const videoBySource = new Map<string, string>();
+  for (const reading of [...(snapshot.samples ?? []), ...(snapshot.latest ?? [])]) if (reading.videoId) videoBySource.set(reading.source, reading.videoId);
+  const keep = (reading: LiveReading) => !replaced.has(`${reading.source}|${reading.raceId}`);
+  const added: LiveReading[] = media.readings.map(reading => ({ source: reading.source, raceId: reading.raceId, capturedAt: reading.capturedAt,
+    votes: reading.votes, ...(videoBySource.get(reading.source) ? { videoId: videoBySource.get(reading.source) } : {}) }));
+  return { ...snapshot, latest: [...(snapshot.latest ?? []).filter(keep), ...added], samples: (snapshot.samples ?? []).filter(keep) };
+}
+
 export function summarizeBoard(snapshot: LiveSnapshot): RaceSummary[] {
   return MAYOR_RACES.map(race => summarizeRace(snapshot, race));
 }
@@ -407,6 +423,7 @@ export function mountLiveBoard(root: HTMLElement): void {
   const grid = root.querySelector<HTMLElement>('[data-live-grid]') ?? root.appendChild(el('ol', 'lb-grid'));
   let last: LiveSnapshot | undefined;
   let official: OfficialSnapshot | undefined;
+  let media: MediaSnapshot | undefined;
   let book: CandidateBook = {};
   const officialFor = (id: string) => official?.races.find(race => race.raceId === id);
   void fetch('/candidates/2026-mayors.json').then(response => response.ok ? response.json() : {}).then((data: CandidateBook) => {
@@ -434,7 +451,10 @@ export function mountLiveBoard(root: HTMLElement): void {
     try {
       const response = await fetch('/live-monitor.json', { cache: 'no-store' });
       if (!response.ok) throw new Error(String(response.status));
-      last = await response.json() as LiveSnapshot;
+      const [live, mediaReply] = await Promise.all([response.json() as Promise<LiveSnapshot>,
+        fetch('/media-official.json', { cache: 'no-store' }).then(reply => reply.ok ? reply.json() as Promise<MediaSnapshot> : media).catch(() => media)]);
+      media = mediaReply;
+      last = withMediaReadings(live, media);
       official = await fetch('/cec-official.json', { cache: 'no-store' })
         .then(reply => reply.ok ? reply.json() as Promise<OfficialSnapshot> : official).catch(() => official);
       render(false);

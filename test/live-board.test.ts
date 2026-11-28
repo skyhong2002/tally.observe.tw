@@ -152,3 +152,12 @@ test('the CEC official count is a separate reference row, not the baseline', asy
   assert.equal(pace.official?.ratio, 0.1);
   assert.equal(paceLabel(1.002), '相同');
 });
+
+test('a newsroom data feed replaces the recognized panel of that channel and keeps its stream id', async () => {
+  const { withMediaReadings } = await import('../src/live-board.ts');
+  const snapshot = { election: '2026-11-28', mode: 'live', generatedAt: 'T', pending: 0, sources: [], contests: [], samples: [],
+    latest: [{ source: 'ctinews', raceId: 'r', capturedAt: '2026-11-28T09:00:00Z', videoId: 'v1', votes: { a: 1 } },
+      { source: 'ttv', raceId: 'r', capturedAt: '2026-11-28T09:00:00Z', votes: { a: 2 } }] } as never;
+  const merged = withMediaReadings(snapshot, { generatedAt: 'T', readings: [{ source: 'ctinews', raceId: 'r', capturedAt: '2026-11-28T09:01:00Z', votes: { a: 9 }, via: 'ctinews-api' }] });
+  assert.deepEqual(merged.latest.map(reading => [reading.source, reading.votes.a, reading.videoId]), [['ttv', 2, undefined], ['ctinews', 9, 'v1']]);
+});

@@ -11,6 +11,7 @@ const assets = new Map([
   ['/cadence.json', ['cadence.json', 'application/json']],
   ['/live-monitor.json', ['live-monitor.json', 'application/json']],
   ['/cec-official.json', ['cec-official.json', 'application/json']],
+  ['/media-official.json', ['media-official.json', 'application/json']],
   ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json']],
   ['/assets/map.js', ['assets/map.js', 'text/javascript']], ['/assets/map-view.js', ['assets/map-view.js', 'text/javascript']],
   ['/assets/channel-stacks.js', ['assets/channel-stacks.js', 'text/javascript']],
@@ -23,8 +24,8 @@ const assets = new Map([
   ['/assets/research.js', ['assets/research.js', 'text/javascript']],
 ]);
 // Files produced by other jobs (live monitor, status page) may legitimately be absent; answer 404, not 500.
-const optional = new Set(['research.json', 'status.html', 'status.css', 'live-monitor.json', 'cec-official.json', 'manifest.webmanifest', 'assets/status.js', 'assets/live-board.js']);
-const noStore = new Set(['live-monitor.json', 'cec-official.json']);
+const optional = new Set(['research.json', 'status.html', 'status.css', 'live-monitor.json', 'cec-official.json', 'media-official.json', 'manifest.webmanifest', 'assets/status.js', 'assets/live-board.js']);
+const noStore = new Set(['live-monitor.json', 'cec-official.json', 'media-official.json']);
 const port = Number(process.env.PORT ?? 4173);
 
 const notFoundPage = `<!doctype html>

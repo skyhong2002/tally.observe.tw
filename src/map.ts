@@ -212,7 +212,9 @@ async function start() {
     try {
       const response = await fetch('/live-monitor.json', { cache: 'no-store' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      snapshot = await response.json() as LiveSnapshot;
+      const live = await response.json() as LiveSnapshot;
+      const media = await fetch('/media-official.json', { cache: 'no-store' }).then(reply => reply.ok ? reply.json() : undefined).catch(() => undefined);
+      snapshot = (await board).withMediaReadings(live, media);
       liveFailed = false;
     } catch {
       liveFailed = true;
