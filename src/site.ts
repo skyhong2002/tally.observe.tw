@@ -9,6 +9,7 @@ import {
   officialReports, readEditions, reviewedTallySeries, sourceAvailability, sourceKind, sourceLink,
 } from './research.ts';
 import type { AuditFrame, District, Edition, Year } from './research.ts';
+import type { AggregationSnapshot } from './aggregation.ts';
 
 function byId<T extends HTMLElement = HTMLElement>(id: string) {
   return document.getElementById(id) as T;
@@ -793,6 +794,32 @@ function sourcesFor(edition: Edition, replay: Replay | undefined) {
   return [...catalog.values()];
 }
 
+function renderAggregation(year: Year, snapshot: AggregationSnapshot | undefined) {
+  const section = byId('aggregation');
+  section.hidden = year !== 2026;
+  if (year !== 2026 || !snapshot) return;
+  const status = byId('aggregation-status');
+  const summary = byId('aggregation-summary');
+  const candidates = byId('aggregation-candidates');
+  const method = byId('aggregation-method');
+  status.textContent = snapshot.status === 'collecting' ? '即時聚合進行中' : snapshot.status === 'archive' ? '聚合已封存' : '開票前準備';
+  summary.textContent = snapshot.note ?? `${snapshot.sourceCount} 個來源・${snapshot.frameCount} 張已保存畫面・${snapshot.aggregates.length} 組已對齊票數`;
+  candidates.replaceChildren();
+  const latest = [...snapshot.aggregates].sort((left, right) => right.at.localeCompare(left.at))[0];
+  if (latest) {
+    const title = element('h3', `最近對齊：${latest.contest}`);
+    candidates.append(title, element('p', `${latest.sourceCount} 個來源・${latest.at}・${snapshot.openFindingCount} 筆待複核`));
+    const list = element('ol', undefined, 'aggregation-candidates');
+    for (const candidate of latest.candidates) {
+      list.append(element('li', `${candidate.id} ${format.format(Math.round(candidate.votes))} 票・勝率 ${Math.round(candidate.probability * 100)}%・${candidate.sources} 個來源`));
+    }
+    candidates.append(list);
+  } else {
+    candidates.append(element('p', '尚無可公開的對齊票數；未辨識或未對齊的畫面不會被當成零票。'));
+  }
+  method.textContent = `取樣間隔 ${snapshot.sampling.intervalSeconds} 秒・${snapshot.sampling.converged ? `已收斂（連續 ${snapshot.sampling.stableRuns} 次）` : '尚未收斂'}・${snapshot.correctionCount} 筆可回溯修正`;
+}
+
 function scope(edition: Edition, district?: District) {
   const replay = district?.replay;
   byId('scope-kicker').textContent = `${edition.year} 地方選舉・${phases[edition.phase!]}`;
@@ -830,8 +857,16 @@ async function loadCadence(): Promise<CadenceData | undefined> {
   if (data?.version === 1 && Array.isArray(data.frames) && Array.isArray(data.images)) return data;
 }
 
-const [legacyResult, researchResult, cadenceResult] = await Promise.allSettled([loadLegacy(), loadResearch(), loadCadence()]);
+async function loadAggregation(): Promise<AggregationSnapshot | undefined> {
+  const response = await fetch('./aggregation-2026.json');
+  if (!response.ok) return;
+  const data = await response.json() as AggregationSnapshot;
+  if (data?.version === 1 && Array.isArray(data.aggregates) && data.sampling) return data;
+}
+
+const [legacyResult, researchResult, cadenceResult, aggregationResult] = await Promise.allSettled([loadLegacy(), loadResearch(), loadCadence(), loadAggregation()]);
 const cadenceData = cadenceResult.status === 'fulfilled' ? cadenceResult.value : undefined;
+const aggregationData = aggregationResult.status === 'fulfilled' ? aggregationResult.value : undefined;
 const frameImages = new Set(cadenceData?.images);
 const messages: string[] = [];
 if (legacyResult.status === 'rejected') messages.push('2022 原始回放暫時無法載入。');
@@ -881,6 +916,7 @@ function render(persist = true) {
   activeSource = sourceSelect.value;
   const sources = activeSource ? allSources.filter(source => source.id === activeSource) : allSources;
   scope(edition, district);
+  renderAggregation(year, aggregationData);
   drawStacks(district, sources);
   renderCadence(year, district, sources);
   renderOfficial(edition, district, allSources, activeCandidate);

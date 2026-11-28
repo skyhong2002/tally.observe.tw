@@ -1,0 +1,10 @@
+{
+  "id": "2020-replay",
+  "day": "2020-01-11",
+  "seconds": 5,
+  "catalog": "data/2020-contests.json",
+  "sources": [
+    { "id": "pts", "label": "公視", "url": "https://www.youtube.com/watch?v=yp21I_XyMvs", "profile": "pts2020", "offset": 7200 },
+    { "id": "cts", "label": "華視", "url": "https://www.youtube.com/watch?v=KiLZ6jplPdA", "profile": "cts2020", "offset": 7200 }
+  ]
+}

@@ -1,0 +1,37 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { aggregateFrames, samplingDecision, type AggregationFrame } from '../src/aggregation.ts';
+
+const frame = (id: string, source: string, capturedAt: string, votes: Record<string, number>): AggregationFrame => ({
+  id, source, capturedAt, reading: { contest: 'taipei-mayor', votes }, confidence: 1,
+});
+
+test('aggregation aligns sources and exposes weighted spread and win probability', () => {
+  const [aggregate] = aggregateFrames([
+    frame('a', 'cec', '2026-11-28T08:00:00.000Z', { one: 600, two: 400 }),
+    frame('b', 'tvbs', '2026-11-28T08:00:08.000Z', { one: 500, two: 500 }),
+  ], [{ id: 'cec', weight: 2 }, { id: 'tvbs', weight: 1 }]);
+  assert.equal(aggregate.sourceCount, 2);
+  assert.equal(aggregate.candidates[0].id, 'one');
+  assert.equal(aggregate.candidates[0].votes, 566.6666666666666);
+  assert.equal(aggregate.candidates[0].spread, 100);
+  assert.ok(aggregate.candidates[0].probability > 0.5);
+  assert.equal(aggregate.candidates[1].votes, 433.3333333333333);
+});
+
+test('sampling slows down only after repeated stable leaders', () => {
+  const policy = { baseSeconds: 5, convergedSeconds: 30, maxSeconds: 120, stableRuns: 3, shareDelta: 0.01, minimumSources: 2 };
+  const moving = samplingDecision([
+    { at: '2026-11-28T08:00:00Z', leader: 'one', leaderShare: .51 },
+    { at: '2026-11-28T08:00:05Z', leader: 'two', leaderShare: .52 },
+  ], policy);
+  assert.equal(moving.intervalSeconds, 5);
+  assert.equal(moving.reason, 'moving');
+  const stable = samplingDecision([
+    { at: '2026-11-28T08:00:00Z', leader: 'one', leaderShare: .51 },
+    { at: '2026-11-28T08:00:05Z', leader: 'one', leaderShare: .515 },
+    { at: '2026-11-28T08:00:10Z', leader: 'one', leaderShare: .52 },
+  ], policy);
+  assert.equal(stable.converged, true);
+  assert.equal(stable.intervalSeconds, 30);
+});

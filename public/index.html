@@ -16,6 +16,7 @@
       <a class="wordmark" href="https://observe.tw/">observe.tw <span>／ 觀測站群</span></a>
       <nav aria-label="站內導覽">
         <a href="#election-map">選舉地圖</a>
+        <a href="#aggregation">多來源聚合</a>
         <a href="#index-plate">頻道折線</a>
         <a href="#official">中選會報票</a>
         <a href="#cadence">逐時截圖</a>
@@ -98,6 +99,17 @@
         <label>來源<select id="source" disabled><option>載入中</option></select></label>
       </div>
       <p id="coverage" class="coverage" aria-live="polite"></p>
+    </section>
+
+    <section id="aggregation" class="chapter aggregation" aria-labelledby="aggregation-title" hidden>
+      <div class="section-head">
+        <div><p class="kicker">2026・多來源 aggregation</p><h2 id="aggregation-title">同一時間，看見不同來源如何對齊</h2></div>
+        <span id="aggregation-status" class="source-state preparation">開票前準備</span>
+      </div>
+      <p id="aggregation-summary" class="coverage"></p>
+      <div id="aggregation-candidates" class="aggregation-panel"></div>
+      <p id="aggregation-method" class="caption"></p>
+      <p class="aggregation-note">勝率是依目前已對齊票數、來源數量與來源分歧計算的觀測估計，不是官方預測。原始畫面、異常與修正會保留回查鏈。</p>
     </section>
 
     <section id="cadence" class="chapter" aria-labelledby="cadence-title">

@@ -203,6 +203,15 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 #official-timeline { margin-top: .65rem; max-height: 25rem; }
 #official-timeline td:nth-child(3) { font-variant-numeric: tabular-nums; }
 
+.aggregation { background: var(--surface); padding-inline: clamp(.8rem, 2vw, 1.4rem); }
+.aggregation .section-head { align-items: center; }
+.aggregation-panel { border-block: 1px solid var(--line); padding-block: .8rem; }
+.aggregation-panel h3 { margin: 0; font-size: 1rem; }
+.aggregation-panel p { color: var(--quiet); font-size: .85rem; }
+.aggregation-candidates { margin: .6rem 0 0; padding-inline-start: 1.4rem; font-variant-numeric: tabular-nums; }
+.aggregation-candidates li + li { margin-top: .3rem; }
+.aggregation-note { color: var(--quiet); font-size: .82rem; }
+
 .cadence-controls { display: flex; flex-wrap: wrap; gap: .5rem 1rem; }
 .cadence-controls label { display: grid; gap: .25rem; }
 .cadence-sources { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr)); gap: .8rem; margin-top: .8rem; }

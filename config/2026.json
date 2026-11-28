@@ -1,0 +1,11 @@
+{
+  "id": "2026-live",
+  "day": "2026-11-28",
+  "seconds": 5,
+  "sampling": { "baseSeconds": 5, "convergedSeconds": 30, "maxSeconds": 120, "stableRuns": 3, "shareDelta": 0.01, "minimumSources": 2 },
+  "catalog": "data/2026-contests.json",
+  "vision": { "provider": "luna", "model": "gpt-6-luna" },
+  "sources": [
+    { "id": "example", "label": "示範來源", "url": "", "streamUrl": "" }
+  ]
+}

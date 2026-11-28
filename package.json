@@ -14,6 +14,7 @@
     "build": "node scripts/build.ts",
     "start": "npm run build && node scripts/serve.ts",
     "record": "node scripts/record.ts",
+    "monitor": "node scripts/live-monitor.ts",
     "sample": "node scripts/sample.ts",
     "test": "tsc --noEmit && node --test test/*.test.ts",
     "research:population": "node scripts/research/population.ts",

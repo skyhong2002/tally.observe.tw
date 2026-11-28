@@ -67,6 +67,31 @@ npm run research:sample-review                  # 固定亂數種子的複核樣
 npm run research:review -- import decisions.json --reviewer human:<名字>
 ```
 
+### 自動辨識與修正紀錄
+
+`src/tally.ts` 會把模型讀到的選區、選舉類別、候選人和票數對回官方名冊；不唯一的選區、未知候選人、重複候選人或不合理票數會被拒絕。`src/corrections.ts` 保留原始截圖位置、首次讀值、系統異常和後續修正事件。
+
+```ts
+const store = new CorrectionStore();
+store.addFrame(frame);                 // 先保留原始觀測
+const open = store.refreshFindings();  // 找下降、跳增、停滯與來源不一致
+store.correct(frameId, reading, '回看原始畫面後修正 OCR', 'reviewer', [evidenceFrameId]);
+```
+
+修正不會刪除原始讀值；`corrections[].before`、`after`、理由、操作者、證據 frame 與時間都會留下。前台可以只顯示 `open` 異常，後台則能逐筆解決或標記誤報。
+
+2026 多來源聚合會把同一選區的畫面按 90 秒觀測時間容差對齊；同一來源同一格只取一筆，未能配對選區或候選人的讀值不進入聚合。每個來源的票數先保留原值，再以來源權重和辨識信心計算加權平均；來源間的最大差距會留下供複核。領先候選人的勝率是以票數差、來源數和來源分歧計算的 logistic 觀測估計，不是官方結果或民調。
+
+連續三次至少兩個來源的領先者相同，且領先比例每次變動不超過 1 個百分點，就視為暫時收斂；取樣由 5 秒放慢到 30 秒，再逐步到 60 和 120 秒。任何新領先者、比例明顯變動或來源不足都會回到基準頻率。每次取樣仍保留原始 frame、待複核異常和後續修正，避免收斂造成不可回溯的缺口。
+
+即時監測器使用 `ffmpeg` 擷取畫面，透過本機 CLIProxyAPI gateway 呼叫 GPT-6 Luna 的 Responses API，通過名冊配對後才寫入 `scratch/live/state.json`，並輸出 `scratch/live/aggregation.json`。截圖失敗、辨識失敗、票數下降、跳增、停滯或來源不一致都會出現在 `scratch/live/review-queue.json`。
+
+```sh
+npm run monitor -- --config config/2026.json --once
+```
+
+正式執行前，將設定中的 `streamUrl` 換成各直播的直接串流網址；`url` 只作為來源頁面的回查連結。監測器會讀取 `~/.config/ai-gateway/t3-client.json` 與 `t3-client.key`，也可用 `TALLY_CLIPROXY_BASE_URL`、`TALLY_CLIPROXY_KEY_FILE` 和 `TALLY_LUNA_MODEL` 覆寫。`--once` 適合用歷史錄影做單次驗證，省略後會依 `seconds` 持續執行。
+
 ### 2026-11-28 接續採集
 
 5 秒直播擷取、選前測試、重連及 OCR 流程見 [直播採集手冊](docs/capture-2026.md)。網站資料及固定直播場次可使用 [五分鐘值班工具](docs/live2026.md)，已實際試存 Newtalk 臺北市長選前 JSON。兩套工具保留本機證據，公開網站透過獨立的靜態建置更新。
