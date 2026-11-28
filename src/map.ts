@@ -1,5 +1,9 @@
 import { boundsOf, MapView } from './map-view.ts';
 import type { MapArea } from './map-view.ts';
+import { ballotNumber, councilDistrictsOf, officeLabel, ownRaces, racesFor, reportingRaces } from './map-2026.ts';
+import type { Place, RosterFile, RosterRace } from './map-2026.ts';
+import type { LiveSnapshot } from './live-snapshot.ts';
+import type * as Board from './live-board.ts';
 
 const modes = { mayor: '縣市長', council: '議員', referendum: '公投' } as const;
 type Mode = keyof typeof modes;
@@ -112,6 +116,55 @@ function makeReferendum(result: Result) {
   return card;
 }
 
+const LIVE_POLL_MS = 15_000;
+// Load the board module through the page's own (content-versioned) URL so it is one shared module instance.
+function loadBoard(): Promise<typeof Board> {
+  const tag = document.querySelector<HTMLScriptElement>('script[src*="assets/live-board.js"]');
+  return import(tag?.src ?? './live-board.js') as Promise<typeof Board>;
+}
+
+function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnapshot | undefined, compact: boolean) {
+  const details = document.createElement('details');
+  details.className = 'm26-race';
+  details.dataset.race = race.id;
+  const summary = board.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id: race.id, city: race.t, choices: race.c });
+  const head = document.createElement('summary');
+  const title = text('span', compact ? race.t.split(' ')[0] : race.t);
+  title.className = 'm26-title';
+  const leader = summary.rows.find(row => row.leader);
+  const clock = summary.latestClock || (summary.latestAt ? board.taipeiClock(summary.latestAt) : '');
+  const meta = text('small', summary.sources.length
+    ? `${leader ? `${leader.name} ${board.formatVotes(leader.votes!)}・` : ''}${summary.sources.length} 台回報${clock ? `・最新 ${clock}` : ''}`
+    : `${race.c.length} 位候選人・尚未有畫面`);
+  meta.className = summary.sources.length ? 'm26-meta m26-on' : 'm26-meta';
+  head.append(title, meta);
+  details.append(head);
+  if (!compact) details.append(text('p', `${officeLabel[race.s] ?? race.s}・${race.c.length} 位候選人`));
+  const list = document.createElement('ol');
+  list.className = 'm26-candidates';
+  for (const row of summary.rows) {
+    const item = document.createElement('li');
+    if (row.leader) item.className = 'm26-leader';
+    const no = ballotNumber(race, row.name);
+    const who = document.createElement('span');
+    who.className = 'm26-who';
+    who.append(text('b', no === undefined ? '' : `${no}號`), text('strong', row.name));
+    const votes = document.createElement('span');
+    votes.className = 'm26-votes';
+    if (row.votes === undefined) votes.append(text('small', '尚未有畫面'));
+    else {
+      votes.append(text('strong', board.formatVotes(row.votes)));
+      const share = row.share === undefined ? '' : percentage.format(row.share);
+      const note = [share, board.spreadLine(row)].filter(Boolean).join('・');
+      if (note) votes.append(text('small', note));
+    }
+    item.append(who, votes);
+    list.append(item);
+  }
+  details.append(list);
+  return details;
+}
+
 async function start() {
   const state = await load<Atlas>('taiwan');
   if (state.version !== 1) throw new Error('Unsupported map data');
@@ -131,21 +184,50 @@ async function start() {
     }
     return request;
   };
+  const rosters = new Map<string, Promise<RosterFile>>();
+  const rosterOf = (name: string) => {
+    let request = rosters.get(name);
+    if (!request) {
+      request = fetch(`./roster-2026/${encodeURIComponent(name)}.json`).then(async response => {
+        if (!response.ok) throw new Error(`Roster HTTP ${response.status}`);
+        return await response.json() as RosterFile;
+      }).catch(error => { rosters.delete(name); throw error; });
+      rosters.set(name, request);
+    }
+    return request;
+  };
+  const board = loadBoard();
+  let snapshot: LiveSnapshot | undefined;
+  let liveFailed = false;
+  const opened = new Map<string, boolean>();
+  const poll = async () => {
+    try {
+      const response = await fetch('/live-monitor.json', { cache: 'no-store' });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      snapshot = await response.json() as LiveSnapshot;
+      liveFailed = false;
+    } catch {
+      liveFailed = true;
+    }
+    show(true);
+  };
   const view = new MapView(ui<HTMLCanvasElement>('map-canvas'), area => {
     if (currentDepth === 0) change({ county: area.id, town: '', village: '' });
     else if (currentDepth === 1) change({ town: area.id, village: '' });
     else change({ village: area.id });
   });
 
-  async function render() {
+  async function render(refresh = false) {
     const request = ++renderId;
     const current = selection;
     const status = ui('map-status');
-    status.textContent = '讀取地區資料…';
+    if (!refresh) status.textContent = '讀取地區資料…';
     const county = state.counties.find(area => area.id === current.county);
     const towns = county ? await regionsOf(county.id) : [];
     const town = towns.find(area => area.id === current.town);
     const villages = town ? await regionsOf(town.id) : [];
+    const [nationalRoster, countyRoster, live] = await Promise.all([rosterOf('national'),
+      county ? rosterOf(county.id) : undefined, board]);
     if (request !== renderId) return;
     const village = villages.find(area => area.id === current.village);
     selection = { mode: current.mode, county: county?.id ?? '', town: town?.id ?? '', village: village?.id ?? '' };
@@ -160,15 +242,20 @@ async function start() {
     currentDepth = town ? 2 : county ? 1 : 0;
     const scope = [county?.id, town?.id, village?.id].filter(Boolean).join('/');
     const bounds = village?.box ?? boundsOf(areas);
+    const reporting = reportingRaces(snapshot);
+    const roster = countyRoster?.races ?? [];
+    const districtsOf = (area: Region, children: Region[] = []) => councilDistrictsOf([
+      ...Object.keys(area.contests ?? {}), ...(area.contests ? [] : children.flatMap(child => Object.keys(child.contests ?? {})))]);
+    const placeOf = (area: Region, depth: number): Place => depth === 0 ? { county: area.name }
+      : depth === 1 ? { county: county!.name, town: area.name, councilDistricts: districtsOf(area, area === town ? villages : []) }
+        : { county: county!.name, town: town!.name, village: area.name, councilDistricts: districtsOf(town!, villages) };
     view.setRegions(areas, area => {
-      const region = reportFor(area as Region);
-      if (selection.mode === 'referendum') {
-        if (!region.referendum) return '#b5b7af';
-        const [yes, no] = region.referendum;
-        return yes > no ? '#7fae9d' : no > yes ? '#ba929a' : '#bab7a7';
+      if (selection.mode === 'referendum') return [...reporting].some(id => id.startsWith('2026-referendum')) ? '#2f7f86' : '#b5b7af';
+      if (currentDepth === 0) {
+        const prefix = selection.mode === 'mayor' ? /^2026-C[12]-/ : /^2026-T[12]-/;
+        return [...reporting].some(id => prefix.test(id) && id.split('-')[2] === area.name) ? '#2f7f86' : '#b5b7af';
       }
-      const available = Object.keys(region.contests ?? {}).some(id => state.races[id].kind === selection.mode);
-      return available ? '#7f9da2' : '#b5b7af';
+      return ownRaces(roster, placeOf(area as Region, currentDepth), selection.mode).some(race => reporting.has(race.id)) ? '#2f7f86' : '#b5b7af';
     }, bounds, village?.id ?? '', lastScope !== scope || lastScope === '');
     lastScope = scope;
     options(ui('map-county'), state.counties, selection.county, '全臺');
@@ -177,9 +264,7 @@ async function start() {
     const title = [county?.name, town?.name, village?.name].filter(Boolean).join(' › ') || '全臺';
     ui('map-region').textContent = title;
     ui('map-page').textContent = modes[selection.mode];
-    ui('map-key').textContent = selection.mode === 'referendum'
-      ? '綠色同意票較多・紫色不同意票較多・灰色票數相同或缺資料'
-      : '藍綠色有當區正式票數・灰色缺資料';
+    ui('map-key').textContent = `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     const crumbs = ui('map-crumbs');
     crumbs.replaceChildren();
     const levels = [
@@ -200,11 +285,34 @@ async function start() {
     }
 
     const panel = ui('map-results');
+    for (const element of panel.querySelectorAll<HTMLDetailsElement>('details[data-race]')) opened.set(element.dataset.race!, element.open);
+    const archiveOpen = panel.querySelector<HTMLDetailsElement>('details.m26-archive')?.open ?? false;
     panel.replaceChildren();
-    if (selection.mode === 'referendum') {
-      panel.append(resultArea.referendum ? makeReferendum(resultArea.referendum) : text('p', '中選會資料中沒有這個地區的公投票數。'));
-    } else if (!county) {
-      panel.append(text('p', `點選縣市，查看${modes[selection.mode]}正式得票與開票畫面。`));
+    const place: Place = village ? placeOf(village, 2) : town ? placeOf(town, 1) : county ? { county: county.name } : {};
+    const races = racesFor(selection.mode === 'referendum' || !county ? nationalRoster.races : roster, place, selection.mode);
+    const live2026 = document.createElement('div');
+    live2026.className = 'm26';
+    const reportingCount = races.filter(race => reporting.has(race.id)).length;
+    const lead = text('p', races.length
+      ? `2026 ${modes[selection.mode]}・${races.length} 場選舉，${reportingCount} 場已有開票畫面。`
+      : selection.mode === 'council' && !county ? '選擇縣市，查看各議員選舉區的 2026 開票畫面。'
+        : selection.mode === 'referendum' ? '公投開票畫面尚未納入。' : '名冊中沒有這個地區的 2026 選舉。');
+    lead.className = 'm26-lead';
+    live2026.append(lead);
+    if (liveFailed) live2026.append(text('p', '即時資料暫時無法更新，顯示上一次取得的畫面。'));
+    for (const [index, race] of races.entries()) {
+      const card = makeLiveRace(live, race, snapshot, !county && selection.mode === 'mayor');
+      card.open = opened.get(race.id) ?? (index === 0 && Boolean(county));
+      live2026.append(card);
+    }
+    if (selection.mode === 'referendum' && races.length && !reportingCount) live2026.append(text('p', '公投開票畫面尚未納入辨識，以下僅列出選項。'));
+    if (races.length) {
+      const note = text('p', '票數為各電視台與中選會直播畫面上顯示的數字，經畫面辨識取得，非官方結果；取各台五分鐘內最新畫面的中位數。');
+      note.className = 'm26-note';
+      live2026.append(note);
+    }
+    panel.append(live2026);
+    if (!county) {
       const shortcuts = document.createElement('div');
       shortcuts.className = 'map-shortcuts';
       for (const area of state.counties) {
@@ -214,15 +322,25 @@ async function start() {
         shortcuts.append(button);
       }
       panel.append(shortcuts);
+    }
+    const archive = document.createElement('details');
+    archive.className = 'm26-archive';
+    archive.open = archiveOpen;
+    archive.append(text('summary', '2022 上屆正式結果'));
+    if (selection.mode === 'referendum') {
+      archive.append(resultArea.referendum ? makeReferendum(resultArea.referendum) : text('p', '中選會資料中沒有這個地區的公投票數。'));
+    } else if (!county) {
+      archive.append(text('p', `點選縣市，查看 2022 ${modes[selection.mode]}正式得票。`));
     } else {
       const results = Object.entries(resultArea.contests ?? {}).filter(([id]) => state.races[id].kind === selection.mode);
       for (const [index, [id, votes]] of results.entries()) {
         const card = makeContest(state.races[id], votes, !town);
         card.open = index === 0;
-        panel.append(card);
+        archive.append(card);
       }
-      if (!results.length) panel.append(text('p', '中選會資料中沒有這個地區的正式得票。'));
+      if (!results.length) archive.append(text('p', '中選會資料中沒有這個地區的正式得票。'));
     }
+    panel.append(archive);
     status.textContent = resultArea.combined ? `中選會合併公布 ${resultArea.name} 的票數，以下為合計。`
       : active !== state.national && !active.shape ? '此歷史地區的票數可查，現行底圖沒有相符界線。' : '';
     for (const anchor of document.querySelectorAll<HTMLAnchorElement>('[data-map-mode]')) {
@@ -233,8 +351,8 @@ async function start() {
     }
   }
 
-  function show() {
-    const update = render();
+  function show(refresh = false) {
+    const update = render(refresh);
     const request = renderId;
     void update.catch(() => {
       if (request === renderId) ui('map-status').textContent = '地區資料暫時無法讀取，再選一次地區可重試。';
@@ -268,5 +386,8 @@ async function start() {
   ui('map-reset').addEventListener('click', () => view.fit());
   window.addEventListener('popstate', () => { selection = readSelection(); show(); });
   show();
+  void poll();
+  setInterval(() => { if (!document.hidden) void poll(); }, LIVE_POLL_MS);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void poll(); });
 }
 void start().catch(() => { ui('map-status').textContent = '地圖暫時無法載入，重新整理後可再試。'; });

@@ -324,6 +324,27 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
   #map-canvas { height: min(55vh, 430px); min-height: 295px; }
   .map-selects select { width: 100%; font-size: .84rem; padding-inline: .3rem; }
 }
+/* map-2026 start */
+.m26-lead { font-size: var(--fs-sm); color: var(--quiet); margin-bottom: .35rem; }
+.m26-note { font-size: var(--fs-2xs); color: var(--quiet); margin-top: .6rem; }
+#map-results .m26-race summary { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .1rem .6rem; }
+.m26-title { min-width: 0; overflow-wrap: anywhere; }
+.m26-meta { font-weight: 600; font-size: var(--fs-xs); color: var(--quiet); }
+.m26-meta.m26-on { color: #1f5f66; }
+#map-results .m26-race > p { margin-bottom: .2rem; }
+.m26-candidates { list-style: none; margin: .2rem 0 .7rem; padding: 0; }
+.m26-candidates li { display: flex; justify-content: space-between; align-items: baseline; gap: .6rem; padding: .34rem 0; border-top: 1px dashed var(--line); font-size: var(--fs-md); }
+.m26-candidates li:first-child { border-top: 0; }
+.m26-who { min-width: 0; display: flex; align-items: baseline; gap: .4rem; overflow-wrap: anywhere; }
+.m26-who b { flex: none; min-width: 2.4em; font: 700 var(--fs-xs) var(--mono); color: var(--quiet); }
+.m26-votes { flex: none; text-align: end; }
+.m26-votes strong { font-family: var(--mono); }
+.m26-votes small { display: block; color: var(--quiet); font-size: var(--fs-2xs); }
+.m26-leader .m26-who strong, .m26-leader .m26-votes strong { color: #1f5f66; }
+#map-results .m26-archive { margin-top: .9rem; border-top: 2px solid var(--line); }
+#map-results .m26-archive > summary { color: var(--quiet); }
+#map-results .m26-archive details { margin-left: .2rem; }
+/* map-2026 end */
 /* live-board start */
 .live-board { padding-block: clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 2.5vw, 1.75rem); border-bottom: 1px solid var(--dark-line); }
 .live-board .lb-heading { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2rem 1rem; }
