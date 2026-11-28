@@ -434,6 +434,15 @@ async function start() {
   ui('map-zoom-in').addEventListener('click', () => view.zoom(1.35));
   ui('map-zoom-out').addEventListener('click', () => view.zoom(1 / 1.35));
   ui('map-reset').addEventListener('click', () => view.fit());
+  // The section title goes back to the whole of Taiwan (keeping the election type).
+  document.querySelector('[data-map-home]')?.addEventListener('click', event => {
+    const click = event as MouseEvent;
+    if (click.altKey || click.ctrlKey || click.metaKey || click.shiftKey) return;
+    event.preventDefault();
+    if (selection.county || selection.town || selection.village) change({ county: '', town: '', village: '' });
+    else view.fit();
+    document.getElementById('election-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
   window.addEventListener('popstate', () => { selection = readSelection(); show(); });
   show();
   void poll();
