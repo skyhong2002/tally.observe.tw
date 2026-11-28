@@ -4,7 +4,7 @@
 export type RaceKind = 'mayor' | 'council';
 export type Race = {
   id: string;               // e.g. "2022-C1-63000" (head) or "2022-T1-T1-63000-01" (council district)
-  kind: RaceKind;
+  kind: RaceKind | 'local' | 'referendum';
   subject: string;          // CEC subject id: C1 直轄市長, C2 縣市長, T1 直轄市議員, T2 縣市議員
   legislatorType: string;   // CEC legislator_type_id; "00" for heads, T1 區域, T2 平地原住民, T3 山地原住民
   legislatorDesc: string | null;
@@ -69,7 +69,7 @@ export type FrameRace = {
   status: FrameRaceStatus;
   evidence: string[];       // matched OCR tokens (label / names)
   votes?: Record<string, number>;          // proposals or reviewed values, keyed by candidate name
-  votesBasis?: 'ocr-proposal' | 'reviewed';
+  votesBasis?: 'ocr-proposal' | 'vision-proposal' | 'reviewed';
 };
 
 export type Frame = {
@@ -165,6 +165,6 @@ export type Coverage = {
     councilDistrictsDetected: number;
     councilDistrictsConfirmed: number;
   }[];
-  byRace: { raceId: string; kind: RaceKind; sourcesDetected: string[]; sourcesConfirmed: string[]; slotsDetected: number; slotsConfirmed: number }[];
+  byRace: { raceId: string; kind: Race['kind']; sourcesDetected: string[]; sourcesConfirmed: string[]; slotsDetected: number; slotsConfirmed: number }[];
   totals: { mayorRacesDetectedAny: number; mayorRacesConfirmedAny: number; councilDistrictsDetectedAny: number; councilDistrictsConfirmedAny: number };
 };

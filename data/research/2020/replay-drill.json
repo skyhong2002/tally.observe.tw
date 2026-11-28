@@ -1,0 +1,242 @@
+{
+  "election": "2020-01-11",
+  "mode": "replay-simulation",
+  "intervalSeconds": 5,
+  "note": "三路影片各自從 7200 秒開始。無可用畫面鐘的畫面只用影片座標定位，不做橫向時點排名。每路人工檢視核對第一格三位候選人的畫面票數。其他格保留 OCR 讀值。",
+  "methodReference": "https://2020election.pts.org.tw/open/",
+  "official": {
+    "source": "https://web.cec.gov.tw/central/article/30476",
+    "votes": {
+      "宋楚瑜": 608590,
+      "韓國瑜": 5522119,
+      "蔡英文": 8170231
+    }
+  },
+  "sources": [
+    {
+      "id": "pts",
+      "name": "公視",
+      "video": "https://www.youtube.com/watch?v=yp21I_XyMvs",
+      "frames": [
+        {
+          "offsetSeconds": 7200,
+          "sha256": "0d3a863dcb6024a21d307b54ef654e569ba205ee744f8db49ff487e61bbaf465",
+          "screenClock": null,
+          "votes": {
+            "宋楚瑜": 15689,
+            "韓國瑜": 168349,
+            "蔡英文": 248850
+          },
+          "visuallyChecked": true
+        },
+        {
+          "offsetSeconds": 7205,
+          "sha256": "e6b7deb35a1db41beac4d5e8db43d95e9a47789258288305d53404e1459a383c",
+          "screenClock": null,
+          "votes": {
+            "宋楚瑜": 15689,
+            "韓國瑜": 168349,
+            "蔡英文": 248850
+          },
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7210,
+          "sha256": "83f143498d7141097819c29abf72ed78e41952ec0c0461098d029eec19c50ed0",
+          "screenClock": null,
+          "votes": {
+            "宋楚瑜": 15689,
+            "韓國瑜": 168349,
+            "蔡英文": 248850
+          },
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7215,
+          "sha256": "731358ef59f52b44681c73e9ee4f0a7efe0393143b14648f53492899a9ac1e16",
+          "screenClock": null,
+          "votes": null,
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7220,
+          "sha256": "25b4f1722329b5f78e891e818e71192c76248e79f67dd37c99163ebae0ca792a",
+          "screenClock": null,
+          "votes": {
+            "宋楚瑜": 15689,
+            "韓國瑜": 168349,
+            "蔡英文": 248850
+          },
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7225,
+          "sha256": "ad446b4dd5cdd08197b4c8c53b5f555e18e311bf0f32020f7b5139f2352c8435",
+          "screenClock": null,
+          "votes": {
+            "宋楚瑜": 15689,
+            "韓國瑜": 168349,
+            "蔡英文": 248850
+          },
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7230,
+          "sha256": "84e88732d07aab9cbc5b375378d38cfc11ef18bb58250458a5713979b74b25cd",
+          "screenClock": null,
+          "votes": null,
+          "visuallyChecked": false
+        }
+      ]
+    },
+    {
+      "id": "cts",
+      "name": "華視",
+      "video": "https://www.youtube.com/watch?v=KiLZ6jplPdA",
+      "frames": [
+        {
+          "offsetSeconds": 7200,
+          "sha256": "6089e1dffc948c6e999d0e24f0f8a7c9f5c720b65462dbe3b909b6e3ba48bf68",
+          "screenClock": "16:45",
+          "votes": {
+            "蔡英文": 54266,
+            "韓國瑜": 44260,
+            "宋楚瑜": 4721
+          },
+          "visuallyChecked": true
+        },
+        {
+          "offsetSeconds": 7205,
+          "sha256": "e41057b04a34fae174391f2f4a9eb8ccf06e61fb8aa2cdc172d8b798e6653acf",
+          "screenClock": "16:45",
+          "votes": null,
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7210,
+          "sha256": "504d640ccea969ff39a546912ee9c2826b13eb07ad2560d528163d0bde2dc0ef",
+          "screenClock": "16:45",
+          "votes": {
+            "蔡英文": 54266,
+            "韓國瑜": 44260,
+            "宋楚瑜": 4721
+          },
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7215,
+          "sha256": "eb307d08f444ee09618ea70fe53bbdfb53bc92d1ad6528d8794cb1e1d04d0202",
+          "screenClock": "16:45",
+          "votes": {
+            "蔡英文": 54266,
+            "韓國瑜": 44260,
+            "宋楚瑜": 4721
+          },
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7220,
+          "sha256": "635b0914804f4d783f04a3c3a5b3ba11a18dd4fbe754492748bc3a2275cb7ff3",
+          "screenClock": "16:45",
+          "votes": {
+            "蔡英文": 54266,
+            "韓國瑜": 44260,
+            "宋楚瑜": 4721
+          },
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7225,
+          "sha256": "6315aac4c63013ea0c95dc89978483a64616c5cd815b934fbd417f9b5e903222",
+          "screenClock": "16:45",
+          "votes": {
+            "蔡英文": 54266,
+            "韓國瑜": 44260,
+            "宋楚瑜": 4721
+          },
+          "visuallyChecked": false
+        }
+      ]
+    },
+    {
+      "id": "ftv",
+      "name": "民視",
+      "video": "https://www.youtube.com/watch?v=oTNQyivF1Bg",
+      "frames": [
+        {
+          "offsetSeconds": 7200,
+          "sha256": "6efc97eab1c832a4e2415d0c9ed2a6d4143008c1a4beb3c5e1ff58979e90b136",
+          "screenClock": null,
+          "votes": {
+            "蔡英文": 698251,
+            "韓國瑜": 517661,
+            "宋楚瑜": 49594
+          },
+          "visuallyChecked": true
+        },
+        {
+          "offsetSeconds": 7205,
+          "sha256": "7585a6181e37af9b4b9ef8bbe92f56e45bd9e9fe167bed7ed1ca204d2324187c",
+          "screenClock": null,
+          "votes": {
+            "蔡英文": 698251,
+            "韓國瑜": 517661,
+            "宋楚瑜": 49594
+          },
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7210,
+          "sha256": "ff6aeed7e5d4bf965cb3f122c5aa1f748cab7f257c3e37154b727c90ab05c665",
+          "screenClock": null,
+          "votes": {
+            "蔡英文": 698251,
+            "韓國瑜": 517661,
+            "宋楚瑜": 49594
+          },
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7215,
+          "sha256": "9c2970c0b6c9e819f2a8a02a6afd5ea05995719398c2a4207dfcabae7f223b19",
+          "screenClock": null,
+          "votes": null,
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7220,
+          "sha256": "4889ed24f7448ddc6e43614564e8be73dc9169f2cc7c1d57b3a1884a2f9f022e",
+          "screenClock": null,
+          "votes": {
+            "蔡英文": 698251,
+            "韓國瑜": 517661,
+            "宋楚瑜": 49594
+          },
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7225,
+          "sha256": "cb69b210ec8f02cdb692e10f39ff18d5b1cc8039a0c076876ba874c760fbe7d0",
+          "screenClock": null,
+          "votes": {
+            "蔡英文": 698251,
+            "韓國瑜": 517661,
+            "宋楚瑜": 49594
+          },
+          "visuallyChecked": false
+        },
+        {
+          "offsetSeconds": 7230,
+          "sha256": "9fa99c8eab4a79e07289ae8e71b165844cc8dc34355ccbdd04b4bd0f775e3d41",
+          "screenClock": null,
+          "votes": {
+            "蔡英文": 709448,
+            "韓國瑜": 522829,
+            "宋楚瑜": 49594
+          },
+          "visuallyChecked": false
+        }
+      ]
+    }
+  ]
+}
