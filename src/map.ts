@@ -306,11 +306,6 @@ async function start() {
       live2026.append(card);
     }
     if (selection.mode === 'referendum' && races.length && !reportingCount) live2026.append(text('p', '公投開票畫面尚未納入辨識，以下僅列出選項。'));
-    if (races.length) {
-      const note = text('p', '票數為各電視台與中選會直播畫面上顯示的數字，經畫面辨識取得，非官方結果；取各台五分鐘內最新畫面的中位數。');
-      note.className = 'm26-note';
-      live2026.append(note);
-    }
     panel.append(live2026);
     if (!county) {
       const shortcuts = document.createElement('div');

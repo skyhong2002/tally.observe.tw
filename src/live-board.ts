@@ -170,16 +170,25 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
+/** Every candidate links to their person page on tag.observe.tw. */
+export function personUrl(name: string): string {
+  return `https://tag.observe.tw/tag/${encodeURIComponent(name)}/`;
+}
+
+function personLink(name: string, className: string): HTMLAnchorElement {
+  const link = el('a', className);
+  link.href = personUrl(name);
+  link.target = '_blank';
+  link.rel = 'noopener';
+  return link;
+}
+
 function renderAvatar(info: CandidateInfo, name: string, ink: string): HTMLElement {
-  const wrap = info.credit?.photo ? el('a', 'lb-avatar') : el('span', 'lb-avatar');
-  if (wrap instanceof HTMLAnchorElement) {
-    wrap.href = info.credit!.photo!;
-    wrap.target = '_blank';
-    wrap.rel = 'noopener';
-    const credit = [info.credit!.artist, info.credit!.license].filter(Boolean).join('・');
-    wrap.title = `${name}素描（tag.observe.tw）・照片：${credit || 'Wikimedia Commons'}`;
-    wrap.setAttribute('aria-label', `${name}照片出處`);
-  }
+  const wrap = personLink(name, 'lb-avatar');
+  const credit = [info.credit?.artist, info.credit?.license].filter(Boolean).join('・');
+  wrap.title = `${name}・素描取自 tag.observe.tw，照片：${credit || 'Wikimedia Commons'}`;
+  wrap.setAttribute('aria-hidden', 'true');
+  wrap.tabIndex = -1;
   for (const layer of ['fill', 'ink'] as const) {
     const span = el('span', `lb-avatar-${layer}`);
     span.setAttribute('aria-hidden', 'true');
@@ -228,7 +237,9 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}): HTMLElement
     else item.append(el('span', 'lb-avatar is-none'));
     const name = el('span', 'lb-name');
     if (info) name.append(el('span', 'lb-no', `${info.no}號`));
-    name.append(el('span', 'lb-person', row.name));
+    const person = personLink(row.name, 'lb-person');
+    person.textContent = row.name;
+    name.append(person);
     if (style.short) name.append(el('span', 'lb-party', style.short));
     const votes = el('span', 'lb-votes', row.votes === undefined ? (summary.sources.length ? '未顯示' : '尚未開出') : formatVotes(row.votes));
     if (row.votes === undefined) votes.classList.add('is-empty');
