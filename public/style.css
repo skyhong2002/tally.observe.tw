@@ -192,10 +192,25 @@ table tr:target { background: var(--highlight); }
 .methods dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem 1.4rem; margin-block: .8rem 1rem; }
 .methods dl div { border-top: 1px solid var(--line); padding-top: .45rem; }
 .methods dt { font-weight: 800; }
-.methods dd, .methods p, footer { color: var(--quiet); font-size: var(--fs-md); }
+.methods dd, .methods p { color: var(--quiet); font-size: var(--fs-md); }
 .methods p + p { margin-top: .5rem; }
-footer { border-top: 1px solid var(--strong-line); padding-block: 1rem 2rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.25rem; }
-footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+/* Footer: same layout as the other observe.tw sites (tag, live). */
+.site-footer { margin-top: 2.5rem; background: var(--surface-sunk); border-top: 1px solid var(--line); color: var(--quiet); font-size: .875rem; line-height: 1.25rem; }
+.site-footer-inner { padding-block: 3rem 1.5rem; }
+.site-footer-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5rem; }
+.site-footer-mark img { display: block; height: 2.25rem; width: auto; }
+.site-footer-about p { margin: 1.25rem 0 0; max-width: 28rem; line-height: 1.5rem; }
+.site-footer-about p + p { margin-top: .5rem; }
+.site-footer-nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 4rem; }
+.site-footer-nav h2 { margin: 0 0 .625rem; color: var(--ink); font-family: var(--sans); font-size: .75rem; font-weight: 600; line-height: 1rem; }
+.site-footer-nav ul { display: flex; flex-direction: column; gap: .625rem; margin: 0; padding: 0; list-style: none; }
+.site-footer-nav a, .site-footer-bottom a { color: var(--quiet); line-height: 1.5rem; text-decoration: none; }
+.site-footer-nav a:hover, .site-footer-bottom a:hover { color: var(--ink); text-decoration: underline; }
+.site-footer-bottom { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: 3rem; border-top: 1px solid var(--line); padding-top: 1.25rem; font-size: .75rem; line-height: 1.5rem; }
+.site-footer-bottom p { margin: 0; }
+.site-footer-bottom > a { flex: none; }
+@media (max-width: 1023px) { .site-footer-grid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; } .site-footer-nav { max-width: 28rem; } }
+@media (max-width: 640px) { .site-footer-nav { gap: 2rem 1.5rem; } .site-footer-bottom { flex-direction: column; align-items: flex-start; } }
 
 @media (max-width: 47rem) {
   .filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
