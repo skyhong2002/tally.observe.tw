@@ -12,6 +12,7 @@ const assets = new Map([
   ['/live-monitor.json', ['live-monitor.json', 'application/json']],
   ['/cec-official.json', ['cec-official.json', 'application/json']],
   ['/cec-council.json', ['cec-council.json', 'application/json']],
+  ['/cec-local.json', ['cec-local.json', 'application/json']],
   ['/cec-referendum.json', ['cec-referendum.json', 'application/json']],
   ['/replay-2026.json', ['replay-2026.json', 'application/json']],
   ['/media-official.json', ['media-official.json', 'application/json']],
@@ -28,7 +29,7 @@ const assets = new Map([
   ['/assets/research.js', ['assets/research.js', 'text/javascript']],
 ]);
 // Files produced by other jobs (live monitor, status page) may legitimately be absent; answer 404, not 500.
-const optional = new Set(['research.json', 'status.html', 'status.css', 'live-monitor.json', 'cec-official.json', 'cec-council.json', 'cec-referendum.json', 'cec-referendum.json', 'replay-2026.json', 'media-official.json', 'manifest.webmanifest', 'assets/status.js', 'assets/live-board.js']);
+const optional = new Set(['research.json', 'status.html', 'status.css', 'live-monitor.json', 'cec-official.json', 'cec-council.json', 'cec-local.json', 'cec-referendum.json', 'replay-2026.json', 'media-official.json', 'manifest.webmanifest', 'assets/status.js', 'assets/live-board.js']);
 const noStore = new Set(['live-monitor.json', 'cec-official.json', 'cec-council.json', 'media-official.json']);
 const port = Number(process.env.PORT ?? 4173);
 

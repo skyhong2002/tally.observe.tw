@@ -53,3 +53,19 @@ test('reporting races ignore readings without votes', () => {
   const set = reportingRaces({ latest: [reading('2026-C1-臺北市', { 蔣萬安: 5 })], samples: [reading('2026-C2-金門縣', {})] });
   assert.deepEqual([...set], ['2026-C1-臺北市']);
 });
+
+test('racesFor local mode lists the village chief, township head and representatives together', async () => {
+  const { racesFor } = await import('../src/map-2026.ts');
+  const races = [
+    { id: '2026-C2-花蓮縣', s: 'C2', t: '', c: [] },
+    { id: '2026-鄉長-花蓮縣新城鄉', s: '鄉長', t: '', c: [], a: '新城鄉' },
+    { id: '2026-鄉民代表-花蓮縣新城鄉-01', s: '鄉民代表', t: '', c: [], a: '新城鄉' },
+    { id: '2026-村長-花蓮縣新城鄉新城村', s: '村長', t: '', c: [], a: '新城鄉新城村' },
+    { id: '2026-鎮長-花蓮縣鳳林鎮', s: '鎮長', t: '', c: [], a: '鳳林鎮' },
+  ];
+  const ids = (place: object) => racesFor(races, place, 'local').map(race => race.id);
+  assert.deepEqual(ids({}), []);
+  assert.deepEqual(ids({ county: '花蓮縣' }), ['2026-鄉長-花蓮縣新城鄉', '2026-鎮長-花蓮縣鳳林鎮']);
+  assert.deepEqual(ids({ county: '花蓮縣', town: '新城鄉', village: '新城村' }),
+    ['2026-村長-花蓮縣新城鄉新城村', '2026-鄉長-花蓮縣新城鄉', '2026-鄉民代表-花蓮縣新城鄉-01']);
+});

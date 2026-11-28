@@ -5,7 +5,7 @@ import type { LiveSnapshot } from './live-snapshot.ts';
  * n = ballot numbers when they are not 1..N, a = township (or township+village) the race belongs to. */
 export type RosterRace = { id: string; s: string; t: string; c: string[]; n?: number[]; a?: string };
 export type RosterFile = { version: 1; election: string; races: RosterRace[] };
-export type MapMode = 'mayor' | 'council' | 'referendum';
+export type MapMode = 'mayor' | 'council' | 'referendum' | 'local';
 export type Place = { county?: string; town?: string; village?: string; councilDistricts?: string[] };
 
 const executive = new Set(['C1', 'C2', '市長', '鎮長', '鄉長', '區長', '里長', '村長']);
@@ -42,6 +42,16 @@ const isCouncil = (race: RosterRace, districts?: string[]) =>
 export function racesFor(races: readonly RosterRace[], place: Place, mode: MapMode): RosterRace[] {
   if (mode === 'referendum') return races.filter(race => race.s === '公投');
   const { town, village } = place;
+  // 鄉鎮村里: village chief, township head / indigenous district chief and township representatives together.
+  if (mode === 'local') {
+    if (!place.county) return [];
+    if (!town) return races.filter(race => townChief.has(race.s));
+    return [
+      ...(village ? races.filter(race => villageChief.has(race.s) && race.a === town + village) : []),
+      ...races.filter(race => townChief.has(race.s) && race.a === town),
+      ...races.filter(race => representative.has(race.s) && race.a === town),
+    ];
+  }
   if (!place.county) return mode === 'mayor' ? races.filter(isCountyMayor) : [];
   if (!town) return races.filter(race => mode === 'mayor' ? isCountyMayor(race) : isCouncil(race));
   if (mode === 'mayor') {

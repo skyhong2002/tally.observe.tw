@@ -4,6 +4,7 @@ export type MapArea = { id: string; name: string; shape?: string; point?: [numbe
 export class MapView {
   private context: CanvasRenderingContext2D;
   private regions: { area: MapArea; path: Path2D; color: string; point?: [number, number]; frame?: Box }[] = [];
+  private dense = false;
   private pointers = new Map<number, { x: number; y: number }>();
   private position = { x: 0, y: 0, scale: 1 };
   private home: Box = [0, 0, 1, 1];
@@ -106,23 +107,38 @@ export class MapView {
     }
   }
 
-  /** `insets` moves far-off areas (e.g. Kinmen, Matsu) by [dx, dy] and frames them, so the main island can be drawn larger. */
-  setRegions(areas: MapArea[], color: (area: MapArea) => string, bounds: Box, active: string, refit: boolean, insets: Record<string, [number, number]> = {}) {
+  /**
+   * `insets` moves far-off areas (e.g. Kinmen, Matsu) by [dx, dy] and frames them, so the main island can be drawn larger.
+   * `insetKey` names the inset an area belongs to (default: its own name), so many small areas (villages) share one frame.
+   */
+  setRegions(areas: MapArea[], color: (area: MapArea) => string, bounds: Box, active: string, refit: boolean,
+    insets: Record<string, [number, number]> = {}, insetKey: (area: MapArea) => string = area => area.name) {
+    const groups = new Map<string, Box>();
+    for (const area of areas) {
+      const key = insetKey(area);
+      if (!insets[key] || !area.box) continue;
+      const box = groups.get(key);
+      groups.set(key, box ? [Math.min(box[0], area.box[0]), Math.min(box[1], area.box[1]), Math.max(box[2], area.box[2]), Math.max(box[3], area.box[3])] : area.box);
+    }
+    const framed = new Set<string>();
+    this.dense = areas.length > 1500;
     this.regions = areas.flatMap(area => {
       if (!area.shape) return [];
-      const shift = insets[area.name];
+      const key = insetKey(area);
+      const shift = insets[key];
       if (!shift) return [{ area, path: new Path2D(area.shape), color: color(area), point: area.point }];
       const [dx, dy] = shift;
       const path = new Path2D();
       path.addPath(new Path2D(area.shape), new DOMMatrix().translate(dx, dy));
-      const box = area.box;
+      const box = framed.has(key) ? undefined : groups.get(key);
+      framed.add(key);
       const pad = 40;
       return [{ area, path, color: color(area), point: area.point ? [area.point[0] + dx, area.point[1] + dy] as [number, number] : undefined,
         frame: box ? [box[0] + dx - pad, box[1] + dy - pad, box[2] + dx + pad, box[3] + dy + pad] as Box : undefined }];
     });
     const moved = this.regions.flatMap(region => region.frame ? [region.frame] : []);
     this.home = moved.length ? boundsOf([
-      ...areas.filter(area => !insets[area.name]),
+      ...areas.filter(area => !insets[insetKey(area)]),
       ...moved.map(frame => ({ id: '', name: '', box: frame })),
     ]) : bounds;
     this.active = active;
@@ -179,8 +195,9 @@ export class MapView {
     context.setTransform(position.scale * ratio, 0, 0, position.scale * ratio, position.x * ratio, position.y * ratio);
     for (const { path, area, color } of this.regions) {
       context.fillStyle = area.id === this.active ? '#bd8b45' : area.id === this.hover ? '#397984' : color;
-      context.strokeStyle = '#ede9da';
-      context.lineWidth = 0.95 / position.scale;
+      // Thousands of villages: hairline borders, or the white outlines wash out the colours at national scale.
+      context.strokeStyle = this.dense ? 'rgba(237, 233, 218, .55)' : '#ede9da';
+      context.lineWidth = (this.dense ? 0.4 : 0.95) / position.scale;
       context.fill(path, 'evenodd');
       context.stroke(path);
     }

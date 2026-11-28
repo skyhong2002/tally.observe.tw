@@ -6,7 +6,7 @@ import type { LiveSnapshot } from './live-snapshot.ts';
 import type { OfficialRace, OfficialSnapshot, ReferendumResult, ReferendumSnapshot } from './cec-official.ts';
 import type * as Board from './live-board.ts';
 
-const modes = { mayor: '縣市長', council: '議員', referendum: '公投' } as const;
+const modes = { mayor: '縣市長', council: '議員', local: '鄉鎮村里', referendum: '公投' } as const;
 type Mode = keyof typeof modes;
 type Vote = [number, number, boolean];
 type Result = [number, number, number, number];
@@ -173,6 +173,21 @@ function makeReferendum2026(result: ReferendumResult, question?: string) {
   return card;
 }
 
+/** Village chiefs are mostly independents: give them their own hue so the national village map is not all grey. */
+const LOCAL_BASE: Record<string, [number, number, number]> = {
+  中國國民黨: [31, 74, 191], 民主進步黨: [27, 128, 62], 台灣民眾黨: [24, 140, 140], 無黨籍及未經政黨推薦: [176, 124, 58],
+};
+export function localColor(race: Pick<OfficialRace, 'candidates'> | undefined) {
+  const ranked = [...(race?.candidates ?? [])].sort((a, b) => b.votes - a.votes);
+  if (!ranked[0]?.votes) return '#d4d2c6';
+  const total = ranked.reduce((sum, candidate) => sum + candidate.votes, 0);
+  const margin = ranked.length === 1 ? 1 : (ranked[0].votes - ranked[1].votes) / total;
+  const [r, g, b] = LOCAL_BASE[ranked[0].party] ?? [110, 114, 122];
+  return `rgba(${r}, ${g}, ${b}, ${Math.min(1, 0.3 + margin * 1.4).toFixed(2)})`;
+}
+/** Roster ids spell characters outside Big5 as @<hex>@; map names use the real character. */
+const placeKey = (text: string) => text.replace(/@([0-9A-F]{4,6})@/gi, (_, hex: string) => String.fromCodePoint(parseInt(hex, 16))).replace(/台/g, '臺');
+
 const LIVE_POLL_MS = 15_000;
 // Load the board module through the page's own (content-versioned) URL so it is one shared module instance.
 function loadBoard(): Promise<typeof Board> {
@@ -271,11 +286,13 @@ async function start() {
       const media = await fetch('/media-official.json', { cache: 'no-store' }).then(reply => reply.ok ? reply.json() : undefined).catch(() => undefined);
       snapshot = (await board).withMediaReadings(live, media);
       // Mayor and council CEC pages, as one list of races.
-      const [mayors, councils] = await Promise.all(['/cec-official.json', '/cec-council.json'].map(path =>
+      // The township/village file is large (8,500 races): only fetch it where it is shown.
+      const wantLocal = selection.mode === 'local' || Boolean(selection.town);
+      const [mayors, councils, locals] = await Promise.all(['/cec-official.json', '/cec-council.json', wantLocal ? '/cec-local.json' : ''].map(path => !path ? undefined :
         fetch(path, { cache: 'no-store' }).then(reply => reply.ok ? reply.json() as Promise<OfficialSnapshot> : undefined).catch(() => undefined)));
       referendum = await fetch('/cec-referendum.json', { cache: 'no-store' })
         .then(reply => reply.ok ? reply.json() as Promise<ReferendumSnapshot> : referendum).catch(() => referendum);
-      if (mayors || councils) official = { source: 'cec-web', generatedAt: (mayors ?? councils)!.generatedAt, races: [...(mayors?.races ?? []), ...(councils?.races ?? [])] };
+      if (mayors || councils) official = { source: 'cec-web', generatedAt: (mayors ?? councils)!.generatedAt, races: [...(mayors?.races ?? []), ...(councils?.races ?? []), ...(locals?.races ?? [])] };
       (await board).useSourceNames(live);
       liveFailed = false;
     } catch {
@@ -283,8 +300,18 @@ async function start() {
     }
     show(true);
   };
+  // 鄉鎮村里 mode draws villages at every level: remember each village's county and township for clicks and colours.
+  const villageParent = new Map<string, { county: Region; town: Region }>();
+  const villagesIn = async (county: Region) => (await Promise.all((await regionsOf(county.id)).map(async town => {
+    const villages = await regionsOf(town.id);
+    for (const village of villages) villageParent.set(village.id, { county, town });
+    return villages;
+  }))).flat();
+  let allVillages: Promise<Region[]> | undefined;
   const view = new MapView(ui<HTMLCanvasElement>('map-canvas'), area => {
-    if (currentDepth === 0) change({ county: area.id, town: '', village: '' });
+    const parent = selection.mode === 'local' ? villageParent.get(area.id) : undefined;
+    if (parent) change({ county: parent.county.id, town: parent.town.id, village: area.id });
+    else if (currentDepth === 0) change({ county: area.id, town: '', village: '' });
     else if (currentDepth === 1) change({ town: area.id, village: '' });
     else change({ village: area.id });
   });
@@ -310,8 +337,17 @@ async function start() {
       return hasOwnResult || !region.reportedWith ? region : villages.find(item => item.id === region.reportedWith) ?? region;
     };
     const resultArea = reportFor(active);
-    const areas = town ? villages : county ? towns : state.counties;
     currentDepth = town ? 2 : county ? 1 : 0;
+    if (current.mode === 'local' && !town) {
+      status.textContent = '讀取全部村里界線…';
+      if (!county) allVillages ??= Promise.all(state.counties.map(villagesIn)).then(lists => lists.flat());
+    }
+    const localAreas = current.mode === 'local' && !town
+      ? (await (county ? villagesIn(county) : allVillages!)).map(area => ({ ...area, point: undefined }))
+      : undefined;
+    if (request !== renderId) return;
+    if (localAreas) status.textContent = '';
+    const areas = localAreas ?? (town ? villages : county ? towns : state.counties);
     const scope = [county?.id, town?.id, village?.id].filter(Boolean).join('/');
     const bounds = village?.box ?? boundsOf(areas);
     const reporting = reportingRaces(snapshot);
@@ -354,7 +390,16 @@ async function start() {
       const [[party, first], second] = [...seatsByParty.entries()].sort((a, b) => b[1] - a[1]).concat([['', 0]]) as [string, number][];
       return leanColor(party, (first - (second?.[1] ?? 0)) / seats / 2);
     };
+    const villageRaces = new Map<string, OfficialRace>();
+    if (selection.mode === 'local') for (const race of official?.races ?? []) {
+      const match = /^2026-(?:里長|村長)-(.+)$/.exec(race.raceId);
+      if (match) villageRaces.set(placeKey(match[1]), race);
+    }
     view.setRegions(areas, area => {
+      if (selection.mode === 'local') {
+        const parent = villageParent.get(area.id) ?? (town && county ? { county, town } : undefined);
+        return parent ? localColor(villageRaces.get(placeKey(parent.county.name + parent.town.name + area.name))) : '#d4d2c6';
+      }
       if (selection.mode === 'referendum') {
         const result = referendum?.results.find(item => item.area === (currentDepth === 0 ? area.name : county!.name));
         return (result && referendumColor(result)) ?? '#b5b7af';
@@ -371,8 +416,9 @@ async function start() {
         return [...reporting].some(id => prefix.test(id) && id.split('-')[2] === area.name) ? '#2f7f86' : '#b5b7af';
       }
       return ownRaces(roster, placeOf(area as Region, currentDepth), selection.mode).some(race => reporting.has(race.id)) ? '#2f7f86' : '#b5b7af';
-    }, bounds, village?.id ?? '', lastScope !== scope || lastScope === '', currentDepth === 0 ? OUTLYING_INSETS : {});
-    lastScope = scope;
+    }, bounds, village?.id ?? '', lastScope !== `${selection.mode === 'local'}:${scope}` || lastScope === '', currentDepth === 0 ? OUTLYING_INSETS : {},
+      area => villageParent.get(area.id)?.county.name ?? area.name);
+    lastScope = `${selection.mode === 'local'}:${scope}`;
     options(ui('map-county'), state.counties, selection.county, '全臺');
     options(ui('map-town'), towns, selection.town, '全縣市');
     options(ui('map-village'), villages, selection.village, '全鄉鎮市區');
@@ -381,7 +427,8 @@ async function start() {
     ui('map-page').textContent = modes[selection.mode];
     const key = ui('map-key');
     key.hidden = (currentDepth === 0 && selection.mode === 'mayor') || selection.mode === 'council';
-    key.textContent = key.hidden ? '' : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・顏色越深差距越大'
+    key.textContent = key.hidden ? '' : selection.mode === 'local' ? '村里長領先者：藍 國民黨・綠 民進黨・赭 無黨籍・顏色越深差距越大・淺灰 尚未開出'
+      : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・顏色越深差距越大'
       : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     const crumbs = ui('map-crumbs');
     crumbs.replaceChildren();
@@ -416,6 +463,7 @@ async function start() {
       : races.length
       ? `2026 ${modes[selection.mode]}・${races.length} 場選舉，${reportingCount} 場已有開票畫面。`
       : selection.mode === 'council' && !county ? '選擇縣市，查看各議員選舉區的 2026 開票畫面。'
+        : selection.mode === 'local' && !county ? '點選村里，查看村里長、鄉鎮市長與代表的中選會開票。'
         : selection.mode === 'referendum' ? '公投開票畫面尚未納入。' : '名冊中沒有這個地區的 2026 選舉。');
     lead.className = 'm26-lead';
     live2026.append(lead);
@@ -481,6 +529,8 @@ async function start() {
     url.hash = location.hash;
     history.pushState(null, '', url);
     show();
+    // Views that need the township/village CEC file fetch it now instead of on the next poll.
+    if (update.mode === 'local' || update.town) void poll();
   }
 
   for (const anchor of document.querySelectorAll<HTMLAnchorElement>('[data-map-mode]')) {

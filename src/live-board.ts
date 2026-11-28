@@ -356,7 +356,9 @@ const CEC_AREA_NODES: Record<string, string> = {
   澎湖縣: 'y000', 金門縣: 'z000', 連江縣: 'A000', 基隆市: 'B000', 新竹市: 'C000', 嘉義市: 'D000',
 };
 export function cecViewUrl(raceId: string): string | undefined {
-  const node = CEC_AREA_NODES[raceId.split('-')[2] ?? ''];
+  const place = raceId.split('-')[2] ?? '';
+  // Township and village race ids name the place as 縣市+鄉鎮(+村里): the county is the first three characters.
+  const node = CEC_AREA_NODES[place] ?? CEC_AREA_NODES[place.slice(0, 3)];
   return node ? `https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html?cr=1&nid=${node}` : undefined;
 }
 
