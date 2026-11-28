@@ -344,7 +344,8 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 .live-board .lb-avatar { grid-row: span 3; position: relative; align-self: start; display: block; width: 2.9rem; height: 2.9rem; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--party); background: rgb(255 255 255 / .04); overflow: hidden; }
 .live-board .lb-avatar-fill, .live-board .lb-avatar-ink { position: absolute; inset: 3px; -webkit-mask: var(--layer) center / contain no-repeat; mask: var(--layer) center / contain no-repeat; }
 .live-board .lb-avatar-fill { background: #fff; }
-.live-board .lb-avatar.is-blank { display: grid; place-items: center; color: var(--party); font-family: var(--serif); font-size: 1.15rem; font-weight: 800; }
+/* No portrait: keep the column so names stay aligned, but draw nothing and let the row stay short. */
+.live-board .lb-avatar.is-none { grid-row: auto; height: 0; box-shadow: none; background: none; }
 .live-board .lb-votes { font-family: var(--serif); font-size: 1.15rem; font-weight: 700; font-variant-numeric: tabular-nums; text-align: right; }
 .live-board .lb-votes.is-empty { color: var(--dark-muted); font-family: var(--sans); font-size: .85rem; font-weight: 400; }
 .live-board .is-leader .lb-person { color: var(--gold); }

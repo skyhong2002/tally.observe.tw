@@ -171,7 +171,7 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}): HTMLElement
     const style = partyStyle(info?.party);
     item.style.setProperty('--party', style.mark);
     if (info?.avatar) item.append(renderAvatar(info, row.name, style.ink));
-    else item.append(el('span', 'lb-avatar is-blank', info ? String(info.no) : ''));
+    else item.append(el('span', 'lb-avatar is-none'));
     const name = el('span', 'lb-name');
     if (info) name.append(el('span', 'lb-no', `${info.no}號`));
     name.append(el('span', 'lb-person', row.name));
