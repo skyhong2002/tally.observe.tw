@@ -3,7 +3,7 @@ export type MapArea = { id: string; name: string; shape?: string; point?: [numbe
 
 export class MapView {
   private context: CanvasRenderingContext2D;
-  private regions: { area: MapArea; path: Path2D; color: string }[] = [];
+  private regions: { area: MapArea; path: Path2D; color: string; point?: [number, number]; frame?: Box }[] = [];
   private pointers = new Map<number, { x: number; y: number }>();
   private position = { x: 0, y: 0, scale: 1 };
   private home: Box = [0, 0, 1, 1];
@@ -106,9 +106,25 @@ export class MapView {
     }
   }
 
-  setRegions(areas: MapArea[], color: (area: MapArea) => string, bounds: Box, active: string, refit: boolean) {
-    this.regions = areas.flatMap(area => area.shape ? [{ area, path: new Path2D(area.shape), color: color(area) }] : []);
-    this.home = bounds;
+  /** `insets` moves far-off areas (e.g. Kinmen, Matsu) by [dx, dy] and frames them, so the main island can be drawn larger. */
+  setRegions(areas: MapArea[], color: (area: MapArea) => string, bounds: Box, active: string, refit: boolean, insets: Record<string, [number, number]> = {}) {
+    this.regions = areas.flatMap(area => {
+      if (!area.shape) return [];
+      const shift = insets[area.name];
+      if (!shift) return [{ area, path: new Path2D(area.shape), color: color(area), point: area.point }];
+      const [dx, dy] = shift;
+      const path = new Path2D();
+      path.addPath(new Path2D(area.shape), new DOMMatrix().translate(dx, dy));
+      const box = area.box;
+      const pad = 40;
+      return [{ area, path, color: color(area), point: area.point ? [area.point[0] + dx, area.point[1] + dy] as [number, number] : undefined,
+        frame: box ? [box[0] + dx - pad, box[1] + dy - pad, box[2] + dx + pad, box[3] + dy + pad] as Box : undefined }];
+    });
+    const moved = this.regions.flatMap(region => region.frame ? [region.frame] : []);
+    this.home = moved.length ? boundsOf([
+      ...areas.filter(area => !insets[area.name]),
+      ...moved.map(frame => ({ id: '', name: '', box: frame })),
+    ]) : bounds;
     this.active = active;
     if (refit) this.fit();
     else this.draw();
@@ -168,16 +184,20 @@ export class MapView {
       context.fill(path, 'evenodd');
       context.stroke(path);
     }
+    context.setLineDash([4 / position.scale, 3 / position.scale]);
+    context.strokeStyle = '#9a9a8c';
+    for (const { frame } of this.regions) if (frame) context.strokeRect(frame[0], frame[1], frame[2] - frame[0], frame[3] - frame[1]);
+    context.setLineDash([]);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
     context.font = '600 11px system-ui, sans-serif';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     const occupied: [number, number][] = [];
-    for (const { area } of this.regions) {
-      if (!area.point) continue;
+    for (const { area, point } of this.regions) {
+      if (!point) continue;
       const selected = area.id === this.active || area.id === this.hover;
-      const x = area.point[0] * position.scale + position.x;
-      const y = area.point[1] * position.scale + position.y;
+      const x = point[0] * position.scale + position.x;
+      const y = point[1] * position.scale + position.y;
       if (x < 12 || y < 12 || x > this.width - 12 || y > this.height - 12) continue;
       if (!selected && occupied.some(([ox, oy]) => Math.abs(ox - x) < 52 && Math.abs(oy - y) < 17)) continue;
       occupied.push([x, y]);

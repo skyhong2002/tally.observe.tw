@@ -155,6 +155,9 @@ function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnaps
   return details;
 }
 
+/** Draw Kinmen west of Taiwan and Matsu off Taoyuan (framed) so the national map is not dominated by sea. */
+const OUTLYING_INSETS: Record<string, [number, number]> = { 金門縣: [987, -40], 連江縣: [308, 1006] };
+
 const LEAN_BASE: Record<string, [number, number, number]> = {
   中國國民黨: [31, 74, 191], 民主進步黨: [27, 128, 62], 台灣民眾黨: [24, 140, 140],
 };
@@ -274,7 +277,7 @@ async function start() {
         return [...reporting].some(id => prefix.test(id) && id.split('-')[2] === area.name) ? '#2f7f86' : '#b5b7af';
       }
       return ownRaces(roster, placeOf(area as Region, currentDepth), selection.mode).some(race => reporting.has(race.id)) ? '#2f7f86' : '#b5b7af';
-    }, bounds, village?.id ?? '', lastScope !== scope || lastScope === '');
+    }, bounds, village?.id ?? '', lastScope !== scope || lastScope === '', currentDepth === 0 ? OUTLYING_INSETS : {});
     lastScope = scope;
     options(ui('map-county'), state.counties, selection.county, '全臺');
     options(ui('map-town'), towns, selection.town, '全縣市');
@@ -282,9 +285,9 @@ async function start() {
     const title = [county?.name, town?.name, village?.name].filter(Boolean).join(' › ') || '全臺';
     ui('map-region').textContent = title;
     ui('map-page').textContent = modes[selection.mode];
-    ui('map-key').textContent = currentDepth === 0 && selection.mode === 'mayor'
-      ? '依目前領先者政黨：藍＝國民黨・綠＝民進黨・青＝民眾黨・顏色越深領先越多'
-      : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
+    const key = ui('map-key');
+    key.hidden = currentDepth === 0 && selection.mode === 'mayor';
+    key.textContent = key.hidden ? '' : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     const crumbs = ui('map-crumbs');
     crumbs.replaceChildren();
     const levels = [
