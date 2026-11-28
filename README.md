@@ -1,100 +1,162 @@
-# 開票畫面回放｜tally.observe.tw
+# 開票畫面觀測站｜tally.observe.tw
 
-比較媒體與中選會當時**在畫面上顯示**的票數，讓每一筆都能點回原始影片。這不是官方結果、即時計票系統或灌票偵測工具。不同畫面的票數、領先順序與更新時間可能不同；不能由此推定開票所實際何時唱票、票數何時入庫，或有無舞弊。
+**電視台開票畫面上的數字，和中選會的數字，在開票夜的每一分鐘差多少？**
 
-公開網站提供 2022 各選區的直播研究畫面及累計票數圖。累計圖納入有可定位畫面鐘的複核票數，點選資料點可回查截圖與來源。五分鐘淨變化使用臺北市長的原回放取樣。網站也收錄 2026 選前名冊與來源狀態。 首頁以行政區地圖瀏覽縣市長、議員及公投的官方票數。地圖來源與重建方式見[選舉地圖](docs/election-map.md)。
+這個網站在 2026 九合一開票夜，同時錄下 12 家電視台與通訊社的開票直播，用 AI 每 5 秒讀一次畫面上的票數，
+再和中選會網站每分鐘的公開票數並排。開票結束後，整晚的資料清洗成一條可以拖曳、播放的時間軸，
+看得出電視台比中選會早多久、在哪裡停住、又在哪裡被中選會追上。
 
-## 2022 回放實驗
+網站：<https://tally.observe.tw>　時間軸：<https://tally.observe.tw/archive>
 
-2022 年 11 月 26 日，臺北市長，16:10–17:10（Asia/Taipei，UTC+08:00）。三個來源各規劃 13 個五分鐘時段，含首末點。第一版只追蹤陳時中、黃珊珊、蔣萬安，不是全候選人清冊。
+![首頁看板：六都市長，中選會票數與各台畫面數字的四分位圖](docs/screenshots/board.png)
 
-| 來源 | 原始回放 | 注意事項 |
+> 這不是官方結果，也不是灌票或舞弊偵測工具。畫面辨識數字未經人工逐筆複核；正式結果以中選會公告為準。
+
+## 這個網站特別在哪裡
+
+大部分開票網站只顯示「現在」的一個數字。這個網站把開票夜**所有來源、每一分鐘**的數字都留下來：
+
+| 開票夜（2026-11-28）實際收集到的資料 | 數量 |
+| --- | --- |
+| 同時擷取的直播（台視、中視、華視、公視、三立、TVBS、東森、中天、民視、客家、原視、中央社） | 12 路，每 5 秒一張（另設定中選會直播 4 路，當晚官方未開放串流） |
+| 存下的畫面 | 46,257 張，約 14 GB |
+| 送 AI（GPT-6 Luna）辨識的請求 | 43,458 次，平均 3.3 秒，錯誤 31 次 |
+| 辨識出的票數欄（候選人＋票數） | 181,069 個 |
+| 新聞台公開 API（中天、中央社試算表、聯合報提供的東森／華視） | 每分鐘一次，19,636 筆 |
+| 中選會網站：22 縣市長、221 議員選區、全國性公投 | 每分鐘快照 |
+| 中選會網站：鄉鎮市長、代表、村里長共 8,538 區 | 持續輪流抓取 |
+| 每分鐘快照累積的歷史紀錄（JSONL） | 約 100 MB |
+
+所有原始紀錄都保留在伺服器與備份中；公開網站上的時間軸是清洗後的版本（每台每分鐘一筆），清洗規則與剔除數量都列在頁面上。
+
+### 1. 開票時間軸：電視台 vs 中選會，逐分鐘重播
+
+![開票時間軸 18:30：地圖依各台中位數上色，臺北市走勢圖標出中天那一條線](docs/screenshots/archive-timeline.png)
+
+- 拖曳或播放上方時間軸，縣市長、議員、公投三個區塊同步顯示那一分鐘的狀態。
+- 地圖可以切換「依中選會」或「依各台中位數」上色。播放時可以看到電視台的地圖遠比中選會早有顏色。
+- 走勢圖：實線是中選會、虛線是各台中位數、細灰線是每一台。滑鼠靠近任一條灰線就會標出是哪一台，也可以從下方選台固定標亮。
+- 例：18:30 的臺北市，中選會開出 20.3%，蔣萬安 141,277 票；同一分鐘各台畫面的中位數是 391,253 票。
+
+### 2. 開票當下的看板：不是一個數字，是一個分布
+
+首頁每位候選人的票數，是**各台畫面數字的中位數**；旁邊的小盒鬚圖畫出各台的最低、四分位與最高，紅色直線是中選會的數字。
+滑鼠移上去可以看到每一台的數字。若各台中位數低於中選會已公布的票數，就改用中選會的數字。
+
+### 3. 全台 7,700 個村里，一個一個上色
+
+![選舉地圖的鄉鎮村里模式：全台村里依村里長領先者上色](docs/screenshots/village-map.png)
+
+「鄉鎮村里」模式把全台村里依村里長的領先者上色（藍 國民黨、綠 民進黨、赭 無黨籍，顏色越深差距越大），
+點進任何村里會同時列出村里長、鄉鎮市長與代表的中選會開票。
+
+### 4. 採集管線本身也是公開的
+
+![網站狀態頁：17 路來源的擷取數、辨識數與錯誤](docs/screenshots/status-pipeline.png)
+
+`/status` 顯示每一路直播擷取了幾張、辨識了幾張、錯在哪裡，以及 AI 辨識的請求數、延遲與估算成本。
+2022 年的開票回放研究（人工逐格複核）也放在這裡。
+
+## 架構
+
+```mermaid
+flowchart LR
+  subgraph 本機（開票夜）
+    YT[YouTube 開票直播 ×12] -->|HLS，每 5 秒一張| CAP[scripts/research/live.ts]
+    CAP --> FR[(畫面 JPEG<br/>events.jsonl)]
+    FR --> MON[scripts/research/live-monitor.ts<br/>GPT-6 Luna 讀票數]
+    MON --> RD[(readings-luna.jsonl<br/>latest.json)]
+  end
+  subgraph sky-server
+    RD -->|rsync 每秒發布、每 2 分鐘備份| ST[(state/)]
+    CEC[中選會網站] -->|每分鐘| PC[scripts/cec-official.ts<br/>--council / --pages]
+    API[中天 API・中央社試算表・聯合 API] -->|每分鐘| PM[scripts/media-official.ts]
+    PC --> ST
+    PM --> ST
+    ST --> CL[scripts/clean-archive-2026.ts<br/>每 5 分鐘]
+    CL --> AR[(archive-2026/<br/>逐分鐘時間軸)]
+    ST --> SV[scripts/serve.ts]
+    AR --> SV
+  end
+  SV -->|Cloudflare Tunnel| WEB[tally.observe.tw]
+  SV -.->|開票結束後快照| PAGES[Cloudflare Pages 靜態版]
+```
+
+| 元件 | 檔案 | 說明 |
 | --- | --- | --- |
-| 台視新聞 | [九合一選戰 開票全紀錄](https://www.youtube.com/watch?v=rXkRzKwTW5A) | 畫面會切換選區；[58:47](https://www.youtube.com/watch?v=rXkRzKwTW5A&t=3527s) 主畫面是臺北，主票數欄卻是臺南、高雄。 |
-| 中視新聞 | [九合一爭霸 開票看中視](https://www.youtube.com/watch?v=yqafxxoylIg) | 臺北市欄和「臺北章魚里」百分比是不同口徑；回放的畫面時間不一定隨影片位置等速前進。 |
-| 中央選舉委員會 | [中央選情中心直播](https://www.youtube.com/watch?v=mBxCcwCju1M) | 會輪播縣市、分頁及送達統計。影片上的零不代表開票所還沒開出任何票。 |
+| 直播擷取 | `scripts/research/live.ts`、`config/live-2026.json` | 用 yt-dlp／ffmpeg 解析各台直播，每 5 秒存一張；斷線自動重連、依標題比對開票特別節目 |
+| AI 辨識 | `scripts/research/live-monitor.ts`、`scripts/research/luna-vision.ts` | 把每張畫面送 GPT-6 Luna，讀出選區、候選人與票數；限速、併發與成本統計 |
+| 中選會 | `scripts/cec-official.ts`、`src/cec-official.ts` | 解析中選會開票頁（縣市長、議員、鄉鎮市長、代表、村里長、公投） |
+| 選區對照 | `scripts/build-cec-local-pages-2026.ts` | 從中選會網站的選區樹算出 8,538 個基層選區的開票頁網址 |
+| 新聞台 API | `scripts/media-official.ts`、`src/media-official.ts` | 中天、中央社、聯合報公開的開票數字 |
+| 清洗與時間軸 | `scripts/clean-archive-2026.ts` | 每台每分鐘一筆；剔除錯讀、其他選區、倒退的累計票數；算出各台中位數 |
+| 網站 | `public/`、`src/`、`scripts/serve.ts` | 看板（`live-board.ts`）、地圖（`map.ts`）、議員（`council-board.ts`）、時間軸（`archive.html`）、狀態頁 |
 
-三立舊連結無法播放，未納入。影片屬各來源；本 repo 不包含影片或截圖。
+### 資料清洗規則
 
-### 取樣與限制
+1. 未知選區或候選人姓名（辨識錯字）剔除
+2. 開票後全為 0 的畫面剔除
+3. 超過中選會最終票數 110%＋1,000 的數字剔除
+4. 同 5 分鐘內低於各台典型總票數 25% 的畫面剔除（其他選區或局部圖卡）
+5. 累計票數不應下降：每一台只保留總票數持續上升的最長序列，單一錯讀不會連帶刪掉之後的資料
+6. 每台每分鐘只留最後一筆；新聞台 API 和該台畫面分成兩條線，因為兩者延遲不同
 
-- 分別為每部影片找畫面時鐘作為定位提示；每次跳轉後都重新看畫面時鐘，不用其他直播的起點，也不把推算的時間當證據。
-- 取樣時間落在目標前 2 分 30 秒至後 2 分 30 秒（不含右端）。時鐘若只顯示分鐘，整個分鐘須落在窗口內，圖上以分鐘起點定位，不宣稱精確到秒。資料保留目標、畫面時間、來源、影片位置（整秒）、票數欄標籤、候選人、票數、狀態與備註。
-- 以票數欄自己的標籤及候選人確認選區；不採用新聞標題、現場畫面、單里百分比或送達統計。輪播分頁的補充票數可用 `voteOffsets` 提供各自的影片位置，同一筆須有相同的畫面時鐘與選區。
-- 缺少候選人就留白；只有畫面本身顯示 `0` 才填零。曲線不跨缺口、不插補；同一選區確認無誤後若有下修，保留原值。缺漏只描述所查的畫面，不代表整個五分鐘內都沒顯示。
-- 人工轉錄有誤讀風險。影片時間戳以整秒定位，播放器可能落在相鄰格；遇輪播切換可前後移動一兩秒。若發現錯誤，可附來源、時間戳、欄位和畫面時間回報；不要上傳整段影片。
+開票夜實際剔除的數量見 <https://tally.observe.tw/archive> 最下方。
 
-## 本機執行與採集
+## 自己跑起來
 
-需要 Node.js 22.18 或更新版本。
+需要 Node.js 22.18 以上。
 
 ```sh
 npm ci
-npm test
-npm start             # http://127.0.0.1:4173
-npm run build         # 純靜態網站輸出至 dist/
+npm test               # 型別檢查＋單元測試
+npm start              # 建置後在 http://127.0.0.1:4173 開網站
 ```
+
+### 抓資料
 
 ```sh
-mkdir -p scratch
-cp data/replay.json scratch/review.json
-npm run sample -- ttv 16:54:05 3527 scratch/review.json
-npm run record -- scratch/review.json --replace
+# 中選會：縣市長（預設）、議員、基層選舉；輸出快照並附加到歷史紀錄
+node scripts/cec-official.ts state/cec-official.json state/cec-official-history.jsonl
+node scripts/cec-official.ts state/cec-council.json state/cec-council-history.jsonl --council data/council-meta-2026.json
+node scripts/cec-official.ts state/cec-local.json state/cec-local-history.jsonl --pages data/cec-local-pages-2026.json
+node scripts/cec-referendum.ts state/cec-referendum.json state/cec-referendum-history.jsonl
+
+# 新聞台 API（加 --cna 才抓中央社試算表）
+node scripts/media-official.ts state/media-official.json state/media-official-history.jsonl --cna
+
+# 直播擷取與 AI 辨識（需要 yt-dlp、ffmpeg 與 OpenAI 相容 API）
+node scripts/research/live.ts config/live-2026.json --out scratch/live/2026-11-28
+TALLY_CLIPROXY_BASE_URL=https://api.openai.com/v1 TALLY_CLIPROXY_KEY_FILE=~/.config/tally-observe/openai.key \
+TALLY_VISION_MODEL=gpt-6-luna TALLY_LUNA_MAX_CONCURRENCY=32 \
+  node scripts/research/live-monitor.ts config/live-2026.json --follow --until-end
+
+# 清洗成時間軸
+node scripts/clean-archive-2026.ts scratch/live/2026-11-28/readings-luna.jsonl state/ public/archive-2026/
 ```
 
-`sample` 只列出某個來源的估計跳轉連結；遇到跳段須換錨點。`record` 是互動式本機 CLI：不顯示的候選人留空，若確實看到零則填 `0`；修改已存在的取樣要明確加 `--replace`。採集時只改 `scratch/`，複核後才把可公開的資料合併至 `data/replay.json`。正式部署只上傳 `dist/`，不含 CLI、草稿、截圖或憑證。
+金鑰只從檔案讀取（`TALLY_CLIPROXY_KEY_FILE`），不要放進 repo。擷取到的畫面與影片屬各電視台，只存在本機 `scratch/`（已列入 `.gitignore`）。
 
-## 中選會與加密取樣
+### 部署
 
-網站的「中選會報票」依畫面時間列出開票當時的票數、辨讀狀態與影片定位。各選區的選後正式得票可展開對照。2022 加密取樣另納入中選會兩路議員回放、聯合報、中時、民視讚夯、東森財經及公視手語版。[加密取樣紀錄](docs/dense-observation.md)記載選後票數與原本的加密取樣。[截圖與報票覆蓋](docs/frame-cadence.md)記載各來源的時間格、五秒加密擷取及公開截圖的建置流程。
+- 開票期間：`scripts/serve.ts` 在 sky-server 上提供網站與即時 JSON，經 Cloudflare Tunnel 對外（見 [`docs/production.md`](docs/production.md)）。
+- 開票結束後：`scripts/deploy/pages-static.sh` 把正式站連同當下所有資料複製成純靜態網站，部署到 Cloudflare Pages。
 
-## 2022 跨來源自動採集研究
+## 分支
 
-在上面的人工臺北回放之外，第二階段把 10 個 2022 開票直播回放（中選會、台視、中視、華視、公視、三立、TVBS、年代、壹電視、中天）以 60 秒間隔自動擷取完整開票時段，用 OCR 找出畫面上出現的每個直轄市長、縣市長與議員選區，再以可重現的抽樣做複核。完整報告見 [`docs/research-2022.md`](docs/research-2022.md)，資料欄位見 [`docs/data-schema.md`](docs/data-schema.md)，2026 開票夜流程見 [`docs/capture-2026.md`](docs/capture-2026.md)。
+| 分支 | 內容 |
+| --- | --- |
+| `main` | 完整版本：直播擷取、AI 辨識、中選會與新聞台抓取、清洗、網站與伺服器，可以重新抓各種資料 |
+| `capture-2026` | 開票夜實際執行擷取與辨識的那一份程式（已合併進 `main`，保留作為紀錄） |
+| `static` | 部署到 Cloudflare Pages 的純靜態快照（含開票結束時的全部資料檔），由 `scripts/deploy/pages-static.sh` 產生 |
 
-- 母體來自中選會選舉資料庫：22 個首長選舉（21 個 11/26 投票；嘉義市長因候選人過世停止選舉，12/18 重行選舉）與 215 個議員選區（910 席）。
-- 10 個來源共擷取 3,360 張。當晚首長有 21／21 區經模型目視確認。議員 OCR 候補為 173／215 區，含目視修正的候補及確認為 174／215 區，模型目視確認為 31／215 區。
-- OCR 結果只是**候補**。只有複核紀錄（`data/research/2022/reviews.json`，標明人工或模型）能把畫面變成確認的證據；OCR 讀到的票數不當作證據發佈。
-- 影片、截圖、OCR 原文都只存在本機 `scratch/`（gitignore）。repo 只放 JSON 結果、雜湊與可點回原影片的時間戳。
+## 其他文件
 
-```sh
-npm run research:population                     # 中選會母體 -> data/research/2022/population.json
-npm run research:catalog -- config/sources-2022.json data/research/2022/sources.json
-npm run research:capture -- --concurrency 6     # 需要 yt-dlp、ffmpeg（見 docs/capture-2026.md 第 0 節）
-TALLY_OCR_THREADS=4 npm run research:ocr        # RapidOCR（PP-OCRv3）+ OpenCC，本機 venv
-npm run research:analyze                        # -> frames.json、coverage.json
-npm run research:sample-review                  # 固定亂數種子的複核樣本
-npm run research:review -- import decisions.json --reviewer human:<名字>
-```
+- [2026 開票夜採集流程](docs/capture-2026.md)、[正式環境](docs/production.md)、[前端](docs/frontend.md)
+- [2022 開票直播研究](docs/research-2022.md)、[資料欄位](docs/data-schema.md)、[2022 加密取樣](docs/dense-observation.md)、[截圖與報票覆蓋](docs/frame-cadence.md)、[選舉地圖](docs/election-map.md)
 
-### 自動辨識與修正紀錄
+## 授權
 
-`src/tally.ts` 會把模型讀到的選區、選舉類別、候選人和票數對回官方名冊；不唯一的選區、未知候選人、重複候選人或不合理票數會被拒絕。`src/corrections.ts` 保留原始截圖位置、首次讀值、系統異常和後續修正事件。
-
-```ts
-const store = new CorrectionStore();
-store.addFrame(frame);                 // 先保留原始觀測
-const open = store.refreshFindings();  // 找下降、跳增、停滯與來源不一致
-store.correct(frameId, reading, '回看原始畫面後修正 OCR', 'reviewer', [evidenceFrameId]);
-```
-
-修正不會刪除原始讀值；`corrections[].before`、`after`、理由、操作者、證據 frame 與時間都會留下。前台可以只顯示 `open` 異常，後台則能逐筆解決或標記誤報。
-
-2026 多來源聚合會把同一選區的畫面按 90 秒觀測時間容差對齊；同一來源同一格只取一筆，未能配對選區或候選人的讀值不進入聚合。每個來源的票數先保留原值，再以來源權重和辨識信心計算加權平均；來源間的最大差距會留下供複核。領先候選人的勝率是以票數差、來源數和來源分歧計算的 logistic 觀測估計，不是官方結果或民調。
-
-連續三次至少兩個來源的領先者相同，且領先比例每次變動不超過 1 個百分點，就視為暫時收斂；取樣由 5 秒放慢到 30 秒，再逐步到 60 和 120 秒。任何新領先者、比例明顯變動或來源不足都會回到基準頻率。每次取樣仍保留原始 frame、待複核異常和後續修正，避免收斂造成不可回溯的缺口。
-
-即時監測器使用 `ffmpeg` 擷取畫面，透過本機 CLIProxyAPI gateway 呼叫 GPT-6 Luna 的 Responses API，通過名冊配對後才寫入 `scratch/live/state.json`，並輸出 `scratch/live/aggregation.json`。截圖失敗、辨識失敗、票數下降、跳增、停滯或來源不一致都會出現在 `scratch/live/review-queue.json`。
-
-```sh
-npm run monitor -- --config config/2026.json --once
-```
-
-正式執行前，將設定中的 `streamUrl` 換成各直播的直接串流網址；`url` 只作為來源頁面的回查連結。監測器會讀取 `~/.config/ai-gateway/t3-client.json` 與 `t3-client.key`，也可用 `TALLY_CLIPROXY_BASE_URL`、`TALLY_CLIPROXY_KEY_FILE` 和 `TALLY_LUNA_MODEL` 覆寫。`--once` 適合用歷史錄影做單次驗證，省略後會依 `seconds` 持續執行。
-
-### 2026-11-28 接續採集
-
-5 秒直播擷取、選前測試、重連及 OCR 流程見 [直播採集手冊](docs/capture-2026.md)。網站資料及固定直播場次可使用 [五分鐘值班工具](docs/live2026.md)，已實際試存 Newtalk 臺北市長選前 JSON。兩套工具保留本機證據，公開網站透過獨立的靜態建置更新。
-
-
-先把 `data/replay.json` 複製到 `scratch/2026.json`，填入新日期、選舉、選區、候選人與確認過的直播 ID，把 `observations` 清空。每個來源分開觀測，優先抄畫面時鐘與標籤。若直播尚不能取得重播 offset，把直播 URL、觀測時間及時區放在本機工作筆記；重播可用後補對齊並核對畫面，再透過 CLI 登錄。若始終無法對齊，標記 `unaligned`，不發佈其票數。這一節是人工流程；自動擷取、OCR 與斷線重連的直播採集見 [`docs/capture-2026.md`](docs/capture-2026.md)。
+程式碼以 [MIT License](LICENSE) 釋出。字標使用 Noto Serif CJK TC（[SIL Open Font License](public/brand/FONT-LICENSE.txt)）；
+候選人素描取自 [tag.observe.tw](https://tag.observe.tw)，原始照片授權見各頁標示。電視台畫面、影片與台標的著作權屬原電視台；
+中選會資料來自 [vote.cec.gov.tw](https://vote.cec.gov.tw)。

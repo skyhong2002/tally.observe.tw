@@ -239,7 +239,7 @@ const referendum = {
 
 const sourceNames: Record<string, string> = {
   cec: '中選會直播', 'cec-municipal-council': '中選會議員直播', 'cec-county-council': '中選會縣市議員直播', ttv: '台視', ctv: '中視', cts: '華視', pts: '公視',
-  'setn-board': '三立', setn: '三立（特別節目）', 'ctinews-api': '中天 API', 'cna-api': '中央社', 'ebc-api': '東森（聯合 API）', 'cts-api': '華視（聯合 API）', tvbs: 'TVBS', ebc: '東森', ctinews: '中天', ftv: '民視', hakka: '客家', titv: '原視', cna: '中央社', udn: '聯合',
+  'setn-board': '三立', setn: '三立（特別節目）', 'ctinews-api': '中天 API', 'cna-api': '中央社（試算表）', 'ebc-api': '東森（聯合 API）', 'cts-api': '華視（聯合 API）', tvbs: 'TVBS', ebc: '東森', ctinews: '中天', ftv: '民視', hakka: '客家', titv: '原視', cna: '中央社', udn: '聯合',
 };
 const meta = { start: '2026-11-28T16:00:00+08:00', minuteZero: '16:00', lastMinute, screenEnd, sourceNames,
   rules: ['未知選區或候選人姓名（辨識錯字）剔除', '開票後全為 0 的畫面剔除', '超過中選會最終票數 110%＋1,000 的數字剔除',
