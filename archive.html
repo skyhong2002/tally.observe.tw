@@ -146,6 +146,10 @@
       return found;
     };
     const $ = id => document.getElementById(id);
+    // GA4 events (analytics.js); each identify/hover is counted once per race and channel per page view.
+    const track = (name, params = {}) => window.tallyTrack?.(name, params);
+    const tracked = new Set();
+    const trackOnce = (key, name, params) => { if (!tracked.has(key)) { tracked.add(key); track(name, params); } };
     let names = {};
     const nameOf = id => names[id] ?? id;
     const get = path => fetch(path, { cache: 'no-cache' }).then(reply => reply.ok ? reply.json() : Promise.reject(new Error(String(reply.status))));
@@ -250,9 +254,12 @@
         for (const node of root.querySelectorAll('.ar-cursor, .ar-hover, .ar-hit')) box.appendChild(node);
       };
       for (const chip of root.querySelectorAll('.ar-chip')) {
-        chip.addEventListener('mouseenter', () => { hovered = chip.dataset.src; paint(); });
+        chip.addEventListener('mouseenter', () => { hovered = chip.dataset.src; paint(); trackOnce(`hover:${title}:${chip.dataset.src}`, 'channel_hover', { channel: nameOf(chip.dataset.src), race: title }); });
         chip.addEventListener('mouseleave', () => { hovered = undefined; paint(); });
-        chip.addEventListener('click', () => { pinned.has(chip.dataset.src) ? pinned.delete(chip.dataset.src) : pinned.add(chip.dataset.src); paint(); });
+        chip.addEventListener('click', () => {
+          pinned.has(chip.dataset.src) ? pinned.delete(chip.dataset.src) : pinned.add(chip.dataset.src); paint();
+          track('channel_pin', { channel: nameOf(chip.dataset.src), race: title, pinned: pinned.has(chip.dataset.src) });
+        });
       }
       // The channel value for the leader at a minute (its latest reading at or before it).
       const channelAt = (id, m) => { const series = race.channels[id]; const i = at(series, m); const v = i >= 0 ? series.votes[leader.name]?.[i] : -1; return v >= 0 && v <= max ? v : undefined; };
@@ -265,7 +272,7 @@
         const near = channelIds.map(id => ({ id, v: channelAt(id, m) })).filter(item => item.v !== undefined)
           .map(item => ({ ...item, d: Math.abs(y(item.v) - pointerY) })).sort((a, b) => a.d - b.d)[0];
         const next = near && near.d < 14 ? near.id : undefined;
-        if (next !== hovered) { hovered = next; paint(); }
+        if (next !== hovered) { hovered = next; paint(); if (next) trackOnce(`line:${title}:${next}`, 'channel_identify', { channel: nameOf(next), race: title }); }
         const ranking = channelIds.map(id => ({ id, v: channelAt(id, m) })).filter(item => item.v !== undefined).sort((a, b) => b.v - a.v);
         tip.innerHTML = `<b>${clock(m)}</b>` + (hovered ? `<br><b style="color:var(--gold)">${nameOf(hovered)}：${leader.name} ${fmt(channelAt(hovered, m))}</b>` : '') +
           ranked.map(c => `<br>${c.name}：中選會 ${fmt(cecAt(race, c.name, m))}・各台 ${fmt(medianAt(race, c.name, m))}`).join('') +
@@ -275,19 +282,19 @@
         tip.style.top = `${event.clientY - r.top + 10}px`;
       });
       hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; hover.setAttribute('opacity', '0'); hovered = undefined; paint(); });
-      hit.addEventListener('click', event => setMinute(minuteAt(event)));
+      hit.addEventListener('click', event => { const m = minuteAt(event); setMinute(m); track('timeline_jump', { time: clock(m), race: title }); });
     }
 
     // ---- sections ----
     function renderMayors() {
-      $('ar-mayor-grid').replaceChildren(...mayors.races.map(race => card(race, race.city, race.id === mayorPick, id => pickMayor(id))));
+      $('ar-mayor-grid').replaceChildren(...mayors.races.map(race => card(race, race.city, race.id === mayorPick, id => pickMayor(id, 'card'))));
     }
     const renderMayorChart = () => { const race = mayors.races.find(r => r.id === mayorPick); chart($('ar-mayor-chart'), race, `${race.city}${race.office}`); };
     const districtName = id => `第${Number(id.split('-').at(-1))}選舉區`;
     function renderCouncils() {
       if (!council) return;
       $('ar-council-grid').replaceChildren(...council.races.map(race => card(race, `${districtName(race.id)}<small>應選 ${race.seats} 席</small>`, race.id === councilPick,
-        id => { councilPick = id; renderCouncils(); renderCouncilChart(); }, 3, race.seats)));
+        id => { councilPick = id; renderCouncils(); renderCouncilChart(); track('archive_race', { kind: 'council', race: `${id.split('-')[2]} ${districtName(id)}`, via: 'card' }); }, 3, race.seats)));
     }
     const renderCouncilChart = () => { const race = council?.races.find(r => r.id === councilPick); chart($('ar-council-chart'), race, race ? `${race.id.split('-')[2]} ${districtName(race.id)}` : ''); };
     async function pickCity(code) {
@@ -299,7 +306,7 @@
     $('ar-cities').replaceChildren(...index.counties.map(({ city, code }) => {
       const button = document.createElement('button');
       button.type = 'button'; button.textContent = city; button.dataset.code = code;
-      button.addEventListener('click', () => pickCity(code));
+      button.addEventListener('click', () => { pickCity(code); track('council_city', { city, page: location.pathname }); });
       return button;
     }));
 
@@ -334,8 +341,11 @@
     const INSETS = { 金門縣: [987, -40], 連江縣: [308, 1006] };
     let basis = 'cec';
     const [atlas, { MapView, boundsOf }] = await Promise.all([get('/map/taiwan.json'), import('/assets/map-view.js')]);
-    const pickMayor = id => { mayorPick = id; renderMayors(); renderMayorChart(); };
-    const view = new MapView($('ar-map-canvas'), area => { const race = mayors.races.find(r => r.city === area.name); if (race) pickMayor(race.id); });
+    const pickMayor = (id, via) => {
+      mayorPick = id; renderMayors(); renderMayorChart();
+      track('archive_race', { kind: 'mayor', race: mayors.races.find(r => r.id === id)?.city, via });
+    };
+    const view = new MapView($('ar-map-canvas'), area => { const race = mayors.races.find(r => r.city === area.name); if (race) pickMayor(race.id, 'map'); });
     function leanAt(race, m) {
       const values = race.candidates.map(c => ({ party: c.party, v: basis === 'cec' ? cecAt(race, c.name, m) : medianAt(race, c.name, m) }))
         .filter(item => item.v > 0).sort((a, b) => b.v - a.v);
@@ -352,6 +362,7 @@
     }
     for (const button of document.querySelectorAll('[data-basis]')) button.addEventListener('click', () => {
       basis = button.dataset.basis;
+      track('map_basis', { basis });
       for (const other of document.querySelectorAll('[data-basis]')) other.setAttribute('aria-pressed', String(other === button));
       paintMap();
     });
@@ -365,10 +376,16 @@
       for (const line of document.querySelectorAll('.ar-cursor')) { line.setAttribute('x1', x(m)); line.setAttribute('x2', x(m)); }
     }
     slider.addEventListener('input', () => setMinute(Number(slider.value)));
+    slider.addEventListener('change', () => track('timeline_scrub', { time: clock(Number(slider.value)) }));
     $('ar-play').addEventListener('click', event => {
       const button = event.currentTarget;
-      if (playing) { clearInterval(playing); playing = undefined; button.textContent = '▶ 播放'; button.setAttribute('aria-pressed', 'false'); return; }
+      if (playing) {
+        clearInterval(playing); playing = undefined; button.textContent = '▶ 播放'; button.setAttribute('aria-pressed', 'false');
+        track(minute >= last ? 'timeline_complete' : 'timeline_pause', { time: clock(minute) });
+        return;
+      }
       if (minute >= last) setMinute(0);
+      track('timeline_play', { time: clock(minute) });
       button.textContent = '❚❚ 暫停'; button.setAttribute('aria-pressed', 'true');
       playing = setInterval(() => { setMinute(Math.min(last, minute + 1)); if (minute >= last) button.click(); }, 120);
     });
