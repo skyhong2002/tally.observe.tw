@@ -3,7 +3,7 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import type { FrameRace, Race } from '../../src/capture-research.ts';
 
-export const visionModel = 'gpt-6-luna';
+export const visionModel = process.env.TALLY_VISION_MODEL ?? 'gpt-6-luna';
 const offices = ['mayor', 'council', 'local', 'referendum'] as const;
 type Office = typeof offices[number];
 const localOffices = {
@@ -175,9 +175,46 @@ export function cliProxyGateway(): Gateway {
 
 type ResponseBody = { id?: string; model?: string; status?: string; output?: { content?: { type: string; text?: string }[] }[]; usage?: { input_tokens?: number; output_tokens?: number; total_tokens?: number } };
 
+type MessagesBody = { id?: string; model?: string; stop_reason?: string; content?: { type: string; name?: string; input?: unknown }[]; usage?: { input_tokens?: number; output_tokens?: number } };
+
+// Claude fallback through the same CLIProxyAPI gateway (Anthropic Messages API, forced tool call for the JSON schema).
+async function readFrameWithClaude(bytes: Buffer, gateway: Gateway, races: Race[], send: typeof fetch): Promise<VisionResult> {
+  const url = gateway.responses.replace(/\/v1\/responses$/, '/v1/messages');
+  let response: Response | undefined;
+  for (let attempt = 0; attempt < 4; attempt++) {
+    response = await lunaRequestLimiter.run(() => send(url, {
+      method: 'POST', signal: AbortSignal.timeout(25_000),
+      headers: { Authorization: `Bearer ${gateway.key}`, 'x-api-key': gateway.key, 'anthropic-version': '2023-06-01', 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: visionModel, max_tokens: 2400,
+        tools: [{ name: 'broadcast_tally', description: '回報畫面上的報票資料', input_schema: schema }],
+        tool_choice: { type: 'tool', name: 'broadcast_tally' },
+        messages: [{ role: 'user', content: [
+          { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: bytes.toString('base64') } },
+          { type: 'text', text: prompt },
+        ] }],
+      }),
+    }));
+    if (![429, 502, 503, 529].includes(response.status) || attempt === 3) break;
+    const retryAfter = Number(response.headers.get('retry-after'));
+    await new Promise(resolve => setTimeout(resolve, Number.isFinite(retryAfter) && retryAfter > 0 ? Math.min(10_000, retryAfter * 1000) : 500 * 2 ** attempt));
+  }
+  if (!response?.ok) throw new Error(`${visionModel} API HTTP ${response?.status ?? 'no response'}`);
+  const result = await response.json() as MessagesBody;
+  const call = result.content?.find(item => item.type === 'tool_use' && item.name === 'broadcast_tally');
+  if (!call?.input || !result.model?.startsWith(visionModel)) throw new Error(`${visionModel} did not return a tool call`);
+  const usage = result.usage && {
+    inputTokens: Number.isSafeInteger(result.usage.input_tokens) ? result.usage.input_tokens : undefined,
+    outputTokens: Number.isSafeInteger(result.usage.output_tokens) ? result.usage.output_tokens : undefined,
+    totalTokens: (result.usage.input_tokens ?? 0) + (result.usage.output_tokens ?? 0) || undefined,
+  };
+  return { ...resolveVisionReading(call.input, races), responseId: result.id, model: result.model, usage };
+}
+
 export async function readFrameWithLuna(
   bytes: Buffer, gateway: Gateway, races: Race[], send: typeof fetch = fetch,
 ): Promise<VisionResult> {
+  if (visionModel.startsWith('claude-')) return readFrameWithClaude(bytes, gateway, races, send);
   let response: Response | undefined;
   for (let attempt = 0; attempt < 4; attempt++) {
     response = await lunaRequestLimiter.run(() => send(gateway.responses, {

@@ -5,59 +5,305 @@
   "intervalSeconds": 5,
   "recognitionWorkers": 32,
   "websiteIntervalSeconds": 60,
-  "window": { "start": "15:45:00", "end": "25:30:00" },
+  "window": {
+    "start": "15:45:00",
+    "end": "25:30:00"
+  },
   "note": "Resolve options are tried in order at every (re)connect. channel-streams only accepts a stream that is live AND whose title matches; channel-live is the channel's current main live, which may be a 24h news feed rather than the election special. Official categories are matched independently. Video ids below were seen as is_upcoming on 2026-11-27 and may change; replace freely.",
   "sources": [
-    { "id": "cec", "name": "中選會・首長開票直播", "kind": "official-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA", "match": "(直轄市.{0,12}長|縣.{0,8}長|首長).*(開票|選情|計票)|(開票|選情|計票).*(直轄市.{0,12}長|縣.{0,8}長|首長)" } ] },
-    { "id": "cec-municipal-council", "name": "中選會・直轄市議員開票直播", "kind": "official-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA", "match": "直轄市議員.*(開票|選情|計票)|(開票|選情|計票).*直轄市議員" } ] },
-    { "id": "cec-county-council", "name": "中選會・縣市議員開票直播", "kind": "official-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA", "match": "縣.{0,5}市.{0,4}議員.*(開票|選情|計票)|(開票|選情|計票).*縣.{0,5}市.{0,4}議員" } ] },
-    { "id": "cec-referendum", "name": "中選會・第22案公投開票直播", "kind": "official-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA", "match": "公投.*(開票|計票|選情中心)|(開票|計票|選情中心).*公投" } ],
-      "reference": "https://info.cec.gov.tw/vote2026/question/" },
-    { "id": "ttv", "name": "台視", "kind": "tv-news-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UC8ROUUjHzEQm-ndb69CX8Ww", "match": "開票|九合一" },
-      { "type": "channel-live", "channelId": "UC8ROUUjHzEQm-ndb69CX8Ww" } ] },
-    { "id": "ctv", "name": "中視", "kind": "tv-news-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UCO3bfz4KY6zGT5IOaFJuxpA", "match": "開票|九合一" },
-      { "type": "video", "videoId": "baDV1O5EBP0" } ], "note": "baDV1O5EBP0 為 24 小時新聞台。" },
-    { "id": "cts", "name": "華視", "kind": "tv-news-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UCDCJyLpbfgeVE9iZiEam-Kg", "match": "開票|九合一" },
-      { "type": "video", "videoId": "wM0g8EoUZ_E" } ] },
-    { "id": "pts", "name": "公視", "kind": "tv-news-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UCexpzYDEnfmAvPSfG4xbcjA", "match": "開票|九合一" },
-      { "type": "channel-streams", "channelId": "UCXgIO9jJVsX5_2ideiSkfvA", "match": "開票|九合一" },
-      { "type": "video", "videoId": "hg4nYb3jE9A" } ] },
-    { "id": "setn", "name": "三立", "kind": "tv-news-stream", "resolve": [
-      { "type": "video", "videoId": "4kZz3X9iPmM" },
-      { "type": "channel-streams", "channelId": "UC2TuODJhC03pLgd6MpWP0iw", "match": "開票|九合一" } ] },
-    { "id": "setn-board", "name": "三立（無廣告開票）", "kind": "tv-news-stream", "resolve": [
-      { "type": "video", "videoId": "D1RW7XAsA0k" } ], "note": "標題「無廣告直播中 開票看三立」，預期為純票數畫面。" },
-    { "id": "tvbs", "name": "TVBS", "kind": "tv-news-stream", "resolve": [
-      { "type": "video", "videoId": "zGjhnaqCN28" },
-      { "type": "channel-streams", "channelId": "UC5nwNW4KdC0SzrhF9BXEYOQ", "match": "開票" } ] },
-    { "id": "ebc", "name": "東森", "kind": "tv-news-stream", "resolve": [
-      { "type": "video", "videoId": "dXgdX7jZytI" } ], "note": "東森新聞 CH51「60小時不斷線」。2022 年開票存檔另收錄於歷史回放。" },
-    { "id": "ctinews", "name": "中天", "kind": "online-media-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UCpu3bemTQwAU8PqM4kJdoEQ", "match": "開票|九合一" } ] },
-    { "id": "ftv", "name": "民視新聞", "kind": "tv-news-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UC2VmWn8dAqkzlQqvy02E1PA", "match": "開票|九合一" } ],
-      "note": "民視公告 16:00 起分秒報票，候選場次待正式開播。", "reference": "https://www.ftvnews.com.tw/news/detail/2026B25W0638" },
-    { "id": "hakka", "name": "客家新聞", "kind": "tv-news-stream", "resolve": [
-      { "type": "video", "videoId": "lHBd2mWMeTA" },
-      { "type": "channel-streams", "channelId": "UCv-xeIaa6hSw8BuEyCzIg7Q", "match": "開票|九合一" } ],
-      "note": "17:00 至 22:00 特別報導，涵蓋客庄重點議員選區。", "reference": "https://friends.pts.org.tw/magazine/30b52927-396b-4a49-9949-ae51d7ccf192/3c708e16-bc85-4cbb-99a0-1dc6476d39f2" },
-    { "id": "titv", "name": "原視新聞", "kind": "tv-news-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UCkceO_uT0eWlMhX-04rxAMQ", "match": "開票|九合一|選戰特別" } ],
-      "note": "原文會公告 16:00 起八小時特別報導，實際直播場次待查。", "reference": "https://index.ipcf.org.tw/en-US/Article/Content/26112615140160754" },
-    { "id": "cna", "name": "中央社", "kind": "online-media-stream", "resolve": [
-      { "type": "channel-streams", "channelId": "UC7ymKGCl6EVLh7z6sq7TBZA", "match": "開票|九合一" } ],
-      "reference": "https://www.cna.com.tw/news/aipl/202611265002.aspx" },
-    { "id": "udn", "name": "聯合新聞網", "kind": "online-media-stream", "resolve": [
-      { "type": "video", "videoId": "yRPcCeRrUUE" } ], "reference": "https://udn.com/vote2026/video/yRPcCeRrUUE" },
-    { "id": "cec-site", "name": "中選會選舉專區（網站）", "kind": "website", "url": "https://info.cec.gov.tw/vote2026/static/contentJson/live-center.json",
-      "note": "網站快照與影片分開保存；只記錄回應與雜湊，不解析、不當成票數證據。" }
+    {
+      "id": "cec",
+      "name": "中選會・首長開票直播",
+      "kind": "official-stream",
+      "resolve": [
+        {
+          "type": "channel-streams",
+          "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA",
+          "match": "(直轄市.{0,12}長|縣.{0,8}長|首長).*(開票|選情|計票)|(開票|選情|計票).*(直轄市.{0,12}長|縣.{0,8}長|首長)"
+        },
+        {
+          "type": "channel-streams",
+          "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA",
+          "match": "選情中心.*(開票|計票)|即時開票情形"
+        }
+      ]
+    },
+    {
+      "id": "cec-municipal-council",
+      "name": "中選會・直轄市議員開票直播",
+      "kind": "official-stream",
+      "resolve": [
+        {
+          "type": "channel-streams",
+          "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA",
+          "match": "直轄市議員.*(開票|選情|計票)|(開票|選情|計票).*直轄市議員"
+        }
+      ]
+    },
+    {
+      "id": "cec-county-council",
+      "name": "中選會・縣市議員開票直播",
+      "kind": "official-stream",
+      "resolve": [
+        {
+          "type": "channel-streams",
+          "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA",
+          "match": "縣.{0,5}市.{0,4}議員.*(開票|選情|計票)|(開票|選情|計票).*縣.{0,5}市.{0,4}議員"
+        }
+      ]
+    },
+    {
+      "id": "cec-referendum",
+      "name": "中選會・第22案公投開票直播",
+      "kind": "official-stream",
+      "resolve": [
+        {
+          "type": "channel-streams",
+          "channelId": "UCXOgb4WKV1mBQ9AyV9rQ_oA",
+          "match": "(?:公投|公民投票).*(開票|計票|選情中心)|(開票|計票|選情中心).*(?:公投|公民投票)"
+        }
+      ],
+      "reference": "https://info.cec.gov.tw/vote2026/question/"
+    },
+    {
+      "id": "ttv",
+      "name": "台視",
+      "kind": "tv-news-stream",
+      "resolve": [
+        {
+          "type": "video",
+          "videoId": "O5lKbfplHNs"
+        },
+        {
+          "type": "video",
+          "videoId": "HHNh7ZBrAgo"
+        },
+        {
+          "type": "channel-streams",
+          "channelId": "UC8ROUUjHzEQm-ndb69CX8Ww",
+          "match": "開票|九合一"
+        },
+        {
+          "type": "channel-live",
+          "channelId": "UC8ROUUjHzEQm-ndb69CX8Ww"
+        }
+      ]
+    },
+    {
+      "id": "ctv",
+      "name": "中視",
+      "kind": "tv-news-stream",
+      "resolve": [
+        {
+          "type": "video",
+          "videoId": "9bLXPH4Wh8M"
+        },
+        {
+          "type": "channel-streams",
+          "channelId": "UCO3bfz4KY6zGT5IOaFJuxpA",
+          "match": "開票|九合一"
+        },
+        {
+          "type": "video",
+          "videoId": "baDV1O5EBP0"
+        }
+      ],
+      "note": "baDV1O5EBP0 為 24 小時新聞台。"
+    },
+    {
+      "id": "cts",
+      "name": "華視",
+      "kind": "tv-news-stream",
+      "resolve": [
+        {
+          "type": "video",
+          "videoId": "raSWUoERRx8"
+        },
+        {
+          "type": "video",
+          "videoId": "RkyilMp32a8"
+        },
+        {
+          "type": "channel-streams",
+          "channelId": "UCDCJyLpbfgeVE9iZiEam-Kg",
+          "match": "開票|九合一"
+        },
+        {
+          "type": "video",
+          "videoId": "wM0g8EoUZ_E"
+        }
+      ]
+    },
+    {
+      "id": "pts",
+      "name": "公視",
+      "kind": "tv-news-stream",
+      "resolve": [
+        {
+          "type": "channel-streams",
+          "channelId": "UCexpzYDEnfmAvPSfG4xbcjA",
+          "match": "開票|九合一"
+        },
+        {
+          "type": "channel-streams",
+          "channelId": "UCXgIO9jJVsX5_2ideiSkfvA",
+          "match": "開票|九合一"
+        },
+        {
+          "type": "video",
+          "videoId": "hg4nYb3jE9A"
+        }
+      ]
+    },
+    {
+      "id": "setn",
+      "name": "三立",
+      "kind": "tv-news-stream",
+      "resolve": [
+        {
+          "type": "video",
+          "videoId": "4kZz3X9iPmM"
+        },
+        {
+          "type": "channel-streams",
+          "channelId": "UC2TuODJhC03pLgd6MpWP0iw",
+          "match": "開票|九合一"
+        }
+      ]
+    },
+    {
+      "id": "setn-board",
+      "name": "三立（無廣告開票）",
+      "kind": "tv-news-stream",
+      "resolve": [
+        {
+          "type": "video",
+          "videoId": "D1RW7XAsA0k"
+        }
+      ],
+      "note": "標題「無廣告直播中 開票看三立」，預期為純票數畫面。"
+    },
+    {
+      "id": "tvbs",
+      "name": "TVBS",
+      "kind": "tv-news-stream",
+      "resolve": [
+        {
+          "type": "video",
+          "videoId": "zGjhnaqCN28"
+        },
+        {
+          "type": "channel-streams",
+          "channelId": "UC5nwNW4KdC0SzrhF9BXEYOQ",
+          "match": "開票"
+        }
+      ]
+    },
+    {
+      "id": "ebc",
+      "name": "東森",
+      "kind": "tv-news-stream",
+      "resolve": [
+        {
+          "type": "video",
+          "videoId": "dXgdX7jZytI"
+        }
+      ],
+      "note": "東森新聞 CH51「60小時不斷線」。2022 年開票存檔另收錄於歷史回放。"
+    },
+    {
+      "id": "ctinews",
+      "name": "中天",
+      "kind": "online-media-stream",
+      "resolve": [
+        {
+          "type": "channel-streams",
+          "channelId": "UCpu3bemTQwAU8PqM4kJdoEQ",
+          "match": "開票|九合一"
+        }
+      ]
+    },
+    {
+      "id": "ftv",
+      "name": "民視新聞",
+      "kind": "tv-news-stream",
+      "resolve": [
+        {
+          "type": "video",
+          "videoId": "f_VBf_hJHyo"
+        },
+        {
+          "type": "channel-streams",
+          "channelId": "UC2VmWn8dAqkzlQqvy02E1PA",
+          "match": "開票|九合一"
+        }
+      ],
+      "note": "民視公告 16:00 起分秒報票，候選場次待正式開播。",
+      "reference": "https://www.ftvnews.com.tw/news/detail/2026B25W0638"
+    },
+    {
+      "id": "hakka",
+      "name": "客家新聞",
+      "kind": "tv-news-stream",
+      "resolve": [
+        {
+          "type": "video",
+          "videoId": "lHBd2mWMeTA"
+        },
+        {
+          "type": "channel-streams",
+          "channelId": "UCv-xeIaa6hSw8BuEyCzIg7Q",
+          "match": "開票|九合一"
+        }
+      ],
+      "note": "17:00 至 22:00 特別報導，涵蓋客庄重點議員選區。",
+      "reference": "https://friends.pts.org.tw/magazine/30b52927-396b-4a49-9949-ae51d7ccf192/3c708e16-bc85-4cbb-99a0-1dc6476d39f2"
+    },
+    {
+      "id": "titv",
+      "name": "原視新聞",
+      "kind": "tv-news-stream",
+      "resolve": [
+        {
+          "type": "channel-streams",
+          "channelId": "UCkceO_uT0eWlMhX-04rxAMQ",
+          "match": "開票|九合一|選戰特別"
+        }
+      ],
+      "note": "原文會公告 16:00 起八小時特別報導，實際直播場次待查。",
+      "reference": "https://index.ipcf.org.tw/en-US/Article/Content/26112615140160754"
+    },
+    {
+      "id": "cna",
+      "name": "中央社",
+      "kind": "online-media-stream",
+      "resolve": [
+        {
+          "type": "channel-streams",
+          "channelId": "UC7ymKGCl6EVLh7z6sq7TBZA",
+          "match": "開票|九合一"
+        }
+      ],
+      "reference": "https://www.cna.com.tw/news/aipl/202611265002.aspx"
+    },
+    {
+      "id": "udn",
+      "name": "聯合新聞網",
+      "kind": "online-media-stream",
+      "resolve": [
+        {
+          "type": "video",
+          "videoId": "yRPcCeRrUUE"
+        }
+      ],
+      "reference": "https://udn.com/vote2026/video/yRPcCeRrUUE"
+    },
+    {
+      "id": "cec-site",
+      "name": "中選會選舉專區（網站）",
+      "kind": "website",
+      "url": "https://info.cec.gov.tw/vote2026/static/contentJson/live-center.json",
+      "note": "網站快照與影片分開保存；只記錄回應與雜湊，不解析、不當成票數證據。"
+    }
   ]
 }
