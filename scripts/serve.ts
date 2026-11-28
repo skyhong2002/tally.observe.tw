@@ -18,6 +18,7 @@ const assets = new Map([
   ['/aggregation-2026.json', ['aggregation-2026.json', 'application/json']],
   ['/assets/site.js', ['assets/site.js', 'text/javascript']], ['/assets/replay.js', ['assets/replay.js', 'text/javascript']],
   ['/assets/research.js', ['assets/research.js', 'text/javascript']],
+  ['/live-monitor.json', ['live-monitor.json', 'application/json']], ['/assets/live-board.js', ['assets/live-board.js', 'text/javascript']],
 ]);
 // Files produced by other jobs (live monitor, status page) may legitimately be absent; answer 404, not 500.
 const optional = new Set(['research.json', 'status.html', 'status.css', 'live-monitor.json', 'manifest.webmanifest', 'assets/status.js', 'assets/live-board.js']);

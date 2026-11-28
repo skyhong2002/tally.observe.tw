@@ -1,0 +1,135 @@
+{
+ "election": "2026-11-28",
+ "recognizer": "gpt-6-luna",
+ "mode": "live",
+ "generatedAt": "2026-11-28T07:20:00.000Z",
+ "scheduledStart": "2026-11-28T07:45:00.000Z",
+ "pending": 3,
+ "deferred": 0,
+ "sources": [
+  {
+   "id": "cec",
+   "name": "中選會・首長開票直播",
+   "state": "waiting",
+   "lastCapture": "2026-11-28T09:00:40.000Z",
+   "frames": 0,
+   "analyzed": 0,
+   "errors": 0
+  },
+  {
+   "id": "ttv",
+   "name": "台視",
+   "state": "waiting",
+   "lastCapture": "2026-11-28T09:00:40.000Z",
+   "frames": 0,
+   "analyzed": 0,
+   "errors": 0
+  },
+  {
+   "id": "setn",
+   "name": "三立",
+   "state": "waiting",
+   "lastCapture": "2026-11-28T09:00:40.000Z",
+   "frames": 0,
+   "analyzed": 0,
+   "errors": 0
+  },
+  {
+   "id": "tvbs",
+   "name": "TVBS",
+   "state": "waiting",
+   "lastCapture": "2026-11-28T09:00:40.000Z",
+   "frames": 0,
+   "analyzed": 0,
+   "errors": 0
+  },
+  {
+   "id": "ebc",
+   "name": "東森",
+   "state": "waiting",
+   "frames": 0,
+   "analyzed": 0,
+   "errors": 0,
+   "reason": "stream reconnecting"
+  },
+  {
+   "id": "ftv",
+   "name": "民視",
+   "state": "waiting",
+   "frames": 0,
+   "analyzed": 0,
+   "errors": 0
+  }
+ ],
+ "contests": [
+  {
+   "id": "2026-C1-臺北市",
+   "label": "臺北市長",
+   "choices": [
+    "郭璽",
+    "林志成",
+    "沈伯洋",
+    "蕭文乾",
+    "蔣萬安",
+    "唐新民"
+   ]
+  },
+  {
+   "id": "2026-C1-新北市",
+   "label": "新北市長",
+   "choices": [
+    "蘇巧慧",
+    "蘇輝湟",
+    "李四川"
+   ]
+  },
+  {
+   "id": "2026-C1-桃園市",
+   "label": "桃園市長",
+   "choices": [
+    "黃世杰",
+    "張善政"
+   ]
+  },
+  {
+   "id": "2026-C1-臺中市",
+   "label": "臺中市長",
+   "choices": [
+    "何欣純",
+    "洪麗華",
+    "江啟臣"
+   ]
+  },
+  {
+   "id": "2026-C1-臺南市",
+   "label": "臺南市長",
+   "choices": [
+    "蕭燐洪",
+    "謝龍介",
+    "陳亭妃",
+    "葉人文"
+   ]
+  },
+  {
+   "id": "2026-C1-高雄市",
+   "label": "高雄市長",
+   "choices": [
+    "張靜",
+    "王肇民",
+    "柯志恩",
+    "洪方隆",
+    "賴瑞隆"
+   ]
+  }
+ ],
+ "latest": [],
+ "samples": [],
+ "analysis": {
+  "model": "gpt-6-luna",
+  "requests": 5200,
+  "completed": 5150,
+  "errors": 50,
+  "averageLatencyMs": 6800,
+  "costBasis": "fixture"
+ }
+}

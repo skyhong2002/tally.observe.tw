@@ -1,0 +1,71 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+import { boardStatus, isStale, latestPerSource, median, MAYOR_RACES, reportLine, spreadLine, summarizeBoard } from '../src/live-board.ts';
+import type { LiveSnapshot } from '../src/live-snapshot.ts';
+
+const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')) as LiveSnapshot;
+const live = load('live-monitor.json');
+const prestart = load('live-monitor-prestart.json');
+
+test('median handles odd, even and empty inputs', () => {
+  assert.equal(median([3, 1, 2]), 2);
+  assert.equal(median([1, 2, 3, 10]), 3);
+  assert.equal(median([]), undefined);
+});
+
+test('latestPerSource keeps only the newest reading of each source', () => {
+  const base = { raceId: 'r', votes: { a: 1 } };
+  const picked = latestPerSource([
+    { ...base, source: 'x', capturedAt: '2026-11-28T08:00:00Z', votes: { a: 1 } },
+    { ...base, source: 'x', capturedAt: '2026-11-28T08:05:00Z', votes: { a: 5 } },
+    { ...base, source: 'y', capturedAt: '2026-11-28T08:01:00Z' },
+    { ...base, source: 'z', raceId: 'other', capturedAt: '2026-11-28T09:00:00Z' },
+  ], 'r');
+  assert.deepEqual(picked.map(r => [r.source, r.votes.a]), [['x', 5], ['y', 1]]);
+});
+
+test('board orders the six municipalities and sorts candidates by median', () => {
+  const board = summarizeBoard(live);
+  assert.deepEqual(board.map(s => s.city), ['臺北市', '新北市', '桃園市', '臺中市', '臺南市', '高雄市']);
+  const newTaipei = board[1];
+  assert.deepEqual(newTaipei.rows.map(r => r.name), ['蘇輝湟', '李四川', '蘇巧慧']);
+  assert.equal(newTaipei.rows[0].votes, Math.round((110913 + 108829) / 2));
+  assert.ok(newTaipei.rows[0].leader && !newTaipei.rows[1].leader);
+  assert.equal(spreadLine(newTaipei.rows[0]), '各台 108,808–111,873');
+  assert.equal(reportLine(newTaipei), '4 台回報・最新 17:00');
+});
+
+test('a candidate missing from a source is not counted as zero', () => {
+  const tainan = summarizeBoard(live)[4];
+  assert.ok(!tainan.sources.includes('tvbs'));
+  const hsieh = tainan.rows.find(r => r.name === '謝龍介')!;
+  assert.ok(hsieh.reported < tainan.sources.length);
+  assert.ok(hsieh.min! > 0);
+});
+
+test('prestart snapshot shows every candidate as not yet reported', () => {
+  const board = summarizeBoard(prestart);
+  for (const [i, summary] of board.entries()) {
+    assert.equal(summary.sources.length, 0);
+    assert.deepEqual(summary.rows.map(r => r.name), [...MAYOR_RACES[i].choices]);
+    assert.ok(summary.rows.every(r => r.votes === undefined && !r.leader));
+    assert.equal(reportLine(summary), '尚未開出');
+  }
+  assert.equal(boardStatus(prestart, Date.parse('2026-11-28T07:20:30Z')), '16:00 開票，等候第一筆畫面');
+  assert.match(boardStatus(prestart, Date.parse('2026-11-28T08:00:30Z')), /^已開票，等候第一筆畫面/);
+});
+
+test('staleness and fetch failure are reported in the status line', () => {
+  const generated = Date.parse(live.generatedAt);
+  assert.equal(isStale(live, generated + 60_000), false);
+  assert.equal(isStale(live, generated + 3 * 60_000), true);
+  assert.match(boardStatus(live, generated + 3 * 60_000), /超過 2 分鐘未更新/);
+  assert.match(boardStatus(live, generated, true), /無法取得最新資料/);
+  assert.doesNotMatch(boardStatus(live, generated), /未更新|無法/);
+});
+
+test('falls back to built-in candidate lists when contests are absent', () => {
+  const board = summarizeBoard({ ...prestart, contests: [] });
+  assert.deepEqual(board[2].rows.map(r => r.name), ['黃世杰', '張善政']);
+});
