@@ -811,7 +811,7 @@ function renderAggregation(year: Year, snapshot: AggregationSnapshot | undefined
     metricCard('畫面', format.format(snapshot.frameCount), '保留原始證據的張數'),
     metricCard('對齊組', format.format(snapshot.aggregates.length), '通過時間與選區對齊'),
     metricCard('待複核', format.format(snapshot.openFindingCount), '仍開啟的異常'),
-    metricCard('下次取樣', `${snapshot.sampling.intervalSeconds} 秒`, snapshot.sampling.converged ? '收斂後自動降頻' : '證據不足，維持高頻'),
+    metricCard('下次取樣', `${snapshot.sampling.intervalSeconds} 秒`, samplingNote[snapshot.sampling.reason]),
   );
   candidates.replaceChildren();
   sources.replaceChildren();
@@ -819,11 +819,14 @@ function renderAggregation(year: Year, snapshot: AggregationSnapshot | undefined
   if (latest) {
     const title = element('h3', `最近對齊：${latest.contest}`);
     candidates.append(title, element('p', `${latest.sourceCount} 個來源・${latest.at}・${snapshot.openFindingCount} 筆待複核`));
+    for (const finding of latest.consistency?.findings ?? []) candidates.append(element('p', finding.message, `aggregation-finding ${finding.severity}`));
     const list = element('ol', undefined, 'aggregation-candidates');
     for (const candidate of latest.candidates) {
       const row = element('li');
       row.append(element('strong', candidate.id), element('span', `${format.format(Math.round(candidate.votes))} 票`));
-      row.append(element('small', `勝率 ${Math.round(candidate.probability * 100)}%・${candidate.sources} 個來源・分歧 ${format.format(Math.round(candidate.spread))} 票`));
+      const range = candidate.sources > 1 && candidate.min !== undefined && candidate.max !== undefined
+        ? `${format.format(candidate.min)}–${format.format(candidate.max)} 票` : `分歧 ${format.format(Math.round(candidate.spread))} 票`;
+      row.append(element('small', `勝率 ${Math.round(candidate.probability * 100)}%・${candidate.sources} 個來源・各台 ${range}`));
       list.append(row);
     }
     candidates.append(list);
@@ -843,8 +846,15 @@ function renderAggregation(year: Year, snapshot: AggregationSnapshot | undefined
     }
     sources.append(list);
   }
-  method.textContent = `取樣間隔 ${snapshot.sampling.intervalSeconds} 秒・${snapshot.sampling.converged ? `已收斂（連續 ${snapshot.sampling.stableRuns} 次）` : '尚未收斂'}・${snapshot.correctionCount} 筆可回溯修正`;
+  method.textContent = `取樣間隔 ${snapshot.sampling.intervalSeconds} 秒・${snapshot.sampling.converged ? `已收斂（連續 ${snapshot.sampling.stableRuns} 次）` : samplingNote[snapshot.sampling.reason]}・${snapshot.correctionCount} 筆可回溯修正`;
 }
+
+const samplingNote: Record<AggregationSnapshot['sampling']['reason'], string> = {
+  'insufficient-evidence': '證據不足，維持高頻',
+  moving: '領先或得票率仍在變動',
+  inconsistent: '來源數字分歧，維持高頻',
+  converged: '收斂後自動降頻',
+};
 
 function metricCard(label: string, value: string, note: string) {
   const card = element('div', undefined, 'aggregation-metric');
