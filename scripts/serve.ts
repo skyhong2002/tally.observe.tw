@@ -3,6 +3,8 @@ import { readFile } from 'node:fs/promises';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html', 'text/html']],
+  // The former observatory page now lives in the homepage's live board.
+  ['/live', ['index.html', 'text/html']], ['/live.html', ['index.html', 'text/html']],
   ['/status', ['status.html', 'text/html']], ['/status.html', ['status.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']], ['/status.css', ['status.css', 'text/css']],
   ['/replay.json', ['replay.json', 'application/json']],
