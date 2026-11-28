@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { promisify } from 'node:util';
 import { join, resolve } from 'node:path';
-import { aggregateFrames, convergenceHistory, samplingDecision } from '../src/aggregation.ts';
+import { aggregateFrames, convergenceHistory, samplingDecision, summarizeSources } from '../src/aggregation.ts';
 import type { SamplingPolicy } from '../src/aggregation.ts';
 import { CorrectionStore, type ObservationFrame } from '../src/corrections.ts';
 import { indexCatalog, matchPanel, type Campaign, type Contest, type Reading } from '../src/tally.ts';
@@ -112,6 +112,7 @@ function aggregateSnapshot() {
     generatedAt: new Date().toISOString(),
     frameCount: snapshot.frames.length,
     sourceCount: new Set(snapshot.frames.map(frame => frame.source)).size,
+    sources: summarizeSources(snapshot.frames, Object.fromEntries(config.sources.map(source => [source.id, source.label]))),
     aggregates,
     sampling: decision,
     openFindingCount: snapshot.findings.filter(finding => finding.status === 'open').length,

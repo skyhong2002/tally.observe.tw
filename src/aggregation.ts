@@ -58,11 +58,20 @@ export type AggregationSnapshot = {
   frameCount: number;
   sourceCount: number;
   aggregates: ContestAggregate[];
+  sources?: AggregationSourceStatus[];
   sampling: SamplingDecision;
   openFindingCount: number;
   correctionCount: number;
   status?: 'preparation' | 'collecting' | 'archive';
   note?: string;
+};
+
+export type AggregationSourceStatus = {
+  id: string;
+  label: string;
+  frameCount: number;
+  readingCount: number;
+  latestCapturedAt: string | null;
 };
 
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
@@ -139,6 +148,25 @@ export function aggregateGroup(group: AlignmentGroup, weights: SourceWeight[] = 
 
 export function aggregateFrames(frames: AggregationFrame[], weights: SourceWeight[] = [], toleranceSeconds = 90) {
   return alignFrames(frames, toleranceSeconds).map(group => aggregateGroup(group, weights));
+}
+
+/** Summarize source health without hiding frames that failed recognition. */
+export function summarizeSources(frames: AggregationFrame[], labels: Record<string, string> = {}) {
+  const summaries = new Map<string, AggregationSourceStatus>();
+  for (const frame of frames) {
+    const current = summaries.get(frame.source) ?? {
+      id: frame.source,
+      label: labels[frame.source] ?? frame.source,
+      frameCount: 0,
+      readingCount: 0,
+      latestCapturedAt: null,
+    };
+    current.frameCount += 1;
+    if (frame.reading) current.readingCount += 1;
+    if (current.latestCapturedAt === null || frame.capturedAt > current.latestCapturedAt) current.latestCapturedAt = frame.capturedAt;
+    summaries.set(frame.source, current);
+  }
+  return [...summaries.values()].sort((left, right) => left.label.localeCompare(right.label));
 }
 
 export function samplingDecision(history: ConvergencePoint[], policy: SamplingPolicy): SamplingDecision {

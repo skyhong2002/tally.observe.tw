@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { aggregateFrames, samplingDecision, type AggregationFrame } from '../src/aggregation.ts';
+import { aggregateFrames, samplingDecision, summarizeSources, type AggregationFrame } from '../src/aggregation.ts';
 
 const frame = (id: string, source: string, capturedAt: string, votes: Record<string, number>): AggregationFrame => ({
   id, source, capturedAt, reading: { contest: 'taipei-mayor', votes }, confidence: 1,
@@ -42,4 +42,16 @@ test('sampling stays fast when the latest convergence point has too few sources'
     { at: '2026-11-28T08:00:00Z', leader: 'one', leaderShare: .8, sourceCount: 1 },
   ], policy);
   assert.deepEqual(decision, { intervalSeconds: 5, converged: false, stableRuns: 0, reason: 'insufficient-evidence' });
+});
+
+test('source summary keeps failed recognition visible alongside successful reads', () => {
+  const summaries = summarizeSources([
+    frame('a', 'cec', '2026-11-28T08:00:00.000Z', { one: 1 }),
+    { id: 'b', source: 'cec', capturedAt: '2026-11-28T08:00:05.000Z', reading: null },
+    { id: 'c', source: 'tvbs', capturedAt: '2026-11-28T08:00:04.000Z', reading: null },
+  ], { cec: '中選會', tvbs: 'TVBS' });
+  assert.deepEqual(summaries, [
+    { id: 'tvbs', label: 'TVBS', frameCount: 1, readingCount: 0, latestCapturedAt: '2026-11-28T08:00:04.000Z' },
+    { id: 'cec', label: '中選會', frameCount: 2, readingCount: 1, latestCapturedAt: '2026-11-28T08:00:05.000Z' },
+  ]);
 });

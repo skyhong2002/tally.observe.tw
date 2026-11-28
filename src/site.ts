@@ -800,24 +800,56 @@ function renderAggregation(year: Year, snapshot: AggregationSnapshot | undefined
   if (year !== 2026 || !snapshot) return;
   const status = byId('aggregation-status');
   const summary = byId('aggregation-summary');
+  const metrics = byId('aggregation-metrics');
   const candidates = byId('aggregation-candidates');
+  const sources = byId('aggregation-sources');
   const method = byId('aggregation-method');
   status.textContent = snapshot.status === 'collecting' ? '即時聚合進行中' : snapshot.status === 'archive' ? '聚合已封存' : '開票前準備';
   summary.textContent = snapshot.note ?? `${snapshot.sourceCount} 個來源・${snapshot.frameCount} 張已保存畫面・${snapshot.aggregates.length} 組已對齊票數`;
+  metrics.replaceChildren(
+    metricCard('來源', format.format(snapshot.sourceCount), '已收到畫面的來源'),
+    metricCard('畫面', format.format(snapshot.frameCount), '保留原始證據的張數'),
+    metricCard('對齊組', format.format(snapshot.aggregates.length), '通過時間與選區對齊'),
+    metricCard('待複核', format.format(snapshot.openFindingCount), '仍開啟的異常'),
+    metricCard('下次取樣', `${snapshot.sampling.intervalSeconds} 秒`, snapshot.sampling.converged ? '收斂後自動降頻' : '證據不足，維持高頻'),
+  );
   candidates.replaceChildren();
+  sources.replaceChildren();
   const latest = [...snapshot.aggregates].sort((left, right) => right.at.localeCompare(left.at))[0];
   if (latest) {
     const title = element('h3', `最近對齊：${latest.contest}`);
     candidates.append(title, element('p', `${latest.sourceCount} 個來源・${latest.at}・${snapshot.openFindingCount} 筆待複核`));
     const list = element('ol', undefined, 'aggregation-candidates');
     for (const candidate of latest.candidates) {
-      list.append(element('li', `${candidate.id} ${format.format(Math.round(candidate.votes))} 票・勝率 ${Math.round(candidate.probability * 100)}%・${candidate.sources} 個來源`));
+      const row = element('li');
+      row.append(element('strong', candidate.id), element('span', `${format.format(Math.round(candidate.votes))} 票`));
+      row.append(element('small', `勝率 ${Math.round(candidate.probability * 100)}%・${candidate.sources} 個來源・分歧 ${format.format(Math.round(candidate.spread))} 票`));
+      list.append(row);
     }
     candidates.append(list);
   } else {
     candidates.append(element('p', '尚無可公開的對齊票數；未辨識或未對齊的畫面不會被當成零票。'));
   }
+  const sourceRows = snapshot.sources ?? [];
+  if (sourceRows.length) {
+    sources.append(element('h3', '來源狀態'));
+    const list = element('ul', undefined, 'aggregation-source-list');
+    for (const source of sourceRows) {
+      const state = source.readingCount ? '已有讀值' : '尚未讀到票數';
+      const item = element('li');
+      item.append(element('strong', source.label), element('span', `${state}・${source.readingCount}/${source.frameCount} 張`));
+      if (source.latestCapturedAt) item.append(element('small', `最近擷取 ${capturedLabel(source.latestCapturedAt)}`));
+      list.append(item);
+    }
+    sources.append(list);
+  }
   method.textContent = `取樣間隔 ${snapshot.sampling.intervalSeconds} 秒・${snapshot.sampling.converged ? `已收斂（連續 ${snapshot.sampling.stableRuns} 次）` : '尚未收斂'}・${snapshot.correctionCount} 筆可回溯修正`;
+}
+
+function metricCard(label: string, value: string, note: string) {
+  const card = element('div', undefined, 'aggregation-metric');
+  card.append(element('dt', label), element('dd', value), element('small', note));
+  return card;
 }
 
 function scope(edition: Edition, district?: District) {
