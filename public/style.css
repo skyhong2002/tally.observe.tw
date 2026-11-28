@@ -403,4 +403,9 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 .live-board .is-ahead .lb-pace-bar > span { background: var(--gold); }
 .live-board .lb-pace-delta { font-size: .82rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--dark-muted); }
 .live-board .is-ahead .lb-pace-delta { color: var(--gold); font-weight: 700; }
+.live-board .lb-official { flex-basis: 100%; color: var(--dark-muted); font-size: .72rem; text-decoration: none; }
+.live-board .lb-official:hover { text-decoration: underline; }
+.live-board .lb-pace-thumb.is-official { display: grid; place-items: center; background: #26354d; color: var(--dark-ink); font-size: .78rem; font-weight: 800; }
+.live-board .is-official .lb-pace-name, .live-board .is-official .lb-pace-delta { color: var(--dark-ink); font-weight: 700; }
+.live-board .is-official .lb-pace-bar > span { background: var(--dark-ink); }
 /* live-board end */

@@ -1,4 +1,5 @@
 import type { LiveReading, LiveSnapshot } from './live-snapshot.ts';
+import type { OfficialRace, OfficialSnapshot } from './cec-official.ts';
 
 export const MAYOR_RACES: readonly { id: string; city: string; choices: readonly string[] }[] = [
   { id: '2026-C1-臺北市', city: '臺北市', choices: ['郭璽', '林志成', '沈伯洋', '蕭文乾', '蔣萬安', '唐新民'] },
@@ -33,7 +34,8 @@ export const PARTY_STYLE: Record<string, { short: string; mark: string; ink: str
 };
 export const UNKNOWN_PARTY = { short: '', mark: '#8b919c', ink: '#4b5058' };
 export function partyStyle(party: string | null | undefined) {
-  return (party && PARTY_STYLE[party]) || UNKNOWN_PARTY;
+  if (!party) return UNKNOWN_PARTY;
+  return PARTY_STYLE[party] ?? { ...UNKNOWN_PARTY, short: /無黨籍|未經政黨推薦/.test(party) ? '無黨籍' : party };
 }
 
 /** Latest reading per source for one race (by capturedAt). */
@@ -100,7 +102,8 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
 }
 
 export type ChannelPace = { source: string; name: string; ratio: number; races: number; latestAt: string; videoId?: string };
-export type PaceBoard = { baseline: 'cec' | 'median'; channels: ChannelPace[] };
+export type OfficialPace = { ratio: number; stationsReported: number; stationsTotal: number; races: number; updatedAt?: string };
+export type PaceBoard = { channels: ChannelPace[]; official?: OfficialPace };
 /** Ignore a channel's panel for a race when it is older than this (it may have switched to other races). */
 export const PACE_MAX_AGE_MS = 15 * 60_000;
 const isCec = (source: string) => source === 'cec' || source.startsWith('cec-');
@@ -110,11 +113,13 @@ const isCec = (source: string) => source === 'cec' || source.startsWith('cec-');
  * for the race, otherwise the median channel. For every race, a channel's latest top-two total is divided
  * by the baseline total, then averaged over the races it shows. 1 = the same count as the baseline.
  */
-export function channelPace(snapshot: LiveSnapshot): PaceBoard {
+export function channelPace(snapshot: LiveSnapshot, official?: OfficialSnapshot): PaceBoard {
+  const officialRatios: number[] = [];
+  let stationsReported = 0;
+  let stationsTotal = 0;
+  let officialUpdated: string | undefined;
   const names = new Map((snapshot.sources ?? []).map(source => [source.id, source.name]));
   const perSource = new Map<string, { ratios: number[]; latestAt: string; videoId?: string }>();
-  let cecRaces = 0;
-  let racesCounted = 0;
   for (const race of MAYOR_RACES) {
     const summary = summarizeRace(snapshot, race);
     const top = summary.rows.filter(row => row.votes !== undefined).slice(0, 2).map(row => row.name);
@@ -125,12 +130,17 @@ export function channelPace(snapshot: LiveSnapshot): PaceBoard {
       .filter(reading => newest - time(reading.capturedAt) <= PACE_MAX_AGE_MS && top.every(name => Number.isFinite(reading.votes[name])))
       .map(reading => ({ reading, total: top.reduce((sum, name) => sum + reading.votes[name], 0) }))
       .filter(item => item.total > 0);
-    const cec = totals.find(item => isCec(item.reading.source));
     const channels = totals.filter(item => !isCec(item.reading.source));
-    const baseline = cec?.total ?? median(channels.map(item => item.total));
-    if (!baseline || channels.length < (cec ? 1 : 3)) continue;
-    racesCounted++;
-    if (cec) cecRaces++;
+    const baseline = median(channels.map(item => item.total));
+    if (!baseline || channels.length < 3) continue;
+    const officialRace = official?.races.find(item => item.raceId === race.id);
+    if (officialRace) {
+      const officialTotal = top.reduce((sum, name) => sum + (officialRace.candidates.find(candidate => candidate.name === name)?.votes ?? 0), 0);
+      officialRatios.push(officialTotal / baseline);
+      stationsReported += officialRace.stationsReported;
+      stationsTotal += officialRace.stationsTotal;
+      if (officialRace.updatedAt && (!officialUpdated || officialRace.updatedAt > officialUpdated)) officialUpdated = officialRace.updatedAt;
+    }
     for (const { reading, total } of channels) {
       const entry = perSource.get(reading.source) ?? { ratios: [], latestAt: reading.capturedAt, videoId: reading.videoId };
       entry.ratios.push(total / baseline);
@@ -146,7 +156,9 @@ export function channelPace(snapshot: LiveSnapshot): PaceBoard {
     .map(([source, entry]) => ({ source, name: (names.get(source) ?? source).replace(/新聞$/, ''), races: entry.ratios.length,
       latestAt: entry.latestAt, videoId: entry.videoId, ratio: entry.ratios.reduce((sum, value) => sum + value, 0) / entry.ratios.length }))
     .sort((a, b) => b.ratio - a.ratio || a.source.localeCompare(b.source));
-  return { baseline: racesCounted && cecRaces * 2 >= racesCounted ? 'cec' : 'median', channels };
+  const officialPace = officialRatios.length ? { ratio: officialRatios.reduce((sum, value) => sum + value, 0) / officialRatios.length,
+    stationsReported, stationsTotal, races: officialRatios.length, updatedAt: officialUpdated } : undefined;
+  return { channels, official: officialPace };
 }
 
 export function paceLabel(ratio: number): string {
@@ -154,9 +166,33 @@ export function paceLabel(ratio: number): string {
   return delta === 0 ? '相同' : `${delta > 0 ? '多' : '少'} ${Math.abs(delta)}%`;
 }
 
+function renderOfficialPace(official: OfficialPace, top: number): HTMLElement {
+  const item = el('li', 'lb-pace-row is-official');
+  const link = el('a', 'lb-pace-link');
+  link.href = 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html';
+  link.target = '_blank';
+  link.rel = 'noopener';
+  const thumb = el('span', 'lb-pace-thumb is-official', '官方');
+  const logo = el('img', 'lb-pace-logo');
+  logo.src = '/channels/cec.webp';
+  logo.alt = '';
+  thumb.append(logo);
+  const bar = el('span', 'lb-pace-bar');
+  bar.setAttribute('aria-hidden', 'true');
+  const fill = el('span');
+  fill.style.width = `${Math.min(100, (official.ratio / top) * 100).toFixed(1)}%`;
+  bar.append(fill);
+  link.append(thumb, el('span', 'lb-pace-name', '中選會'), bar,
+    el('span', 'lb-pace-delta', `${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)} 所`));
+  link.title = `中選會計票網站・六都已送投票所 ${official.stationsReported}/${official.stationsTotal}・票數為各台中位數的 ${Math.round(official.ratio * 100)}%`;
+  item.append(link);
+  return item;
+}
+
 function renderPace(board: PaceBoard): HTMLElement[] {
   const top = Math.max(1, ...board.channels.map(pace => pace.ratio));
-  return board.channels.map(pace => {
+  const official = board.official ? [renderOfficialPace(board.official, top)] : [];
+  return [...official, ...board.channels.map(pace => {
     const item = el('li', 'lb-pace-row');
     const link = el('a', 'lb-pace-link');
     if (pace.videoId) {
@@ -192,7 +228,7 @@ function renderPace(board: PaceBoard): HTMLElement[] {
     link.title = `${pace.races} 市・最新畫面 ${taipeiClock(pace.latestAt)}`;
     item.append(link);
     return item;
-  });
+  })];
 }
 
 export function summarizeBoard(snapshot: LiveSnapshot): RaceSummary[] {
@@ -314,19 +350,28 @@ function renderBox(row: CandidateRow, scale: number): HTMLElement {
   return box;
 }
 
-function renderCard(summary: RaceSummary, book: CandidateBook = {}): HTMLElement {
+function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: OfficialRace): HTMLElement {
   const card = el('li', 'lb-card');
   const head = el('div', 'lb-head');
   const title = el('h3', 'lb-city', summary.city);
   title.id = `lb-${summary.city}`;
   head.append(title, el('p', 'lb-meta', reportLine(summary)));
+  if (official) {
+    const progress = el('a', 'lb-official', `中選會 ${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)} 所`);
+    progress.href = official.url;
+    progress.target = '_blank';
+    progress.rel = 'noopener';
+    progress.title = `中選會已送投票所數／總投票所數`;
+    head.append(progress);
+  }
   const list = el('ol', 'lb-rows');
   list.setAttribute('aria-labelledby', title.id);
   // One axis per card (0 … highest single-channel number) so candidates compare by position.
   const scale = Math.max(0, ...summary.rows.map(row => row.max ?? 0));
   for (const row of summary.rows) {
     const item = el('li', row.leader ? 'lb-row is-leader' : 'lb-row');
-    const info = book[row.name];
+    const officialParty = official?.candidates.find(candidate => candidate.name === row.name)?.party;
+    const info = book[row.name] && officialParty ? { ...book[row.name], party: officialParty } : book[row.name];
     const style = partyStyle(info?.party);
     item.style.setProperty('--party', style.mark);
     if (info?.avatar) item.append(renderAvatar(info, row.name, style.ink));
@@ -361,7 +406,9 @@ export function mountLiveBoard(root: HTMLElement): void {
   const paceTitle = root.querySelector<HTMLElement>('[data-live-pace-title]');
   const grid = root.querySelector<HTMLElement>('[data-live-grid]') ?? root.appendChild(el('ol', 'lb-grid'));
   let last: LiveSnapshot | undefined;
+  let official: OfficialSnapshot | undefined;
   let book: CandidateBook = {};
+  const officialFor = (id: string) => official?.races.find(race => race.raceId === id);
   void fetch('/candidates/2026-mayors.json').then(response => response.ok ? response.json() : {}).then((data: CandidateBook) => {
     book = data;
     render(false);
@@ -371,15 +418,14 @@ export function mountLiveBoard(root: HTMLElement): void {
   const render = (fetchFailed: boolean) => {
     if (!last) {
       grid.replaceChildren(...MAYOR_RACES.map(race => renderCard({ id: race.id, city: race.city, sources: [],
-        rows: race.choices.map(name => ({ name, reported: 0, leader: false })) }, book)));
+        rows: race.choices.map(name => ({ name, reported: 0, leader: false })) }, book, officialFor(race.id))));
       setStatus(fetchFailed ? '暫時無法取得開票資料，稍後自動重試' : '載入中…');
       return;
     }
-    grid.replaceChildren(...summarizeBoard(last).map(summary => renderCard(summary, book)));
+    grid.replaceChildren(...summarizeBoard(last).map(summary => renderCard(summary, book, officialFor(summary.id))));
     if (pace) {
-      const board = channelPace(last);
-      pace.replaceChildren(...renderPace(board));
-      if (paceTitle) paceTitle.textContent = board.baseline === 'cec' ? '各台票數 vs 中選會' : '各台票數 vs 各台中位數';
+      pace.replaceChildren(...renderPace(channelPace(last, official)));
+      if (paceTitle) paceTitle.textContent = '各台票數 vs 各台中位數';
     }
     setStatus(boardStatus(last, Date.now(), fetchFailed));
   };
@@ -389,6 +435,8 @@ export function mountLiveBoard(root: HTMLElement): void {
       const response = await fetch('/live-monitor.json', { cache: 'no-store' });
       if (!response.ok) throw new Error(String(response.status));
       last = await response.json() as LiveSnapshot;
+      official = await fetch('/cec-official.json', { cache: 'no-store' })
+        .then(reply => reply.ok ? reply.json() as Promise<OfficialSnapshot> : official).catch(() => official);
       render(false);
     } catch {
       render(true);
