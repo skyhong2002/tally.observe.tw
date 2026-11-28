@@ -202,6 +202,8 @@ async function start() {
   const board = loadBoard();
   let snapshot: LiveSnapshot | undefined;
   let official: OfficialSnapshot | undefined;
+  let councilMeta: Record<string, { seats: number; candidates: Record<string, { no: number; party: string }> }> | undefined;
+  void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() : undefined).then(data => { councilMeta = data; }).catch(() => undefined);
   let liveFailed = false;
   const opened = new Map<string, boolean>();
   const poll = async () => {
@@ -269,9 +271,35 @@ async function start() {
       const margin = total ? ((first.votes ?? 0) - (second?.votes ?? 0)) / total : 0;
       return leanColor(party, margin);
     };
+    // Council leads: across the given districts, which party holds most seats inside the current winning lines.
+    const councilLeanOf = (raceIds: string[]) => {
+      const seatsByParty = new Map<string, number>();
+      let seats = 0;
+      for (const id of raceIds) {
+        const meta = councilMeta?.[id];
+        if (!meta?.seats || !reporting.has(id)) continue;
+        const summary = live.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id, city: id, choices: Object.keys(meta.candidates) });
+        const winners = summary.rows.filter(row => (row.votes ?? 0) > 0).slice(0, meta.seats);
+        if (winners.length < meta.seats) continue;
+        seats += winners.length;
+        for (const row of winners) {
+          const party = meta.candidates[row.name]?.party ?? '';
+          seatsByParty.set(party, (seatsByParty.get(party) ?? 0) + 1);
+        }
+      }
+      if (!seats) return undefined;
+      const [[party, first], second] = [...seatsByParty.entries()].sort((a, b) => b[1] - a[1]).concat([['', 0]]) as [string, number][];
+      return leanColor(party, (first - (second?.[1] ?? 0)) / seats / 2);
+    };
     view.setRegions(areas, area => {
       if (selection.mode === 'referendum') return [...reporting].some(id => id.startsWith('2026-referendum')) ? '#2f7f86' : '#b5b7af';
       if (currentDepth === 0 && selection.mode === 'mayor') return leanOf(area.name) ?? '#b5b7af';
+      if (selection.mode === 'council' && councilMeta) {
+        const ids = currentDepth === 0
+          ? Object.keys(councilMeta).filter(id => /^2026-T[12]-/.test(id) && id.split('-')[2] === area.name)
+          : ownRaces(roster, placeOf(area as Region, currentDepth), 'council').map(race => race.id).filter(id => /^2026-T[12]-/.test(id));
+        return councilLeanOf(ids) ?? '#b5b7af';
+      }
       if (currentDepth === 0) {
         const prefix = selection.mode === 'mayor' ? /^2026-C[12]-/ : /^2026-T[12]-/;
         return [...reporting].some(id => prefix.test(id) && id.split('-')[2] === area.name) ? '#2f7f86' : '#b5b7af';
@@ -286,7 +314,7 @@ async function start() {
     ui('map-region').textContent = title;
     ui('map-page').textContent = modes[selection.mode];
     const key = ui('map-key');
-    key.hidden = currentDepth === 0 && selection.mode === 'mayor';
+    key.hidden = (currentDepth === 0 && selection.mode === 'mayor') || selection.mode === 'council';
     key.textContent = key.hidden ? '' : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     const crumbs = ui('map-crumbs');
     crumbs.replaceChildren();
