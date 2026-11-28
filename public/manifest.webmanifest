@@ -1,0 +1,15 @@
+{
+  "name": "開票畫面觀測站",
+  "short_name": "開票觀測",
+  "description": "2026 九合一開票即時比對：電視台開票畫面與中選會報票。",
+  "lang": "zh-Hant-TW",
+  "start_url": "/",
+  "scope": "/",
+  "display": "browser",
+  "background_color": "#f4f0e7",
+  "theme_color": "#101622",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
