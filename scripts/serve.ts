@@ -69,6 +69,7 @@ createServer(async (request, response) => {
   // Compiled modules import each other by relative path; serve any built module name.
   const script = /^\/assets\/[a-z0-9-]+\.js$/.test(path) ? [path.slice(1), 'text/javascript'] : undefined;
   const candidate = /^\/candidates\/c\d{2}-(?:fill|ink)\.webp$/.test(path) ? [path.slice(1), 'image/webp']
+    : /^\/channels\/[a-z-]+\.webp$/.test(path) ? [path.slice(1), 'image/webp']
     : path === '/candidates/2026-mayors.json' ? [path.slice(1), 'application/json'] : undefined;
   const asset = assets.get(path) ?? research ?? shot ?? geography ?? roster ?? logo ?? brand ?? script ?? candidate;
   if (!asset || !['GET', 'HEAD'].includes(request.method ?? '')) {

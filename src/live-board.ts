@@ -99,6 +99,72 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
     latestAt: newest?.capturedAt, latestClock: newest?.screenClock, rows };
 }
 
+export type ChannelPace = { source: string; name: string; ratio: number; races: number; latestAt: string };
+/** Ignore a channel's panel for a race when it is older than this (it may have switched to other races). */
+export const PACE_MAX_AGE_MS = 15 * 60_000;
+
+/**
+ * How far each channel's six-city mayor counts are ahead of or behind the other channels:
+ * for every race, a channel's latest top-two total divided by the median of all channels' totals,
+ * averaged over the races it shows. 1 = in step with the median channel.
+ */
+export function channelPace(snapshot: LiveSnapshot): ChannelPace[] {
+  const names = new Map((snapshot.sources ?? []).map(source => [source.id, source.name]));
+  const perSource = new Map<string, { ratios: number[]; latestAt: string }>();
+  for (const race of MAYOR_RACES) {
+    const summary = summarizeRace(snapshot, race);
+    const top = summary.rows.filter(row => row.votes !== undefined).slice(0, 2).map(row => row.name);
+    if (top.length < 2) continue;
+    const all = latestPerSource([...(snapshot.samples ?? []), ...(snapshot.latest ?? [])], race.id);
+    const newest = Math.max(...all.map(reading => time(reading.capturedAt)));
+    const totals = all
+      .filter(reading => newest - time(reading.capturedAt) <= PACE_MAX_AGE_MS && top.every(name => Number.isFinite(reading.votes[name])))
+      .map(reading => ({ reading, total: top.reduce((sum, name) => sum + reading.votes[name], 0) }))
+      .filter(item => item.total > 0);
+    const middle = median(totals.map(item => item.total));
+    if (!middle || totals.length < 3) continue;
+    for (const { reading, total } of totals) {
+      const entry = perSource.get(reading.source) ?? { ratios: [], latestAt: reading.capturedAt };
+      entry.ratios.push(total / middle);
+      if (time(reading.capturedAt) > time(entry.latestAt)) entry.latestAt = reading.capturedAt;
+      perSource.set(reading.source, entry);
+    }
+  }
+  return [...perSource.entries()]
+    .filter(([, entry]) => entry.ratios.length >= 2)
+    .map(([source, entry]) => ({ source, name: (names.get(source) ?? source).replace(/新聞$/, ''), races: entry.ratios.length, latestAt: entry.latestAt,
+      ratio: entry.ratios.reduce((sum, value) => sum + value, 0) / entry.ratios.length }))
+    .sort((a, b) => b.ratio - a.ratio || a.source.localeCompare(b.source));
+}
+
+function renderPace(paces: ChannelPace[]): HTMLElement[] {
+  const top = Math.max(1, ...paces.map(pace => pace.ratio));
+  return paces.map(pace => {
+    const item = el('li', 'lb-pace-row');
+    const logo = el('img', 'lb-pace-logo');
+    logo.src = `/channels/${pace.source}.webp`;
+    logo.alt = '';
+    logo.width = logo.height = 28;
+    logo.loading = 'lazy';
+    logo.addEventListener('error', () => logo.remove(), { once: true });
+    const delta = Math.round((pace.ratio - 1) * 100);
+    const bar = el('span', 'lb-pace-bar');
+    bar.setAttribute('aria-hidden', 'true');
+    const fill = el('span');
+    fill.style.width = `${Math.min(100, (pace.ratio / top) * 100).toFixed(1)}%`;
+    bar.append(fill);
+    const mid = el('i');
+    mid.style.left = `${Math.min(100, (1 / top) * 100).toFixed(1)}%`;
+    bar.append(mid);
+    item.classList.toggle('is-ahead', delta >= 5);
+    item.classList.toggle('is-behind', delta <= -5);
+    item.append(logo, el('span', 'lb-pace-name', pace.name), bar,
+      el('span', 'lb-pace-delta', delta === 0 ? '同步' : `${delta > 0 ? '快' : '慢'} ${Math.abs(delta)}%`),
+      el('span', 'lb-pace-time', `${pace.races} 市・${taipeiClock(pace.latestAt)}`));
+    return item;
+  });
+}
+
 export function summarizeBoard(snapshot: LiveSnapshot): RaceSummary[] {
   return MAYOR_RACES.map(race => summarizeRace(snapshot, race));
 }
@@ -264,6 +330,7 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}): HTMLElement
 export function mountLiveBoard(root: HTMLElement): void {
   const status = root.querySelector<HTMLElement>('[data-live-status]') ?? root.appendChild(el('p', 'lb-status'));
   status.setAttribute('aria-live', 'polite');
+  const pace = root.querySelector<HTMLElement>('[data-live-pace]');
   const grid = root.querySelector<HTMLElement>('[data-live-grid]') ?? root.appendChild(el('ol', 'lb-grid'));
   let last: LiveSnapshot | undefined;
   let book: CandidateBook = {};
@@ -281,6 +348,7 @@ export function mountLiveBoard(root: HTMLElement): void {
       return;
     }
     grid.replaceChildren(...summarizeBoard(last).map(summary => renderCard(summary, book)));
+    if (pace) pace.replaceChildren(...renderPace(channelPace(last)));
     setStatus(boardStatus(last, Date.now(), fetchFailed));
   };
   const poll = async () => {

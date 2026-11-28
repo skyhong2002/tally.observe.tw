@@ -116,3 +116,17 @@ test('summarizeRace reports q1 and q3 alongside min, median and max', () => {
   const chang = summary.rows.find(r => r.name === '張善政')!;
   assert.deepEqual([chang.reported, chang.q1, chang.votes, chang.q3], [3, 150, 200, 250]);
 });
+
+test('channel pace ranks channels by how far ahead of the median channel they are', async () => {
+  const { channelPace, MAYOR_RACES } = await import('../src/live-board.ts');
+  const latest = [];
+  const at = '2026-11-28T08:40:00Z';
+  for (const race of MAYOR_RACES.slice(0, 2)) {
+    const [a, b] = race.id.endsWith('臺北市') ? ['蔣萬安', '沈伯洋'] : ['李四川', '蘇巧慧'];
+    for (const [source, scale] of [['fast', 1.5], ['mid', 1], ['slow', 0.5]] as const) latest.push({ source, raceId: race.id, capturedAt: at, votes: { [a]: 600 * scale, [b]: 400 * scale } });
+  }
+  const pace = channelPace({ election: '2026-11-28', mode: 'live', generatedAt: at, pending: 0, sources: [], contests: [], samples: [], latest } as never);
+  assert.deepEqual(pace.map(item => item.source), ['fast', 'mid', 'slow']);
+  assert.equal(pace[0].ratio, 1.5);
+  assert.equal(pace[2].ratio, 0.5);
+});

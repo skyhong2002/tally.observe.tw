@@ -387,4 +387,18 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 .live-board .lb-spread { grid-column: 2 / -1; color: var(--dark-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }
 .live-board .lb-note { margin-top: .9rem; color: var(--dark-muted); font-size: .78rem; }
 .live-board .lb-note a { color: inherit; }
+.live-board .lb-pace { margin-top: 1.4rem; padding-top: 1rem; border-top: 1px solid var(--dark-line); }
+.live-board .lb-pace h3 { margin: 0; font-family: var(--serif); font-size: 1.25rem; }
+.live-board .lb-pace-caption { margin: .2rem 0 .6rem; color: var(--dark-muted); font-size: .8rem; }
+.live-board .lb-pace-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr)); gap: .35rem 1.5rem; margin: 0; padding: 0; list-style: none; }
+.live-board .lb-pace-row { display: grid; grid-template-columns: 28px 6.5rem minmax(3rem, 1fr) 4rem; grid-template-rows: auto auto; align-items: center; gap: 0 .6rem; padding-block: .25rem; }
+.live-board .lb-pace-logo { grid-row: span 2; width: 28px; height: 28px; border-radius: 50%; background: #fff; object-fit: cover; }
+.live-board .lb-pace-name { font-weight: 700; font-size: .9rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.live-board .lb-pace-bar { position: relative; height: .45rem; background: var(--dark-line); }
+.live-board .lb-pace-bar > span { display: block; height: 100%; background: var(--dark-muted); }
+.live-board .lb-pace-bar > i { position: absolute; top: -.2rem; bottom: -.2rem; width: 1px; background: var(--dark-ink); }
+.live-board .is-ahead .lb-pace-bar > span { background: var(--gold); }
+.live-board .lb-pace-delta { font-size: .82rem; font-variant-numeric: tabular-nums; text-align: right; color: var(--dark-muted); }
+.live-board .is-ahead .lb-pace-delta { color: var(--gold); font-weight: 700; }
+.live-board .lb-pace-time { grid-column: 2 / -1; color: var(--dark-muted); font-size: .72rem; }
 /* live-board end */
