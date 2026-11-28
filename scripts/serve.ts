@@ -18,7 +18,6 @@ const assets = new Map([
   ['/aggregation-2026.json', ['aggregation-2026.json', 'application/json']],
   ['/assets/site.js', ['assets/site.js', 'text/javascript']], ['/assets/replay.js', ['assets/replay.js', 'text/javascript']],
   ['/assets/research.js', ['assets/research.js', 'text/javascript']],
-  ['/live-monitor.json', ['live-monitor.json', 'application/json']], ['/assets/live-board.js', ['assets/live-board.js', 'text/javascript']],
 ]);
 // Files produced by other jobs (live monitor, status page) may legitimately be absent; answer 404, not 500.
 const optional = new Set(['research.json', 'status.html', 'status.css', 'live-monitor.json', 'manifest.webmanifest', 'assets/status.js', 'assets/live-board.js']);
@@ -64,7 +63,9 @@ createServer(async (request, response) => {
   const logo = /^\/logos\/[\w-]+\.png$/.test(path) ? [path.slice(1), 'image/png'] : undefined;
   const brandMatch = /^\/brand\/[a-z0-9-]+\.(svg|png|ico)$/.exec(path);
   const brand = brandMatch ? [path.slice(1), ({ svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' } as const)[brandMatch[1] as 'svg' | 'png' | 'ico']] : undefined;
-  const asset = assets.get(path) ?? research ?? shot ?? geography ?? logo ?? brand;
+  // Compiled modules import each other by relative path; serve any built module name.
+  const script = /^\/assets\/[a-z0-9-]+\.js$/.test(path) ? [path.slice(1), 'text/javascript'] : undefined;
+  const asset = assets.get(path) ?? research ?? shot ?? geography ?? logo ?? brand ?? script;
   if (!asset || !['GET', 'HEAD'].includes(request.method ?? '')) {
     notFound(request, response);
     return;
@@ -79,7 +80,7 @@ createServer(async (request, response) => {
     });
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch (error) {
-    const missing = (optional.has(file) || Boolean(research ?? shot ?? geography ?? logo ?? brand)) && (error as NodeJS.ErrnoException).code === 'ENOENT';
+    const missing = (optional.has(file) || Boolean(research ?? shot ?? geography ?? logo ?? brand ?? script)) && (error as NodeJS.ErrnoException).code === 'ENOENT';
     if (missing) notFound(request, response);
     else response.writeHead(500).end('Build assets unavailable');
   }
