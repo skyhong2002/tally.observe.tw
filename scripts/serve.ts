@@ -17,6 +17,7 @@ const assets = new Map([
   ['/cec-referendum.json', ['cec-referendum.json', 'application/json']],
   ['/replay-2026.json', ['replay-2026.json', 'application/json']],
   ['/media-official.json', ['media-official.json', 'application/json']],
+  ['/analytics.js', ['analytics.js', 'text/javascript']],
   ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json']],
   ['/assets/map.js', ['assets/map.js', 'text/javascript']], ['/assets/map-view.js', ['assets/map-view.js', 'text/javascript']],
   ['/assets/channel-stacks.js', ['assets/channel-stacks.js', 'text/javascript']],
