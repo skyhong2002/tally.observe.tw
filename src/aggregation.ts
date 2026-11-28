@@ -34,7 +34,7 @@ export type ContestAggregate = {
   candidates: CandidateAggregate[];
 };
 
-export type ConvergencePoint = { at: string; leader: string; leaderShare: number };
+export type ConvergencePoint = { at: string; leader: string; leaderShare: number; sourceCount: number };
 
 export type SamplingPolicy = {
   baseSeconds: number;
@@ -148,6 +148,10 @@ export function samplingDecision(history: ConvergencePoint[], policy: SamplingPo
     throw new Error('Invalid sampling policy');
   }
   if (!history.length) return { intervalSeconds: policy.baseSeconds, converged: false, stableRuns: 0, reason: 'insufficient-evidence' };
+  const latest = history.at(-1)!;
+  if (latest.sourceCount < policy.minimumSources) {
+    return { intervalSeconds: policy.baseSeconds, converged: false, stableRuns: 0, reason: 'insufficient-evidence' };
+  }
   let stableRuns = 1;
   for (let index = history.length - 1; index > 0; index -= 1) {
     const current = history[index];
@@ -155,7 +159,6 @@ export function samplingDecision(history: ConvergencePoint[], policy: SamplingPo
     if (current.leader !== previous.leader || Math.abs(current.leaderShare - previous.leaderShare) > policy.shareDelta) break;
     stableRuns += 1;
   }
-  if (history.length < policy.minimumSources) return { intervalSeconds: policy.baseSeconds, converged: false, stableRuns, reason: 'insufficient-evidence' };
   if (stableRuns < policy.stableRuns) return { intervalSeconds: policy.baseSeconds, converged: false, stableRuns, reason: 'moving' };
   const steps = stableRuns - policy.stableRuns + 1;
   return {
@@ -174,7 +177,7 @@ export function convergenceHistory(aggregates: ContestAggregate[], minimumSource
     if (aggregate.sourceCount < minimumSources || !aggregate.candidates.length) continue;
     const total = aggregate.candidates.reduce((sum, candidate) => sum + candidate.votes, 0);
     const leader = aggregate.candidates[0];
-    points.push({ at: aggregate.at, leader: leader.id, leaderShare: total ? leader.votes / total : 0 });
+    points.push({ at: aggregate.at, leader: leader.id, leaderShare: total ? leader.votes / total : 0, sourceCount: aggregate.sourceCount });
   }
   return points.sort((left, right) => left.at.localeCompare(right.at));
 }

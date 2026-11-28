@@ -22,16 +22,24 @@ test('aggregation aligns sources and exposes weighted spread and win probability
 test('sampling slows down only after repeated stable leaders', () => {
   const policy = { baseSeconds: 5, convergedSeconds: 30, maxSeconds: 120, stableRuns: 3, shareDelta: 0.01, minimumSources: 2 };
   const moving = samplingDecision([
-    { at: '2026-11-28T08:00:00Z', leader: 'one', leaderShare: .51 },
-    { at: '2026-11-28T08:00:05Z', leader: 'two', leaderShare: .52 },
+    { at: '2026-11-28T08:00:00Z', leader: 'one', leaderShare: .51, sourceCount: 2 },
+    { at: '2026-11-28T08:00:05Z', leader: 'two', leaderShare: .52, sourceCount: 2 },
   ], policy);
   assert.equal(moving.intervalSeconds, 5);
   assert.equal(moving.reason, 'moving');
   const stable = samplingDecision([
-    { at: '2026-11-28T08:00:00Z', leader: 'one', leaderShare: .51 },
-    { at: '2026-11-28T08:00:05Z', leader: 'one', leaderShare: .515 },
-    { at: '2026-11-28T08:00:10Z', leader: 'one', leaderShare: .52 },
+    { at: '2026-11-28T08:00:00Z', leader: 'one', leaderShare: .51, sourceCount: 2 },
+    { at: '2026-11-28T08:00:05Z', leader: 'one', leaderShare: .515, sourceCount: 2 },
+    { at: '2026-11-28T08:00:10Z', leader: 'one', leaderShare: .52, sourceCount: 2 },
   ], policy);
   assert.equal(stable.converged, true);
   assert.equal(stable.intervalSeconds, 30);
+});
+
+test('sampling stays fast when the latest convergence point has too few sources', () => {
+  const policy = { baseSeconds: 5, convergedSeconds: 30, maxSeconds: 120, stableRuns: 1, shareDelta: 0.01, minimumSources: 2 };
+  const decision = samplingDecision([
+    { at: '2026-11-28T08:00:00Z', leader: 'one', leaderShare: .8, sourceCount: 1 },
+  ], policy);
+  assert.deepEqual(decision, { intervalSeconds: 5, converged: false, stableRuns: 0, reason: 'insufficient-evidence' });
 });
