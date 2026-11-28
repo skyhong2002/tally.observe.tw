@@ -1,19 +1,59 @@
-import { createServer } from 'node:http';
+import { createServer, type IncomingMessage, type ServerResponse } from 'node:http';
 import { readFile } from 'node:fs/promises';
 
 const assets = new Map([
   ['/', ['index.html', 'text/html']], ['/index.html', ['index.html', 'text/html']],
-  ['/style.css', ['style.css', 'text/css']], ['/replay.json', ['replay.json', 'application/json']],
+  ['/status', ['status.html', 'text/html']], ['/status.html', ['status.html', 'text/html']],
+  ['/style.css', ['style.css', 'text/css']], ['/status.css', ['status.css', 'text/css']],
+  ['/replay.json', ['replay.json', 'application/json']],
   ['/cadence.json', ['cadence.json', 'application/json']],
+  ['/live-monitor.json', ['live-monitor.json', 'application/json']],
+  ['/manifest.webmanifest', ['manifest.webmanifest', 'application/manifest+json']],
   ['/assets/map.js', ['assets/map.js', 'text/javascript']], ['/assets/map-view.js', ['assets/map-view.js', 'text/javascript']],
   ['/assets/channel-stacks.js', ['assets/channel-stacks.js', 'text/javascript']],
   ['/assets/cadence.js', ['assets/cadence.js', 'text/javascript']],
+  ['/assets/status.js', ['assets/status.js', 'text/javascript']],
+  ['/assets/live-board.js', ['assets/live-board.js', 'text/javascript']],
   ['/research.json', ['research.json', 'application/json']],
   ['/aggregation-2026.json', ['aggregation-2026.json', 'application/json']],
   ['/assets/site.js', ['assets/site.js', 'text/javascript']], ['/assets/replay.js', ['assets/replay.js', 'text/javascript']],
   ['/assets/research.js', ['assets/research.js', 'text/javascript']],
 ]);
+// Files produced by other jobs (live monitor, status page) may legitimately be absent; answer 404, not 500.
+const optional = new Set(['research.json', 'status.html', 'status.css', 'live-monitor.json', 'manifest.webmanifest', 'assets/status.js', 'assets/live-board.js']);
+const noStore = new Set(['live-monitor.json']);
 const port = Number(process.env.PORT ?? 4173);
+
+const notFoundPage = `<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101622"><meta name="robots" content="noindex">
+<title>找不到頁面｜開票畫面觀測站</title>
+<link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+<style>
+:root{color-scheme:light;font-family:"Noto Sans TC","Noto Sans CJK TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;line-height:1.65;color:#211e1b;background:#f4f0e7}
+body{margin:0}header{background:#101622;border-bottom:3px solid #e5b971;padding:.8rem 1rem}
+header img{display:block;width:min(274px,70vw);height:auto}
+main{width:min(40rem,calc(100% - 2rem));margin:clamp(2rem,8vw,5rem) auto}
+p{margin:0}.kicker{color:#933d2b;font-size:.78rem;letter-spacing:.09em;font-weight:800}
+h1{font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif;font-weight:800;line-height:1.22;font-size:clamp(1.65rem,5vw,2.5rem);margin:.3rem 0 .8rem}
+main p:not(.kicker){color:#605850}a{color:#933d2b;text-underline-offset:.2em;font-weight:700}
+a:focus-visible{outline:2px solid #933d2b;outline-offset:4px}
+</style>
+</head>
+<body>
+<header><a href="/"><img src="/brand/logo-horizontal-dark.svg" alt="開票畫面觀測站"></a></header>
+<main><p class="kicker">404</p><h1>找不到這個頁面</h1><p>網址可能有誤，或頁面已移除。<a href="/">回到開票畫面觀測站首頁</a></p></main>
+</body>
+</html>
+`;
+
+function notFound(request: IncomingMessage, response: ServerResponse) {
+  const wantsHtml = request.method === 'GET' && /text\/html/.test(request.headers.accept ?? '');
+  if (wantsHtml) response.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8', 'X-Content-Type-Options': 'nosniff' }).end(notFoundPage);
+  else response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end(request.method === 'HEAD' ? undefined : 'Not found');
+}
 
 createServer(async (request, response) => {
   const path = request.url?.split('?')[0] ?? '';
@@ -25,16 +65,21 @@ createServer(async (request, response) => {
   const brand = brandMatch ? [path.slice(1), ({ svg: 'image/svg+xml', png: 'image/png', ico: 'image/x-icon' } as const)[brandMatch[1] as 'svg' | 'png' | 'ico']] : undefined;
   const asset = assets.get(path) ?? research ?? shot ?? geography ?? logo ?? brand;
   if (!asset || !['GET', 'HEAD'].includes(request.method ?? '')) {
-    response.writeHead(404).end('Not found');
+    notFound(request, response);
     return;
   }
   const [file, contentType] = asset;
   try {
     const body = await readFile(`dist/${file}`);
-    response.writeHead(200, { 'Content-Type': contentType.startsWith('image/') ? contentType : `${contentType}; charset=utf-8`, 'X-Content-Type-Options': 'nosniff' });
+    response.writeHead(200, {
+      'Content-Type': contentType.startsWith('image/') ? contentType : `${contentType}; charset=utf-8`,
+      'X-Content-Type-Options': 'nosniff',
+      ...(noStore.has(file) ? { 'Cache-Control': 'no-store' } : {}),
+    });
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch (error) {
-    const missingResearch = (file === 'research.json' || Boolean(shot ?? geography ?? logo)) && (error as NodeJS.ErrnoException).code === 'ENOENT';
-    response.writeHead(missingResearch ? 404 : 500).end(missingResearch ? 'Not found' : 'Build assets unavailable');
+    const missing = (optional.has(file) || Boolean(research ?? shot ?? geography ?? logo ?? brand)) && (error as NodeJS.ErrnoException).code === 'ENOENT';
+    if (missing) notFound(request, response);
+    else response.writeHead(500).end('Build assets unavailable');
   }
 }).listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}`));
