@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { boardStatus, isStale, latestPerSource, median, MAYOR_RACES, reportLine, spreadLine, summarizeBoard } from '../src/live-board.ts';
+import { boardStatus, boxCaption, boxLabel, isStale, latestPerSource, median, MAYOR_RACES, quartiles, reportLine, spreadLine, summarizeBoard, summarizeRace } from '../src/live-board.ts';
 import type { LiveSnapshot } from '../src/live-snapshot.ts';
 
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')) as LiveSnapshot;
@@ -89,4 +89,30 @@ test('all-zero panels are ignored once another source shows votes', async () => 
   const summary = summarizeRace({ contests: [], samples: [], latest: [reading('ttv', 0, 0), reading('ctv', 0, 0), reading('setn', 300, 400), reading('tvbs', 320, 410)] }, race);
   assert.deepEqual(summary.sources, ['setn', 'tvbs']);
   assert.equal(summary.rows[0].votes, 405);
+});
+
+test('quartiles interpolate linearly between order statistics (type 7)', () => {
+  assert.equal(quartiles([]), undefined);
+  assert.deepEqual(quartiles([7]), { q1: 7, q3: 7 });
+  assert.deepEqual(quartiles([100, 200]), { q1: 125, q3: 175 });
+  assert.deepEqual(quartiles([5, 1, 3]), { q1: 2, q3: 4 });
+  assert.deepEqual(quartiles([1, 2, 3, 4]), { q1: 2, q3: 3 });
+  assert.deepEqual(quartiles([10, 20, 30, 40, 50]), { q1: 20, q3: 40 });
+  assert.deepEqual(quartiles([159, 3800, 4126, 4779]), { q1: 2890, q3: 4289 });
+});
+
+test('summarizeRace reports q1 and q3 alongside min, median and max', () => {
+  const race = MAYOR_RACES[2];
+  const at = '2026-11-28T08:06:00Z';
+  const reading = (source: string, a: number, b?: number) => ({ source, raceId: race.id, capturedAt: at,
+    votes: b === undefined ? { 黃世杰: a } as Record<string, number> : { 黃世杰: a, 張善政: b } });
+  const summary = summarizeRace({ contests: [], samples: [], latest: [
+    reading('ttv', 159, 100), reading('ctv', 3800, 200), reading('setn', 4126, 300), reading('tvbs', 4779),
+  ] }, race);
+  const huang = summary.rows.find(r => r.name === '黃世杰')!;
+  assert.deepEqual([huang.min, huang.q1, huang.votes, huang.q3, huang.max], [159, 2890, 3963, 4289, 4779]);
+  assert.equal(boxCaption(huang), '各台 159–4,779・中間一半 2,890–4,289');
+  assert.equal(boxLabel(huang), '各台最低 159、四分位 2,890–4,289、中位數 3,963、最高 4,779');
+  const chang = summary.rows.find(r => r.name === '張善政')!;
+  assert.deepEqual([chang.reported, chang.q1, chang.votes, chang.q3], [3, 150, 200, 250]);
 });
