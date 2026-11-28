@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { boardStatus, boxCaption, boxLabel, isStale, latestPerSource, median, MAYOR_RACES, quartiles, reportLine, spreadLine, summarizeBoard, summarizeRace } from '../src/live-board.ts';
+import { boardStatus, boxCaption, cecViewUrl, boxLabel, isStale, latestPerSource, median, MAYOR_RACES, quartiles, reportLine, spreadLine, summarizeBoard, summarizeRace } from '../src/live-board.ts';
 import type { LiveSnapshot } from '../src/live-snapshot.ts';
 
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')) as LiveSnapshot;
@@ -130,6 +130,8 @@ test('summarizeRace shows the CEC count when the channels median trails it', () 
   assert.deepEqual([chang.votes, chang.median, chang.official, chang.fromOfficial], [1000, 1000, 100, undefined]);
   assert.equal(boxLabel(huang), '各台最低 3,000、四分位 3,250–3,750、中位數 3,500、最高 4,000、中選會 5,000');
   assert.equal(summary.official?.url, official.url);
+  assert.equal(cecViewUrl(race.id), 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html?cr=1&nid=k000');
+  assert.equal(cecViewUrl('2026-T1-臺北市-03'), 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html?cr=1&nid=i000');
   // No channel showing the race yet: the CEC count still appears.
   const empty = summarizeRace({ contests: [], samples: [], latest: [] }, race, official);
   assert.equal(empty.rows[0].votes, 5000);

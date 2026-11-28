@@ -346,6 +346,20 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
+/**
+ * The CEC result pages we poll (…/TC/<code>….html) are fragments the CEC app loads into its shell; opened directly
+ * they render unstyled. Link readers to the app instead, opened on the county ("依地區", cr=1) by its tree node id.
+ */
+const CEC_AREA_NODES: Record<string, string> = {
+  臺北市: 'i000', 新北市: 'j000', 桃園市: 'k000', 臺中市: 'l000', 臺南市: 'm000', 高雄市: 'n000', 新竹縣: 'o000', 苗栗縣: 'p000',
+  彰化縣: 'q000', 南投縣: 'r000', 雲林縣: 's000', 嘉義縣: 't000', 屏東縣: 'u000', 宜蘭縣: 'v000', 花蓮縣: 'w000', 臺東縣: 'x000',
+  澎湖縣: 'y000', 金門縣: 'z000', 連江縣: 'A000', 基隆市: 'B000', 新竹市: 'C000', 嘉義市: 'D000',
+};
+export function cecViewUrl(raceId: string): string | undefined {
+  const node = CEC_AREA_NODES[raceId.split('-')[2] ?? ''];
+  return node ? `https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html?cr=1&nid=${node}` : undefined;
+}
+
 /** Every candidate links to their person page on tag.observe.tw. */
 export function personUrl(name: string): string {
   return `https://tag.observe.tw/tag/${encodeURIComponent(name)}/`;
@@ -440,7 +454,7 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
   title.id = `lb-card-${++cardSerial}`;
   head.append(title, el('p', 'lb-meta', reportLine(summary)));
   // Every card links to its CEC result page.
-  const cecUrl = official?.url ?? summary.official?.url ?? officialUrl;
+  const cecUrl = (official?.url ?? summary.official?.url ?? officialUrl) && (cecViewUrl(summary.id) ?? 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html');
   const cecLink = (className: string, text: string) => {
     const link = el('a', className, text);
     link.href = cecUrl!;
