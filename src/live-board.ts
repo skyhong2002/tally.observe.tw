@@ -60,7 +60,10 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
   const all = latestPerSource([...(snapshot.samples ?? []), ...(snapshot.latest ?? [])], race.id);
   // A source whose latest panel is much older than the newest one (e.g. a pre-count 0) would drag the median down.
   const newestAt = Math.max(...all.map(reading => time(reading.capturedAt)));
-  const readings = all.filter(reading => newestAt - time(reading.capturedAt) <= RECENT_WINDOW_MS);
+  const recent = all.filter(reading => newestAt - time(reading.capturedAt) <= RECENT_WINDOW_MS);
+  // Once any source shows votes, an all-zero panel is a channel that has not started updating, not evidence of 0.
+  const counted = recent.filter(reading => Object.values(reading.votes).some(value => value > 0));
+  const readings = counted.length ? counted : recent;
   const rows: CandidateRow[] = choices.map(name => {
     const values = readings.map(reading => reading.votes[name]).filter((value): value is number => Number.isFinite(value));
     return { name, votes: median(values), min: values.length ? Math.min(...values) : undefined,

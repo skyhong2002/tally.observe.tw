@@ -80,7 +80,8 @@ createServer(async (request, response) => {
     response.writeHead(200, {
       'Content-Type': contentType.startsWith('image/') ? contentType : `${contentType}; charset=utf-8`,
       'X-Content-Type-Options': 'nosniff',
-      ...(noStore.has(file) ? { 'Cache-Control': 'no-store' } : {}),
+      // Revalidate pages, scripts and data on every load so a deploy is visible at once through Cloudflare.
+      'Cache-Control': noStore.has(file) ? 'no-store' : /\.(?:html|css|js|json|webmanifest)$/.test(file) ? 'no-cache' : 'public, max-age=3600',
     });
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch (error) {

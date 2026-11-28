@@ -81,3 +81,12 @@ test('a source still showing an old pre-count panel does not drag the median to 
   assert.deepEqual(summary.sources, ['setn']);
   assert.equal(summary.rows[0].votes, 15);
 });
+
+test('all-zero panels are ignored once another source shows votes', async () => {
+  const { summarizeRace, MAYOR_RACES } = await import('../src/live-board.ts');
+  const race = MAYOR_RACES[2];
+  const reading = (source: string, a: number, b: number) => ({ source, raceId: race.id, capturedAt: '2026-11-28T08:06:00Z', votes: { 黃世杰: a, 張善政: b } });
+  const summary = summarizeRace({ contests: [], samples: [], latest: [reading('ttv', 0, 0), reading('ctv', 0, 0), reading('setn', 300, 400), reading('tvbs', 320, 410)] }, race);
+  assert.deepEqual(summary.sources, ['setn', 'tvbs']);
+  assert.equal(summary.rows[0].votes, 405);
+});
