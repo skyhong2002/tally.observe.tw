@@ -161,7 +161,9 @@ function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnaps
     else {
       votes.append(text('strong', board.formatVotes(row.votes)));
       const share = row.share === undefined ? '' : percentage.format(row.share);
-      const note = [share, board.spreadLine(row)].filter(Boolean).join('・');
+      const note = share;
+      const spread = board.spreadLine(row);
+      if (spread) item.title = spread;
       if (note) votes.append(text('small', note));
     }
     item.append(who, votes);

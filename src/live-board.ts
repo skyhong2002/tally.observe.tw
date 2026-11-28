@@ -159,8 +159,8 @@ function renderPace(paces: ChannelPace[]): HTMLElement[] {
     item.classList.toggle('is-ahead', delta >= 5);
     item.classList.toggle('is-behind', delta <= -5);
     item.append(logo, el('span', 'lb-pace-name', pace.name), bar,
-      el('span', 'lb-pace-delta', delta === 0 ? '同步' : `${delta > 0 ? '快' : '慢'} ${Math.abs(delta)}%`),
-      el('span', 'lb-pace-time', `${pace.races} 市・${taipeiClock(pace.latestAt)}`));
+      el('span', 'lb-pace-delta', delta === 0 ? '同步' : `${delta > 0 ? '快' : '慢'} ${Math.abs(delta)}%`));
+    item.title = `${pace.races} 市・最新畫面 ${taipeiClock(pace.latestAt)}`;
     return item;
   });
 }
@@ -315,12 +315,9 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}): HTMLElement
     else if (row.votes !== undefined && row.reported < summary.sources.length) item.append(el('span', 'lb-spread is-inline', `${row.reported} 台顯示`));
     else if (row.share !== undefined) item.append(el('span', 'lb-gap'));
     if (row.share !== undefined) item.append(el('span', 'lb-share', `${(row.share * 100).toFixed(1)}%`));
+    // Keep the board text-light: the numbers behind the plot are in its label and tooltip.
     const caption = plotted ? boxCaption(row) : undefined;
-    if (caption) {
-      const text = el('span', 'lb-spread', caption);
-      text.setAttribute('aria-hidden', 'true');
-      item.append(text);
-    }
+    if (caption) item.title = caption;
     list.append(item);
   }
   card.append(head, list);
