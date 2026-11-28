@@ -46,8 +46,8 @@ button, select { font: inherit; }
   display: flex; align-items: center; justify-content: space-between; gap: .5rem 1.5rem; flex-wrap: wrap;
   padding-block: .8rem; border-bottom: 1px solid var(--dark-line);
 }
-.wordmark { font-family: Georgia, var(--serif); font-weight: 700; font-size: 1.32rem; text-decoration: none; }
-.wordmark span { color: var(--dark-muted); font: 600 .8rem var(--sans); }
+.wordmark { display: inline-flex; flex: 0 0 auto; align-items: center; min-height: 2.7rem; text-decoration: none; }
+.wordmark img { display: block; width: clamp(183px, 28vw, 274px); height: auto; }
 .masthead nav { display: flex; flex-wrap: wrap; gap: .35rem 1.3rem; font-size: .85rem; }
 .masthead nav a { display: inline-flex; min-height: 2.25rem; align-items: center; text-decoration-color: #827663; }
 .kicker { color: var(--red); font-size: .78rem; letter-spacing: .09em; font-weight: 800; }
