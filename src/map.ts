@@ -155,6 +155,16 @@ function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnaps
   return details;
 }
 
+const LEAN_BASE: Record<string, [number, number, number]> = {
+  中國國民黨: [31, 74, 191], 民主進步黨: [27, 128, 62], 台灣民眾黨: [24, 140, 140],
+};
+/** Party colour with opacity growing with the lead (a 20-point lead is fully saturated). */
+export function leanColor(party: string | undefined, margin: number) {
+  const [r, g, b] = (party && LEAN_BASE[party]) || [110, 114, 122];
+  const alpha = Math.min(1, 0.35 + Math.max(0, margin) * 3.25);
+  return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
+}
+
 async function start() {
   const state = await load<Atlas>('taiwan');
   if (state.version !== 1) throw new Error('Unsupported map data');
@@ -244,8 +254,21 @@ async function start() {
     const placeOf = (area: Region, depth: number): Place => depth === 0 ? { county: area.name }
       : depth === 1 ? { county: county!.name, town: area.name, councilDistricts: districtsOf(area, area === town ? villages : []) }
         : { county: county!.name, town: town!.name, village: area.name, councilDistricts: districtsOf(town!, villages) };
+    // Mayor leads: colour each county by the leading candidate's party, darker for a wider lead.
+    const leanOf = (countyName: string) => {
+      const race = nationalRoster?.races.find(item => /^2026-C[12]-/.test(item.id) && item.id.endsWith(`-${countyName}`));
+      if (!race || !reporting.has(race.id)) return undefined;
+      const summary = live.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id: race.id, city: countyName, choices: race.c });
+      const [first, second] = summary.rows.filter(row => (row.votes ?? 0) > 0);
+      if (!first) return undefined;
+      const party = official?.races.find(item => item.raceId === race.id)?.candidates.find(candidate => candidate.name === first.name)?.party;
+      const total = summary.rows.reduce((sum, row) => sum + (row.votes ?? 0), 0);
+      const margin = total ? ((first.votes ?? 0) - (second?.votes ?? 0)) / total : 0;
+      return leanColor(party, margin);
+    };
     view.setRegions(areas, area => {
       if (selection.mode === 'referendum') return [...reporting].some(id => id.startsWith('2026-referendum')) ? '#2f7f86' : '#b5b7af';
+      if (currentDepth === 0 && selection.mode === 'mayor') return leanOf(area.name) ?? '#b5b7af';
       if (currentDepth === 0) {
         const prefix = selection.mode === 'mayor' ? /^2026-C[12]-/ : /^2026-T[12]-/;
         return [...reporting].some(id => prefix.test(id) && id.split('-')[2] === area.name) ? '#2f7f86' : '#b5b7af';
@@ -259,7 +282,9 @@ async function start() {
     const title = [county?.name, town?.name, village?.name].filter(Boolean).join(' › ') || '全臺';
     ui('map-region').textContent = title;
     ui('map-page').textContent = modes[selection.mode];
-    ui('map-key').textContent = `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
+    ui('map-key').textContent = currentDepth === 0 && selection.mode === 'mayor'
+      ? '依目前領先者政黨：藍＝國民黨・綠＝民進黨・青＝民眾黨・顏色越深領先越多'
+      : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     const crumbs = ui('map-crumbs');
     crumbs.replaceChildren();
     const levels = [
