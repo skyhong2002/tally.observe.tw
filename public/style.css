@@ -344,6 +344,8 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 #map-results .m26-archive { margin-top: .9rem; border-top: 2px solid var(--line); }
 #map-results .m26-archive > summary { color: var(--quiet); }
 #map-results .m26-archive details { margin-left: .2rem; }
+.m26-person { color: inherit; text-decoration: none; }
+.m26-person:hover, .m26-person:focus-visible { text-decoration: underline; text-underline-offset: .2em; }
 /* map-2026 end */
 /* live-board start */
 .live-board { padding-block: clamp(1.25rem, 3vw, 2.25rem) clamp(1rem, 2.5vw, 1.75rem); border-bottom: 1px solid var(--dark-line); }

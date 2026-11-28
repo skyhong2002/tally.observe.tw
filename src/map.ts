@@ -148,7 +148,13 @@ function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnaps
     const no = ballotNumber(race, row.name);
     const who = document.createElement('span');
     who.className = 'm26-who';
-    who.append(text('b', no === undefined ? '' : `${no}號`), text('strong', row.name));
+    const person = document.createElement('a');
+    person.href = board.personUrl(row.name);
+    person.target = '_blank';
+    person.rel = 'noopener';
+    person.className = 'm26-person';
+    person.append(text('strong', row.name));
+    who.append(text('b', no === undefined ? '' : `${no}號`), person);
     const votes = document.createElement('span');
     votes.className = 'm26-votes';
     if (row.votes === undefined) votes.append(text('small', '尚未有畫面'));
