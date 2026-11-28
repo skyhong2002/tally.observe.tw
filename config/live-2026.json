@@ -271,18 +271,6 @@
       "reference": "https://www.cna.com.tw/news/aipl/202611265002.aspx"
     },
     {
-      "id": "udn",
-      "name": "聯合新聞網",
-      "kind": "online-media-stream",
-      "resolve": [
-        {
-          "type": "video",
-          "videoId": "yRPcCeRrUUE"
-        }
-      ],
-      "reference": "https://udn.com/vote2026/video/yRPcCeRrUUE"
-    },
-    {
       "id": "cec-site",
       "name": "中選會選舉專區（網站）",
       "kind": "website",
