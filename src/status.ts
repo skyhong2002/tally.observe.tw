@@ -796,7 +796,6 @@ function sourcesFor(edition: Edition, replay: Replay | undefined) {
 
 function scope(edition: Edition, district?: District) {
   const replay = district?.replay;
-  byId('scope-kicker').textContent = `${edition.year} 地方選舉・${phases[edition.phase!]}`;
   byId('scope-title').textContent = district?.name ?? (edition.year === 2022 ? '歷史回放' : '採集進度');
   byId('scope-time').textContent = replay
     ? `${replay.date}・${shortTime(replay.start)}–${shortTime(replay.end)}（臺灣時間）`
@@ -852,7 +851,8 @@ const requestedMinute = Number(params.get('slot'));
 let activeCadenceMinute = Number.isInteger(requestedMinute) && requestedMinute >= cadenceStart && requestedMinute < cadenceEnd
   ? requestedMinute : 18 * 60;
 cadenceStep.value = String(cadences.find(n => n === Number(params.get('cadence'))) ?? 5);
-let year: Year = params.get('year') === '2026' ? 2026 : 2022;
+// 2026 counts are on the homepage board; this replay view only carries the 2022 archive.
+let year: Year = 2022;
 let activeDistrict = params.get('district') ?? '';
 let activeCandidate = params.get('candidate') ?? '';
 let activeSource = params.get('source') ?? '';

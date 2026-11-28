@@ -30,7 +30,7 @@
   <main id="observation" class="wrap">
     <section id="monitor" class="chapter monitor" aria-labelledby="monitor-title">
       <div class="section-head">
-        <div><p class="kicker">網站狀態・營運用</p><h1 id="monitor-title">即時採集管線</h1></div>
+        <h1 id="monitor-title">即時採集管線</h1>
         <span data-monitor="health" class="monitor-health">讀取中</span>
       </div>
       <p data-monitor="status" class="coverage" role="status">讀取 live-monitor.json 中…</p>
@@ -50,29 +50,11 @@
       <button type="button" data-year="2022" aria-pressed="true" disabled>
         <span class="year">2022</span><span class="edition-name">開票回放</span><span class="edition-state" id="state-2022">歷史回放</span>
       </button>
-      <button type="button" data-year="2026" aria-pressed="false" disabled>
-        <span class="year">2026</span><span class="edition-name">開票採集</span><span class="edition-state" id="state-2026">專案準備</span>
-      </button>
-    </section>
-
-    <section class="workspace" aria-labelledby="scope-title">
-      <div class="section-head">
-        <div><p id="scope-kicker" class="kicker"></p><h2 id="scope-title">讀取回放資料中…</h2></div>
-        <p id="scope-time" class="scope-time"></p>
-      </div>
-      <p id="edition-note" class="edition-note" hidden></p>
-      <p id="load-status" class="notice" role="status" hidden></p>
-      <div class="filters">
-        <label>選區與選舉<select id="district" disabled><option>載入中</option></select></label>
-        <label>候選人<select id="candidate" disabled><option>載入中</option></select></label>
-        <label>來源<select id="source" disabled><option>載入中</option></select></label>
-      </div>
-      <p id="coverage" class="coverage" aria-live="polite"></p>
     </section>
 
     <section id="workspace" class="workspace" aria-labelledby="scope-title">
       <div class="section-head">
-        <div><p id="scope-kicker" class="kicker"></p><h2 id="scope-title">讀取回放資料中…</h2></div>
+        <h2 id="scope-title">讀取回放資料中…</h2>
         <p id="scope-time" class="scope-time"></p>
       </div>
       <p id="edition-note" class="edition-note" hidden></p>
