@@ -50,6 +50,7 @@ button, select { font: inherit; }
 .wordmark img { display: block; width: clamp(183px, 28vw, 274px); height: auto; }
 .masthead nav { display: flex; flex-wrap: wrap; gap: .35rem 1.3rem; font-size: .85rem; }
 .masthead nav a { display: inline-flex; min-height: 2.25rem; align-items: center; text-decoration-color: #827663; }
+.masthead nav a.live-link { color: var(--gold); font-weight: 700; }
 .kicker { color: var(--red); font-size: .78rem; letter-spacing: .09em; font-weight: 800; }
 .front .kicker { color: var(--gold); }
 .index-plate { background: #171d29; border: 1px solid var(--dark-line); padding: clamp(.75rem, 2.9vw, 1.7rem); }
