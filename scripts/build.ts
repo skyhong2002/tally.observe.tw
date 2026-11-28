@@ -31,7 +31,7 @@ for (const [year, files] of Object.entries(researchFiles)) {
 {
   const { createHash } = await import('node:crypto');
   const { readFileSync: read, writeFileSync: write, existsSync } = await import('node:fs');
-  for (const page of ['dist/index.html', 'dist/status.html']) {
+  for (const page of ['dist/index.html', 'dist/status.html', 'dist/archive.html']) {
     if (!existsSync(page)) continue;
     const html = read(page, 'utf8').replace(/((?:href|src)=")(\.?\/(?:[\w-]+\.css|assets\/[\w-]+\.js))(")/g, (_, open, url, close) => {
       const file = `dist/${url.replace(/^\.?\//, '')}`;

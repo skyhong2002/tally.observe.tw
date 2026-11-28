@@ -2,7 +2,7 @@
 // Usage: node scripts/clean-archive-2026.ts <readings-luna.jsonl> <history-dir> <out-dir>
 //   <history-dir> holds cec-official-history.jsonl, cec-referendum-history.jsonl, media-official-history.jsonl
 //   (and optionally cec-council-history.jsonl).
-// Writes <out-dir>/mayors.json, referendum.json, councils.json and cleaning-report.json.
+// Writes <out-dir>/mayors.json, referendum.json, councils/<county code>.json (one file per county), councils-index.json and cleaning-report.json.
 //
 // Time axis: minutes since 16:00 Taipei (index 0 = 16:00). Channel readings (screen recognition plus the newsroom
 // APIs of the same channel) are cleaned per race and source:
@@ -14,6 +14,7 @@
 // The cross-channel median per minute uses each source's latest kept value within the previous 5 minutes.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { CEC_MAYOR_PAGES } from '../src/cec-official.ts';
 
 const [readingsPath, historyDir, outDir] = process.argv.slice(2);
 if (!readingsPath || !historyDir || !outDir) throw new Error('usage: clean-archive-2026.ts <readings-luna.jsonl> <history-dir> <out-dir>');
@@ -239,7 +240,15 @@ const meta = { start: '2026-11-28T16:00:00+08:00', minuteZero: '16:00', lastMinu
   rules: ['未知選區或候選人姓名（辨識錯字）剔除', '開票後全為 0 的畫面剔除', '超過中選會最終票數 110%＋1,000 的數字剔除',
     '同 5 分鐘內低於各台典型總票數 25% 的畫面剔除（其他選區或局部圖卡）', '比該台前一筆還少的票數剔除（累計票數不應下降）', '每台每分鐘只留最後一筆'] };
 writeFileSync(join(outDir, 'mayors.json'), JSON.stringify({ ...meta, races: mayors }));
-writeFileSync(join(outDir, 'councils.json'), JSON.stringify({ ...meta, races: councils }));
+// Councils: one file per county so the archive page loads only the county being viewed.
+mkdirSync(join(outDir, 'councils'), { recursive: true });
+const counties = [...new Set(councils.map(race => race.id.split('-')[2]))];
+for (const county of counties) {
+  const code = CEC_MAYOR_PAGES.find(([city]) => city === county)?.[1] ?? county;
+  writeFileSync(join(outDir, 'councils', `${code}.json`), JSON.stringify({ ...meta, races: councils.filter(race => race.id.split('-')[2] === county) }));
+}
+writeFileSync(join(outDir, 'councils-index.json'), JSON.stringify({ districts: councils.length,
+  counties: CEC_MAYOR_PAGES.filter(([city]) => counties.includes(city)).map(([city, code]) => ({ city, code })) }));
 writeFileSync(join(outDir, 'referendum.json'), JSON.stringify({ ...meta, ...referendum }));
 writeFileSync(join(outDir, 'cleaning-report.json'), JSON.stringify({ ...report, lastMinute }, null, 2));
 console.log(JSON.stringify(report));

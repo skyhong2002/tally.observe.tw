@@ -6,6 +6,7 @@ const assets = new Map([
   // The former observatory page now lives in the homepage's live board.
   ['/live', ['index.html', 'text/html']], ['/live.html', ['index.html', 'text/html']],
   ['/status', ['status.html', 'text/html']], ['/status.html', ['status.html', 'text/html']],
+  ['/archive', ['archive.html', 'text/html']], ['/archive.html', ['archive.html', 'text/html']],
   ['/style.css', ['style.css', 'text/css']], ['/status.css', ['status.css', 'text/css']],
   ['/replay.json', ['replay.json', 'application/json']],
   ['/cadence.json', ['cadence.json', 'application/json']],
@@ -78,7 +79,10 @@ createServer(async (request, response) => {
   const candidate = /^\/candidates\/c\d{2}-(?:fill|ink)\.webp$/.test(path) ? [path.slice(1), 'image/webp']
     : /^\/channels\/[a-z-]+\.webp$/.test(path) ? [path.slice(1), 'image/webp']
     : path === '/candidates/2026-mayors.json' ? [path.slice(1), 'application/json'] : undefined;
-  const asset = assets.get(path) ?? research ?? shot ?? geography ?? roster ?? logo ?? brand ?? script ?? candidate;
+  // Cleaned election-night timelines (rebuilt on sky-server while the CEC is still polled).
+  const timeline = /^\/archive-2026\/(?:mayors|referendum|councils-index|cleaning-report|councils\/\d{5})\.json$/.test(path)
+    ? [path.slice(1), 'application/json'] : undefined;
+  const asset = assets.get(path) ?? timeline ?? research ?? shot ?? geography ?? roster ?? logo ?? brand ?? script ?? candidate;
   if (!asset || !['GET', 'HEAD'].includes(request.method ?? '')) {
     notFound(request, response);
     return;
