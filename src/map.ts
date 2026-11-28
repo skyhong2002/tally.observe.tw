@@ -309,6 +309,8 @@ async function start() {
   }))).flat();
   let allVillages: Promise<Region[]> | undefined;
   const view = new MapView(ui<HTMLCanvasElement>('map-canvas'), area => {
+    (window as { tallyTrack?: (name: string, params: object) => void }).tallyTrack?.('map_click',
+      { mode: selection.mode, level: villageParent.has(area.id) ? 'village' : ['county', 'town', 'village'][currentDepth], area: area.name });
     const parent = selection.mode === 'local' ? villageParent.get(area.id) : undefined;
     if (parent) change({ county: parent.county.id, town: parent.town.id, village: area.id });
     else if (currentDepth === 0) change({ county: area.id, town: '', village: '' });
