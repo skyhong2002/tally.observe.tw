@@ -25,6 +25,11 @@ const number = (text: string) => Number(text.replace(/[,\s]/g, ''));
 
 /** `updatedAt` is resolved against `now` (the page shows only MM/DD HH:mm, Taiwan time). */
 export function parseCecMayorPage(html: string, city: string, url: string, now = new Date()): OfficialRace {
+  return parseCecPage(html, mayorRaceId(city), city, url, now);
+}
+
+/** Any CEC 2026 result page with a candidate table (mayor, council district, …). */
+export function parseCecPage(html: string, raceId: string, city: string, url: string, now = new Date()): OfficialRace {
   const plain = decode(html.replace(/<[^>]+>/g, ' ')).replace(/\u00a0/g, ' ');
   const progress = /已送投票所數\/總投票所數[:：]\s*([\d,]+)\s*\/\s*([\d,]+)/.exec(plain);
   const stamp = /資料更新時間[:：]\s*(\d{1,2})\/(\d{1,2})\s+(\d{1,2}):(\d{2})/.exec(plain);
@@ -41,6 +46,6 @@ export function parseCecMayorPage(html: string, city: string, url: string, now =
   const updatedAt = stamp
     ? new Date(Date.UTC(year, Number(stamp[1]) - 1, Number(stamp[2]), Number(stamp[3]) - 8, Number(stamp[4]))).toISOString()
     : undefined;
-  return { raceId: mayorRaceId(city), city, url, stationsReported: progress ? number(progress[1]) : 0,
+  return { raceId, city, url, stationsReported: progress ? number(progress[1]) : 0,
     stationsTotal: progress ? number(progress[2]) : 0, updatedAt, candidates };
 }

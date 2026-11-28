@@ -382,6 +382,12 @@ footer div { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
 :is(.live-board, .lb-scope) .lb-box-iqr { min-width: 3px; border: 1px solid var(--party); background: color-mix(in srgb, var(--party) 45%, transparent); box-sizing: border-box; }
 :is(.live-board, .lb-scope) .lb-box-median { width: 2px; margin-left: -1px; background: #fff; }
 :is(.live-board, .lb-scope) .is-leader .lb-box-median { background: var(--gold); }
+:is(.live-board, .lb-scope) .lb-box-official { top: -.15rem !important; bottom: -.15rem !important; width: 2px; margin-left: -1px; background: #ef3b3b; }
+:is(.live-board, .lb-scope) a.lb-votes { color: inherit; text-decoration: none; }
+:is(.live-board, .lb-scope) a.lb-votes:hover { text-decoration: underline; text-decoration-color: #ef3b3b; }
+:is(.live-board, .lb-scope) .lb-votes.is-official { color: #ff6b6b; }
+:is(.live-board, .lb-scope) .lb-dist-row.is-official .lb-dist-name, :is(.live-board, .lb-scope) .lb-dist-row.is-official .lb-dist-votes { color: #ff6b6b; font-weight: 700; }
+:is(.live-board, .lb-scope) .lb-dist-row.is-official .lb-dist-bar > span { background: #ef3b3b; }
 :is(.live-board, .lb-scope) .lb-share { color: var(--dark-muted); font-size: .8rem; font-variant-numeric: tabular-nums; text-align: right; }
 :is(.live-board, .lb-scope) .lb-spread.is-inline { grid-column: 2; }
 :is(.live-board, .lb-scope) .lb-spread { grid-column: 2 / -1; color: var(--dark-muted); font-size: .75rem; font-variant-numeric: tabular-nums; }

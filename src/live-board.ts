@@ -17,10 +17,19 @@ export const POLL_MS = 10_000;
 export const RECENT_WINDOW_MS = 5 * 60_000;
 export const FOOTNOTE = '票數為各電視台與中選會直播畫面上顯示的數字，經畫面辨識取得，非官方結果。';
 
-export type CandidateRow = { name: string; votes?: number; min?: number; q1?: number; q3?: number; max?: number; reported: number; share?: number; leader: boolean;
+export type CandidateRow = { name: string;
+  /** Shown number: the channels' median, or the CEC's published count when that is higher (see `fromOfficial`). */
+  votes?: number;
+  /** Median across channels (the box-plot tick). */
+  median?: number;
+  /** CEC published count, when the race has a CEC page snapshot. */
+  official?: number;
+  /** True when `votes` is the CEC count because the channels' median was below it (or no channel showed a number). */
+  fromOfficial?: boolean;
+  min?: number; q1?: number; q3?: number; max?: number; reported: number; share?: number; leader: boolean;
   /** Each source's value for this candidate, highest first. */
   bySource?: { source: string; votes: number }[] };
-export type RaceSummary = { id: string; city: string; sources: string[]; latestAt?: string; latestClock?: string; rows: CandidateRow[] };
+export type RaceSummary = { id: string; city: string; sources: string[]; latestAt?: string; latestClock?: string; rows: CandidateRow[]; official?: { url: string } };
 
 const time = (value: string) => Date.parse(value);
 
@@ -78,7 +87,11 @@ export function quartiles(values: readonly number[]): { q1: number; q3: number }
   return { q1: at(0.25), q3: at(0.75) };
 }
 
-export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest' | 'samples'>, race: (typeof MAYOR_RACES)[number]): RaceSummary {
+/**
+ * Median of the channels per candidate. With `official` (the CEC result page), a candidate whose median is below the
+ * CEC's published count shows the CEC count instead: the CEC number is a floor no channel should trail.
+ */
+export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest' | 'samples'>, race: (typeof MAYOR_RACES)[number], official?: OfficialRace): RaceSummary {
   const contest = snapshot.contests?.find(item => item.id === race.id);
   const choices = contest?.choices?.length ? contest.choices : race.choices;
   const all = latestPerSource([...(snapshot.samples ?? []), ...(snapshot.latest ?? [])], race.id);
@@ -95,7 +108,10 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
   const rows: CandidateRow[] = choices.map(name => {
     const values = readings.map(reading => reading.votes[name]).filter((value): value is number => Number.isFinite(value));
     const quarter = quartiles(values);
-    return { name, votes: median(values), min: values.length ? Math.min(...values) : undefined, q1: quarter?.q1, q3: quarter?.q3,
+    const middle = median(values);
+    const cec = official?.candidates.find(candidate => candidate.name === name)?.votes;
+    const fromOfficial = cec !== undefined && cec > 0 && (middle === undefined || cec > middle);
+    return { name, votes: fromOfficial ? cec : middle, median: middle, ...(cec !== undefined ? { official: cec } : {}), ...(fromOfficial ? { fromOfficial } : {}), min: values.length ? Math.min(...values) : undefined, q1: quarter?.q1, q3: quarter?.q3,
       max: values.length ? Math.max(...values) : undefined, reported: values.length, leader: false,
       bySource: readings.flatMap(reading => Number.isFinite(reading.votes[name]) ? [{ source: reading.source, votes: reading.votes[name] }] : [])
         .sort((a, b) => b.votes - a.votes) };
@@ -107,7 +123,7 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
   const newest = readings.reduce<LiveReading | undefined>((best, reading) =>
     !best || time(reading.capturedAt) > time(best.capturedAt) ? reading : best, undefined);
   return { id: race.id, city: race.city, sources: readings.map(reading => reading.source).sort(),
-    latestAt: newest?.capturedAt, latestClock: newest?.screenClock, rows };
+    latestAt: newest?.capturedAt, latestClock: newest?.screenClock, rows, ...(official ? { official: { url: official.url } } : {}) };
 }
 
 export type ChannelPace = { source: string; name: string; ratio: number; races: number; latestAt: string; videoId?: string };
@@ -256,8 +272,8 @@ export function withMediaReadings(snapshot: LiveSnapshot, media?: MediaSnapshot)
   return { ...snapshot, latest: [...(snapshot.latest ?? []).filter(keep), ...added], samples: (snapshot.samples ?? []).filter(keep) };
 }
 
-export function summarizeBoard(snapshot: LiveSnapshot): RaceSummary[] {
-  return MAYOR_RACES.map(race => summarizeRace(snapshot, race));
+export function summarizeBoard(snapshot: LiveSnapshot, official?: OfficialSnapshot): RaceSummary[] {
+  return MAYOR_RACES.map(race => summarizeRace(snapshot, race, official?.races.find(item => item.raceId === race.id)));
 }
 
 export function isStale(snapshot: Pick<LiveSnapshot, 'generatedAt'>, now: number): boolean {
@@ -296,8 +312,10 @@ export function boxCaption(row: CandidateRow): string | undefined {
 
 /** Screen-reader text for the box plot. */
 export function boxLabel(row: CandidateRow): string | undefined {
-  if (row.votes === undefined || row.min === undefined || row.max === undefined || row.q1 === undefined || row.q3 === undefined) return undefined;
-  return `各台最低 ${formatVotes(row.min)}、四分位 ${formatVotes(row.q1)}–${formatVotes(row.q3)}、中位數 ${formatVotes(row.votes)}、最高 ${formatVotes(row.max)}`;
+  const middle = row.median ?? row.votes;
+  if (middle === undefined || row.min === undefined || row.max === undefined || row.q1 === undefined || row.q3 === undefined) return undefined;
+  return `各台最低 ${formatVotes(row.min)}、四分位 ${formatVotes(row.q1)}–${formatVotes(row.q3)}、中位數 ${formatVotes(middle)}、最高 ${formatVotes(row.max)}`
+    + (row.official !== undefined ? `、中選會 ${formatVotes(row.official)}` : '');
 }
 
 /** Counting begins 16:00 Asia/Taipei (08:00Z) on election day. */
@@ -363,8 +381,9 @@ let sourceNames = new Map<string, string>();
 function renderDistribution(row: CandidateRow, scale: number): HTMLElement {
   const panel = el('span', 'lb-dist');
   panel.setAttribute('role', 'tooltip');
-  for (const item of row.bySource ?? []) {
-    const line = el('span', 'lb-dist-row');
+  const items = [...(row.official !== undefined ? [{ source: 'cec', votes: row.official }] : []), ...(row.bySource ?? [])];
+  for (const item of items) {
+    const line = el('span', item.source === 'cec' ? 'lb-dist-row is-official' : 'lb-dist-row');
     const logo = el('img', 'lb-dist-logo');
     logo.src = `/channels/${item.source.replace(/^cec-.*/, 'cec')}.webp`;
     logo.alt = '';
@@ -373,7 +392,7 @@ function renderDistribution(row: CandidateRow, scale: number): HTMLElement {
     const fill = el('span');
     fill.style.width = `${Math.min(100, (item.votes / scale) * 100).toFixed(1)}%`;
     bar.append(fill);
-    line.append(logo, el('span', 'lb-dist-name', (sourceNames.get(item.source) ?? item.source).replace(/（.*?）|\(.*?\)/g, '').replace(/新聞$/, '')), bar, el('span', 'lb-dist-votes', formatVotes(item.votes)));
+    line.append(logo, el('span', 'lb-dist-name', (item.source === 'cec' ? '中選會' : sourceNames.get(item.source) ?? item.source).replace(/（.*?）|\(.*?\)/g, '').replace(/新聞$/, '')), bar, el('span', 'lb-dist-votes', formatVotes(item.votes)));
     panel.append(line);
   }
   return panel;
@@ -394,15 +413,18 @@ function renderBox(row: CandidateRow, scale: number): HTMLElement {
   };
   part('lb-box-whisker', row.min!, row.max!);
   part('lb-box-iqr', row.q1!, row.q3!);
-  part('lb-box-median', row.votes!);
+  part('lb-box-median', row.median ?? row.votes!);
+  if (row.official) part('lb-box-official', row.official);
   return box;
 }
 
-export type RaceCardOptions = { book?: CandidateBook; official?: OfficialRace; numbers?: Record<string, number> };
+export type RaceCardOptions = { book?: CandidateBook; official?: OfficialRace; numbers?: Record<string, number>;
+  /** CEC result page for races without a polled snapshot (the header and the numbers link there). */
+  officialUrl?: string };
 
 /** The shared race card: used by the mayor board, the map panel and the council board. */
 export function renderRaceCard(summary: RaceSummary, options: RaceCardOptions = {}): HTMLElement {
-  return renderCard(summary, options.book, options.official, options.numbers);
+  return renderCard(summary, options.book, options.official, options.numbers, options.officialUrl);
 }
 
 /** Channel names for popovers; call with each fresh snapshot. */
@@ -411,24 +433,30 @@ export function useSourceNames(snapshot: Pick<LiveSnapshot, 'sources'>) {
 }
 
 let cardSerial = 0;
-function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: OfficialRace, numbers?: Record<string, number>): HTMLElement {
+function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: OfficialRace, numbers?: Record<string, number>, officialUrl?: string): HTMLElement {
   const card = el('li', 'lb-card');
   const head = el('div', 'lb-head');
   const title = el('h3', 'lb-city', summary.city);
   title.id = `lb-card-${++cardSerial}`;
   head.append(title, el('p', 'lb-meta', reportLine(summary)));
-  if (official) {
-    const progress = el('a', 'lb-official', `中選會 ${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)} 所`);
-    progress.href = official.url;
-    progress.target = '_blank';
-    progress.rel = 'noopener';
-    progress.title = `中選會已送投票所數／總投票所數`;
+  // Every card links to its CEC result page.
+  const cecUrl = official?.url ?? summary.official?.url ?? officialUrl;
+  const cecLink = (className: string, text: string) => {
+    const link = el('a', className, text);
+    link.href = cecUrl!;
+    link.target = '_blank';
+    link.rel = 'noopener';
+    return link;
+  };
+  if (cecUrl) {
+    const progress = cecLink('lb-official', official ? `中選會 ${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)} 所` : '中選會開票');
+    progress.title = official ? '中選會已送投票所數／總投票所數' : '中選會開票結果';
     head.append(progress);
   }
   const list = el('ol', 'lb-rows');
   list.setAttribute('aria-labelledby', title.id);
   // One axis per card (0 … highest single-channel number) so candidates compare by position.
-  const scale = Math.max(0, ...summary.rows.map(row => row.max ?? 0));
+  const scale = Math.max(0, ...summary.rows.map(row => Math.max(row.max ?? 0, row.official ?? 0)));
   for (const row of summary.rows) {
     const item = el('li', row.leader ? 'lb-row is-leader' : 'lb-row');
     const officialParty = official?.candidates.find(candidate => candidate.name === row.name)?.party;
@@ -446,10 +474,15 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
     person.textContent = row.name;
     name.append(person);
     if (style.short) name.append(el('span', 'lb-party', style.short));
-    const votes = el('span', 'lb-votes', row.votes === undefined ? (summary.sources.length ? '未顯示' : '尚未開出') : formatVotes(row.votes));
+    const label = row.votes === undefined ? (summary.sources.length ? '未顯示' : '尚未開出') : formatVotes(row.votes);
+    const votes = cecUrl && row.votes !== undefined ? cecLink('lb-votes', label) : el('span', 'lb-votes', label);
     if (row.votes === undefined) votes.classList.add('is-empty');
+    if (row.fromOfficial) {
+      votes.classList.add('is-official');
+      votes.title = row.median === undefined ? '中選會公開票數' : `中選會公開票數（各台中位數 ${formatVotes(row.median)}）`;
+    } else if (cecUrl && row.votes !== undefined) votes.title = row.official !== undefined ? `各台中位數・中選會 ${formatVotes(row.official)}` : '各台中位數・點選看中選會開票';
     item.append(name, votes);
-    const plotted = row.reported >= 2 && scale > 0 && (row.max ?? 0) > 0 && boxLabel(row) !== undefined;
+    const plotted = row.reported + (row.official !== undefined ? 1 : 0) >= 2 && row.reported >= 1 && scale > 0 && (row.max ?? 0) > 0 && boxLabel(row) !== undefined;
     if (plotted) item.append(renderBox(row, scale), renderDistribution(row, scale));
     else if (row.votes !== undefined && row.reported < summary.sources.length) item.append(el('span', 'lb-spread is-inline', `${row.reported} 台顯示`));
     else if (row.share !== undefined) item.append(el('span', 'lb-gap'));
@@ -489,7 +522,7 @@ export function mountLiveBoard(root: HTMLElement): void {
     }
     sourceNames = new Map((last.sources ?? []).map(source => [source.id, source.name]));
     // Do not pull the distribution popover out from under the reader; refresh on the next poll instead.
-    if (!grid.querySelector('.lb-box:hover, .lb-box:focus')) grid.replaceChildren(...summarizeBoard(last).map(summary => renderCard(summary, book, officialFor(summary.id))));
+    if (!grid.querySelector('.lb-box:hover, .lb-box:focus')) grid.replaceChildren(...summarizeBoard(last, official).map(summary => renderCard(summary, book, officialFor(summary.id))));
     if (pace) {
       pace.replaceChildren(...renderPace(channelPace(last, official)));
       if (paceTitle) paceTitle.textContent = '各台票數 vs 各台中位數';

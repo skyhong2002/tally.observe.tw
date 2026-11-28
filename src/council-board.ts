@@ -3,6 +3,7 @@ import type * as Board from './live-board.ts';
 import type { CandidateRow, RaceSummary } from './live-board.ts';
 import type { LiveSnapshot } from './live-snapshot.ts';
 import type { MediaSnapshot } from './media-official.ts';
+import type { OfficialRace, OfficialSnapshot } from './cec-official.ts';
 import type { RosterFile, RosterRace } from './map-2026.ts';
 
 /** Per district, from the CEC result page: seats (應選人數), page URL, and each candidate's ballot number and party. */
@@ -86,8 +87,8 @@ export function councilBook(race: RosterRace, meta?: CouncilMeta): Board.Candida
 }
 
 /** The mayor board's card, plus the seats in its head and a gold marker on rows inside the winning line. */
-function renderCard(board: typeof Board, race: RosterRace, summary: RaceSummary, meta?: CouncilMeta): HTMLElement {
-  const card = board.renderRaceCard(summary, { book: councilBook(race, meta) });
+function renderCard(board: typeof Board, race: RosterRace, summary: RaceSummary, meta?: CouncilMeta, official?: OfficialRace): HTMLElement {
+  const card = board.renderRaceCard(summary, { book: councilBook(race, meta), official, officialUrl: meta?.url });
   if (meta?.seats) card.querySelector('.lb-city')?.after(el('span', 'cb-seats', `應選 ${meta.seats} 席`));
   const marked = markWinners(summary.rows, meta?.seats ?? 0);
   const items = [...card.querySelectorAll<HTMLElement>('.lb-row')];
@@ -124,6 +125,7 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   let city = readCity();
   let snapshot: LiveSnapshot | undefined;
   let media: MediaSnapshot | undefined;
+  let official: OfficialSnapshot | undefined;
   let metaFile: CouncilMetaFile = {};
   const rosters = new Map<string, Promise<RosterFile | undefined>>();
   const rosterOf = (code: string) => {
@@ -157,8 +159,10 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     if (!force && grid.querySelector('.lb-box:hover, .lb-box:focus')) return;
     const races = councilRacesOf(roster, city);
     const data = snapshot ?? { contests: [], latest: [], samples: [] };
-    grid.replaceChildren(...races.map(race =>
-      renderCard(board, race, board.summarizeRace(data, { id: race.id, city: districtLabel(race.id, metaFile[race.id]), choices: race.c }), metaFile[race.id])));
+    grid.replaceChildren(...races.map(race => {
+      const cec = official?.races.find(item => item.raceId === race.id);
+      return renderCard(board, race, board.summarizeRace(data, { id: race.id, city: districtLabel(race.id, metaFile[race.id]), choices: race.c }, cec), metaFile[race.id], cec);
+    }));
   };
   void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() as Promise<CouncilMetaFile> : {}).then(data => {
     metaFile = data;
@@ -172,6 +176,8 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
       const [live, mediaReply] = await Promise.all([reply.json() as Promise<LiveSnapshot>,
         fetch('/media-official.json', { cache: 'no-store' }).then(next => next.ok ? next.json() as Promise<MediaSnapshot> : media).catch(() => media)]);
       media = mediaReply;
+      official = await fetch('/cec-council.json', { cache: 'no-store' })
+        .then(next => next.ok ? next.json() as Promise<OfficialSnapshot> : official).catch(() => official);
       snapshot = board.withMediaReadings(live, media);
       board.useSourceNames(snapshot);
     } catch { /* keep the last snapshot */ }

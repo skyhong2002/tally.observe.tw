@@ -117,6 +117,24 @@ test('summarizeRace reports q1 and q3 alongside min, median and max', () => {
   assert.deepEqual([chang.reported, chang.q1, chang.votes, chang.q3], [3, 150, 200, 250]);
 });
 
+test('summarizeRace shows the CEC count when the channels median trails it', () => {
+  const race = MAYOR_RACES[2];
+  const at = '2026-11-28T09:00:00Z';
+  const reading = (source: string, a: number, b: number) => ({ source, raceId: race.id, capturedAt: at, votes: { 黃世杰: a, 張善政: b } });
+  const official = { raceId: race.id, city: '桃園市', url: 'https://vote.cec.gov.tw/x.html', stationsReported: 10, stationsTotal: 100,
+    candidates: [{ no: 1, name: '黃世杰', votes: 5000, share: 40, party: '民主進步黨' }, { no: 2, name: '張善政', votes: 100, share: 60, party: '中國國民黨' }] };
+  const summary = summarizeRace({ contests: [], samples: [], latest: [reading('ttv', 3000, 900), reading('ctv', 4000, 1100)] }, race, official);
+  const huang = summary.rows.find(r => r.name === '黃世杰')!;
+  assert.deepEqual([huang.votes, huang.median, huang.official, huang.fromOfficial], [5000, 3500, 5000, true]);
+  const chang = summary.rows.find(r => r.name === '張善政')!;
+  assert.deepEqual([chang.votes, chang.median, chang.official, chang.fromOfficial], [1000, 1000, 100, undefined]);
+  assert.equal(boxLabel(huang), '各台最低 3,000、四分位 3,250–3,750、中位數 3,500、最高 4,000、中選會 5,000');
+  assert.equal(summary.official?.url, official.url);
+  // No channel showing the race yet: the CEC count still appears.
+  const empty = summarizeRace({ contests: [], samples: [], latest: [] }, race, official);
+  assert.equal(empty.rows[0].votes, 5000);
+});
+
 test('channel pace ranks channels by how far ahead of the median channel they are', async () => {
   const { channelPace, MAYOR_RACES } = await import('../src/live-board.ts');
   const latest = [];
