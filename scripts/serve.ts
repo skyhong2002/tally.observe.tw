@@ -20,6 +20,7 @@ const assets = new Map([
   ['/assets/live-board.js', ['assets/live-board.js', 'text/javascript']],
   ['/research.json', ['research.json', 'application/json']],
   ['/aggregation-2026.json', ['aggregation-2026.json', 'application/json']],
+  ['/council-meta-2026.json', ['council-meta-2026.json', 'application/json']],
   ['/assets/site.js', ['assets/site.js', 'text/javascript']], ['/assets/replay.js', ['assets/replay.js', 'text/javascript']],
   ['/assets/research.js', ['assets/research.js', 'text/javascript']],
 ]);

@@ -1,5 +1,5 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": { "noEmit": false, "rootDir": "src", "outDir": "dist/assets" },
-  "include": ["src/site.ts", "src/status.ts", "src/map.ts", "src/live-board.ts"]
+  "include": ["src/site.ts", "src/status.ts", "src/map.ts", "src/live-board.ts", "src/council-board.ts"]
 }
