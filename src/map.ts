@@ -3,7 +3,7 @@ import type { MapArea } from './map-view.ts';
 import { ballotNumber, councilDistrictsOf, officeLabel, ownRaces, racesFor, reportingRaces } from './map-2026.ts';
 import type { Place, RosterFile, RosterRace } from './map-2026.ts';
 import type { LiveSnapshot } from './live-snapshot.ts';
-import type { OfficialRace, OfficialSnapshot } from './cec-official.ts';
+import type { OfficialRace, OfficialSnapshot, ReferendumResult, ReferendumSnapshot } from './cec-official.ts';
 import type * as Board from './live-board.ts';
 
 const modes = { mayor: '縣市長', council: '議員', referendum: '公投' } as const;
@@ -117,6 +117,62 @@ function makeReferendum(result: Result) {
   return card;
 }
 
+/** CEC referendum app opened on a county (依地區), or its landing page for the whole country. */
+const REFERENDUM_AREA_NODES: Record<string, string> = {
+  臺北市: 'c00', 新北市: 'd00', 桃園市: 'e00', 臺中市: 'f00', 臺南市: 'g00', 高雄市: 'h00', 新竹縣: 'i00', 苗栗縣: 'j00', 彰化縣: 'k00',
+  南投縣: 'l00', 雲林縣: 'm00', 嘉義縣: 'n00', 屏東縣: 'o00', 宜蘭縣: 'p00', 花蓮縣: 'q00', 臺東縣: 'r00', 澎湖縣: 's00', 金門縣: 't00',
+  連江縣: 'u00', 基隆市: 'v00', 新竹市: 'w00', 嘉義市: 'x00',
+};
+export function referendumViewUrl(area: string): string {
+  const node = REFERENDUM_AREA_NODES[area];
+  return `https://vote.cec.gov.tw/2026-ref/zh-TW/indexP.html${node ? `?cr=1&nid=${node}` : ''}`;
+}
+/** Green for 同意 ahead, plum for 不同意 ahead; darker for a wider gap (a 40-point gap is fully saturated). */
+export function referendumColor(result: Pick<ReferendumResult, 'agree' | 'disagree'>) {
+  const total = result.agree + result.disagree;
+  if (!total) return undefined;
+  const margin = (result.agree - result.disagree) / total;
+  const [r, g, b] = margin >= 0 ? [39, 125, 100] : [146, 75, 92];
+  return `rgba(${r}, ${g}, ${b}, ${Math.min(1, 0.35 + Math.abs(margin) * 1.6).toFixed(2)})`;
+}
+
+/** Live CEC count for case 22 in one area (the whole country or a county). */
+function makeReferendum2026(result: ReferendumResult, question?: string) {
+  const card = document.createElement('div');
+  card.className = 'm26-ref';
+  card.append(text('h3', `全國性公投第22案・${result.area}`));
+  if (question) card.append(text('p', question));
+  const tally = document.createElement('dl');
+  tally.className = 'map-referendum';
+  const total = result.agree + result.disagree;
+  for (const [label, count] of [['同意', result.agree], ['不同意', result.disagree]] as const) {
+    const item = document.createElement('div');
+    item.append(text('dt', label), text('dd', number.format(count)), text('small', formatPercent(count, total)));
+    tally.append(item);
+  }
+  const share = document.createElement('div');
+  share.className = 'map-referendum-share';
+  share.setAttribute('aria-hidden', 'true');
+  const fill = document.createElement('span');
+  fill.style.width = `${total ? result.agree / total * 100 : 0}%`;
+  share.append(fill);
+  const facts = [`開出 ${number.format(result.stationsReported)}/${number.format(result.stationsTotal)} 所`];
+  if (result.turnoutPct !== undefined) facts.push(`投票率 ${result.turnoutPct.toFixed(2)}%`);
+  facts.push(`無效票 ${number.format(result.invalid)}`);
+  card.append(tally, share, text('p', facts.join('・')));
+  // Passing needs 同意 > 不同意 and 同意 ≥ 1/4 of the whole electorate (公民投票法第 29 條).
+  const agreePct = result.agreeOfElectoratePct ?? (result.electorate ? result.agree / result.electorate * 100 : undefined);
+  if (agreePct !== undefined) {
+    const ahead = result.agree > result.disagree;
+    const line = text('p', `同意票佔投票權人 ${agreePct.toFixed(2)}%（門檻 25%）・${ahead && agreePct >= 25 ? '目前同意多於不同意，且已過門檻'
+      : ahead ? '目前同意較多，尚未過門檻' : '目前不同意較多'}`);
+    line.className = 'm26-ref-threshold';
+    card.append(line);
+  }
+  card.append(link(`中選會公投開票 ↗`, referendumViewUrl(result.area)));
+  return card;
+}
+
 const LIVE_POLL_MS = 15_000;
 // Load the board module through the page's own (content-versioned) URL so it is one shared module instance.
 function loadBoard(): Promise<typeof Board> {
@@ -202,6 +258,7 @@ async function start() {
   const board = loadBoard();
   let snapshot: LiveSnapshot | undefined;
   let official: OfficialSnapshot | undefined;
+  let referendum: ReferendumSnapshot | undefined;
   let councilMeta: Record<string, { seats: number; url?: string; candidates: Record<string, { no: number; party: string }> }> | undefined;
   void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() : undefined).then(data => { councilMeta = data; }).catch(() => undefined);
   let liveFailed = false;
@@ -216,6 +273,8 @@ async function start() {
       // Mayor and council CEC pages, as one list of races.
       const [mayors, councils] = await Promise.all(['/cec-official.json', '/cec-council.json'].map(path =>
         fetch(path, { cache: 'no-store' }).then(reply => reply.ok ? reply.json() as Promise<OfficialSnapshot> : undefined).catch(() => undefined)));
+      referendum = await fetch('/cec-referendum.json', { cache: 'no-store' })
+        .then(reply => reply.ok ? reply.json() as Promise<ReferendumSnapshot> : referendum).catch(() => referendum);
       if (mayors || councils) official = { source: 'cec-web', generatedAt: (mayors ?? councils)!.generatedAt, races: [...(mayors?.races ?? []), ...(councils?.races ?? [])] };
       (await board).useSourceNames(live);
       liveFailed = false;
@@ -296,7 +355,10 @@ async function start() {
       return leanColor(party, (first - (second?.[1] ?? 0)) / seats / 2);
     };
     view.setRegions(areas, area => {
-      if (selection.mode === 'referendum') return [...reporting].some(id => id.startsWith('2026-referendum')) ? '#2f7f86' : '#b5b7af';
+      if (selection.mode === 'referendum') {
+        const result = referendum?.results.find(item => item.area === (currentDepth === 0 ? area.name : county!.name));
+        return (result && referendumColor(result)) ?? '#b5b7af';
+      }
       if (currentDepth === 0 && selection.mode === 'mayor') return leanOf(area.name) ?? '#b5b7af';
       if (selection.mode === 'council' && councilMeta) {
         const ids = currentDepth === 0
@@ -319,7 +381,8 @@ async function start() {
     ui('map-page').textContent = modes[selection.mode];
     const key = ui('map-key');
     key.hidden = (currentDepth === 0 && selection.mode === 'mayor') || selection.mode === 'council';
-    key.textContent = key.hidden ? '' : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
+    key.textContent = key.hidden ? '' : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・顏色越深差距越大'
+      : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     const crumbs = ui('map-crumbs');
     crumbs.replaceChildren();
     const levels = [
@@ -347,20 +410,23 @@ async function start() {
     const races = racesFor(selection.mode === 'referendum' || !county ? nationalRoster.races : roster, place, selection.mode);
     const live2026 = document.createElement('div');
     live2026.className = 'm26';
-    const reportingCount = races.filter(race => reporting.has(race.id)).length;
-    const lead = text('p', races.length
+    const referendumResult = selection.mode === 'referendum' ? referendum?.results.find(item => item.area === (county?.name ?? '全國')) : undefined;
+    const reportingCount = referendumResult ? 1 : races.filter(race => reporting.has(race.id)).length;
+    const lead = text('p', referendumResult ? `2026 公投・中選會開票${county ? '' : '・點選縣市看各地結果'}${referendumResult.updatedAt ? `・更新 ${(await board).taipeiClock(referendumResult.updatedAt)}` : ''}`
+      : races.length
       ? `2026 ${modes[selection.mode]}・${races.length} 場選舉，${reportingCount} 場已有開票畫面。`
       : selection.mode === 'council' && !county ? '選擇縣市，查看各議員選舉區的 2026 開票畫面。'
         : selection.mode === 'referendum' ? '公投開票畫面尚未納入。' : '名冊中沒有這個地區的 2026 選舉。');
     lead.className = 'm26-lead';
     live2026.append(lead);
     if (liveFailed) live2026.append(text('p', '即時資料暫時無法更新，顯示上一次取得的畫面。'));
-    for (const [index, race] of races.entries()) {
+    if (referendumResult) live2026.append(makeReferendum2026(referendumResult, referendum?.question));
+    for (const [index, race] of (referendumResult ? [] : races).entries()) {
       const card = makeLiveRace(live, race, snapshot, !county && selection.mode === 'mayor', official?.races.find(item => item.raceId === race.id), councilMeta?.[race.id]?.url);
       card.open = opened.get(race.id) ?? (index === 0 && Boolean(county));
       live2026.append(card);
     }
-    if (selection.mode === 'referendum' && races.length && !reportingCount) live2026.append(text('p', '公投開票畫面尚未納入辨識，以下僅列出選項。'));
+    if (selection.mode === 'referendum' && races.length && !reportingCount) live2026.append(text('p', '中選會公投票數讀取中。'));
     panel.append(live2026);
     if (!county) {
       const shortcuts = document.createElement('div');

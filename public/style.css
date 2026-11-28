@@ -336,6 +336,10 @@ table tr:target { background: var(--highlight); }
 .map-referendum-share { display: flex; height: .5rem; background: #ba929a; margin: .4rem 0 .8rem; }
 .map-referendum-share span { background: #7fae9d; }
 .archive-plate { color: var(--dark-ink); margin-block: 1rem; }
+.m26-ref { padding-block: .6rem .9rem; border-bottom: 1px solid var(--line); }
+.m26-ref h3 { font-size: 1.15rem; }
+.m26-ref > p { color: var(--quiet); font-size: var(--fs-sm); margin-top: .35rem; }
+.m26-ref .m26-ref-threshold { color: var(--ink); font-weight: 700; }
 @media (max-width: 720px) {
   .map-layout { grid-template-columns: minmax(0, 1fr); }
   .map-figure { position: static; }
