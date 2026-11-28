@@ -1,7 +1,7 @@
 // Poll newsroom data feeds (中天 API, 聯合 API, 中央社 sheet) once; write a MediaSnapshot and append it to a JSONL history.
 // Usage: node scripts/media-official.ts <out.json> [history.jsonl] [--cna]
 import { appendFileSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { CNA_TABS, cnaUrl, parseCnaSheet, parseCtiMayors, type MediaReading } from '../src/media-official.ts';
+import { CNA_TABS, cnaUrl, parseCnaSheet, parseCtiMayors, parseUdnMayors, type MediaReading } from '../src/media-official.ts';
 
 const [out, history] = process.argv.slice(2).filter(arg => !arg.startsWith('--'));
 const withCna = process.argv.includes('--cna');
@@ -19,7 +19,9 @@ await Promise.all([
     const { version } = await (await get('https://api-election.ctinews.com/api/current')).json() as { version: number };
     readings.push(...parseCtiMayors(await (await get(`https://api-election.ctinews.com/api/v/${version}/mayor/national`)).json(), now()));
   })().catch(error => errors.push(`ctinews: ${String(error)}`)),
-  // 聯合 (UDN) feed disabled 2026-11-28 17:45: its 東森/華視 numbers lagged the broadcasts; those channels use screen reading.
+  (async () => {
+    readings.push(...parseUdnMayors(await (await get('https://udn.com/vote2026/api/votecounting_first')).json(), now()));
+  })().catch(error => errors.push(`udn: ${String(error)}`)),
 ]);
 // 中央社 tabs are polled less often and one at a time (the shared sheet rate-limits); keep the previous CNA readings otherwise.
 let previous: { readings?: MediaReading[] } = {};
