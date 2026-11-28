@@ -61,25 +61,26 @@
 
 ```mermaid
 flowchart LR
-  subgraph 本機（開票夜）
-    YT[YouTube 開票直播 ×12] -->|HLS，每 5 秒一張| CAP[scripts/research/live.ts]
-    CAP --> FR[(畫面 JPEG<br/>events.jsonl)]
-    FR --> MON[scripts/research/live-monitor.ts<br/>GPT-6 Luna 讀票數]
-    MON --> RD[(readings-luna.jsonl<br/>latest.json)]
+  subgraph local["本機（開票夜）"]
+    YT["YouTube 開票直播 ×12"] -->|"HLS，每 5 秒一張"| CAP["scripts/research/live.ts"]
+    CAP --> FR[("畫面 JPEG<br/>events.jsonl")]
+    FR --> MON["scripts/research/live-monitor.ts<br/>GPT-6 Luna 讀票數"]
+    MON --> RD[("readings-luna.jsonl<br/>latest.json")]
   end
-  subgraph sky-server
-    RD -->|rsync 每秒發布、每 2 分鐘備份| ST[(state/)]
-    CEC[中選會網站] -->|每分鐘| PC[scripts/cec-official.ts<br/>--council / --pages]
-    API[中天 API・中央社試算表・聯合 API] -->|每分鐘| PM[scripts/media-official.ts]
+  subgraph server["sky-server"]
+    RD -->|"rsync：每秒發布、每 2 分鐘備份"| ST[("state/")]
+    CEC["中選會網站"] -->|"每分鐘"| PC["scripts/cec-official.ts<br/>--council / --pages"]
+    API["中天 API・中央社試算表・聯合 API"] -->|"每分鐘"| PM["scripts/media-official.ts"]
     PC --> ST
     PM --> ST
-    ST --> CL[scripts/clean-archive-2026.ts<br/>每 5 分鐘]
-    CL --> AR[(archive-2026/<br/>逐分鐘時間軸)]
-    ST --> SV[scripts/serve.ts]
+    ST --> CL["scripts/clean-archive-2026.ts<br/>每 5 分鐘"]
+    CL --> AR[("archive-2026/<br/>逐分鐘時間軸")]
+    ST --> SV["scripts/serve.ts"]
     AR --> SV
   end
-  SV -->|Cloudflare Tunnel| WEB[tally.observe.tw]
-  SV -.->|開票結束後快照| PAGES[Cloudflare Pages 靜態版]
+  SV -->|"開票期間：Cloudflare Tunnel"| WEB["tally.observe.tw"]
+  SV -.->|"開票結束後快照（static 分支）"| PAGES["Cloudflare Pages"]
+  PAGES -->|"現在"| WEB
 ```
 
 | 元件 | 檔案 | 說明 |
@@ -140,7 +141,7 @@ node scripts/clean-archive-2026.ts scratch/live/2026-11-28/readings-luna.jsonl s
 ### 部署
 
 - 開票期間：`scripts/serve.ts` 在 sky-server 上提供網站與即時 JSON，經 Cloudflare Tunnel 對外（見 [`docs/production.md`](docs/production.md)）。
-- 開票結束後：`scripts/deploy/pages-static.sh` 把正式站連同當下所有資料複製成純靜態網站，部署到 Cloudflare Pages。
+- 開票結束後（現在）：`scripts/deploy/pages-static.sh` 把正式站連同當下所有資料複製成純靜態網站，部署到 Cloudflare Pages；tally.observe.tw 目前由 Pages 提供，同一份快照在 `static` 分支。
 
 ## 分支
 
