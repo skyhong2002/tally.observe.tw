@@ -163,7 +163,7 @@ export function channelPace(snapshot: LiveSnapshot, official?: OfficialSnapshot)
   const channels = [...perSource.entries()]
     // A channel far below the others is not showing these races (another graphic or region), not counting slowly.
     .filter(([, entry]) => entry.ratios.length >= 2 && entry.ratios.reduce((sum, value) => sum + value, 0) / entry.ratios.length >= 0.25)
-    .map(([source, entry]) => ({ source, name: (names.get(source) ?? source).replace(/新聞$/, ''), races: entry.ratios.length,
+    .map(([source, entry]) => ({ source, name: (names.get(source) ?? source).replace(/（.*?）|\(.*?\)/g, '').replace(/新聞$/, ''), races: entry.ratios.length,
       latestAt: entry.latestAt, videoId: entry.videoId, ratio: entry.ratios.reduce((sum, value) => sum + value, 0) / entry.ratios.length }))
     .sort((a, b) => b.ratio - a.ratio || a.source.localeCompare(b.source));
   const officialPace = officialRatios.length ? { ratio: officialRatios.reduce((sum, value) => sum + value, 0) / officialRatios.length,
@@ -373,7 +373,7 @@ function renderDistribution(row: CandidateRow, scale: number): HTMLElement {
     const fill = el('span');
     fill.style.width = `${Math.min(100, (item.votes / scale) * 100).toFixed(1)}%`;
     bar.append(fill);
-    line.append(logo, el('span', 'lb-dist-name', (sourceNames.get(item.source) ?? item.source).replace(/新聞$/, '')), bar, el('span', 'lb-dist-votes', formatVotes(item.votes)));
+    line.append(logo, el('span', 'lb-dist-name', (sourceNames.get(item.source) ?? item.source).replace(/（.*?）|\(.*?\)/g, '').replace(/新聞$/, '')), bar, el('span', 'lb-dist-votes', formatVotes(item.votes)));
     panel.append(line);
   }
   return panel;
