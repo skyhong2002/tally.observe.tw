@@ -1,7 +1,7 @@
 """Generate the tally.observe.tw SVG and PNG brand assets (concept D: the stroke being written).
 
 Requires fontTools, Pillow, rsvg-convert and Noto Serif CJK TC SemiBold, matching the
-observe.tw family wordmarks (see traffic.observe.tw tools/brand-assets.py).
+observe.tw family wordmarks (see site.observe.tw tools/brand-assets.py).
 Run: python scripts/brand-assets.py [NotoSerifCJK-SemiBold.ttc]
 """
 from pathlib import Path
