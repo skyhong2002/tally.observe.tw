@@ -7,6 +7,8 @@ const assets = new Map([
   ['/live', ['index.html', 'text/html']], ['/live.html', ['index.html', 'text/html']],
   ['/status', ['status.html', 'text/html']], ['/status.html', ['status.html', 'text/html']],
   ['/archive', ['archive.html', 'text/html']], ['/archive.html', ['archive.html', 'text/html']],
+  ['/timing', ['timing.html', 'text/html']], ['/timing.html', ['timing.html', 'text/html']],
+  ['/timing.css', ['timing.css', 'text/css']], ['/timing-method.md', ['timing-method.md', 'text/markdown']],
   ['/style.css', ['style.css', 'text/css']], ['/status.css', ['status.css', 'text/css']],
   ['/replay.json', ['replay.json', 'application/json']],
   ['/cadence.json', ['cadence.json', 'application/json']],

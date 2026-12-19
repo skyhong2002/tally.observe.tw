@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>開票時間差｜2026 縣市長｜開票畫面觀測站</title>
+  <meta name="description" content="自訂票數門檻，對照 2026 年縣市長開票夜各台畫面、媒體 API、各台中位數與中選會快照的首次觀測時間、時間差與資料缺口。">
+  <meta name="theme-color" content="#101622">
+  <link rel="canonical" href="https://tally.observe.tw/timing">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="開票畫面觀測站">
+  <meta property="og:title" content="2026 縣市長開票時間差">
+  <meta property="og:description" content="同一位候選人的票數，各個來源何時首次達到指定門檻？">
+  <meta property="og:image" content="https://tally.observe.tw/brand/og-image.png">
+  <link rel="icon" href="/brand/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/brand/favicon.ico" sizes="any">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/timing.css">
+  <script type="module" src="/assets/timing-page.js"></script>
+  <script src="/analytics.js"></script>
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-C7BRK1SZMG"></script>
+</head>
+<body id="top">
+  <a class="skip" href="#filters">跳至篩選</a>
+  <div class="front">
+    <header class="masthead wrap">
+      <a class="wordmark" href="/"><img src="/brand/logo-horizontal-dark.svg" alt="開票畫面觀測站"></a>
+      <nav aria-label="站內導覽">
+        <a href="/#election-map">選舉地圖</a>
+        <a href="/archive">開票時間軸</a>
+        <a href="/timing" class="live-link" aria-current="page">開票時間差</a>
+      </nav>
+    </header>
+    <main class="wrap">
+      <header class="intro">
+        <p class="kicker">2026.11.28　縣市長選舉</p>
+        <h1>開票時間差</h1>
+        <p>各來源何時首次觀測到指定票數？<a href="#method">計算方式與限制 ↓</a></p>
+      </header>
+      <noscript>請啟用 JavaScript 以比較票數，或直接下載<a href="/archive-2026/mayors.json">縣市長公開快照</a>。</noscript>
+      <p id="loading" role="status">讀取開票夜快照中…</p>
+      <form id="filters" aria-label="比較條件" hidden>
+        <div class="choices">
+          <label>縣市<select id="city"></select></label>
+          <label>候選人<select id="candidate"></select></label>
+          <label>比較來源<select id="source">
+            <option value="all">全部來源</option>
+            <option value="median">各台中位數</option>
+            <option value="screen">所有畫面讀值</option>
+            <option value="api">所有媒體 API</option>
+          </select></label>
+          <label>票數門檻<input id="threshold" type="text" inputmode="numeric" required autocomplete="off" aria-describedby="error" value="300000"></label>
+        </div>
+        <div class="presets" role="group" aria-label="常用票數門檻">
+          <span>快速選票數</span>
+          <button type="button" value="1000">1 千</button>
+          <button type="button" value="10000">1 萬</button>
+          <button type="button" value="100000">10 萬</button>
+          <button type="button" value="300000">30 萬</button>
+          <button type="button" value="500000">50 萬</button>
+        </div>
+        <p id="error" role="alert"></p>
+        <p id="warning" role="status"></p>
+      </form>
+      <section id="results" aria-labelledby="selection" hidden>
+        <div class="result-head">
+          <div id="summary" role="status" aria-atomic="true">
+            <h2 id="selection"></h2>
+            <dl id="figures"></dl>
+          </div>
+          <div class="actions">
+            <button type="button" id="share">複製連結</button>
+            <a id="csv" download>下載 CSV</a>
+          </div>
+        </div>
+        <p id="message" role="status"></p>
+        <input id="share-url" readonly aria-label="分享網址" hidden>
+        <p class="caution">首次觀測時間受取樣與資料缺漏影響，無法判定實際跨過門檻的時刻。時間差不代表準確性或舞弊。</p>
+        <div class="legend">
+          <span><i class="data"></i>有讀值</span>
+          <span><i class="missing"></i>無讀值</span>
+          <span><i class="dot"></i>首次觀測達標</span>
+          <span><i class="benchmark"></i>中選會首次達標</span>
+          <span id="period"></span>
+        </div>
+        <p id="guide">點選時間回看該縣市的開票時間軸。展開有效分鐘數，可查閱缺漏時段與倒退次數。</p>
+        <table id="chart" role="table" aria-describedby="guide">
+          <caption class="sr-only" id="caption"></caption>
+          <thead role="rowgroup">
+            <tr role="row">
+              <th scope="col" role="columnheader">來源</th>
+              <th scope="col" role="columnheader">首次達標</th>
+              <th scope="col" role="columnheader">相較中選會</th>
+              <th scope="col" role="columnheader"><span class="sr-only">觀測分布</span><span id="axis" aria-hidden="true"></span></th>
+              <th scope="col" role="columnheader">涵蓋時段與缺漏</th>
+            </tr>
+          </thead>
+          <tbody id="rows" role="rowgroup"></tbody>
+        </table>
+      </section>
+      <section id="method" aria-labelledby="method-title">
+        <h2 id="method-title">怎麼讀這些時間？</h2>
+        <dl>
+          <dt>首次觀測</dt>
+          <dd>以台北時間每分鐘為單位，在清洗後的快照中，從頭找出候選人票數第一次大於或等於門檻的紀錄。同來源同分鐘取最後一筆，零票有效，缺值跳過，不在缺段間補票。之後即使票數下降，仍保留第一次達標時間。</dd>
+          <dt>時間差</dt>
+          <dd>用中選會網站快照的首次達標分鐘，減去該來源的首次達標分鐘。CSV 中正數代表較早，負數代表較晚，零代表同分鐘。中選會快照也有取樣間隔，未必能反映實際開票進度。</dd>
+          <dt>畫面與 API</dt>
+          <dd>電視畫面由 AI 辨識，未逐筆人工複核。媒體 API 包括新聞台資料與試算表。同一家媒體的不同節目、畫面與 API 分開計算，可能有轉播或重複數字。原清洗流程亦可能沿用同來源先前的候選人票數。</dd>
+          <dt>各台中位數</dt>
+          <dd>沿用時間軸的中位數。每分鐘取各路畫面與媒體 API 在當下或往前 5 分鐘內的最後一筆，排除缺值後，將票數排序取中間值。偶數筆取中間兩數的平均再四捨五入。即使只剩一路也能產生中位數，參與計算的來源會隨時間改變。畫面擷取結束後停止計算。此值不隨來源篩選改變。</dd>
+          <dt>缺漏與限制</dt>
+          <dd>首筆已達標，代表更早的情況未知。若前一筆與達標紀錄之間有缺段，可能漏掉更早的讀值。「未觀測達標」只描述有效紀錄，「無資料」表示該來源沒有這位候選人的有效票數。任一方缺少達標時間就無法比較。時間軸以 24:00、25:00 表示次日 00:00、01:00。</dd>
+        </dl>
+        <nav aria-label="資料來源與程式">
+          <a href="/archive-2026/mayors.json">縣市長快照 JSON</a>
+          <a href="/archive-2026/cleaning-report.json">清洗紀錄 JSON</a>
+          <a href="/archive#ar-clean">時間軸與清洗規則</a>
+          <a id="official" href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會開票 ↗</a>
+          <a href="/timing-method.md" download>離線重算說明（Markdown）</a>
+          <a href="https://github.com/skyhong2002/tally.observe.tw">原始碼 ↗</a>
+        </nav>
+      </section>
+    </main>
+  </div>
+  <footer class="wrap site-footer-bottom">
+    <p>開票畫面觀測站 · 非官方結果，正式結果以中選會公告為準。畫面著作權屬原電視台。</p>
+    <a href="#top">回到頂端 ↑</a>
+  </footer>
+</body>
+</html>
