@@ -62,9 +62,10 @@
         <p id="error" role="alert"></p>
         <p id="warning" role="status"></p>
       </form>
+      <p id="announcement" class="sr-only" role="status" aria-atomic="true"></p>
       <section id="results" aria-labelledby="selection" hidden>
         <div class="result-head">
-          <div id="summary" role="status" aria-atomic="true">
+          <div id="summary">
             <h2 id="selection"></h2>
             <dl id="figures"></dl>
           </div>
@@ -83,7 +84,7 @@
           <span><i class="benchmark"></i>中選會首次達標</span>
           <span id="period"></span>
         </div>
-        <p id="guide">點選時間回看該縣市的開票時間軸。展開有效分鐘數，可查閱缺漏時段與倒退次數。</p>
+        <p id="guide">點選時間回看該縣市的開票時間軸。短缺段在小螢幕上可能不易看見，展開有效分鐘數可查閱所有缺漏時段與倒退次數。</p>
         <table id="chart" role="table" aria-describedby="guide">
           <caption class="sr-only" id="caption"></caption>
           <thead role="rowgroup">
@@ -104,7 +105,7 @@
           <dt>首次觀測</dt>
           <dd>以台北時間每分鐘為單位，在清洗後的快照中，從頭找出候選人票數第一次大於或等於門檻的紀錄。同來源同分鐘取最後一筆，零票有效，缺值跳過，不在缺段間補票。之後即使票數下降，仍保留第一次達標時間。</dd>
           <dt>時間差</dt>
-          <dd>用中選會網站快照的首次達標分鐘，減去該來源的首次達標分鐘。CSV 中正數代表較早，負數代表較晚，零代表同分鐘。中選會快照也有取樣間隔，未必能反映實際開票進度。</dd>
+          <dd>用中選會網站快照的首次達標分鐘，減去該來源的首次達標分鐘。CSV 中正數代表較早，負數代表較晚，零代表同分鐘。統計時請排除中選會自身的基準列。中選會快照也有取樣間隔，未必能反映實際開票進度。</dd>
           <dt>畫面與 API</dt>
           <dd>電視畫面由 AI 辨識，未逐筆人工複核。媒體 API 包括新聞台資料與試算表。同一家媒體的不同節目、畫面與 API 分開計算，可能有轉播或重複數字。原清洗流程亦可能沿用同來源先前的候選人票數。</dd>
           <dt>各台中位數</dt>

@@ -164,7 +164,9 @@ node scripts/clean-archive-2026.ts scratch/live/2026-11-28/readings-luna.jsonl s
 ### 部署
 
 - 開票期間：`scripts/serve.ts` 在 sky-server 上提供網站與即時 JSON，經 Cloudflare Tunnel 對外（見 [`docs/production.md`](docs/production.md)）。
-- 開票結束後（現在）：`scripts/deploy/pages-static.sh` 把正式站連同當下所有資料複製成純靜態網站，部署到 Cloudflare Pages；tally.observe.tw 目前由 Pages 提供，同一份快照在 `static` 分支。
+- 選後由 Cloudflare Pages 的 `tally-observe` 專案提供靜態站。**請勿用舊腳本 `scripts/deploy/pages-static.sh` 發布選後更新。** 它會清空輸出目錄，從採集主機複製舊版網站並直接推至正式環境，可能覆蓋時間差專題和入口。
+- 發布時間差專題時，依上方步驟用 `scripts/deploy/stage-timing.sh` 建立全新目錄。腳本固定使用已核對的選後快照，若線上或 `static` 已有其他更新，先逐檔比對並保留那些變更。先部署 Pages 預覽，核對專題、舊路徑、封存指紋和轉址，再將同一份產物發布到正式站。
+- 切換前記下前版 deployment ID，準備獨立於操作端執行的健康檢查與失敗回退。回退前重新確認目前正式版仍是這次發布的版本。驗收成功後將同一份快照同步到 `static`，保留該分支專用的根目錄 README。
 
 ## 分支
 
@@ -172,7 +174,7 @@ node scripts/clean-archive-2026.ts scratch/live/2026-11-28/readings-luna.jsonl s
 | --- | --- |
 | `main` | 完整版本：直播擷取、AI 辨識、中選會與新聞台抓取、清洗、網站與伺服器，可以重新抓各種資料 |
 | `capture-2026` | 開票夜實際執行擷取與辨識的那一份程式（已合併進 `main`，保留作為紀錄） |
-| `static` | 部署到 Cloudflare Pages 的純靜態快照（含開票結束時的全部資料檔），由 `scripts/deploy/pages-static.sh` 產生 |
+| `static` | 部署到 Cloudflare Pages 的純靜態快照，包含選後資料、地圖與時間差專題 |
 
 ## 其他文件
 

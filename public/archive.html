@@ -140,7 +140,10 @@
     const PARTY = { 中國國民黨: '#5b84ff', 民主進步黨: '#3fbf63', 台灣民眾黨: '#2fc6c6', 時代力量: '#f4c430' };
     const color = party => PARTY[party] ?? '#a3a8b2';
     const fmt = n => n == null || n < 0 ? '—' : n.toLocaleString('zh-TW');
-    const clock = m => `${String(16 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    const clock = (m, wrap = false) => {
+      const hour = 16 + Math.floor(m / 60);
+      return `${String(wrap ? hour % 24 : hour).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    };
     const at = (series, minute) => {
       if (!series) return -1;
       let lo = 0, hi = series.t.length - 1, found = -1;
@@ -381,7 +384,8 @@
       minute = m;
       slider.value = m;
       $('ar-clock').textContent = clock(m);
-      $('ar-cecnote').textContent = m < firstCec ? `中選會快照自 ${clock(firstCec)} 起` : '';
+      $('ar-cecnote').textContent = m < firstCec ? `中選會快照自 ${clock(firstCec)} 起` :
+        m >= 480 ? `次日 ${clock(m, true)}` : '';
       renderMayors(); renderCouncils(); renderReferendum(); paintMap();
       for (const line of document.querySelectorAll('.ar-cursor')) { line.setAttribute('x1', x(m)); line.setAttribute('x2', x(m)); }
     }

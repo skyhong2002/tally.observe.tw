@@ -60,10 +60,10 @@ function summary(rows: TimingRow[]) {
   if (focus) metric(focus.label, observed(focus), boundary(focus));
   else metric(`${labels[others[0].kind]}達標`, `${others.filter(row => row.hit !== null).length} / ${others.length} 路`);
   metric(cec.label, observed(cec), boundary(cec));
-  if (focus) metric('相較中選會', difference(focus));
+  if (focus) metric('首次觀測相較中選會', difference(focus));
   else {
     const comparable = others.filter(row => row.delta !== null);
-    metric('比中選會早', comparable.length ? `${comparable.filter(row => row.delta! > 0).length} 路` : '無法比較',
+    metric('首次觀測比中選會早', comparable.length ? `${comparable.filter(row => row.delta! > 0).length} 路` : '無法比較',
       `可比較 ${comparable.length} 路`);
   }
 }
@@ -176,21 +176,32 @@ function setup(archive: Archive) {
   source.value = [...source.options].find(option => option.value === query.get('source'))?.value ?? 'all';
   const state = () => ({ city: city.value, candidate: candidate.value, source: source.value, threshold: threshold.value });
   const settings = state();
-  if ([...query].some(([key, value]) => !Object.hasOwn(settings, key) || settings[key as keyof typeof settings] !== value || query.getAll(key).length > 1)) {
+  // Ignore unrelated parameters added by messaging and social platforms.
+  if (Object.entries(settings).some(([key, current]) => {
+    const values = query.getAll(key);
+    if (!values.length) return false;
+    const requested = key === 'threshold' ? String(thresholdValue(values[0])) : values[0];
+    return values.length > 1 || requested !== current;
+  })) {
     ui('warning').textContent = '網址部分條件無法直接套用，請確認目前顯示的篩選條件。';
   }
   const end = archive.lastMinute;
   ui('period').textContent = `台北時間 ${range(0, end)}`;
   ui('axis').replaceChildren(...[0, Math.round(end / 3), Math.round(2 * end / 3), end].map(m => element('span', clock(m))));
 
+  let announcement: number | undefined;
   function render() {
+    window.clearTimeout(announcement);
     const limit = thresholdValue(threshold.value);
     ui('results').hidden = limit === null;
     ui('message').textContent = '';
     shareUrl.hidden = true;
     threshold.setAttribute('aria-invalid', String(limit === null));
     ui('error').textContent = limit === null ? '請輸入大於 0 的整數票數，最大為 9,007,199,254,740,991。' : '';
-    if (limit === null) return;
+    if (limit === null) {
+      ui('announcement').textContent = '';
+      return;
+    }
 
     const rows = selectRows(analyze(archive, race, candidate.value, limit), source.value);
     const reference = rows.find(row => row.kind === 'cec')!.hit;
@@ -198,6 +209,10 @@ function setup(archive: Archive) {
     ui('selection').textContent = title;
     ui('caption').textContent = title + '，各來源與中選會的時間差及資料涵蓋時段';
     summary(rows);
+    // Update the visible result immediately, but announce only after typing stops.
+    announcement = window.setTimeout(() => {
+      ui('announcement').textContent = ui('summary').innerText.replaceAll('\n', '，');
+    }, 450);
     ui('rows').replaceChildren(...rows.map(row => tableRow(row, end, reference)));
     const official = ui<HTMLAnchorElement>('official');
     const url = race.url?.startsWith('https://vote.cec.gov.tw/') ? race.url : null;
