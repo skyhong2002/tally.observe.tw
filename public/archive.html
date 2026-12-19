@@ -19,6 +19,7 @@
     .ar { color: var(--dark-ink); }
     .ar h2 { font: 700 1.35rem/1.3 var(--serif); margin: 2rem 0 .7rem; }
     .ar-lead { color: var(--dark-muted); max-width: 46rem; }
+    .ar a#ar-timing { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); font-weight: 700; }
     .ar-bar { position: sticky; top: 0; z-index: 5; display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; padding: .7rem 0;
       background: color-mix(in srgb, var(--navy) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--dark-line); }
     .ar-clock { font: 700 2rem/1 ui-monospace, Menlo, monospace; color: var(--gold); min-width: 5.2ch; font-variant-numeric: tabular-nums; }
@@ -85,6 +86,7 @@
     <main class="ar wrap">
       <h1 class="map-heading" style="display:block"><span style="font: 700 clamp(2.3rem, 5vw, 4rem)/1.15 var(--serif); letter-spacing: -.04em">2026 開票時間軸</span></h1>
       <p class="ar-lead">開票夜各電視台畫面辨識（清洗後，每台每分鐘一筆）與中選會網站每分鐘的票數。拖曳時間軸重看任一分鐘；點縣市或選區看完整走勢。<span id="ar-updated"></span></p>
+      <a href="/timing" id="ar-timing">開票時間差專題｜比較各來源何時達到指定票數 →</a>
       <div class="ar-bar">
         <span class="ar-clock" id="ar-clock">--:--</span>
         <button type="button" id="ar-play" aria-pressed="false">▶ 播放</button>
@@ -138,7 +140,10 @@
     const PARTY = { 中國國民黨: '#5b84ff', 民主進步黨: '#3fbf63', 台灣民眾黨: '#2fc6c6', 時代力量: '#f4c430' };
     const color = party => PARTY[party] ?? '#a3a8b2';
     const fmt = n => n == null || n < 0 ? '—' : n.toLocaleString('zh-TW');
-    const clock = m => `${String(16 + Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    const clock = (m, wrap = false) => {
+      const hour = 16 + Math.floor(m / 60);
+      return `${String(wrap ? hour % 24 : hour).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+    };
     const at = (series, minute) => {
       if (!series) return -1;
       let lo = 0, hi = series.t.length - 1, found = -1;
@@ -160,9 +165,12 @@
     names = mayors.sourceNames ?? {};
     const slider = $('ar-time');
     slider.max = last;
-    let minute = last, playing;
+    // Links from the timing study use offsets from 16:00, including times after midnight.
+    const query = new URLSearchParams(location.search);
+    const offset = query.get('minute');
+    let minute = /^\d+$/.test(offset) && Number(offset) <= last ? Number(offset) : last, playing;
     slider.value = minute;
-    let mayorPick = mayors.races[0].id, council, councilPick;
+    let mayorPick = (mayors.races.find(r => r.city === query.get('city')) ?? mayors.races[0]).id, council, councilPick;
     // Screen capture stopped here; afterwards each source's last reading stands.
     const captureEnd = Math.max(...mayors.races.map(r => r.median?.t.at(-1) ?? 0));
     const firstCec = Math.min(...mayors.races.filter(r => r.cec).map(r => r.cec.t[0]));
@@ -289,7 +297,12 @@
     function renderMayors() {
       $('ar-mayor-grid').replaceChildren(...mayors.races.map(race => card(race, race.city, race.id === mayorPick, id => pickMayor(id, 'card'))));
     }
-    const renderMayorChart = () => { const race = mayors.races.find(r => r.id === mayorPick); chart($('ar-mayor-chart'), race, `${race.city}${race.office}`); };
+    const renderMayorChart = () => {
+      const race = mayors.races.find(r => r.id === mayorPick);
+      $('ar-timing').href = '/timing?' + new URLSearchParams({ city: race.city });
+      $('ar-timing').textContent = `開票時間差專題｜比較${race.city}各來源何時達到指定票數 →`;
+      chart($('ar-mayor-chart'), race, `${race.city}${race.office}`);
+    };
     const districtName = id => `第${Number(id.split('-').at(-1))}選舉區`;
     function renderCouncils() {
       if (!council) return;
@@ -371,7 +384,8 @@
       minute = m;
       slider.value = m;
       $('ar-clock').textContent = clock(m);
-      $('ar-cecnote').textContent = m < firstCec ? `中選會快照自 ${clock(firstCec)} 起` : '';
+      $('ar-cecnote').textContent = m < firstCec ? `中選會快照自 ${clock(firstCec)} 起` :
+        m >= 480 ? `次日 ${clock(m, true)}` : '';
       renderMayors(); renderCouncils(); renderReferendum(); paintMap();
       for (const line of document.querySelectorAll('.ar-cursor')) { line.setAttribute('x1', x(m)); line.setAttribute('x2', x(m)); }
     }

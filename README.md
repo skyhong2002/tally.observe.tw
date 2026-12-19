@@ -38,6 +38,12 @@
 - 走勢圖：實線是中選會、虛線是各台中位數、細灰線是每一台。滑鼠靠近任一條灰線就會標出是哪一台，也可以從下方選台固定標亮。
 - 例：18:30 的臺北市，中選會開出 20.3%，蔣萬安 141,277 票；同一分鐘各台畫面的中位數是 391,253 票。
 
+#### 開票時間差研究
+
+在時間軸選縣市後進入[開票時間差](https://tally.observe.tw/timing)，可選候選人、來源和票數門檻。點選首次觀測時刻回看該縣市的時間軸，或複製查詢連結、下載 CSV。圖上同時標出缺漏時段。
+
+例如臺北市蔣萬安 30 萬票，畫面與媒體 API 的逐分鐘中位數在 17:00 首次達標，中選會網站快照在 18:53 首次達標，相差 113 分鐘。取樣間隔、缺漏與辨識誤差都會影響這個數字，無法由此推定實際達標時刻、準確性或舞弊。詳見[算法、資料版本與離線重算](docs/timing-method.md)。
+
 ### 2. 開票當下的看板：不是一個數字，是一個分布
 
 首頁每位候選人的票數，是**各台畫面數字的中位數**；旁邊的小盒鬚圖畫出各台的最低、四分位與最高，紅色直線是中選會的數字。
@@ -114,6 +120,23 @@ npm test               # 型別檢查＋單元測試
 npm start              # 建置後在 http://127.0.0.1:4173 開網站
 ```
 
+### 用選後封存重現靜態站
+
+需要完整 Git 歷史和解開 tar 的工具。下列步驟使用已核對的 `static` 快照，保留歷史 JSON、地圖、轉址及快取設定，只更新時間軸與時間差專題。腳本會拒絕既有輸出目錄，不會連線採集機或部署。
+
+```sh
+git fetch origin static
+npm run build
+mkdir -p scratch
+scripts/deploy/stage-timing.sh scratch/site
+node scripts/verify-timing.ts scratch/site/archive-2026/mayors.json
+# 既有開發伺服器讀取 dist。在建置後補入僅存在於快照的資料，再直接啟動。
+cp -Rn scratch/site/. dist/
+PORT=4173 node scripts/serve.ts
+```
+
+開啟 <http://127.0.0.1:4173/archive> 或 <http://127.0.0.1:4173/timing>。重新建置會清空 `dist/`，需重新複製資料。正式 Pages 的轉址和快取規則要在預覽部署驗證。
+
 ### 抓資料
 
 ```sh
@@ -141,7 +164,9 @@ node scripts/clean-archive-2026.ts scratch/live/2026-11-28/readings-luna.jsonl s
 ### 部署
 
 - 開票期間：`scripts/serve.ts` 在 sky-server 上提供網站與即時 JSON，經 Cloudflare Tunnel 對外（見 [`docs/production.md`](docs/production.md)）。
-- 開票結束後（現在）：`scripts/deploy/pages-static.sh` 把正式站連同當下所有資料複製成純靜態網站，部署到 Cloudflare Pages；tally.observe.tw 目前由 Pages 提供，同一份快照在 `static` 分支。
+- 選後由 Cloudflare Pages 的 `tally-observe` 專案提供靜態站。**請勿用舊腳本 `scripts/deploy/pages-static.sh` 發布選後更新。** 它會清空輸出目錄，從採集主機複製舊版網站並直接推至正式環境，可能覆蓋時間差專題和入口。
+- 發布時間差專題時，依上方步驟用 `scripts/deploy/stage-timing.sh` 建立全新目錄。腳本固定使用已核對的選後快照，若線上或 `static` 已有其他更新，先逐檔比對並保留那些變更。先部署 Pages 預覽，核對專題、舊路徑、封存指紋和轉址，再將同一份產物發布到正式站。
+- 切換前記下前版 deployment ID，準備獨立於操作端執行的健康檢查與失敗回退。回退前重新確認目前正式版仍是這次發布的版本。驗收成功後將同一份快照同步到 `static`，保留該分支專用的根目錄 README。
 
 ## 分支
 
@@ -149,7 +174,7 @@ node scripts/clean-archive-2026.ts scratch/live/2026-11-28/readings-luna.jsonl s
 | --- | --- |
 | `main` | 完整版本：直播擷取、AI 辨識、中選會與新聞台抓取、清洗、網站與伺服器，可以重新抓各種資料 |
 | `capture-2026` | 開票夜實際執行擷取與辨識的那一份程式（已合併進 `main`，保留作為紀錄） |
-| `static` | 部署到 Cloudflare Pages 的純靜態快照（含開票結束時的全部資料檔），由 `scripts/deploy/pages-static.sh` 產生 |
+| `static` | 部署到 Cloudflare Pages 的純靜態快照，包含選後資料、地圖與時間差專題 |
 
 ## 其他文件
 
