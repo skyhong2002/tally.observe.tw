@@ -295,7 +295,7 @@ table tr:target { background: var(--highlight); }
 .map-figure { position: sticky; top: .55rem; align-self: start; }
 .map-stage { position: relative; overflow: hidden; background: var(--map-ground); }
 /* The map stays pinned while the results panel scrolls, filling the viewport height under the region selects. */
-#map-canvas { display: block; width: 100%; height: clamp(20rem, calc(100dvh - 9.5rem), 48rem); touch-action: none; cursor: grab; }
+#map-canvas { display: block; width: 100%; height: clamp(20rem, calc(100dvh - 9.5rem), 48rem); cursor: grab; }
 #map-canvas:active { cursor: grabbing; }
 .map-tools { position: absolute; top: .65rem; right: .65rem; display: grid; gap: .2rem; }
 .map-tools button, .map-selects select { background: var(--surface); color: var(--ink); border: 1px solid var(--strong-line); }
@@ -572,3 +572,24 @@ table tr:target { background: var(--highlight); }
 .lb-votes small { display: block; color: var(--dark-muted); font: 400 .75rem/1.25 var(--sans); }
 .lb-stations { grid-column: 2 / -1; font-size: .83rem; color: var(--dark-muted); }
 .live-board .lb-pace-list { align-items: start; }
+
+
+/* A touch scroll passes over both maps until the user chooses to drag. */
+#map-canvas, #ar-map-canvas { touch-action: pan-y pinch-zoom; }
+#map-canvas.touch-drag, #ar-map-canvas.touch-drag { touch-action: none; }
+.map-tools [data-map-touch] { font-size: .84rem; }
+.map-tools [data-map-touch][aria-pressed="true"] { background: var(--navy); color: var(--gold); }
+@media (min-width: 55rem) and (not (any-pointer: coarse)) {
+  [data-map-touch] { display: none; }
+}
+.board-picker, .board-picker label { display: flex; align-items: center; gap: .5rem; color: var(--dark-muted); font-size: .88rem; }
+.board-picker { margin: .75rem 0; flex-wrap: wrap; gap: .75rem; }
+.board-picker select { min-height: 44px; min-width: 0; max-width: 100%; padding-inline: .5rem; background: var(--navy-raised); color: var(--dark-ink); border: 1px solid #797d84; color-scheme: dark; font-size: 1rem; }
+.board-picker .council-picker, .mayor-picker { display: none; }
+@media (max-width: 54rem) {
+  .live-board .cb-cities, .ar .ar-cities { display: none; }
+  .board-picker .council-picker, .mayor-picker { display: flex; }
+  .board-picker label { flex-direction: column; align-items: stretch; gap: .2rem; min-width: 0; flex: 1; }
+  .board-picker label:last-child { flex: 1.55; }
+  .mayor-picker select { flex: 1; }
+}

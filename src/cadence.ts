@@ -29,6 +29,13 @@ export function minuteLabel(minute: number) {
   return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
 }
 
+/** The original sample closest to the chosen minute. In a sorted series, ties keep the earlier one; nothing is interpolated. */
+export function nearestReading<T extends { second: number }>(readings: readonly T[], minute: number) {
+  const start = minute * 60;
+  const distance = ({ second }: T) => Math.max(start - second, second - start - 59, 0);
+  return readings.reduce((best, reading) => distance(reading) < distance(best) ? reading : best);
+}
+
 export function frameKey(video: string, offset: number) {
   return `${video}/${offset}.webp`;
 }

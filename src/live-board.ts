@@ -567,6 +567,19 @@ export function mountLiveBoard(root: HTMLElement): void {
   const pace = root.querySelector<HTMLElement>('[data-live-pace]');
   const paceTitle = root.querySelector<HTMLElement>('[data-live-pace-title]');
   const grid = root.querySelector<HTMLElement>('[data-live-grid]') ?? root.appendChild(el('ol', 'lb-grid'));
+  const jump = root.querySelector<HTMLSelectElement>('#mayor-jump');
+  if (jump) {
+    for (const race of MAYOR_RACES) jump.add(new Option(race.city, race.id));
+    jump.addEventListener('change', () => {
+      const index = MAYOR_RACES.findIndex(race => race.id === jump.value);
+      const title = grid.children[index]?.querySelector<HTMLElement>('.lb-city');
+      if (!title) return;
+      title.tabIndex = -1;
+      title.focus({ preventScroll: true });
+      title.scrollIntoView({ block: 'start' });
+      jump.value = '';
+    });
+  }
   let last: LiveSnapshot | undefined;
   let official: OfficialSnapshot | undefined;
   let media: MediaSnapshot | undefined;

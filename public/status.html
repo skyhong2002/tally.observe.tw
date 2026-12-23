@@ -71,11 +71,12 @@
       <p id="edition-note" class="edition-note" hidden></p>
       <div class="filters">
         <label>選區與選舉<select id="district" disabled><option>載入中</option></select></label>
-        <label>候選人<select id="candidate" disabled><option>載入中</option></select></label>
+        <label>候選人<select id="candidate" aria-describedby="candidate-scope" disabled><option>載入中</option></select></label>
         <label>來源<select id="source" disabled><option>載入中</option></select></label>
       </div>
+      <p id="candidate-scope" class="scope-note">候選人會改變各台讀值、中選會、來源、研究畫面、走勢與取樣表。頻道堆疊圖固定列共同候選人，逐時截圖只依選區與來源。</p>
       <nav class="study-links" aria-label="所選選區的研究資料">
-        <a href="#index-plate">頻道比較</a><a href="#cadence">逐時截圖</a><a href="#sources">來源</a><a id="audit-link" href="#audit" hidden>複核依據</a><a href="#curve">走勢</a><a href="#evidence-section">取樣與缺漏</a>
+        <a href="#stack-options">查某時刻各台讀值</a><a href="#index-plate">頻道比較</a><a href="#cadence">逐時截圖</a><a href="#sources">來源</a><a id="audit-link" href="#audit" hidden>複核依據</a><a href="#curve">走勢</a><a href="#evidence-section">取樣與缺漏</a>
       </nav>
       <p id="coverage" class="coverage" aria-live="polite"></p>
     </section>
@@ -89,13 +90,14 @@
           <label>圖表指標<select id="stack-metric"><option value="votes">票數</option><option value="share">得票比例</option></select></label>
         </div>
       </figcaption>
-      <details id="stack-options">
-        <summary id="stack-count">顯示頻道與回放</summary>
-        <div id="stack-legend" class="stack-legend" aria-label="頻道與回放影片"></div>
-      </details>
+      <div id="stack-key" class="legend"></div>
       <div id="plate" class="stack-plot" role="region" aria-label="堆疊折線圖" tabindex="0">讀取回放資料中…</div>
+      <details id="stack-options" class="reading-options" open hidden>
+        <summary id="stack-count">各台讀值與疊圖</summary>
+        <div id="stack-legend" class="reading-panel"></div>
+      </details>
+      <div id="stack-proof" class="stack-proof" role="region" aria-label="頻道比較的畫面證據" tabindex="-1" hidden></div>
       <p id="stack-note" class="stack-note"></p>
-      <div id="stack-proof" class="stack-proof" tabindex="-1" hidden></div>
     </figure>
     </div>
 
@@ -110,6 +112,7 @@
         </div>
       </div>
       <p id="cadence-status" role="status" class="coverage"></p>
+      <nav id="cadence-jump" class="source-jump" aria-label="跳至來源的截圖" hidden></nav>
       <div id="cadence-sources" class="cadence-sources"></div>
     </section>
 
@@ -137,6 +140,7 @@
 
     <section id="sources" class="chapter" aria-labelledby="sources-title">
       <div class="section-head"><h2 id="sources-title">畫面索引</h2><p>依來源找原頁、回放與最近可回查的一格。</p></div>
+      <nav id="source-jump" class="source-jump" aria-label="跳至來源" hidden></nav>
       <div id="source-groups"></div>
     </section>
 
@@ -147,7 +151,7 @@
       </div>
       <p id="audit-summary" class="coverage"></p>
       <details id="audit-detail">
-        <summary>畫面與複核依據</summary>
+        <summary id="audit-count">畫面與複核依據</summary>
         <ul id="audit-frames" class="audit-frames" aria-label="複核紀錄" tabindex="0"></ul>
       </details>
     </section>
@@ -161,8 +165,12 @@
       </div>
       <div id="legend" class="legend"></div>
       <div id="chart"></div>
+      <details id="curve-options" class="reading-options" hidden>
+        <summary id="curve-count">各台讀值與疊圖</summary>
+        <div id="curve-readings" class="reading-panel"></div>
+      </details>
+      <div id="chart-proof" class="chart-proof" role="region" aria-label="圖表資料點的畫面" tabindex="-1" hidden></div>
       <p id="chart-caption" class="caption"></p>
-      <div id="chart-proof" class="chart-proof" aria-label="圖表資料點的畫面" tabindex="-1" hidden></div>
     </section>
 
     <section id="evidence-section" class="chapter" aria-labelledby="evidence-title">

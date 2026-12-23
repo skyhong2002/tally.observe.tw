@@ -3,6 +3,7 @@ import { boundsOf, MapView } from './map-view.ts';
 import type { MapArea } from './map-view.ts';
 import { ballotNumber, councilDistrictsOf, officeLabel, ownRaces, racesFor, reportingRaces } from './map-2026.ts';
 import type { Place, RosterFile, RosterRace } from './map-2026.ts';
+import type { MediaSnapshot } from './media-official.ts';
 import type { LiveSnapshot } from './live-snapshot.ts';
 import type { OfficialRace, OfficialSnapshot, ReferendumResult, ReferendumSnapshot } from './cec-official.ts';
 import type * as Board from './live-board.ts';
@@ -278,12 +279,13 @@ async function start() {
   };
   const board = loadBoard();
   let snapshot: LiveSnapshot | undefined;
+  const byMode: Partial<Record<Mode, OfficialSnapshot>> = {};
+  const cecFailed = new Set<Mode>();
   let official: OfficialSnapshot | undefined;
   let referendum: ReferendumSnapshot | undefined;
   let councilMeta: Record<string, { seats: number; url?: string; candidates: Record<string, { no: number; party: string }> }> | undefined;
   void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() : undefined).then(data => { councilMeta = data; }).catch(() => undefined);
   let liveFailed = false;
-  let localFailed = false;
   let referendumFailed = false;
   let polling = false;
   let needsLocal = false;
@@ -298,25 +300,31 @@ async function start() {
     polling = true;
     needsLocal = false;
     try {
-      const response = await fetch('/live-monitor.json', { cache: 'no-store' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
-      const live = await response.json() as LiveSnapshot;
-      const media = await fetch('/media-official.json', { cache: 'no-store' }).then(reply => reply.ok ? reply.json() : undefined).catch(() => undefined);
-      const liveBoard = await board;
-      // Mayor and council CEC pages, as one list of races.
-      // The township/village file is large (8,500 races): only fetch it where it is shown.
-      const [mayors, councils, locals] = await Promise.all(['/cec-official.json', '/cec-council.json', wantLocal ? '/cec-local.json' : ''].map(path => !path ? undefined :
-        fetch(path, { cache: 'no-store' }).then(reply => reply.ok ? reply.json() as Promise<OfficialSnapshot> : undefined).catch(() => undefined)));
-      const ref = await fetch('/cec-referendum.json', { cache: 'no-store' })
-        .then(reply => reply.ok ? reply.json() as Promise<ReferendumSnapshot> : undefined).catch(() => undefined);
-      snapshot = liveBoard.withMediaReadings(live, media);
+      // A missing screen capture must not suppress independent CEC results.
+      const read = async <T>(path: string) => fetch(path, { cache: 'no-store' })
+        .then(reply => reply.ok ? reply.json() as Promise<T> : undefined).catch(() => undefined);
+      const [live, media, mayors, councils, locals, ref, liveBoard] = await Promise.all([
+        read<LiveSnapshot>('/live-monitor.json'), read<MediaSnapshot>('/media-official.json'),
+        read<OfficialSnapshot>('/cec-official.json'), read<OfficialSnapshot>('/cec-council.json'),
+        wantLocal ? read<OfficialSnapshot>('/cec-local.json') : undefined,
+        read<ReferendumSnapshot>('/cec-referendum.json'), board,
+      ]);
+      liveFailed = !live;
+      if (live) {
+        snapshot = liveBoard.withMediaReadings(live, media);
+        liveBoard.useSourceNames(live);
+      }
       referendumFailed = !ref;
       if (ref) referendum = ref;
-      localFailed = wantLocal && !locals;
-      const first = mayors ?? councils ?? locals;
-      official = first && { source: 'cec-web', generatedAt: first.generatedAt, races: [...(mayors?.races ?? []), ...(councils?.races ?? []), ...(locals?.races ?? [])] };
-      liveBoard.useSourceNames(live);
-      liveFailed = false;
+      for (const [mode, data] of [['mayor', mayors], ['council', councils], ['local', locals]] as const) {
+        if (mode === 'local' && !wantLocal) continue;
+        if (data) {
+          byMode[mode] = data;
+          cecFailed.delete(mode);
+        } else cecFailed.add(mode);
+      }
+      const files = Object.values(byMode);
+      official = files.length ? { ...files[0], races: files.flatMap(file => file.races) } : undefined;
     } catch {
       liveFailed = true;
     }
@@ -398,6 +406,10 @@ async function start() {
     const scope = [county?.id, town?.id, village?.id].filter(Boolean).join('/');
     const bounds = village?.box ?? boundsOf(areas);
     const reporting = reportingRaces(snapshot);
+    const available = new Set(reporting);
+    for (const race of official?.races ?? []) {
+      if (race.stationsReported || race.candidates.some(c => c.votes > 0)) available.add(race.raceId);
+    }
     const roster = countyRoster?.races ?? [];
     const districtsOf = (area: Region, children: Region[] = []) => councilDistrictsOf([
       ...Object.keys(area.contests ?? {}), ...(area.contests ? [] : children.flatMap(child => Object.keys(child.contests ?? {})))]);
@@ -407,7 +419,7 @@ async function start() {
     // Mayor leads: colour each county by the leading candidate's party, darker for a wider lead.
     const leanOf = (countyName: string) => {
       const race = nationalRoster?.races.find(item => /^2026-C[12]-/.test(item.id) && item.id.endsWith(`-${countyName}`));
-      if (!race || !reporting.has(race.id)) return undefined;
+      if (!race || !available.has(race.id)) return undefined;
       const cec = official?.races.find(item => item.raceId === race.id);
       const summary = live.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id: race.id, city: countyName, choices: race.c }, cec);
       const [first, second] = summary.rows.filter(row => (row.votes ?? 0) > 0);
@@ -422,7 +434,7 @@ async function start() {
       const districts = [];
       for (const id of raceIds) {
         const meta = councilMeta?.[id];
-        if (!meta?.seats || !reporting.has(id)) continue;
+        if (!meta?.seats || !available.has(id)) continue;
         const summary = live.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id, city: id, choices: Object.keys(meta.candidates) }, official?.races.find(item => item.raceId === id));
         districts.push({ rows: summary.rows, seats: meta.seats, candidates: meta.candidates });
       }
@@ -505,10 +517,10 @@ async function start() {
     const live2026 = document.createElement('div');
     live2026.className = 'm26';
     const referendumResult = selection.mode === 'referendum' ? referendum?.results.find(item => item.area === (county?.name ?? '全國')) : undefined;
-    const reportingCount = referendumResult ? 1 : races.filter(race => reporting.has(race.id)).length;
+    const reportingCount = referendumResult ? 1 : races.filter(race => available.has(race.id)).length;
     const lead = text('p', referendumResult ? `2026 公投・中選會開票${county ? `・僅列${county.name}合計` : '・點選縣市看各地結果'}${referendumResult.updatedAt ? `・更新 ${live.taipeiClock(referendumResult.updatedAt)}` : ''}`
       : races.length
-      ? `2026 ${modes[selection.mode]}・${races.length} 場選舉，${reportingCount} 場已有開票畫面。`
+      ? `2026 ${modes[selection.mode]}・${races.length} 場選舉，${reportingCount} 場已有開票資料。`
       : selection.mode === 'council' && !county ? '選擇縣市，查看各議員選舉區的 2026 開票畫面。'
         : selection.mode === 'local' && !county ? '點選村里，查看村里長、鄉鎮市長與代表的中選會開票。'
         : selection.mode === 'referendum' ? '公投開票畫面尚未納入。' : '名冊中沒有這個地區的 2026 選舉。');
@@ -516,13 +528,18 @@ async function start() {
     if (selection.mode === 'council' && county && councilMeta) lead.append('金線標出目前排名在應選席次內的人選。');
     resultLink.hidden = false;
     preview.textContent = county && races.length && !referendumResult
-      ? `${reportingCount} / ${races.length} 場有開票畫面`
+      ? `${reportingCount} / ${races.length} 場有開票資料`
       : referendumResult ? `${referendumResult.area}已送 ${number.format(referendumResult.stationsReported)} / ${number.format(referendumResult.stationsTotal)} 所`
-        : '點選地圖查票，聚焦後可縮放或用方向鍵平移。';
+        : '點地圖查票，也可用上方選單。';
     live2026.append(lead);
-    if (liveFailed) live2026.append(text('p', snapshot ? '即時資料暫時無法更新，顯示上一次取得的畫面。' : '尚未取得即時票數，稍後自動重試。'));
-    if (!liveFailed && selection.mode === 'local' && localFailed) live2026.append(text('p', '中選會地方開票資料暫時無法讀取，稍後自動重試。'));
-    if (!liveFailed && selection.mode === 'referendum' && referendumFailed) {
+    if (liveFailed && selection.mode !== 'referendum') live2026.append(text('p', snapshot
+      ? `各台畫面更新失敗，保留 ${live.taipeiClock(snapshot.generatedAt)} 的讀值。` : '尚未取得各台畫面，稍後自動重試。'));
+    if (cecFailed.has(selection.mode)) {
+      const previous = byMode[selection.mode];
+      live2026.append(text('p', `中選會${modes[selection.mode]}資料暫時無法讀取，稍後自動重試。` +
+        (previous ? `保留 ${live.taipeiClock(previous.generatedAt)} 的快照。` : '')));
+    }
+    if (selection.mode === 'referendum' && referendumFailed) {
       live2026.append(text('p', '公投快照更新失敗，稍後自動重試。' + (referendum ? `保留 ${live.taipeiClock(referendum.generatedAt)} 的快照。` : '')));
     }
     if (referendumResult) live2026.append(makeReferendum2026(referendumResult, referendum?.question));

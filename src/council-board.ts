@@ -119,15 +119,21 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   let official: OfficialSnapshot | undefined;
   let metaFile: CouncilMetaFile = {};
   const rosterOf = createRosterLoader();
+  const cityPicker = root.querySelector<HTMLSelectElement>('#council-city')!;
+  const district = root.querySelector<HTMLSelectElement>('#council-district')!;
+  cityPicker.replaceChildren(...COUNCIL_CITIES.map(([name]) => new Option(name, name)));
+  const pickCity = (name: string) => {
+    if (city === name) return;
+    city = name;
+    saveCity(city);
+    void render(true);
+  };
+  cityPicker.addEventListener('change', () => pickCity(cityPicker.value));
+  district.addEventListener('change', () => void render());
   const buttons = COUNCIL_CITIES.map(([name]) => {
     const button = el('button', 'cb-city', name);
     button.type = 'button';
-    button.addEventListener('click', () => {
-      if (city === name) return;
-      city = name;
-      saveCity(city);
-      void render(true);
-    });
+    button.addEventListener('click', () => pickCity(name));
     return button;
   });
   switcher.replaceChildren(...buttons);
@@ -138,11 +144,17 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.textContent === city));
     const code = COUNCIL_CITIES.find(([name]) => name === city)?.[1];
     const requested = city;
-    if (force) paused.hidden = true;
-    if (force) grid.replaceChildren(el('li', 'lb-meta', `讀取${city}議員名冊中…`));
+    if (force) {
+      cityPicker.value = city;
+      district.disabled = true;
+      district.replaceChildren(new Option('讀取中', ''));
+      paused.hidden = true;
+      grid.replaceChildren(el('li', 'lb-meta', `讀取${city}議員名冊中…`));
+    }
     const roster = code ? await rosterOf(code) : undefined;
     if (city !== requested) return;
     if (!roster) {
+      district.replaceChildren(new Option('未取得名冊', ''));
       const notice = el('li', 'lb-meta', `${city}議員名冊暫時無法載入。`);
       notice.setAttribute('role', 'status');
       const retry = el('button', 'cb-city', '重試');
@@ -157,8 +169,19 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     paused.hidden = !reading;
     if (reading) return;
     const races = councilRacesOf(roster, city);
+    const options = [new Option('全部選區', ''), ...races.map(race => new Option(districtLabel(race.id, metaFile[race.id]), race.id))];
+    if (district.length !== options.length || options.some((option, i) => option.text !== district.options[i].text || option.value !== district.options[i].value)) {
+      const selected = district.value;
+      district.replaceChildren(...options);
+      if (races.some(race => race.id === selected)) district.value = selected;
+    }
+    district.disabled = !races.length;
+    if (!races.length) {
+      grid.replaceChildren(el('li', 'lb-meta', `${city}目前沒有議員選區名冊。`));
+      return;
+    }
     const data = snapshot ?? { contests: [], latest: [], samples: [] };
-    grid.replaceChildren(...races.map(race => {
+    grid.replaceChildren(...races.filter(race => !district.value || district.value === race.id).map(race => {
       const cec = official?.races.find(item => item.raceId === race.id);
       const meta = metaFile[race.id];
       const summary = board.summarizeRace(data, { id: race.id, city: districtLabel(race.id, meta), choices: race.c }, cec);
@@ -197,22 +220,24 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
       }
     }
     try {
-      const reply = await fetch('/live-monitor.json', { cache: 'no-store' });
-      if (!reply.ok) throw new Error(String(reply.status));
-      const live = await reply.json() as LiveSnapshot;
-      [media, official] = await Promise.all([
+      const [live, news, cec] = await Promise.all([
+        update<LiveSnapshot>('/live-monitor.json', undefined, '各台議員畫面'),
         update('/media-official.json', media, '媒體 API'),
         update('/cec-council.json', official, '中選會議員票數'),
       ]);
+      media = news;
+      official = cec;
+      if (!live) throw new Error('Missing live snapshot');
       snapshot = board.withMediaReadings(live, media);
       board.useSourceNames(snapshot);
     } catch {
-      failures.push(snapshot ? `議員票數更新失敗，保留 ${board.taipeiClock(snapshot.generatedAt)} 的資料。` : '暫時無法取得議員票數。');
+      failures.push(snapshot ? `議員票數更新失敗，保留 ${board.taipeiClock(snapshot.generatedAt)} 的資料。` : '暫時無法取得各台議員票數。' + (official ? '仍可查看中選會快照。' : ''));
     } finally {
       pending = false;
     }
     if (!failures.length && document.activeElement === retry) {
-      switcher.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+      const active = cityPicker.offsetWidth ? cityPicker : switcher.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+      active?.focus({ preventScroll: true });
     }
     notice.hidden = retry.hidden = !failures.length;
     notice.textContent = failures.length ? failures.join('') + '每 15 秒自動重試。' : '';

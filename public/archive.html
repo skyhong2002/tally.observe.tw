@@ -22,7 +22,7 @@
     .ar a#ar-timing { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); font-weight: 700; }
     .ar-bar { position: sticky; top: 0; z-index: 5; display: flex; gap: .9rem; align-items: center; flex-wrap: wrap; padding: .7rem 0;
       background: color-mix(in srgb, var(--navy) 92%, transparent); backdrop-filter: blur(8px); border-bottom: 1px solid var(--dark-line); }
-    .ar-clock { font: 700 2rem/1 ui-monospace, Menlo, monospace; color: var(--gold); min-width: 5.2ch; font-variant-numeric: tabular-nums; }
+    .ar .ar-bar .ar-clock { font: 700 2rem/1 ui-monospace, Menlo, monospace; color: var(--gold); min-width: 5.2ch; font-variant-numeric: tabular-nums; }
     .ar-bar input { flex: 1; min-width: 200px; accent-color: var(--gold); }
     .ar button { background: var(--navy-raised); color: var(--dark-ink); border: 1px solid var(--dark-line); padding: .35rem .8rem; cursor: pointer; font: inherit; }
     .ar button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
@@ -77,7 +77,17 @@
     .ar button:hover, .ar-card:hover { border-color: var(--gold); }
     .ar button[aria-pressed="true"] { background: #342d22; }
     .ar-map.ar-error { background: var(--navy-raised); }
-    .ar-map canvas { touch-action: none; }
+    .ar-map .map-tools button { font-size: .85rem; padding-inline: .4rem; }
+    .ar .ar-bar .ar-clock { min-width: 5.6ch; color: var(--gold); border: 0; border-bottom: 1px dashed; padding: 0; background: transparent; }
+    .ar .ar-clock::after { content: " ▾"; font-size: .8rem; }
+    .ar dialog { color: var(--dark-ink); background: var(--navy-raised); border: 1px solid var(--gold); }
+    .ar dialog::backdrop { background: #040811b3; }
+    .ar dialog div { display: flex; gap: .7rem; align-items: center; margin-top: 1rem; justify-content: flex-end; }
+    .ar dialog button[value="jump"] { background: var(--gold); color: var(--navy); }
+    .ar .ar-mapnote { position: static; display: block; font-size: .85rem; }
+    .ar .ar-picker a { color: var(--gold); margin-left: auto; font-size: .9rem; }
+    .ar .ar-picker { flex-wrap: wrap; }
+    .ar .ar-map { scroll-margin-top: 10rem; }
     .ar-map canvas:focus-visible { outline: 3px solid var(--red); outline-offset: -4px; }
     #ar-loading.ar-error { margin-block: .5rem; }
     .ar .ar-bar { gap: .45rem; padding-block: .35rem; border-top: 1px solid var(--dark-line); }
@@ -85,7 +95,7 @@
     .ar-bar button:disabled { opacity: .55; }
     .ar-bar input { margin: 0 .5rem; cursor: pointer; }
     .ar-bar .ar-note:empty { display: none; }
-    .ar-clock { font-size: 1.75rem; }
+    .ar .ar-bar .ar-clock { font-size: 1.75rem; }
     .ar-picker { display: flex; align-items: center; gap: .7rem; margin-bottom: .7rem; }
     .ar select { color-scheme: dark; background: var(--navy-raised); color: var(--dark-ink); padding: .3rem .65rem; border: 1px solid #797d84; }
     .ar :is(h2, .ar-chart, .ar-card, .ar-cities, button, select) { scroll-margin-top: 5rem; }
@@ -127,7 +137,7 @@
       .ar-bar { justify-content: space-between; }
       .ar :is(h2, .ar-chart, .ar-card, .ar-cities, button, select) { scroll-margin-top: 9rem; }
       .ar-bar button { padding-inline: .35rem; font-size: .84rem; }
-      .ar-clock { font-size: 1.4rem; }
+      .ar .ar-bar .ar-clock { font-size: 1.4rem; }
       .ar-intro { padding-block: 1rem 0; }
       .ar section h2 { margin-top: 1.2rem; }
       .ar-map canvas { height: clamp(18rem, 43svh, 25rem); }
@@ -168,7 +178,7 @@
       <noscript>請啟用 JavaScript 播放時間軸，或<a href="/archive-2026/mayors.json">下載縣市長快照</a>。</noscript>
       <p id="ar-loading" role="status">讀取開票夜快照中…</p>
       <div class="ar-bar" hidden>
-        <span class="ar-clock" id="ar-clock">--:--</span>
+        <button type="button" class="ar-clock" id="ar-clock" aria-haspopup="dialog" aria-label="跳至指定時間">--:--</button>
         <button type="button" id="ar-play" aria-pressed="false">▶ 播放</button>
         <button type="button" id="ar-prev" aria-label="前一分鐘">−1 分</button>
         <button type="button" id="ar-next" aria-label="後一分鐘">＋1 分</button>
@@ -176,14 +186,25 @@
         <span class="ar-note" id="ar-cecnote"></span>
       </div>
 
+      <dialog id="ar-jump" aria-labelledby="ar-jump-title">
+        <form method="dialog">
+          <h2 id="ar-jump-title">跳至指定時間</h2>
+          <p class="ar-note" id="ar-window"></p>
+          <div><select aria-label="小時" id="ar-hour"></select> 時 <select aria-label="分鐘" id="ar-minute"></select> 分</div>
+          <div><button value="cancel">取消</button><button value="jump">前往</button></div>
+        </form>
+      </dialog>
       <section hidden aria-labelledby="ar-mayors">
         <h2 id="ar-mayors">縣市長</h2>
         <div class="ar-basis" role="group" aria-label="地圖上色依據"><span class="ar-note">地圖依</span>
           <button type="button" data-basis="cec" aria-pressed="true">中選會</button><button type="button" data-basis="median" aria-pressed="false">各台中位數</button>
           <span class="ar-note">的領先者上色。藍 國民黨・綠 民進黨・青 民眾黨・赭 其他・灰 同票或無資料。顏色越深差距越大。</span></div>
-        <label class="ar-picker">走勢縣市<select id="ar-city"></select></label>
+        <div class="ar-picker"><label for="ar-city">走勢縣市</label><select id="ar-city"></select><a href="#ar-mayor-chart">查看走勢 ↓</a></div>
         <div class="ar-mapwrap">
-          <div class="ar-map"><canvas id="ar-map-canvas" tabindex="0" aria-label="各縣市長領先者地圖，隨時間軸變色"></canvas><span class="ar-mapnote" id="ar-mapnote"></span></div>
+          <div class="ar-map"><canvas id="ar-map-canvas" tabindex="0" aria-label="各縣市長領先者地圖，隨時間軸變色"></canvas>
+            <div class="map-tools"><button type="button" data-map-touch aria-pressed="false" aria-label="觸控拖曳地圖">拖曳</button>
+              <button type="button" id="ar-reset" aria-label="重設地圖視角">重設</button></div>
+            <span class="ar-mapnote" id="ar-mapnote"></span></div>
           <div class="ar-chart" id="ar-mayor-chart" tabindex="-1"></div>
         </div>
         <p class="ar-note">時間採台北時間，24:00 起為次日。選取縣市卡片查看走勢。每市列出前三名，破折號表示沒有讀值。</p>
@@ -193,6 +214,10 @@
       <section hidden aria-labelledby="ar-councils">
         <h2 id="ar-councils">議員</h2>
         <div class="ar-cities" id="ar-cities" role="group" aria-label="縣市"></div>
+        <div class="board-picker" id="ar-locations">
+          <label class="council-picker">縣市<select id="ar-county"></select></label>
+          <label>選區<select id="ar-district" disabled><option>讀取中</option></select></label>
+        </div>
         <p id="ar-district-status" role="status" class="ar-note"></p>
         <div class="ar-grid" id="ar-council-grid"></div>
         <div class="ar-chart" id="ar-council-chart" tabindex="-1"></div>
@@ -306,7 +331,7 @@
       const value = row => row?.cec ?? row?.med;
       const tied = value(list[0]) > 0 && value(list[0]) === value(list[1]);
       const tieAtCut = seats && value(list[seats - 1]) > 0 && value(list[seats - 1]) === value(list[seats]);
-      button.innerHTML = `<h3>${title}<small>${pct === undefined ? '中選會尚無資料' : `中選會開出 ${pct.toFixed(1)}%`}</small></h3>` +
+      button.innerHTML = `<h3>${title}<small>${pct === undefined ? '中選會尚無資料' : `中選會已送所數 ${pct.toFixed(1)}%`}</small></h3>` +
         `<div class="ar-prog"><span style="width:${pct ?? 0}%"></span></div>` +
         '<div class="ar-head"><span></span><span>候選人</span><span>中選會</span><span>各台中位數</span></div>' +
         list.slice(0, Math.max(rows, seats + 2)).map((c, i) => `<div class="ar-row${i === 0 && !tied && (c.cec || c.med) ? ' lead' : ''}${seats && !tieAtCut && i === seats - 1 ? ' cut' : ''}">` +
@@ -488,7 +513,7 @@
     const districtName = id => `第${Number(id.split('-').at(-1))}選舉區`;
     function renderCouncils() {
       if (!council) return;
-      replaceCards($('ar-council-grid'), council.races.map(race => card(race, `${districtName(race.id)}<small>應選 ${race.seats} 席</small>`, race.id === councilPick,
+      replaceCards($('ar-council-grid'), council.races.filter(race => !$('ar-district').value || race.id === councilPick).map(race => card(race, `${districtName(race.id)}<small>應選 ${race.seats} 席</small>`, race.id === councilPick,
         id => { councilPick = id; renderCouncils(); renderCouncilChart(); showChart('ar-council-chart'); track('archive_race', { kind: 'council', race: `${id.split('-')[2]} ${districtName(id)}`, via: 'card' }); }, 3, race.seats)));
     }
     const renderCouncilChart = () => { const race = council?.races.find(r => r.id === councilPick); chart($('ar-council-chart'), race, race ? `${race.id.split('-')[2]} ${districtName(race.id)}` : ''); };
@@ -496,6 +521,9 @@
     async function pickCity(code) {
       const request = ++cityRequest;
       for (const button of $('ar-cities').children) button.setAttribute('aria-pressed', String(button.dataset.code === code));
+      $('ar-county').value = code;
+      $('ar-district').disabled = true;
+      $('ar-district').replaceChildren(new Option('讀取中', ''));
       council = undefined;
       readings.delete($('ar-council-chart'));
       $('ar-council-grid').replaceChildren();
@@ -505,15 +533,36 @@
       const data = await optional(`/archive-2026/councils/${code}.json`);
       if (request !== cityRequest) return;
       if (!data?.races?.length) {
-        status.textContent = '目前無法取得選區資料，請再選一次縣市。';
+        $('ar-district').replaceChildren(new Option('未取得選區', ''));
+        const retry = document.createElement('button');
+        retry.textContent = '重試';
+        retry.type = 'button';
+        retry.onclick = () => {
+          ($('ar-county').offsetWidth ? $('ar-county') : $('ar-cities').querySelector('[aria-pressed=true]')).focus();
+          pickCity(code);
+        };
+        status.textContent = '目前無法取得選區資料。';
+        status.append(retry);
         return;
       }
       council = data;
       councilPick = council.races[0].id;
+      $('ar-district').replaceChildren(new Option('全部選區', ''), ...council.races.map(r => new Option(districtName(r.id), r.id)));
+      $('ar-district').disabled = false;
       status.textContent = '選取卡片查看選區走勢，虛線標出應選席次。';
       $('ar-council-chart').hidden = false;
       renderCouncils(); renderCouncilChart();
     }
+    $('ar-locations').hidden = !index?.counties?.length;
+    $('ar-county').replaceChildren(...(index?.counties ?? []).map(({ city, code }) => new Option(city, code)));
+    $('ar-county').addEventListener('change', () => {
+      pickCity($('ar-county').value);
+      track('council_city', { city: $('ar-county').selectedOptions[0].text, page: location.pathname });
+    });
+    $('ar-district').addEventListener('change', () => {
+      if ($('ar-district').value) councilPick = $('ar-district').value;
+      renderCouncils(); renderCouncilChart();
+    });
     $('ar-cities').replaceChildren(...(index?.counties ?? []).map(({ city, code }) => {
       const button = document.createElement('button');
       button.type = 'button'; button.textContent = city; button.dataset.code = code;
@@ -563,6 +612,7 @@
       track('archive_race', { kind: 'mayor', race: mayors.races.find(r => r.id === id)?.city, via });
     };
     const view = atlas && map && new map.MapView($('ar-map-canvas'), area => { const race = mayors.races.find(r => r.city === area.name); if (race) pickMayor(race.id, 'map'); });
+    $('ar-reset').addEventListener('click', () => view?.fit());
     function leanAt(race, m) {
       const values = race.candidates.map(c => ({ party: c.party, v: basis === 'cec' ? cecAt(race, c.name, m) : medianAt(race, c.name, m) }))
         .filter(item => item.v > 0).sort((a, b) => b.v - a.v);
@@ -596,12 +646,30 @@
       $('ar-prev').disabled = m === 0;
       $('ar-next').disabled = m === last;
       $('ar-clock').textContent = clock(m);
+      $('ar-clock').setAttribute('aria-label', `${slider.getAttribute('aria-valuetext')}，跳至指定時間`);
       $('ar-cecnote').textContent = !Number.isFinite(firstCec) ? '尚無中選會快照' : m < firstCec ? `中選會快照自 ${clock(firstCec)} 起` :
         m >= 480 ? `次日 ${clock(m, true)}` : '';
       renderMayors(); renderCouncils(); renderReferendum(); paintMap();
       for (const update of readings.values()) update();
       for (const line of document.querySelectorAll('.ar-cursor')) { line.setAttribute('x1', x(m)); line.setAttribute('x2', x(m)); }
     }
+    const jump = $('ar-jump'), hour = $('ar-hour'), mins = $('ar-minute');
+    $('ar-window').textContent = `台北時間 16:00 至 ${last >= 480 ? '次日 ' : ''}${clock(last, true)}`;
+    for (let m = 0; m <= last; m += 60) hour.add(new Option((m >= 480 ? '次日 ' : '') + clock(m, true).slice(0, 2), m));
+    const fillMinutes = value => {
+      const count = Math.min(60, last - Number(hour.value) + 1);
+      mins.replaceChildren(...Array.from({ length: count }, (_, i) => new Option(String(i).padStart(2, '0'), i)));
+      mins.value = Math.min(value, count - 1);
+    };
+    hour.onchange = () => fillMinutes(Number(mins.value));
+    $('ar-clock').onclick = () => {
+      if (playing) $('ar-play').click();
+      hour.value = minute - minute % 60;
+      fillMinutes(minute % 60);
+      jump.returnValue = '';
+      jump.showModal();
+    };
+    jump.onclose = () => { if (jump.returnValue === 'jump') setMinute(Number(hour.value) + Number(mins.value)); };
     $('ar-prev').addEventListener('click', () => setMinute(Math.max(0, minute - 1)));
     $('ar-next').addEventListener('click', () => setMinute(Math.min(last, minute + 1)));
     slider.addEventListener('input', () => setMinute(Number(slider.value)));

@@ -60,6 +60,7 @@
           <p>百分比以這張卡片有讀值者的顯示票數合計為分母。盒內直線標出中位數，盒子涵蓋中間一半的讀值，兩端是最低與最高票，紅線是中選會。每張卡片各用一組刻度。</p>
         </details>
       </div>
+      <label class="board-picker mayor-picker">快速查票<select id="mayor-jump"><option value="">選擇六都</option></select></label>
       <ol class="lb-grid" data-live-grid></ol>
       <section id="pace" class="lb-pace" aria-labelledby="lb-pace-title">
         <h2 id="lb-pace-title" data-live-pace-title>各台票數比較</h2>
@@ -71,6 +72,10 @@
         <h2 id="council-title">議員開票</h2>
         <p class="lb-explain">金線標出目前排名在應選席次內的人選，實際當選名單以中選會公告為準。</p>
         <div class="cb-cities" data-council-cities role="group" aria-label="縣市"></div>
+        <div class="board-picker">
+          <label class="council-picker">縣市<select id="council-city"></select></label>
+          <label>選區<select id="council-district" disabled><option>讀取中</option></select></label>
+        </div>
         <ol class="lb-grid cb-grid" data-council-grid></ol>
         <script type="module" src="./assets/council-board.js"></script>
       </section>
@@ -92,10 +97,11 @@
             <label>鄉鎮市區<select id="map-town" disabled><option>先選縣市</option></select></label>
             <label>村里<select id="map-village" disabled><option>先選鄉鎮市區</option></select></label>
           </div>
-          <div class="map-help"><span>點選地圖查票，聚焦後可縮放或用方向鍵平移。</span><a href="#map-region" hidden>查看結果 ↓</a></div>
+          <div class="map-help"><span>點選地圖查票，開啟拖曳可移動地圖。</span><a href="#map-region" hidden>查看結果 ↓</a></div>
           <div class="map-stage">
             <canvas id="map-canvas" tabindex="0" aria-label="臺灣行政區地圖，可縮放及拖曳。也可用上方地區選單。"></canvas>
-            <div class="map-tools" aria-label="地圖縮放">
+            <div class="map-tools" aria-label="地圖操作">
+              <button type="button" data-map-touch aria-pressed="false" aria-label="觸控拖曳地圖">拖曳</button>
               <button id="map-zoom-in" type="button" aria-label="放大地圖">＋</button>
               <button id="map-zoom-out" type="button" aria-label="縮小地圖">−</button>
               <button id="map-reset" type="button" aria-label="重設地圖視角">重設</button>

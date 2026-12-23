@@ -28,6 +28,17 @@ export class MapView {
       canvas.height = Math.round(this.height * ratio);
       this.fit();
     }).observe(canvas);
+    // A normal swipe must scroll past the map. Opt in to touch dragging and pinch to zoom.
+    const touch = canvas.parentElement?.querySelector<HTMLButtonElement>('[data-map-touch]');
+    const setDrag = (active: boolean) => {
+      canvas.classList.toggle('touch-drag', active);
+      if (touch) {
+        touch.setAttribute('aria-pressed', String(active));
+        touch.textContent = active ? '完成' : '拖曳';
+        touch.setAttribute('aria-label', active ? '完成拖曳，恢復頁面捲動' : '觸控拖曳地圖');
+      }
+    };
+    touch?.addEventListener('click', () => setDrag(!canvas.classList.contains('touch-drag')));
     canvas.addEventListener('wheel', event => {
       if (document.activeElement !== canvas || event.ctrlKey) return;
       event.preventDefault();
@@ -39,7 +50,7 @@ export class MapView {
       cancelAnimationFrame(this.animation);
       this.pointers.set(event.pointerId, this.local(event));
       canvas.setPointerCapture(event.pointerId);
-      this.drag = 0;
+      this.drag = this.pointers.size > 1 ? 8 : 0;
       this.movedAt = performance.now();
       this.velocity = { x: 0, y: 0 };
     });
@@ -54,6 +65,7 @@ export class MapView {
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === '+' || event.key === '=') this.zoom(1.3);
       else if (event.key === '-') this.zoom(1 / 1.3);
+      else if (event.key === 'Escape') { setDrag(false); canvas.blur(); }
       else if (event.key === 'Home') this.fit();
       else if (shifts[event.key]) this.pan(...shifts[event.key]);
       else return;
@@ -77,6 +89,7 @@ export class MapView {
     this.pointers.set(event.pointerId, next);
     const dx = next.x - previous.x, dy = next.y - previous.y;
     this.drag += Math.hypot(dx, dy);
+    if (event.pointerType === 'touch' && !this.canvas.classList.contains('touch-drag')) return;
     this.movedAt = performance.now();
     if (other) {
       const before = Math.hypot(previous.x - other.x, previous.y - other.y);
