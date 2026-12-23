@@ -183,7 +183,7 @@ function visibleChannels(channels: Channel[]) {
   let choice = picked ?? startPick;
   if (choice instanceof Set) {
     const kept = [...choice].filter(id => ids.includes(id));
-    if (kept.length || !chosen.size) return new Set(kept);
+    if (kept.length || !choice.size) return new Set(kept);
     choice = startPick;
   }
   return new Set(choice === 'all' || ids.length <= compactLimit ? ids : compactChannels(channels));
