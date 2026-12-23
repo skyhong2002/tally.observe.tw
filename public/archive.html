@@ -180,7 +180,7 @@
         <h2 id="ar-mayors">縣市長</h2>
         <div class="ar-basis" role="group" aria-label="地圖上色依據"><span class="ar-note">地圖依</span>
           <button type="button" data-basis="cec" aria-pressed="true">中選會</button><button type="button" data-basis="median" aria-pressed="false">各台中位數</button>
-          <span class="ar-note">的領先者上色。藍 國民黨・綠 民進黨・青 民眾黨・赭 其他・灰 無資料。顏色越深差距越大。</span></div>
+          <span class="ar-note">的領先者上色。藍 國民黨・綠 民進黨・青 民眾黨・赭 其他・灰 同票或無資料。顏色越深差距越大。</span></div>
         <label class="ar-picker">走勢縣市<select id="ar-city"></select></label>
         <div class="ar-mapwrap">
           <div class="ar-map"><canvas id="ar-map-canvas" tabindex="0" aria-label="各縣市長領先者地圖，隨時間軸變色"></canvas><span class="ar-mapnote" id="ar-mapnote"></span></div>
@@ -200,6 +200,7 @@
 
       <section hidden aria-labelledby="ar-ref">
         <h2 id="ar-ref">全國性公投第 22 案</h2>
+        <p class="ar-note">中選會全國快照，依畫面下方所列時間與投票所數判讀。</p>
         <p class="ar-lead" id="ar-question"></p>
         <div class="ar-chart" id="ar-ref-chart"></div>
       </section>
@@ -302,12 +303,16 @@
       const pct = progress(race, minute);
       const list = race.candidates.map(c => ({ ...c, cec: cecAt(race, c.name, minute), med: medianAt(race, c.name, minute) }))
         .sort((a, b) => (b.cec ?? b.med ?? -1) - (a.cec ?? a.med ?? -1));
+      const value = row => row?.cec ?? row?.med;
+      const tied = value(list[0]) > 0 && value(list[0]) === value(list[1]);
+      const tieAtCut = seats && value(list[seats - 1]) > 0 && value(list[seats - 1]) === value(list[seats]);
       button.innerHTML = `<h3>${title}<small>${pct === undefined ? '中選會尚無資料' : `中選會開出 ${pct.toFixed(1)}%`}</small></h3>` +
         `<div class="ar-prog"><span style="width:${pct ?? 0}%"></span></div>` +
         '<div class="ar-head"><span></span><span>候選人</span><span>中選會</span><span>各台中位數</span></div>' +
-        list.slice(0, Math.max(rows, seats + 2)).map((c, i) => `<div class="ar-row${i === 0 && (c.cec || c.med) ? ' lead' : ''}${seats && i === seats - 1 ? ' cut' : ''}">` +
+        list.slice(0, Math.max(rows, seats + 2)).map((c, i) => `<div class="ar-row${i === 0 && !tied && (c.cec || c.med) ? ' lead' : ''}${seats && !tieAtCut && i === seats - 1 ? ' cut' : ''}">` +
           `<i style="background:${color(c.party)}"></i><span class="name">${c.no ? `${c.no}號 ` : ''}<b>${c.name}</b></span>` +
           `<span class="cec">${fmt(c.cec)}</span><span class="med">${fmt(c.med)}</span></div>`).join('');
+      if (tied || tieAtCut) button.append(tieAtCut ? '末席同票待定' : '首位同票');
       const carriedMedian = list.some(c => c.med >= 0) ? carried(race.median, minute) : '';
       const carriedCec = carried(race.cec, minute);
       if (carriedMedian || carriedCec) {
@@ -338,7 +343,7 @@
       return d;
     };
     const readings = new Map();
-    function chart(root, race, title, selected, fromSource) {
+    function chart(root, race, title, selected, fromSource, pins) {
       readings.delete(root);
       if (!race?.candidates.length) { root.textContent = '目前沒有候選人走勢資料。'; return; }
       const ranked = race.candidates.map(c => ({ ...c, v: cecAt(race, c.name, last) ?? medianAt(race, c.name, last) ?? 0 })).sort((a, b) => b.v - a.v).slice(0, 3);
@@ -346,7 +351,10 @@
       if (!ranked.some(c => c.name === subject.name)) ranked.push(subject);
       const source = fromSource === 'cec' || fromSource === 'median' || Object.hasOwn(race.channels, fromSource) ? fromSource : null;
       const threshold = Number(query.get('threshold'));
-      const origin = source === 'cec' ? '中選會' : source === 'median' ? '各台中位數' : '';
+      // The CEC livestream and the official website can both have the ID 'cec'.
+      const kind = query.get('kind');
+      const isChannel = source && (kind === 'screen' || kind === 'api' || !['cec', 'median'].includes(source));
+      const origin = isChannel ? '' : source === 'cec' ? '中選會快照' : source === 'median' ? '各台中位數' : '';
       const target = source && Number.isSafeInteger(threshold) && threshold > 0 ? `・${origin}門檻 ${fmt(threshold)} 票` : '';
       if (root.id === 'ar-mayor-chart') {
         const params = new URLSearchParams({ city: race.city, candidate: subject.name });
@@ -397,7 +405,7 @@
       const picker = root.querySelector('select');
       picker.replaceChildren(...race.candidates.map(c => new Option(c.name, c.name, false, c.name === subject.name)));
       picker.addEventListener('change', () => {
-        chart(root, race, title, picker.value);
+        chart(root, race, title, picker.value, source, pinned);
         root.querySelector('select').focus({ preventScroll: true });
       });
       const chips = [...root.querySelectorAll('.ar-chip')];
@@ -406,7 +414,7 @@
       const updateReadings = () => {
         const med = medianAt(race, subject.name, minute);
         const cec = cecAt(race, subject.name, minute);
-        const channel = source && channelIds.includes(source) ? `・${nameOf(source)} ${fmt(channelAt(source, minute))}` : '';
+        const channel = isChannel && channelIds.includes(source) ? `・${nameOf(source)} ${fmt(channelAt(source, minute))}` : '';
         root.querySelector('.ar-trace').textContent = `${clock(minute)}・${subject.name}${target}${channel}・中選會 ${fmt(cec)}${cec >= 0 ? carried(race.cec, minute) : ''}・各台中位數 ${fmt(med)}${med >= 0 ? carried(race.median, minute) : ''}`;
         root.querySelector('.ar-reading').textContent = `${clock(minute)} · ${subject.name} 各台讀值${chips.length ? '（票）' : '：無來源'}`;
         for (const chip of chips) {
@@ -416,7 +424,7 @@
       };
       readings.set(root, updateReadings);
       updateReadings();
-      const pinned = new Set(channelIds.includes(source) ? [source] : []);
+      const pinned = pins ?? new Set(isChannel && channelIds.includes(source) ? [source] : []);
       let hovered;
       const paint = () => {
         const lit = new Set([...pinned, ...(hovered ? [hovered] : [])]);
@@ -426,7 +434,7 @@
         // Keep the cursor and hit area on top of re-ordered paths.
         for (const node of root.querySelectorAll('.ar-cursor, .ar-hover, .ar-hit')) box.appendChild(node);
       };
-      if (pinned.size) paint();
+      paint();
       for (const chip of chips) {
         chip.addEventListener('mouseenter', () => { hovered = chip.dataset.src; paint(); trackOnce(`hover:${title}:${chip.dataset.src}`, 'channel_hover', { channel: nameOf(chip.dataset.src), race: title }); });
         chip.addEventListener('mouseleave', () => { hovered = undefined; paint(); });
@@ -558,7 +566,7 @@
     function leanAt(race, m) {
       const values = race.candidates.map(c => ({ party: c.party, v: basis === 'cec' ? cecAt(race, c.name, m) : medianAt(race, c.name, m) }))
         .filter(item => item.v > 0).sort((a, b) => b.v - a.v);
-      if (!values.length) return '#b5b7af';
+      if (!values.length || values[0].v === values[1]?.v) return '#b5b7af';
       const total = values.reduce((sum, item) => sum + item.v, 0);
       const margin = (values[0].v - (values[1]?.v ?? 0)) / total;
       const [r, g, b] = LEAN[values[0].party] ?? [176, 124, 58];

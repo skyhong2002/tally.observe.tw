@@ -7,6 +7,7 @@ export type CouncilRow = CandidateRow & { elected: boolean };
  * Nobody is marked before any votes are shown, or when seats are unknown.
  */
 export function markWinners(rows: readonly CandidateRow[], seats: number): CouncilRow[] {
-  const counting = rows.some(row => (row.votes ?? 0) > 0);
-  return rows.map((row, index) => ({ ...row, elected: counting && seats > 0 && index < seats && (row.votes ?? 0) > 0 }));
+  const cutoff = rows[seats - 1]?.votes;
+  const tied = cutoff && cutoff === rows[seats]?.votes;
+  return rows.map((row, index) => ({ ...row, elected: index < seats && (row.votes ?? 0) > 0 && !(tied && row.votes === cutoff) }));
 }

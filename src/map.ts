@@ -130,7 +130,7 @@ export function referendumViewUrl(area: string): string {
 /** Green for 同意 ahead, plum for 不同意 ahead; darker for a wider gap (a 40-point gap is fully saturated). */
 export function referendumColor(result: Pick<ReferendumResult, 'agree' | 'disagree'>) {
   const total = result.agree + result.disagree;
-  if (!total) return undefined;
+  if (!total || result.agree === result.disagree) return undefined;
   const margin = (result.agree - result.disagree) / total;
   const [r, g, b] = margin >= 0 ? [39, 125, 100] : [146, 75, 92];
   return `rgba(${r}, ${g}, ${b}, ${Math.min(1, 0.35 + Math.abs(margin) * 1.6).toFixed(2)})`;
@@ -157,6 +157,8 @@ function makeReferendum2026(result: ReferendumResult, question?: string) {
   fill.style.width = `${total ? result.agree / total * 100 : 0}%`;
   share.append(fill);
   const facts = [`開出 ${number.format(result.stationsReported)}/${number.format(result.stationsTotal)} 所`];
+  if (!total) facts.push('尚無有效票');
+  else if (result.agree === result.disagree) facts.push('同意與不同意同票');
   if (result.turnoutPct !== undefined) facts.push(`投票率 ${result.turnoutPct.toFixed(2)}%`);
   facts.push(`無效票 ${number.format(result.invalid)}`);
   card.append(tally, share, text('p', facts.join('・')));
@@ -165,7 +167,7 @@ function makeReferendum2026(result: ReferendumResult, question?: string) {
   if (agreePct !== undefined) {
     const ahead = result.agree > result.disagree;
     const line = text('p', `同意票佔投票權人 ${agreePct.toFixed(2)}%（門檻 25%）・${ahead && agreePct >= 25 ? '目前同意多於不同意，且已過門檻'
-      : ahead ? '目前同意較多，尚未過門檻' : '目前不同意較多'}`);
+      : ahead ? '目前同意較多，尚未過門檻' : result.agree === result.disagree ? (total ? '同票' : '尚無有效票') : '目前不同意較多'}`);
     line.className = 'm26-ref-threshold';
     card.append(line);
   }
@@ -179,7 +181,7 @@ const LOCAL_BASE: Record<string, [number, number, number]> = {
 };
 export function localColor(race: Pick<OfficialRace, 'candidates'> | undefined) {
   const ranked = [...(race?.candidates ?? [])].sort((a, b) => b.votes - a.votes);
-  if (!ranked[0]?.votes) return '#d4d2c6';
+  if (!ranked[0]?.votes || ranked[0].votes === ranked[1]?.votes) return '#d4d2c6';
   const total = ranked.reduce((sum, candidate) => sum + candidate.votes, 0);
   const margin = ranked.length === 1 ? 1 : (ranked[0].votes - ranked[1].votes) / total;
   const [r, g, b] = LOCAL_BASE[ranked[0].party] ?? [110, 114, 122];
@@ -277,26 +279,37 @@ async function start() {
   let councilMeta: Record<string, { seats: number; url?: string; candidates: Record<string, { no: number; party: string }> }> | undefined;
   void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() : undefined).then(data => { councilMeta = data; }).catch(() => undefined);
   let liveFailed = false;
+  let localFailed = false;
+  let referendumFailed = false;
+  let pollId = 0;
   let polled = false;
   const opened = new Map<string, boolean>();
   const poll = async () => {
+    const id = ++pollId;
     try {
       const response = await fetch('/live-monitor.json', { cache: 'no-store' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const live = await response.json() as LiveSnapshot;
       const media = await fetch('/media-official.json', { cache: 'no-store' }).then(reply => reply.ok ? reply.json() : undefined).catch(() => undefined);
-      snapshot = (await board).withMediaReadings(live, media);
+      const liveBoard = await board;
       // Mayor and council CEC pages, as one list of races.
       // The township/village file is large (8,500 races): only fetch it where it is shown.
       const wantLocal = selection.mode === 'local' || Boolean(selection.town);
       const [mayors, councils, locals] = await Promise.all(['/cec-official.json', '/cec-council.json', wantLocal ? '/cec-local.json' : ''].map(path => !path ? undefined :
         fetch(path, { cache: 'no-store' }).then(reply => reply.ok ? reply.json() as Promise<OfficialSnapshot> : undefined).catch(() => undefined)));
-      referendum = await fetch('/cec-referendum.json', { cache: 'no-store' })
-        .then(reply => reply.ok ? reply.json() as Promise<ReferendumSnapshot> : referendum).catch(() => referendum);
-      if (mayors || councils) official = { source: 'cec-web', generatedAt: (mayors ?? councils)!.generatedAt, races: [...(mayors?.races ?? []), ...(councils?.races ?? []), ...(locals?.races ?? [])] };
-      (await board).useSourceNames(live);
+      const ref = await fetch('/cec-referendum.json', { cache: 'no-store' })
+        .then(reply => reply.ok ? reply.json() as Promise<ReferendumSnapshot> : undefined).catch(() => undefined);
+      if (id !== pollId) return;
+      snapshot = liveBoard.withMediaReadings(live, media);
+      referendumFailed = !ref;
+      if (ref) referendum = ref;
+      localFailed = wantLocal && !locals;
+      const first = mayors ?? councils ?? locals;
+      official = first && { source: 'cec-web', generatedAt: first.generatedAt, races: [...(mayors?.races ?? []), ...(councils?.races ?? []), ...(locals?.races ?? [])] };
+      liveBoard.useSourceNames(live);
       liveFailed = false;
     } catch {
+      if (id !== pollId) return;
       liveFailed = true;
     }
     polled = true;
@@ -314,6 +327,8 @@ async function start() {
   const stage = ui('map-canvas').closest<HTMLElement>('.map-stage')!;
   const panel = ui('map-results');
   const crumbs = ui('map-crumbs');
+  const preview = document.querySelector<HTMLElement>('.map-help span')!;
+  const resultLink = document.querySelector<HTMLAnchorElement>('.map-help a')!;
   const reading = () => panel.querySelector(':focus, .lb-box:hover, .lb-dist:hover');
   const view = new MapView(ui<HTMLCanvasElement>('map-canvas'), area => {
     (window as { tallyTrack?: (name: string, params: object) => void }).tallyTrack?.('map_click',
@@ -331,6 +346,8 @@ async function start() {
     const status = ui('map-status');
     if (!refresh) {
       status.textContent = '讀取地區資料…';
+      preview.textContent = '';
+      resultLink.hidden = true;
       stage.inert = panel.inert = crumbs.inert = true;
       ui('map-retry').hidden = true;
       const newCounty = displayed?.county !== current.county;
@@ -383,7 +400,7 @@ async function start() {
       const cec = official?.races.find(item => item.raceId === race.id);
       const summary = live.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id: race.id, city: countyName, choices: race.c }, cec);
       const [first, second] = summary.rows.filter(row => (row.votes ?? 0) > 0);
-      if (!first) return undefined;
+      if (!first || first.votes === second?.votes) return undefined;
       const party = cec?.candidates.find(candidate => candidate.name === first.name)?.party;
       const total = summary.rows.reduce((sum, row) => sum + (row.votes ?? 0), 0);
       const margin = total ? ((first.votes ?? 0) - (second?.votes ?? 0)) / total : 0;
@@ -397,6 +414,7 @@ async function start() {
         const meta = councilMeta?.[id];
         if (!meta?.seats || !reporting.has(id)) continue;
         const summary = live.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id, city: id, choices: Object.keys(meta.candidates) }, official?.races.find(item => item.raceId === id));
+        if (summary.rows[meta.seats - 1]?.votes === summary.rows[meta.seats]?.votes) continue;
         const winners = summary.rows.filter(row => (row.votes ?? 0) > 0).slice(0, meta.seats);
         if (winners.length < meta.seats) continue;
         seats += winners.length;
@@ -407,6 +425,7 @@ async function start() {
       }
       if (!seats) return undefined;
       const [[party, first], second] = [...seatsByParty.entries()].sort((a, b) => b[1] - a[1]).concat([['', 0]]) as [string, number][];
+      if (first === second?.[1]) return undefined;
       return leanColor(party, (first - (second?.[1] ?? 0)) / seats / 2);
     };
     const villageRaces = new Map<string, OfficialRace>();
@@ -420,7 +439,9 @@ async function start() {
         return parent ? localColor(villageRaces.get(placeKey(parent.county.name + parent.town.name + area.name))) : '#d4d2c6';
       }
       if (selection.mode === 'referendum') {
-        const result = referendum?.results.find(item => item.area === (currentDepth === 0 ? area.name : county!.name));
+        // The 2026 source only reports county totals. Keep township boundaries for the 2022 archive.
+        if (currentDepth !== 0) return '#b5b7af';
+        const result = referendum?.results.find(item => item.area === area.name);
         return (result && referendumColor(result)) ?? '#b5b7af';
       }
       if (currentDepth === 0 && selection.mode === 'mayor') return leanOf(area.name) ?? '#b5b7af';
@@ -439,11 +460,12 @@ async function start() {
       area => villageParent.get(area.id)?.county.name ?? area.name);
     lastScope = `${selection.mode === 'local'}:${scope}`;
     const key = ui('map-key');
-    const partyKey = '藍 國民黨・綠 民進黨・青 民眾黨・赭 其他或黨籍未明・灰 無可比較票數';
+    const partyKey = '藍 國民黨・綠 民進黨・青 民眾黨・赭 其他或黨籍未明・灰 同票或無可比較票數';
     key.textContent = selection.mode === 'mayor' && currentDepth === 0 ? `領先者政黨，票差越大顏色越深。${partyKey}`
       : selection.mode === 'council' && councilMeta ? `應選名次內席次最多的政黨，席差越大顏色越深。${partyKey}`
-      : selection.mode === 'local' ? '村里長領先者：藍 國民黨・綠 民進黨・赭 無黨籍・顏色越深差距越大・淺灰 尚無資料'
-      : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・灰：尚無有效票・顏色越深差距越大'
+      : selection.mode === 'local' ? '村里長領先者：藍 國民黨・綠 民進黨・赭 無黨籍・顏色越深差距越大・淺灰 同票或尚無資料'
+      : selection.mode === 'referendum' && county ? `2026 僅有縣市合計，未提供鄉鎮或村里票色。可查下方 2022 正式結果。`
+      : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・灰：同票或尚無有效票・顏色越深差距越大'
       : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     if (!refresh) {
       options(ui('map-county'), state.counties, selection.county, '全臺');
@@ -452,7 +474,8 @@ async function start() {
       const title = [county?.name, town?.name, village?.name].filter(Boolean).join(' › ') || '全臺';
       ui('map-region').textContent = title;
       ui('map-page').textContent = modes[selection.mode];
-      document.querySelector('.map-help a')!.textContent = `${village?.name ?? town?.name ?? county?.name ?? '全臺'}結果 ↓`;
+      const destination = selection.mode === 'referendum' && county ? county.name + '合計' : village?.name ?? town?.name ?? county?.name ?? '全臺';
+      resultLink.textContent = `${destination}結果 ↓`;
       displayed = selection;
       crumbs.replaceChildren();
       const levels = [
@@ -482,7 +505,7 @@ async function start() {
     live2026.className = 'm26';
     const referendumResult = selection.mode === 'referendum' ? referendum?.results.find(item => item.area === (county?.name ?? '全國')) : undefined;
     const reportingCount = referendumResult ? 1 : races.filter(race => reporting.has(race.id)).length;
-    const lead = text('p', referendumResult ? `2026 公投・中選會開票${county ? '' : '・點選縣市看各地結果'}${referendumResult.updatedAt ? `・更新 ${live.taipeiClock(referendumResult.updatedAt)}` : ''}`
+    const lead = text('p', referendumResult ? `2026 公投・中選會開票${county ? `・僅列${county.name}合計` : '・點選縣市看各地結果'}${referendumResult.updatedAt ? `・更新 ${live.taipeiClock(referendumResult.updatedAt)}` : ''}`
       : races.length
       ? `2026 ${modes[selection.mode]}・${races.length} 場選舉，${reportingCount} 場已有開票畫面。`
       : selection.mode === 'council' && !county ? '選擇縣市，查看各議員選舉區的 2026 開票畫面。'
@@ -490,13 +513,17 @@ async function start() {
         : selection.mode === 'referendum' ? '公投開票畫面尚未納入。' : '名冊中沒有這個地區的 2026 選舉。');
     lead.className = 'm26-lead';
     if (selection.mode === 'council' && county && councilMeta) lead.append('金線標出目前排名在應選席次內的人選。');
-    const preview = document.querySelector<HTMLElement>('.map-help span')!;
+    resultLink.hidden = false;
     preview.textContent = county && races.length && !referendumResult
       ? `${reportingCount} / ${races.length} 場有開票畫面`
       : referendumResult ? `已送 ${number.format(referendumResult.stationsReported)} / ${number.format(referendumResult.stationsTotal)} 所`
         : '點選地圖查票，聚焦後可縮放或用方向鍵平移。';
     live2026.append(lead);
     if (liveFailed) live2026.append(text('p', snapshot ? '即時資料暫時無法更新，顯示上一次取得的畫面。' : '尚未取得即時票數，稍後自動重試。'));
+    if (!liveFailed && selection.mode === 'local' && localFailed) live2026.append(text('p', '中選會地方開票資料暫時無法讀取，稍後自動重試。'));
+    if (!liveFailed && selection.mode === 'referendum' && referendumFailed) {
+      live2026.append(text('p', '公投快照更新失敗，稍後自動重試。' + (referendum ? `保留 ${live.taipeiClock(referendum.generatedAt)} 的快照。` : '')));
+    }
     if (referendumResult) live2026.append(makeReferendum2026(referendumResult, referendum?.question));
     for (const [index, race] of (referendumResult ? [] : races).entries()) {
       const card = makeLiveRace(live, race, snapshot, !county && selection.mode === 'mayor', official?.races.find(item => item.raceId === race.id), councilMeta?.[race.id]?.url, councilMeta?.[race.id]?.seats);
@@ -555,6 +582,8 @@ async function start() {
       if (request !== renderId) return;
       ui('map-status').textContent = '地區資料暫時無法讀取，請重新載入或選其他地區。';
       panel.replaceChildren();
+      preview.textContent = '地區資料暫時無法讀取';
+      resultLink.hidden = true;
       ui('map-retry').hidden = false;
     });
   }

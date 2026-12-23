@@ -120,7 +120,7 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
   const total = rows.reduce((sum, row) => sum + (row.votes ?? 0), 0);
   for (const row of rows) if (row.votes !== undefined && total > 0) row.share = row.votes / total;
   rows.sort((a, b) => (b.votes ?? -1) - (a.votes ?? -1) || choices.indexOf(a.name) - choices.indexOf(b.name));
-  if (rows[0]?.votes) rows[0].leader = true;
+  if (rows[0]?.votes && rows[0].votes !== rows[1]?.votes) rows[0].leader = true;
   const newest = readings.reduce<LiveReading | undefined>((best, reading) =>
     !best || time(reading.capturedAt) > time(best.capturedAt) ? reading : best, undefined);
   return { id: race.id, city: race.city, sources: readings.map(reading => reading.source).sort(),
@@ -470,11 +470,13 @@ export function renderRaceCard(summary: RaceSummary, options: RaceCardOptions = 
     card.querySelector('.lb-city')?.after(el('span', 'cb-seats', `應選 ${options.seats} 席`));
     const marked = markWinners(summary.rows, options.seats);
     const items = card.querySelectorAll<HTMLElement>('.lb-row');
+    const cutoff = summary.rows[options.seats - 1]?.votes;
+    if (cutoff && cutoff === summary.rows[options.seats]?.votes) card.querySelector('.cb-seats')?.append('・末席同票待定');
     marked.forEach((row, index) => {
       if (!row.elected) return;
       items[index].classList.add('cb-in');
       items[index].append(el('span', 'sr-only', '目前排名在應選席次內'));
-      if (index < marked.length - 1 && !marked[index + 1].elected) items[index].classList.add('cb-line');
+      if (index + 1 === options.seats && index < marked.length - 1) items[index].classList.add('cb-line');
     });
   }
   return card;
@@ -491,7 +493,8 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
   const head = el('div', 'lb-head');
   const title = el('h3', 'lb-city', summary.city);
   title.id = `lb-card-${++cardSerial}`;
-  head.append(title, el('p', 'lb-meta', reportLine(summary)));
+  const tied = summary.rows[0]?.votes && summary.rows[0].votes === summary.rows[1]?.votes;
+  head.append(title, el('p', 'lb-meta', reportLine(summary) + (tied ? '・首位同票' : '')));
   // Every card links to its CEC result page.
   const cecUrl = (official?.url ?? summary.official?.url ?? officialUrl) && (cecViewUrl(summary.id) ?? 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html');
   const cecLink = (className: string, text: string) => {

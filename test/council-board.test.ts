@@ -66,3 +66,9 @@ test('a failed roster request can be retried, concurrent requests share a succes
   assert.deepEqual(await load('63000'), roster);
   assert.equal(calls, 2);
 });
+
+test('a tied final seat is not assigned by roster order', () => {
+  const rows = [120, 90, 90, 60].map((votes, i) => ({ name: String(i), votes, reported: 1, leader: i === 0 }));
+  assert.deepEqual(markWinners(rows, 2).map(row => row.elected), [true, false, false, false]);
+  assert.deepEqual(markWinners(rows, 3).map(row => row.elected), [true, true, true, false]);
+});

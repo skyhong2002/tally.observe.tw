@@ -173,24 +173,38 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   const poll = async () => {
     if (document.hidden || pending) return;
     pending = true;
+    const failures: string[] = [];
+    // Supplemental files may be absent. Flag failures when a retained value still affects the ranking.
+    async function update<T extends { generatedAt: string }>(url: string, previous: T | undefined, label: string) {
+      try {
+        const reply = await fetch(url, { cache: 'no-store' });
+        if (!reply.ok) throw new Error(String(reply.status));
+        return await reply.json() as T;
+      } catch {
+        if (previous) failures.push(`${label}更新失敗，保留 ${board.taipeiClock(previous.generatedAt)} 的資料。`);
+        return previous;
+      }
+    }
     try {
       const reply = await fetch('/live-monitor.json', { cache: 'no-store' });
       if (!reply.ok) throw new Error(String(reply.status));
-      const [live, mediaReply] = await Promise.all([reply.json() as Promise<LiveSnapshot>,
-        fetch('/media-official.json', { cache: 'no-store' }).then(next => next.ok ? next.json() as Promise<MediaSnapshot> : media).catch(() => media)]);
-      media = mediaReply;
-      official = await fetch('/cec-council.json', { cache: 'no-store' })
-        .then(next => next.ok ? next.json() as Promise<OfficialSnapshot> : official).catch(() => official);
+      const live = await reply.json() as LiveSnapshot;
+      [media, official] = await Promise.all([
+        update('/media-official.json', media, '媒體 API'),
+        update('/cec-council.json', official, '中選會議員票數'),
+      ]);
       snapshot = board.withMediaReadings(live, media);
       board.useSourceNames(snapshot);
-      if (document.activeElement === retry) switcher.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
-      notice.hidden = retry.hidden = true;
     } catch {
-      notice.textContent = (snapshot ? `議員票數更新失敗，保留 ${board.taipeiClock(snapshot.generatedAt)} 的資料。` : '暫時無法取得議員票數。') + '每 15 秒自動重試。';
-      notice.hidden = retry.hidden = false;
+      failures.push(snapshot ? `議員票數更新失敗，保留 ${board.taipeiClock(snapshot.generatedAt)} 的資料。` : '暫時無法取得議員票數。');
     } finally {
       pending = false;
     }
+    if (!failures.length && document.activeElement === retry) {
+      switcher.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+    }
+    notice.hidden = retry.hidden = !failures.length;
+    notice.textContent = failures.length ? failures.join('') + '每 15 秒自動重試。' : '';
     await render();
   };
   retry.addEventListener('click', poll);

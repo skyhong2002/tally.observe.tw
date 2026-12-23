@@ -140,7 +140,8 @@ function tableRow(row: TimingRow, end: number, reference: number | null, limit: 
   else {
     const link = element('a', observed(row));
     link.href = '/archive?' + new URLSearchParams({
-      city: city.value, minute: String(row.hit), candidate: candidate.value, source: row.id, filter: source.value, threshold: String(limit),
+      city: city.value, minute: String(row.hit), candidate: candidate.value,
+      source: row.id, kind: row.kind, filter: source.value, threshold: String(limit),
     }) + '#ar-mayor-chart';
     link.setAttribute('aria-label', `${observed(row)}，回看${city.value}時間軸（${row.label}）`);
     hit.append(link, element('small', `${fmt(row.votes!)} 票`));

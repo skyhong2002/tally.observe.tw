@@ -152,7 +152,23 @@ function appendPlot(chart: HTMLElement, plot: () => SVGElement) {
       item.append(link);
       list.append(item);
     }
-    details.append(list);
+    const search = element('input');
+    search.type = 'search';
+    search.placeholder = '查找頻道、時間或票數';
+    search.setAttribute('aria-label', search.placeholder);
+    const count = element('span');
+    count.setAttribute('role', 'status');
+    search.addEventListener('input', () => {
+      const query = search.value.trim().toLowerCase();
+      let matches = 0;
+      for (const item of list.querySelectorAll('li')) {
+        item.hidden = !item.textContent.toLowerCase().includes(query);
+        if (!item.hidden) matches++;
+      }
+      count.textContent = query ? `符合 ${matches} 筆` : '';
+      list.scrollTop = 0;
+    });
+    details.append(search, count, list);
   });
   chart.append(board, details);
 }

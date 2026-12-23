@@ -101,3 +101,4 @@
 }
 .latest-reading { padding: .65rem .85rem; font-size: .92rem; font-weight: 700; background: var(--surface-sunk); }
 #official-status a { display: inline-block; padding-block: .5rem; font-weight: 700; }
+.point-list input { display: block; width: 100%; max-width: 28rem; font: inherit; min-height: 44px; padding: .4rem .65rem; margin-bottom: .4rem; }
