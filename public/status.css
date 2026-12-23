@@ -126,6 +126,7 @@
 .readings .reading-value { text-align: end; }
 .reading-value strong { font: 700 1.05rem var(--mono), var(--sans); font-variant-numeric: tabular-nums; }
 .reading-value small { font-size: .8rem; }
+.stack-proof .player { color: var(--dark-muted); }
 .stack-proof .current-candidate { text-decoration: underline; text-underline-offset: .2em; }
 .time-cursor { stroke: var(--quiet); stroke-width: 1.2; stroke-dasharray: 3 3; }
 .stack-plot .time-cursor { stroke: var(--gold); }
