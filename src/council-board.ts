@@ -3,19 +3,14 @@ import type * as Board from './live-board.ts';
 import type { LiveSnapshot } from './live-snapshot.ts';
 import type { MediaSnapshot } from './media-official.ts';
 import type { OfficialRace, OfficialSnapshot } from './cec-official.ts';
+import { COUNCIL_CITIES } from './map-2026.ts';
 import type { RosterFile, RosterRace } from './map-2026.ts';
 
 /** Per district, from the CEC result page: seats (應選人數), page URL, and each candidate's ballot number and party. */
 export type CouncilMeta = { seats: number; url: string; candidates: Record<string, { no: number; party: string }> };
 export type CouncilMetaFile = Record<string, CouncilMeta>;
 
-/** Six municipalities first, then the other counties; codes name the roster files. */
-export const COUNCIL_CITIES: readonly [city: string, code: string][] = [
-  ['臺北市', '63000'], ['新北市', '65000'], ['桃園市', '68000'], ['臺中市', '66000'], ['臺南市', '67000'], ['高雄市', '64000'],
-  ['基隆市', '10017'], ['新竹市', '10018'], ['新竹縣', '10004'], ['苗栗縣', '10005'], ['彰化縣', '10007'], ['南投縣', '10008'],
-  ['雲林縣', '10009'], ['嘉義市', '10020'], ['嘉義縣', '10010'], ['屏東縣', '10013'], ['宜蘭縣', '10002'], ['花蓮縣', '10015'],
-  ['臺東縣', '10014'], ['澎湖縣', '10016'], ['金門縣', '09020'], ['連江縣', '09007'],
-];
+export { COUNCIL_CITIES } from './map-2026.ts';
 export const DEFAULT_CITY = '臺北市';
 export const COUNCIL_POLL_MS = 15_000;
 const STORAGE_KEY = 'tally.council-city';

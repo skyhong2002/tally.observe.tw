@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cadenceCoverage, frameScreenshot, groupCadence, nearestReading } from '../src/cadence.ts';
+import { cadenceCoverage, clockDrift, frameScreenshot, groupCadence, nearestReading } from '../src/cadence.ts';
 import type { CadenceFrame } from '../src/cadence.ts';
 
 test('cadence keeps actual times and district coverage apart per source', () => {
@@ -40,4 +40,17 @@ test('readings use the selected minute, preserve exact timestamps and never inte
   assert.equal(nearestReading([earlier, exact, later], minute), exact);
   assert.equal(nearestReading([earlier, later], minute), earlier);
   assert.equal(nearestReading([exact, later], minute + 15), later);
+});
+
+test('clock differences keep the precision of the archived clock', () => {
+  const minute = 17 * 60 + 5;
+  assert.equal(clockDrift('17:05', minute), '同一分');
+  assert.equal(clockDrift('17:04', minute), '早 1 分');
+  assert.equal(clockDrift('17:18', minute), '晚 13 分');
+  assert.equal(clockDrift('17:05:00', minute), '相差 0 秒');
+  assert.equal(clockDrift('17:05:38', minute), '晚 38 秒');
+  assert.equal(clockDrift('17:04:59', minute), '早 1 秒');
+  assert.equal(clockDrift('17:02:14', minute), '早 2 分 46 秒');
+  assert.equal(clockDrift('17:10:00', minute), '晚 5 分');
+  assert.equal(clockDrift('17:10:22', minute), '晚 5 分 22 秒');
 });

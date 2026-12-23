@@ -118,7 +118,7 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
     if (!archived) last.append(element('small', ageLabel(ageSeconds(source.lastCapture, now))));
     const errors = element('td', number.format(source.errors), source.errors ? 'monitor-errors' : undefined);
     row.append(name, state, last, element('td', number.format(source.frames)), element('td', number.format(source.analyzed)),
-      errors, element('td', source.reason ?? '—'));
+      errors, element('td', source.reason?.trim() || (issues.includes(source) ? '未記錄原因' : '—')));
     row.setAttribute('role', 'row');
     for (const cell of row.cells) {
       cell.setAttribute('role', cell === name ? 'rowheader' : 'cell');

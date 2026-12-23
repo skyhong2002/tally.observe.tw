@@ -1,7 +1,7 @@
 import { councilPartyLead } from './council-seats.ts';
 import { boundsOf, MapView } from './map-view.ts';
 import type { MapArea } from './map-view.ts';
-import { ballotNumber, councilDistrictsOf, officeLabel, ownRaces, racesFor, reportingRaces } from './map-2026.ts';
+import { COUNCIL_CITIES, ballotNumber, councilDistrictsOf, officeLabel, ownRaces, racesFor, reportingRaces } from './map-2026.ts';
 import type { Place, RosterFile, RosterRace } from './map-2026.ts';
 import type { MediaSnapshot } from './media-official.ts';
 import type { LiveSnapshot } from './live-snapshot.ts';
@@ -59,8 +59,8 @@ function selectedUrl(selection: Selection) {
   return url;
 }
 
-function options(select: HTMLSelectElement, regions: Region[], selected: string, placeholder: string) {
-  const choices = regions.map(region => new Option(region.name + (region.combined ? '（合併開票）' : region.shape ? '' : '（歷史資料）'), region.id));
+function options(select: HTMLSelectElement, regions: Region[], selected: string, placeholder: string, directory = false) {
+  const choices = regions.map(region => new Option(region.name + (region.combined ? '（合併開票）' : directory || region.shape ? '' : '（歷史資料）'), region.id));
   select.replaceChildren(new Option(placeholder, ''), ...choices);
   select.value = selected;
   select.disabled = !regions.length;
@@ -166,9 +166,12 @@ function makeReferendum2026(result: ReferendumResult, question?: string) {
   card.append(tally, share, text('p', facts.join('・')));
   // Passing needs 同意 > 不同意 and 同意 ≥ 1/4 of the whole electorate (公民投票法第 29 條).
   const agreePct = result.agreeOfElectoratePct ?? (result.electorate ? result.agree / result.electorate * 100 : undefined);
+  const links = document.createElement('div');
+  links.className = 'map-result-links';
   if (result.area !== '全國') {
     const local = agreePct === undefined ? '' : `同意票佔當地投票權人 ${agreePct.toFixed(2)}%。`;
-    card.append(text('p', local + '通過門檻依全國票數判定。'), link('查詢全國開票 ↗', referendumViewUrl('全國')));
+    card.append(text('p', local + '通過門檻依全國票數判定。'));
+    links.append(link('全國開票 ↗', referendumViewUrl('全國')));
   } else if (agreePct !== undefined) {
     const ahead = result.agree > result.disagree;
     const line = text('p', `同意票佔投票權人 ${agreePct.toFixed(2)}%（門檻 25%）・${ahead && agreePct >= 25 ? '目前同意多於不同意，且已過門檻'
@@ -176,7 +179,8 @@ function makeReferendum2026(result: ReferendumResult, question?: string) {
     line.className = 'm26-ref-threshold';
     card.append(line);
   }
-  card.append(link(`中選會公投開票 ↗`, referendumViewUrl(result.area)));
+  links.append(link(`中選會${result.area}開票 ↗`, referendumViewUrl(result.area)));
+  card.append(links);
   return card;
 }
 
@@ -212,10 +216,12 @@ function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnaps
   title.className = 'm26-title';
   const leader = summary.rows.find(row => row.leader);
   const clock = summary.latestClock || (summary.latestAt ? board.taipeiClock(summary.latestAt) : '');
-  const meta = text('small', summary.sources.length
-    ? `${leader ? `${leader.name} ${board.formatVotes(leader.votes!)}・` : ''}${summary.sources.length} 台回報${clock ? `・最新 ${clock}` : ''}`
-    : `${race.c.length} 位候選人・${official ? '中選會快照' : '尚無各台讀值'}`);
-  meta.className = summary.sources.length ? 'm26-meta m26-on' : 'm26-meta';
+  const top = leader ? `${leader.name} ${board.formatVotes(leader.votes!)} 票` : summary.rows[0]?.votes ? '首位同票' : '';
+  const source = summary.sources.length
+    ? `${summary.sources.length} 台回報${clock ? `・最新 ${clock}` : ''}`
+    : official ? '中選會快照' : '尚無各台讀值';
+  const meta = text('small', `${top || `${race.c.length} 位候選人`}・${leader?.fromOfficial && summary.sources.length ? '中選會快照・' : ''}${source}`);
+  meta.className = top || summary.sources.length ? 'm26-meta m26-on' : 'm26-meta';
   head.append(title, meta);
   details.append(head);
   // Same race card as the live board at the top of the page.
@@ -247,8 +253,14 @@ export function leanColor(party: string | undefined, margin: number) {
 }
 
 async function start() {
-  const state = await load<Atlas>('taiwan');
-  if (state.version !== 1) throw new Error('Unsupported map data');
+  // The county directory and 2026 results are independent of the national atlas.
+  const atlas = await load<Atlas>('taiwan').catch(() => undefined);
+  const directory = atlas?.version !== 1 || !atlas.counties?.length || !atlas.national || !atlas.races;
+  const state: Atlas = directory ? {
+    version: 1, national: { id: '', name: '全臺' }, races: {},
+    counties: COUNCIL_CITIES.map(([name, id]) => ({ name, id })),
+  } : atlas;
+  if (directory) ui('map-unavailable').hidden = false;
   let selection = readSelection();
   let renderId = 0;
   let lastScope = '';
@@ -385,19 +397,20 @@ async function start() {
     const active = village ?? town ?? county ?? state.national;
     const reportFor = (region: Region) => {
       const hasOwnResult = selection.mode === 'referendum' ? region.referendum
-        : Object.keys(region.contests ?? {}).some(id => state.races[id].kind === selection.mode);
+        : Object.keys(region.contests ?? {}).some(id => state.races[id]?.kind === selection.mode);
       return hasOwnResult || !region.reportedWith ? region : villages.find(item => item.id === region.reportedWith) ?? region;
     };
     const resultArea = reportFor(active);
     currentDepth = town ? 2 : county ? 1 : 0;
-    if (current.mode === 'local' && !town) {
+    const drawVillages = current.mode === 'local' && !town && !directory;
+    if (drawVillages) {
       if (!refresh) status.textContent = '讀取全部村里界線…';
       if (!county) allVillages ??= Promise.all(state.counties.map(villagesIn)).then(lists => lists.flat()).catch(error => {
         allVillages = undefined;
         throw error;
       });
     }
-    const localAreas = current.mode === 'local' && !town
+    const localAreas = drawVillages
       ? (await (county ? villagesIn(county) : allVillages!)).map(area => ({ ...area, point: undefined }))
       : undefined;
     if (request !== renderId) return;
@@ -446,7 +459,8 @@ async function start() {
       const match = /^2026-(?:里長|村長)-(.+)$/.exec(race.raceId);
       if (match) villageRaces.set(placeKey(match[1]), race);
     }
-    view.setRegions(areas, area => {
+    stage.hidden = directory;
+    if (!directory) view.setRegions(areas, area => {
       if (selection.mode === 'local') {
         const parent = villageParent.get(area.id) ?? (town && county ? { county, town } : undefined);
         return parent ? localColor(villageRaces.get(placeKey(parent.county.name + parent.town.name + area.name))) : '#d4d2c6';
@@ -481,7 +495,7 @@ async function start() {
       : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・灰：同票或尚無有效票・顏色越深差距越大'
       : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     if (!refresh) {
-      options(ui('map-county'), state.counties, selection.county, '全臺');
+      options(ui('map-county'), state.counties, selection.county, '全臺', directory);
       options(ui('map-town'), towns, selection.town, county ? '全縣市' : '先選縣市');
       options(ui('map-village'), villages, selection.village, town ? '全鄉鎮市區' : '先選鄉鎮');
       const title = [county?.name, town?.name, village?.name].filter(Boolean).join(' › ') || '全臺';
@@ -523,9 +537,9 @@ async function start() {
     const lead = text('p', referendumResult ? `2026 公投・中選會開票${county ? `・僅列${county.name}合計` : '・點選縣市看各地結果'}${referendumResult.updatedAt ? `・更新 ${live.taipeiClock(referendumResult.updatedAt)}` : ''}`
       : races.length
       ? `2026 ${modes[selection.mode]}・${races.length} 場選舉，${reportingCount} 場已有開票資料。`
-      : missingRoster ? '2026 名冊暫時無法取得，仍可查閱下方 2022 正式結果。'
+      : missingRoster ? directory ? '2026 名冊暫時無法取得。' : '2026 名冊暫時無法取得，仍可查閱下方 2022 正式結果。'
       : selection.mode === 'council' && !county ? '選擇縣市，查看各議員選舉區的 2026 開票畫面。'
-        : selection.mode === 'local' && !county ? '點選村里，查看村里長、鄉鎮市長與代表的中選會開票。'
+        : selection.mode === 'local' && !county ? '選擇縣市、鄉鎮市區與村里，查看村里長、鄉鎮市長與代表的中選會開票。'
         : selection.mode === 'referendum' ? '公投開票畫面尚未納入。' : '名冊中沒有這個地區的 2026 選舉。');
     lead.className = 'm26-lead';
     if (selection.mode === 'council' && county && councilMeta) lead.append('金線標出目前排名在應選席次內的人選。');
@@ -533,7 +547,7 @@ async function start() {
     preview.textContent = county && races.length && !referendumResult
       ? `${reportingCount} / ${races.length} 場有開票資料`
       : referendumResult ? `${referendumResult.area}已送 ${number.format(referendumResult.stationsReported)} / ${number.format(referendumResult.stationsTotal)} 所`
-        : '點地圖查票，也可用上方選單。';
+        : directory ? '使用上方選單查票。' : '點地圖查票，也可用上方選單。';
     live2026.append(lead);
     if (missingRoster) {
       const retry = text('button', '重試 2026 名冊');
@@ -578,12 +592,14 @@ async function start() {
     archive.className = 'm26-archive';
     archive.open = archiveOpen || missingRoster;
     archive.append(text('summary', '2022 上屆正式結果'));
-    if (selection.mode === 'referendum') {
+    if (directory && !(selection.mode === 'referendum' && resultArea.referendum)) {
+      archive.append(text('p', '上屆資料需要全臺底圖檔，請重新載入地圖。'));
+    } else if (selection.mode === 'referendum') {
       archive.append(resultArea.referendum ? makeReferendum(resultArea.referendum) : text('p', '中選會資料中沒有這個地區的公投票數。'));
     } else if (!county) {
       archive.append(text('p', `點選縣市，查看 2022 ${modes[selection.mode]}正式得票。`));
     } else {
-      const results = Object.entries(resultArea.contests ?? {}).filter(([id]) => state.races[id].kind === selection.mode);
+      const results = Object.entries(resultArea.contests ?? {}).filter(([id]) => state.races[id]?.kind === selection.mode);
       for (const [index, [id, votes]] of results.entries()) {
         const card = makeContest(state.races[id], votes, !town);
         card.open = index === 0;
@@ -593,7 +609,7 @@ async function start() {
     }
     panel.append(archive);
     status.textContent = resultArea.combined ? `中選會合併公布 ${resultArea.name} 的票數，以下為合計。`
-      : active !== state.national && !active.shape ? '此歷史地區的票數可查，現行底圖沒有相符界線。' : '';
+      : !directory && active !== state.national && !active.shape ? '此歷史地區的票數可查，現行底圖沒有相符界線。' : '';
     for (const anchor of document.querySelectorAll<HTMLAnchorElement>('[data-map-mode]')) {
       const mode = anchor.dataset.mapMode as Mode;
       anchor.href = selectedUrl({ ...selection, mode }).href;
@@ -665,7 +681,7 @@ async function start() {
   setInterval(() => { if (!document.hidden) void poll(); }, LIVE_POLL_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void poll(); });
 }
-ui('map-retry').addEventListener('click', () => location.reload());
+for (const id of ['map-retry', 'map-atlas-retry']) ui(id).addEventListener('click', () => location.reload());
 void start().catch(() => {
   ui('map-status').textContent = '地圖暫時無法載入，請重新載入或稍後再試。';
   ui('map-retry').hidden = false;

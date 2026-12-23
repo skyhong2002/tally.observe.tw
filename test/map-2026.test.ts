@@ -1,13 +1,22 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { ballotNumber, councilDistrictsOf, ownRaces, racesFor, reportingRaces } from '../src/map-2026.ts';
+import { COUNCIL_CITIES, ballotNumber, councilDistrictsOf, ownRaces, racesFor, reportingRaces } from '../src/map-2026.ts';
 import type { RosterFile } from '../src/map-2026.ts';
 
 type Region = { id: string; name: string; contests?: Record<string, unknown> };
 const json = <T>(path: string) => JSON.parse(readFileSync(path, 'utf8')) as T;
 const roster = (name: string) => json<RosterFile>(`data/roster-2026/${name}.json`).races;
 const ids = (races: { id: string }[]) => races.map(race => race.id);
+
+test('the offline county directory maps all atlas labels to the same roster and township files', () => {
+  const { counties } = json<{ counties: Region[] }>('public/map/taiwan.json');
+  assert.deepEqual(new Map(COUNCIL_CITIES), new Map(counties.map(c => [c.name, c.id])));
+  for (const [, code] of COUNCIL_CITIES) {
+    assert.ok(roster(code).length);
+    assert.ok(json<Region[]>(`public/map/${code}.json`).length);
+  }
+});
 
 test('national roster lists all 22 county mayor races and the referendum', () => {
   const national = roster('national');

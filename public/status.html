@@ -15,7 +15,7 @@
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-C7BRK1SZMG"></script>
 </head>
 <body id="top">
-  <a class="skip" href="#monitor">跳至採集管線狀態</a>
+  <a class="skip" href="#workspace">跳至選區與回放</a>
   <div class="front">
     <header class="masthead wrap">
       <a class="wordmark" href="/"><img src="brand/logo-horizontal-dark.svg" alt="開票畫面觀測站"></a>
@@ -27,20 +27,188 @@
         <a href="/status" aria-current="page">監測回放</a>
       </nav>
     </header>
-    <nav class="section-nav wrap" aria-label="狀態頁導覽">
-      <a href="#monitor">採集管線</a><a href="#editions">年度回放</a><a href="#cadence">逐時截圖</a><a href="#official">中選會</a><a href="#sources">畫面索引</a><a href="#curve">走勢圖</a><a href="#evidence-section">取樣紀錄</a>
-    </nav>
   </div>
 
   <main id="observation" class="wrap">
-    <section id="monitor" class="chapter monitor" aria-labelledby="monitor-title">
+    <header class="page-head">
+      <h1>開票回放與採集監測</h1>
+      <p class="monitor-strip">
+        <a href="#monitor">採集管線</a><span data-monitor="health" class="monitor-health">讀取中</span>
+        <a href="#monitor-issue" class="monitor-alert" data-monitor="alert" hidden></a>
+      </p>
+    </header>
+    <p id="load-status" class="notice" role="status" hidden></p>
+
+    <section id="workspace" class="workspace" aria-labelledby="scope-title">
       <div class="section-head">
-        <h1 id="monitor-title">即時採集管線</h1>
-        <span data-monitor="health" class="monitor-health">讀取中</span>
+        <div><h2 id="scope-title">讀取回放資料中…</h2><p id="scope-time" class="scope-time"></p></div>
+        <div id="editions" class="edition-bar" role="group" aria-label="回放年度">
+          <button type="button" data-year="2022" aria-pressed="true" disabled>
+            <span class="year">2022</span><span class="edition-state" id="state-2022">歷史回放</span>
+          </button>
+          <button type="button" data-year="2026" aria-pressed="false" disabled>
+            <span class="year">2026</span><span class="edition-state" id="state-2026">讀取中</span>
+          </button>
+        </div>
       </div>
+      <p id="query-warning" class="notice" role="status" hidden></p>
+      <div class="filters">
+        <label>選區與選舉<select id="district" disabled><option>載入中</option></select></label>
+        <label>候選人<select id="candidate" aria-describedby="candidate-scope" disabled><option>載入中</option></select></label>
+        <label>來源<select id="source" disabled><option>載入中</option></select></label>
+      </div>
+      <p id="candidate-scope" class="scope-note">候選人會改變讀值、累計走勢、中選會與取樣表。堆疊圖固定列各台共同候選人，截圖只依選區與來源。</p>
+      <dl class="scope-ranges" aria-live="polite">
+        <div id="scope-charts" hidden><dt>圖表涵蓋</dt><dd></dd></div>
+        <div id="scope-grid" hidden><dt>五分鐘取樣只涵蓋</dt><dd></dd></div>
+        <div id="scope-minute" hidden><dt>目前讀值時刻（可調）</dt><dd></dd></div>
+      </dl>
+      <details id="data-scope" class="data-scope">
+        <summary>各項筆數怎麼算、有什麼用途</summary>
+        <div class="table-wrap">
+          <table class="research-table" role="table">
+            <caption class="sr-only">目前篩選條件下，各項資料的時間範圍、計數方式與用途</caption>
+            <thead role="rowgroup"><tr role="row"><th scope="col">資料</th><th scope="col">時間範圍（臺灣）</th><th scope="col">數量</th><th scope="col">計入條件</th><th scope="col">用途</th></tr></thead>
+            <tbody role="rowgroup" id="scope-rows"></tbody>
+          </table>
+        </div>
+        <p class="scope-note">同一張畫面可能列入多項，各項數量不能相加。讀值時刻預設 18:00，只是查看起點，不是資料的開始或結束。</p>
+        <p id="edition-note" class="edition-note" hidden></p>
+      </details>
+    </section>
+
+    <nav class="task-nav" aria-label="任務分區">
+      <a href="#compare" aria-current="true">比較各台</a>
+      <a href="#verify">核對畫面</a>
+      <a href="#samples">取樣紀錄</a>
+      <a href="#monitor">採集管線</a>
+      <a href="#workspace" class="scope-link"><span id="scope-current"></span><b>篩選 ↑</b></a>
+    </nav>
+
+    <section id="compare" class="task-view" data-view aria-label="比較各台">
+      <nav class="view-links" aria-label="比較各台的內容">
+        <a href="#index-plate">共同候選人堆疊</a><a href="#stack-options">某時刻各台讀值</a><a href="#curve">單一候選人走勢</a>
+      </nav>
+      <div class="status-plate">
+        <figure class="index-plate archive-plate" id="index-plate" aria-labelledby="plate-title">
+          <figcaption>
+            <div><strong id="plate-title">各頻道的開票走勢</strong><p id="stack-context"></p></div>
+            <div class="stack-controls">
+              <span id="plate-date"></span>
+              <label>圖表指標<select id="stack-metric"><option value="votes">票數</option><option value="share">得票比例</option></select></label>
+            </div>
+          </figcaption>
+          <div id="stack-tools" class="board-tools" role="group" aria-label="頻道比較的來源與時刻" hidden></div>
+          <div id="stack-key" class="legend"></div>
+          <div id="plate" class="stack-plot" role="region" aria-label="堆疊折線圖" tabindex="0">讀取回放資料中…</div>
+          <details id="stack-options" class="reading-options" open hidden>
+            <summary id="stack-count">各台讀值與選台</summary>
+            <div id="stack-legend" class="reading-panel"></div>
+          </details>
+          <div id="stack-proof" class="stack-proof" role="region" aria-label="頻道比較的畫面證據" tabindex="-1" hidden></div>
+          <p id="stack-note" class="stack-note"></p>
+        </figure>
+      </div>
+
+      <section id="curve" class="chapter" aria-labelledby="curve-title">
+        <div class="section-head">
+          <div><h2 id="curve-title">各來源顯示的票數</h2><p id="chart-context"></p></div>
+          <label class="metric">圖表指標<select id="metric">
+            <option value="total">累計顯示票數</option><option value="change">每五分鐘淨變化</option>
+          </select></label>
+        </div>
+        <div id="curve-tools" class="board-tools" role="group" aria-label="走勢圖的來源與時刻" hidden></div>
+        <div id="legend" class="legend"></div>
+        <div id="chart"></div>
+        <details id="curve-options" class="reading-options" hidden>
+          <summary id="curve-count">各台讀值與選台</summary>
+          <div id="curve-readings" class="reading-panel"></div>
+        </details>
+        <div id="chart-proof" class="chart-proof" role="region" aria-label="圖表資料點的畫面" tabindex="-1" hidden></div>
+        <p id="chart-caption" class="caption"></p>
+      </section>
+    </section>
+
+    <section id="verify" class="task-view" data-view aria-label="核對畫面" hidden>
+      <nav class="view-links" aria-label="核對畫面的內容">
+        <a href="#cadence">各來源截圖與原片</a><a id="audit-link" href="#audit" hidden>研究畫面與複核依據</a>
+      </nav>
+      <section id="cadence" class="chapter" aria-labelledby="cadence-title">
+        <div class="section-head">
+          <h2 id="cadence-title">各來源截圖與原片</h2>
+          <div class="cadence-controls">
+            <label>時間格<select id="cadence-step">
+              <option value="5">每五分鐘</option><option value="10">每十分鐘</option><option value="30">每三十分鐘</option>
+            </select></label>
+            <label>時段（台灣）<select id="cadence-slot"></select></label>
+          </div>
+        </div>
+        <p id="cadence-status" role="status" class="coverage"></p>
+        <div class="source-bar"><p id="source-count" class="scope-note"></p><button type="button" id="source-toggle" hidden>全部展開</button></div>
+        <div id="sources" class="source-list" role="group" aria-label="來源清單"></div>
+      </section>
+
+      <section id="audit" class="chapter" aria-labelledby="audit-title" hidden>
+        <div class="section-head">
+          <h2 id="audit-title">跨來源研究畫面</h2>
+          <a href="https://github.com/skyhong2002/tally.observe.tw/blob/main/docs/research-2022.md">研究報告 ↗</a>
+        </div>
+        <p id="audit-summary" class="coverage"></p>
+        <details id="audit-detail">
+          <summary id="audit-count">畫面與複核依據</summary>
+          <ul id="audit-frames" class="audit-frames" aria-label="複核紀錄" tabindex="0"></ul>
+        </details>
+      </section>
+    </section>
+
+    <section id="samples" class="task-view" data-view aria-label="取樣紀錄" hidden>
+      <nav class="view-links" aria-label="取樣紀錄的內容">
+        <a href="#evidence-section">五分鐘取樣與缺漏</a><a href="#official">中選會開票報票</a>
+      </nav>
+      <section id="evidence-section" class="chapter" aria-labelledby="evidence-title">
+        <div class="section-head"><h2 id="evidence-title">五分鐘取樣與缺漏</h2><a href="#workspace">變更選區或來源 ↑</a></div>
+        <p id="coverage" class="coverage"></p>
+        <p class="coverage">依目標時間排列。選取票數可回看原始畫面，「—」代表沒有讀值。</p>
+        <p id="evidence-empty" class="empty" hidden></p>
+        <div id="table-wrap" class="table-wrap" role="region" aria-label="觀測證據表" tabindex="0" hidden>
+          <table class="research-table" role="table">
+            <caption class="sr-only">每個來源與目標時段的取樣結果，依目標時間排列</caption>
+            <thead role="rowgroup"><tr role="row">
+              <th scope="col">目標</th><th scope="col">來源／證據</th><th scope="col">畫面時間</th>
+              <th scope="col">我方觀測</th><th scope="col">票數欄與狀態</th><th scope="col">累計顯示票數</th>
+              <th scope="col" id="change-column">五分鐘淨變化</th>
+            </tr></thead>
+            <tbody role="rowgroup" id="evidence"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="official" class="chapter" aria-labelledby="official-title">
+        <div class="section-head">
+          <h2 id="official-title">中選會開票報票</h2>
+          <div id="official-links"></div>
+        </div>
+        <p id="official-status" class="coverage"></p>
+        <div id="official-timeline" class="table-wrap" role="region" aria-label="中選會報票時間表" tabindex="0" hidden>
+          <table class="research-table" role="table">
+            <caption id="official-candidate" class="sr-only"></caption>
+            <thead role="rowgroup"><tr role="row"><th scope="col">時間（台灣）</th><th scope="col">來源與畫面</th><th scope="col">票數</th><th scope="col">辨讀狀態</th></tr></thead>
+            <tbody role="rowgroup" id="official-reports"></tbody>
+          </table>
+        </div>
+        <details id="official-detail" hidden>
+          <summary>選後正式得票對照</summary>
+          <p><a id="official-final-link">中選會選後原始資料 ↗</a></p>
+          <div class="table-wrap">
+            <table><thead><tr><th scope="col">候選人</th><th scope="col">正式得票</th></tr></thead><tbody id="official-votes"></tbody></table>
+          </div>
+        </details>
+      </section>
+    </section>
+
+    <section id="monitor" class="task-view chapter monitor" data-view aria-labelledby="monitor-title" hidden>
+      <h2 id="monitor-title">即時採集管線</h2>
       <p data-monitor="status" class="coverage" role="status">讀取採集狀態中…</p>
-      <a href="#editions" class="replay-link">查詢歷年回放與研究資料 ↓</a>
-      <a href="#monitor-issue" class="monitor-alert" data-monitor="alert" hidden></a>
       <dl data-monitor="metrics" class="aggregation-metrics" aria-label="管線摘要"></dl>
       <div class="table-wrap" role="region" aria-label="各來源擷取狀態" tabindex="0">
         <table class="monitor-table" role="table">
@@ -48,147 +216,9 @@
           <tbody role="rowgroup" data-monitor="sources"></tbody>
         </table>
       </div>
-      <h2 class="monitor-subhead">辨識分析</h2>
+      <h3 class="monitor-subhead">辨識分析</h3>
       <dl data-monitor="analysis" class="aggregation-metrics" aria-label="辨識分析統計"></dl>
       <p data-monitor="checked" class="caption"></p>
-    </section>
-
-    <section id="editions" class="edition-bar" aria-label="回放年度">
-      <button type="button" data-year="2022" aria-pressed="true" disabled>
-        <span class="year">2022</span><span class="edition-name">開票回放</span><span class="edition-state" id="state-2022">歷史回放</span>
-      </button>
-      <button type="button" data-year="2026" aria-pressed="false" disabled hidden>
-        <span class="year">2026</span><span class="edition-name">開票回放</span><span class="edition-state" id="state-2026">採集中</span>
-      </button>
-    </section>
-
-    <section id="workspace" class="workspace" aria-labelledby="scope-title">
-      <p id="load-status" class="notice" role="status" hidden></p>
-      <div class="section-head">
-        <h2 id="scope-title">讀取回放資料中…</h2>
-        <p id="scope-time" class="scope-time"></p>
-      </div>
-      <p id="edition-note" class="edition-note" hidden></p>
-      <p id="query-warning" class="notice" role="status" hidden></p>
-      <div class="filters">
-        <label>選區與選舉<select id="district" disabled><option>載入中</option></select></label>
-        <label>候選人<select id="candidate" aria-describedby="candidate-scope" disabled><option>載入中</option></select></label>
-        <label>來源<select id="source" disabled><option>載入中</option></select></label>
-      </div>
-      <p id="candidate-scope" class="scope-note">候選人會改變各台讀值、中選會、來源、研究畫面、走勢與取樣表。頻道堆疊圖固定列共同候選人，逐時截圖只依選區與來源。</p>
-      <nav class="study-links" aria-label="所選選區的研究資料">
-        <a href="#stack-options">查某時刻各台讀值</a><a href="#index-plate">頻道比較</a><a href="#cadence">逐時截圖</a><a href="#sources">來源</a><a id="audit-link" href="#audit" hidden>複核依據</a><a href="#curve">走勢</a><a href="#evidence-section">取樣與缺漏</a>
-      </nav>
-      <p id="coverage" class="coverage" aria-live="polite"></p>
-    </section>
-
-    <div class="status-plate">
-    <figure class="index-plate archive-plate" id="index-plate" aria-labelledby="plate-title">
-      <figcaption>
-        <div><strong id="plate-title">各頻道的開票走勢</strong><p id="stack-context"></p></div>
-        <div class="stack-controls">
-          <span id="plate-date"></span>
-          <label>圖表指標<select id="stack-metric"><option value="votes">票數</option><option value="share">得票比例</option></select></label>
-        </div>
-      </figcaption>
-      <div id="stack-key" class="legend"></div>
-      <div id="plate" class="stack-plot" role="region" aria-label="堆疊折線圖" tabindex="0">讀取回放資料中…</div>
-      <details id="stack-options" class="reading-options" open hidden>
-        <summary id="stack-count">各台讀值與疊圖</summary>
-        <div id="stack-legend" class="reading-panel"></div>
-      </details>
-      <div id="stack-proof" class="stack-proof" role="region" aria-label="頻道比較的畫面證據" tabindex="-1" hidden></div>
-      <p id="stack-note" class="stack-note"></p>
-    </figure>
-    </div>
-
-    <section id="cadence" class="chapter" aria-labelledby="cadence-title">
-      <div class="section-head">
-        <h2 id="cadence-title">逐時截圖</h2>
-        <div class="cadence-controls">
-          <label>時間格<select id="cadence-step">
-            <option value="5">每五分鐘</option><option value="10">每十分鐘</option><option value="30">每三十分鐘</option>
-          </select></label>
-          <label>時段（台灣）<select id="cadence-slot"></select></label>
-        </div>
-      </div>
-      <p id="cadence-status" role="status" class="coverage"></p>
-      <nav id="cadence-jump" class="source-jump" aria-label="跳至來源的截圖" hidden></nav>
-      <div id="cadence-sources" class="cadence-sources"></div>
-    </section>
-
-    <section id="official" class="chapter" aria-labelledby="official-title">
-      <div class="section-head">
-        <h2 id="official-title">中選會開票報票</h2>
-        <div id="official-links"></div>
-      </div>
-      <p id="official-status" class="coverage"></p>
-      <div id="official-timeline" class="table-wrap" role="region" aria-label="中選會報票時間表" tabindex="0" hidden>
-        <table class="research-table" role="table">
-          <caption id="official-candidate" class="sr-only"></caption>
-          <thead role="rowgroup"><tr role="row"><th scope="col">時間（台灣）</th><th scope="col">來源與畫面</th><th scope="col">票數</th><th scope="col">辨讀狀態</th></tr></thead>
-          <tbody role="rowgroup" id="official-reports"></tbody>
-        </table>
-      </div>
-      <details id="official-detail" hidden>
-        <summary>選後正式得票對照</summary>
-        <p><a id="official-final-link">中選會選後原始資料 ↗</a></p>
-        <div class="table-wrap">
-          <table><thead><tr><th scope="col">候選人</th><th scope="col">正式得票</th></tr></thead><tbody id="official-votes"></tbody></table>
-        </div>
-      </details>
-    </section>
-
-    <section id="sources" class="chapter" aria-labelledby="sources-title">
-      <div class="section-head"><h2 id="sources-title">畫面索引</h2><p>依來源找原頁、回放與最近可回查的一格。</p></div>
-      <nav id="source-jump" class="source-jump" aria-label="跳至來源" hidden></nav>
-      <div id="source-groups"></div>
-    </section>
-
-    <section id="audit" class="chapter" aria-labelledby="audit-title" hidden>
-      <div class="section-head">
-        <h2 id="audit-title">跨來源研究畫面</h2>
-        <a href="https://github.com/skyhong2002/tally.observe.tw/blob/main/docs/research-2022.md">研究報告 ↗</a>
-      </div>
-      <p id="audit-summary" class="coverage"></p>
-      <details id="audit-detail">
-        <summary id="audit-count">畫面與複核依據</summary>
-        <ul id="audit-frames" class="audit-frames" aria-label="複核紀錄" tabindex="0"></ul>
-      </details>
-    </section>
-
-    <section id="curve" class="chapter" aria-labelledby="curve-title">
-      <div class="section-head">
-        <div><h2 id="curve-title">各來源顯示的票數</h2><p id="chart-context"></p></div>
-        <label class="metric">圖表指標<select id="metric">
-          <option value="total">累計顯示票數</option><option value="change">每五分鐘淨變化</option>
-        </select></label>
-      </div>
-      <div id="legend" class="legend"></div>
-      <div id="chart"></div>
-      <details id="curve-options" class="reading-options" hidden>
-        <summary id="curve-count">各台讀值與疊圖</summary>
-        <div id="curve-readings" class="reading-panel"></div>
-      </details>
-      <div id="chart-proof" class="chart-proof" role="region" aria-label="圖表資料點的畫面" tabindex="-1" hidden></div>
-      <p id="chart-caption" class="caption"></p>
-    </section>
-
-    <section id="evidence-section" class="chapter" aria-labelledby="evidence-title">
-      <div class="section-head"><h2 id="evidence-title">取樣與缺漏</h2><a href="#workspace">變更選區或來源 ↑</a></div>
-      <p class="coverage">依目標時間排列。選取票數可回看原始畫面，「—」代表沒有讀值。</p>
-      <p id="evidence-empty" class="empty" hidden></p>
-      <div id="table-wrap" class="table-wrap" role="region" aria-label="觀測證據表" tabindex="0" hidden>
-        <table class="research-table" role="table">
-          <caption class="sr-only">每個來源與目標時段的取樣結果，依目標時間排列</caption>
-          <thead role="rowgroup"><tr role="row">
-            <th scope="col">目標</th><th scope="col">來源／證據</th><th scope="col">畫面時間</th>
-            <th scope="col">我方觀測</th><th scope="col">票數欄與狀態</th><th scope="col">累計顯示票數</th>
-            <th scope="col" id="change-column">五分鐘淨變化</th>
-          </tr></thead>
-          <tbody role="rowgroup" id="evidence"></tbody>
-        </table>
-      </div>
     </section>
 
     <noscript><p>請啟用 JavaScript，或<a href="./replay.json">下載 2022 回放取樣資料</a>。</p></noscript>

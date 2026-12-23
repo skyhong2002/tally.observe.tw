@@ -1,6 +1,14 @@
 // Pure helpers that map the election map's county/township/village selection to 2026 roster races.
 import type { LiveSnapshot } from './live-snapshot.ts';
 
+/** Six municipalities first, then the other counties; codes name the roster files. */
+export const COUNCIL_CITIES: readonly [city: string, code: string][] = [
+  ['臺北市', '63000'], ['新北市', '65000'], ['桃園市', '68000'], ['臺中市', '66000'], ['臺南市', '67000'], ['高雄市', '64000'],
+  ['基隆市', '10017'], ['新竹市', '10018'], ['新竹縣', '10004'], ['苗栗縣', '10005'], ['彰化縣', '10007'], ['南投縣', '10008'],
+  ['雲林縣', '10009'], ['嘉義市', '10020'], ['嘉義縣', '10010'], ['屏東縣', '10013'], ['宜蘭縣', '10002'], ['花蓮縣', '10015'],
+  ['臺東縣', '10014'], ['澎湖縣', '10016'], ['金門縣', '09020'], ['連江縣', '09007'],
+];
+
 /** Compact roster race: id (matches live feed raceId), s = CEC subject, t = title, c = candidate names in ballot order,
  * n = ballot numbers when they are not 1..N, a = township (or township+village) the race belongs to. */
 export type RosterRace = { id: string; s: string; t: string; c: string[]; n?: number[]; a?: string };

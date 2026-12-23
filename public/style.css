@@ -293,6 +293,8 @@ table tr:target { background: var(--highlight); }
 .map-layout { display: grid; grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr); gap: .85rem; }
 .map-figure, .map-panel { min-width: 0; }
 .map-figure { position: sticky; top: .55rem; align-self: start; }
+#map-unavailable { border-inline-start: 3px solid var(--gold); padding: .75rem 1rem; background: var(--dark-line); }
+#map-atlas-retry { background: var(--navy); color: var(--gold); min-height: 44px; padding: .4rem .85rem; border: 1px solid currentColor; margin-top: .65rem; }
 .map-stage { position: relative; overflow: hidden; background: var(--map-ground); }
 /* The map stays pinned while the results panel scrolls, filling the viewport height under the region selects. */
 #map-canvas { display: block; width: 100%; height: clamp(20rem, calc(100dvh - 9.5rem), 48rem); cursor: grab; }
@@ -327,6 +329,7 @@ table tr:target { background: var(--highlight); }
 .map-votes th:first-child, .map-votes td:first-child { text-align: start; }
 .map-votes td small { display: block; color: var(--quiet); }
 .map-result-links { display: flex; flex-wrap: wrap; gap: .25rem .85rem; margin: .5rem 0 .8rem; font-size: var(--fs-md); }
+.map-result-links a { display: inline-flex; align-items: center; min-height: 44px; }
 .map-referendum { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-block: .85rem .4rem; }
 .map-referendum dt { font-weight: 800; }
 .map-referendum dd { color: #2d6453; font: 800 clamp(1.2rem, 3.4vw, 2rem) var(--mono); }
@@ -498,6 +501,7 @@ table tr:target { background: var(--highlight); }
 .live-board .lb-pace-list:empty::before { content: "尚無足夠的來源可供比較。"; color: var(--dark-muted); }
 .live-board .cb-cities, .ar .ar-cities { display: grid; grid-template-columns: repeat(11, 1fr); gap: .35rem; }
 .live-board .cb-city, .ar .ar-cities button { min-height: 44px; font-size: .9rem; padding-inline: .1rem; }
+.live-board .cb-city:not([aria-pressed]) { min-width: 5rem; padding-inline: .8rem; }
 .live-board .cb-city[aria-pressed="true"], .ar .ar-cities button[aria-pressed="true"] { background: var(--gold); color: var(--navy); }
 .live-board .cb-city:hover, .ar .ar-cities button:hover { border-color: var(--gold); }
 .live-board .cb-grid { align-items: start; }

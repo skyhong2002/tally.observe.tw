@@ -98,6 +98,10 @@
             <label>村里<select id="map-village" disabled><option>先選鄉鎮市區</option></select></label>
           </div>
           <div class="map-help"><span>點選地圖查票，開啟拖曳可移動地圖。</span><a href="#map-region" hidden>查看結果 ↓</a></div>
+          <div id="map-unavailable" hidden>
+            <p role="status">全臺底圖暫時無法載入。仍可用選單查詢 2026 年開票資料。</p>
+            <button type="button" id="map-atlas-retry">重新載入地圖</button>
+          </div>
           <div class="map-stage">
             <canvas id="map-canvas" tabindex="0" aria-label="臺灣行政區地圖，可縮放及拖曳。也可用上方地區選單。"></canvas>
             <div class="map-tools" aria-label="地圖操作">

@@ -108,6 +108,10 @@
     .ar-chart path { stroke-linecap: round; }
     .ar-values { color: var(--dark-muted); font-size: .88rem; }
     .ar-values summary { padding: .6rem 0; color: var(--gold); cursor: pointer; min-height: 44px; }
+    .ar-chart .ar-limit { border-color: #90dfda; color: #90dfda; border-top-style: dotted; }
+    .ar-chart .ar-solo { min-height: 44px; padding-inline: .65rem; }
+    .ar-delta { color: #90dfda; font-variant-numeric: tabular-nums; margin-top: .25rem; }
+    .ar-delta:empty { display: none; }
     .ar-trace { color: var(--gold); font-size: .94rem; margin-block: .4rem; }
     .ar-chart .ar-picker { flex-wrap: wrap; font-size: .9rem; margin-block: .6rem; }
     .ar-picker select { max-width: 100%; }
@@ -387,6 +391,9 @@
         const picker = root.querySelector('select');
         if (!picker) return;
         params.set(name, picker.value);
+        const scale = root.querySelector('.ar-solo');
+        if (scale) params.set(name + 'View', scale.getAttribute('aria-pressed') === 'true' ? 'single' : 'compare');
+        else params.delete(name + 'View');
         params.set(pins, [...root.querySelectorAll('.ar-chip[aria-pressed=true]')].map(chip => chip.dataset.src).join(','));
       };
       if (hasMayors) {
@@ -410,7 +417,7 @@
     // Browser reload during playback should return to the minute that was on screen.
     window.addEventListener('pagehide', remember);
     const savedPins = key => query.has(key) ? new Set(query.get(key).split(',').filter(Boolean)) : undefined;
-    function chart(root, race, title, selected, fromSource, pins) {
+    function chart(root, race, title, selected, fromSource, pins, single) {
       readings.delete(root);
       if (!race?.candidates.length) { root.textContent = '目前沒有候選人走勢資料。'; return; }
       const ranked = race.candidates.map(c => ({ ...c, v: cecAt(race, c.name, last) ?? medianAt(race, c.name, last) ?? 0 })).sort((a, b) => b.v - a.v).slice(0, 3);
@@ -430,6 +437,10 @@
       const isChannel = source && (kind === 'screen' || kind === 'api' || !['cec', 'median'].includes(source));
       const origin = isChannel ? '' : source === 'cec' ? '中選會快照' : source === 'median' ? '各台中位數' : '';
       const target = source && Number.isSafeInteger(threshold) && threshold > 0 ? `・${origin}門檻 ${fmt(threshold)} 票` : '';
+      const viewKey = root.id === 'ar-mayor-chart' ? 'candidateView' : 'memberView';
+      const restoreView = selected && query.get(viewKey);
+      single ??= restoreView ? restoreView === 'single' : Boolean(target);
+      const plotted = single ? [subject] : ranked;
       if (root.id === 'ar-mayor-chart') {
         const params = new URLSearchParams({ city: race.city, candidate: subject.name });
         if (source) params.set('source', query.get('filter') ?? (source === 'cec' ? 'all' : source));
@@ -442,10 +453,11 @@
         for (let m = 0; m <= last; m++) { const vs = ranked.map(c => medianAt(race, c.name, m)); if (vs.every(v => v === undefined)) continue; t.push(m); ranked.forEach((c, i) => votes[c.name].push(vs[i] ?? -1)); }
         return { t, votes };
       })();
-      for (const c of ranked) for (const series of [race.cec, medianSeries]) for (const v of series?.votes[c.name] ?? []) max = Math.max(max, v);
+      for (const c of plotted) for (const series of [race.cec, medianSeries]) for (const v of series?.votes[c.name] ?? []) max = Math.max(max, v);
       for (const series of Object.values(race.channels)) {
         for (const value of series.votes[subject.name] ?? []) max = Math.max(max, value);
       }
+      if (target) max = Math.max(max, threshold);
       max *= 1.06;
       const y = v => H - B - v / max * (H - B - T);
       let svg = '';
@@ -457,16 +469,23 @@
         const values = series.votes[subject.name];
         svg += `<path class="ar-ch" data-src="${id}" d="${pathOf(series.t, values, y)}" fill="none" stroke="#5b6372" stroke-width="1" opacity=".55"/>`;
       }
-      for (const c of ranked) {
+      for (const c of plotted) {
         svg += `<path d="${pathOf(medianSeries.t, medianSeries.votes[c.name], y)}" fill="none" stroke="${colors.get(c.name)}" stroke-width="2" stroke-dasharray="5 4"/>`;
         if (race.cec) svg += `<path d="${pathOf(race.cec.t, race.cec.votes[c.name], y)}" fill="none" stroke="${colors.get(c.name)}" stroke-width="2"/>`;
       }
+      if (target) {
+        svg += `<line class="ar-threshold" x1="${L}" x2="${W - R}" y1="${y(threshold)}" y2="${y(threshold)}" stroke="#90dfda" stroke-width="2" stroke-dasharray="3 4" vector-effect="non-scaling-stroke"/>` +
+          '<circle class="ar-sample" r="9" fill="#101622" stroke="#fff" stroke-width="3" visibility="hidden"/>';
+      }
       svg += `<line class="ar-cursor" x1="${x(minute)}" x2="${x(minute)}" y1="${T}" y2="${H - B}" stroke="#ef3b3b" stroke-width="1.5"/>` +
         `<line class="ar-hover" y1="${T}" y2="${H - B}" stroke="#e5b971" opacity="0"/><rect class="ar-hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - B - T}" fill="transparent"/>`;
-      root.innerHTML = `<div class="ar-legend"><strong style="color:var(--dark-ink)">${title}</strong>${ranked.map(c => `<span><i class="ar-sw" style="border-color:${colors.get(c.name)}"></i>${c.name}</span>`).join('')}` +
-        `<span><i class="ar-sw"></i>中選會</span><span><i class="ar-sw dash"></i>各台中位數</span><span><i class="ar-sw" style="border-color:#5b6372"></i>各台（${subject.name}）</span></div>` +
-        `<label class="ar-picker">查閱候選人<select></select></label><p class="ar-trace"></p>` +
-        `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}票數走勢">${svg}</svg><div class="ar-tip"></div>` +
+      root.innerHTML = `<div class="ar-legend"><strong style="color:var(--dark-ink)">${title}</strong>${plotted.map(c => `<span><i class="ar-sw" style="border-color:${colors.get(c.name)}"></i>${c.name}</span>`).join('')}` +
+        `<span><i class="ar-sw"></i>中選會</span><span><i class="ar-sw dash"></i>各台中位數</span><span><i class="ar-sw" style="border-color:#5b6372"></i>各台（${subject.name}）</span>` +
+        (target ? `<span><i class="ar-sw ar-limit"></i>門檻 ${fmt(threshold)} 票</span>` : '') + '</div>' +
+        `<div class="ar-picker"><label>查閱候選人 <select></select></label>` +
+        (ranked.length > 1 ? `<button type="button" class="ar-solo" aria-pressed="${single}">只看這位候選人</button>` : '') +
+        '</div><p class="ar-trace"></p><p class="ar-delta"></p>' +
+        `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}${single ? subject.name : ''}票數走勢${target}">${svg}</svg><div class="ar-tip"></div>` +
         `<p class="ar-note">點圖或移動時間軸查票，紅線標出所選分鐘。折線中斷表示缺測。選台可標亮灰線。</p>` +
         `<details class="ar-values"><summary>這一分鐘的候選人票數</summary><div></div></details><p class="ar-reading"></p><div class="ar-chips" role="group" aria-label="選台">${channelIds.map(id => {
           const series = race.channels[id];
@@ -478,8 +497,13 @@
       const box = root.querySelector('svg'), tip = root.querySelector('.ar-tip'), hover = root.querySelector('.ar-hover'), hit = root.querySelector('.ar-hit');
       const picker = root.querySelector('select');
       picker.replaceChildren(...race.candidates.map(c => new Option(c.name, c.name, false, c.name === subject.name)));
+      root.querySelector('.ar-solo')?.addEventListener('click', () => {
+        chart(root, race, title, subject.name, source, pinned, !single);
+        remember();
+        root.querySelector('.ar-solo').focus({ preventScroll: true });
+      });
       picker.addEventListener('change', () => {
-        chart(root, race, title, picker.value, source, pinned);
+        chart(root, race, title, picker.value, source, pinned, single);
         remember();
         root.querySelector('select').focus({ preventScroll: true });
       });
@@ -491,6 +515,22 @@
         const cec = cecAt(race, subject.name, minute);
         const channel = isChannel && channelIds.includes(source) ? `・${nameOf(source)} ${fmt(channelAt(source, minute))}` : '';
         root.querySelector('.ar-trace').textContent = `${clock(minute)}・${subject.name}${target}${channel}・中選會 ${fmt(cec)}${cec >= 0 ? carried(race.cec, minute) : ''}・各台中位數 ${fmt(med)}${med >= 0 ? carried(race.median, minute) : ''}`;
+        if (target) {
+          // Mark an observation only at its recorded minute. Never plot a carried value as a new sample.
+          const series = isChannel ? race.channels[source] : source === 'cec' ? race.cec : medianSeries;
+          const i = at(series, minute);
+          const value = series?.t[i] === minute ? series.votes[subject.name]?.[i] : undefined;
+          const point = box.querySelector('.ar-sample');
+          point.setAttribute('visibility', value >= 0 ? 'visible' : 'hidden');
+          if (value >= 0) {
+            point.setAttribute('cx', x(minute));
+            point.setAttribute('cy', y(value));
+          }
+          const label = isChannel ? nameOf(source) : origin;
+          root.querySelector('.ar-delta').textContent = label + (value >= 0
+            ? value === threshold ? '剛好達到門檻' : `${value > threshold ? '高於門檻' : '距門檻尚差'} ${fmt(Math.abs(value - threshold))} 票`
+            : '這一分鐘沒有新讀值');
+        }
         root.querySelector('.ar-values div').replaceChildren(...ranked.map(c => {
           const line = document.createElement('p');
           line.textContent = `${c.name}・中選會 ${fmt(cecAt(race, c.name, minute))}・各台中位數 ${fmt(medianAt(race, c.name, minute))}`;
@@ -512,7 +552,7 @@
         for (const path of root.querySelectorAll('.ar-ch')) { path.classList.toggle('on', lit.has(path.dataset.src)); if (lit.has(path.dataset.src)) path.parentNode.appendChild(path); }
         for (const chip of root.querySelectorAll('.ar-chip')) { chip.classList.toggle('on', lit.has(chip.dataset.src)); chip.setAttribute('aria-pressed', String(pinned.has(chip.dataset.src))); }
         // Keep the cursor and hit area on top of re-ordered paths.
-        for (const node of root.querySelectorAll('.ar-cursor, .ar-hover, .ar-hit')) box.appendChild(node);
+        for (const node of root.querySelectorAll('.ar-threshold, .ar-cursor, .ar-sample, .ar-hover, .ar-hit')) box.appendChild(node);
       };
       paint();
       for (const chip of chips) {
@@ -536,7 +576,7 @@
         if (next !== hovered) { hovered = next; paint(); if (next) trackOnce(`line:${title}:${next}`, 'channel_identify', { channel: nameOf(next), race: title }); }
         const ranking = channelIds.map(id => ({ id, v: channelAt(id, m) })).filter(item => item.v !== undefined).sort((a, b) => b.v - a.v);
         tip.innerHTML = `<b>${clock(m)}</b>` + (hovered ? `<br><b style="color:var(--gold)">${nameOf(hovered)}：${subject.name} ${fmt(channelAt(hovered, m))}</b>` : '') +
-          ranked.map(c => `<br>${c.name}：中選會 ${fmt(cecAt(race, c.name, m))}・各台 ${fmt(medianAt(race, c.name, m))}`).join('') +
+          plotted.map(c => `<br>${c.name}：中選會 ${fmt(cecAt(race, c.name, m))}・各台 ${fmt(medianAt(race, c.name, m))}`).join('') +
           (ranking.length ? `<br><span style="color:var(--dark-muted)">各台 ${subject.name}：</span>` + ranking.slice(0, 12).map(item => `<br><span style="color:${item.id === hovered ? 'var(--gold)' : 'var(--dark-muted)'}">${nameOf(item.id)} ${fmt(item.v)}</span>`).join('') : '');
         tip.style.display = 'block';
         tip.style.left = `${Math.max(0, Math.min(root.clientWidth - tip.offsetWidth, event.clientX - r.left + 14))}px`;
