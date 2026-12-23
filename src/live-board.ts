@@ -397,14 +397,15 @@ function renderAvatar(info: CandidateInfo, name: string, ink: string): HTMLEleme
 /** Horizontal box plot on a 0…scale axis: whisker min–max, box q1–q3, tick at the median. */
 let sourceNames = new Map<string, string>();
 
+let distributionSerial = 0;
 function renderDistribution(row: CandidateRow, scale: number): HTMLElement {
   const panel = el('span', 'lb-dist');
-  panel.setAttribute('role', 'tooltip');
+  panel.id = `distribution-${++distributionSerial}`;
   const items = [...(row.official !== undefined ? [{ source: 'cec', votes: row.official }] : []), ...(row.bySource ?? [])];
   for (const item of items) {
     const line = el('span', item.source === 'cec' ? 'lb-dist-row is-official' : 'lb-dist-row');
     const logo = el('img', 'lb-dist-logo');
-    logo.src = `/channels/${item.source.replace(/^cec-.*/, 'cec')}.webp`;
+    logo.src = `/channels/${item.source.replace(/^cec-.*/, 'cec').replace(/-api$/, '')}.webp`;
     logo.alt = '';
     logo.addEventListener('error', () => logo.remove(), { once: true });
     const bar = el('span', 'lb-dist-bar');
@@ -417,12 +418,27 @@ function renderDistribution(row: CandidateRow, scale: number): HTMLElement {
   return panel;
 }
 
-function renderBox(row: CandidateRow, scale: number): HTMLElement {
+function renderBox(row: CandidateRow, scale: number, panel: HTMLElement): HTMLElement {
   const pct = (value: number) => `${Math.min(100, Math.max(0, (value / scale) * 100)).toFixed(2)}%`;
-  const box = el('span', 'lb-box');
-  box.tabIndex = 0;
-  box.setAttribute('role', 'img');
-  box.setAttribute('aria-label', boxLabel(row)!);
+  const box = el('button', 'lb-box');
+  box.type = 'button';
+  box.setAttribute('aria-label', `${row.name}各台票數明細，${boxLabel(row)}`);
+  box.setAttribute('aria-controls', panel.id);
+  box.setAttribute('aria-expanded', 'false');
+  const close = () => {
+    box.setAttribute('aria-expanded', 'false');
+    box.classList.add('dismissed');
+  };
+  box.addEventListener('blur', close);
+  box.addEventListener('pointerenter', () => box.classList.remove('dismissed'));
+  box.addEventListener('click', () => {
+    if (box.getAttribute('aria-expanded') === 'true') close();
+    else {
+      box.focus({ preventScroll: true });
+      box.setAttribute('aria-expanded', 'true');
+    }
+  });
+  box.addEventListener('keydown', event => { if (event.key === 'Escape') close(); });
   const part = (className: string, from: number, to?: number) => {
     const span = el('span', className);
     span.setAttribute('aria-hidden', 'true');
@@ -502,8 +518,10 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
     } else if (cecUrl && row.votes !== undefined) votes.title = row.official !== undefined ? `各台中位數・中選會 ${formatVotes(row.official)}` : '各台中位數・點選看中選會開票';
     item.append(name, votes);
     const plotted = row.reported + (row.official !== undefined ? 1 : 0) >= 2 && row.reported >= 1 && scale > 0 && (row.max ?? 0) > 0 && boxLabel(row) !== undefined;
-    if (plotted) item.append(renderBox(row, scale), renderDistribution(row, scale));
-    else if (row.votes !== undefined && row.reported < summary.sources.length) item.append(el('span', 'lb-spread is-inline', `${row.reported} 台顯示`));
+    if (plotted) {
+      const panel = renderDistribution(row, scale);
+      item.append(renderBox(row, scale, panel), panel);
+    } else if (row.votes !== undefined && row.reported < summary.sources.length) item.append(el('span', 'lb-spread is-inline', `${row.reported} 台顯示`));
     else if (row.share !== undefined) item.append(el('span', 'lb-gap'));
     if (row.share !== undefined) item.append(el('span', 'lb-share', `${(row.share * 100).toFixed(1)}%`));
     // Keep the board text-light: the numbers behind the plot are in its label and tooltip.
@@ -512,6 +530,12 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
     list.append(item);
   }
   card.append(head, list);
+  if (MAYOR_RACES.some(race => race.id === summary.id && race.city === summary.city)) {
+    const replay = el('a', 'lb-replay', '回看時間軸 →');
+    replay.href = '/archive?' + new URLSearchParams({ city: summary.city });
+    replay.setAttribute('aria-label', `回看${summary.city}開票時間軸`);
+    card.append(replay);
+  }
   return card;
 }
 
@@ -526,13 +550,17 @@ export function mountLiveBoard(root: HTMLElement): void {
   let media: MediaSnapshot | undefined;
   let book: CandidateBook = {};
   const officialFor = (id: string) => official?.races.find(race => race.raceId === id);
+  let failed = false;
   void fetch('/candidates/2026-mayors.json').then(response => response.ok ? response.json() : {}).then((data: CandidateBook) => {
     book = data;
-    render(false);
+    render(failed);
   }).catch(() => undefined);
   let lastStatus = '';
   const setStatus = (text: string) => { if (text !== lastStatus) status.textContent = lastStatus = text; };
   const render = (fetchFailed: boolean) => {
+    failed = fetchFailed;
+    const retry = root.querySelector<HTMLElement>('[data-live-retry]');
+    if (retry) retry.hidden = !fetchFailed;
     if (!last) {
       grid.replaceChildren(...MAYOR_RACES.map(race => renderCard({ id: race.id, city: race.city, sources: [],
         rows: race.choices.map(name => ({ name, reported: 0, leader: false })) }, book, officialFor(race.id))));
@@ -541,15 +569,18 @@ export function mountLiveBoard(root: HTMLElement): void {
     }
     sourceNames = new Map((last.sources ?? []).map(source => [source.id, source.name]));
     // Do not pull the distribution popover out from under the reader; refresh on the next poll instead.
-    if (!grid.querySelector('.lb-box:hover, .lb-box:focus')) grid.replaceChildren(...summarizeBoard(last, official).map(summary => renderCard(summary, book, officialFor(summary.id))));
-    if (pace) {
+    const paused = Boolean(grid.querySelector('.lb-box:hover, .lb-dist:hover, :focus'));
+    if (!paused) grid.replaceChildren(...summarizeBoard(last, official).map(summary => renderCard(summary, book, officialFor(summary.id))));
+    if (pace && !pace.matches(':focus-within')) {
       pace.replaceChildren(...renderPace(channelPace(last, official)));
       if (paceTitle) paceTitle.textContent = '各台票數 vs 各台中位數';
     }
-    setStatus(boardStatus(last, Date.now(), fetchFailed));
+    setStatus(boardStatus(last, Date.now(), fetchFailed) + (paused && !last.archivedAt ? '。查看明細或聚焦卡片時暫停更新卡片。' : ''));
   };
+  let fetching = false;
   const poll = async () => {
-    if (document.hidden) return;
+    if (document.hidden || fetching) return;
+    fetching = true;
     try {
       const response = await fetch('/live-monitor.json', { cache: 'no-store' });
       if (!response.ok) throw new Error(String(response.status));
@@ -562,8 +593,11 @@ export function mountLiveBoard(root: HTMLElement): void {
       render(false);
     } catch {
       render(true);
+    } finally {
+      fetching = false;
     }
   };
+  root.querySelector('[data-live-retry]')?.addEventListener('click', poll);
   render(false);
   void poll();
   setInterval(() => void poll(), POLL_MS);

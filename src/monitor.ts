@@ -72,10 +72,13 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
   metrics.replaceChildren();
   body.replaceChildren();
   analysis.replaceChildren();
+  const table = body.closest<HTMLElement>('.table-wrap')!;
+  table.hidden = !snapshot?.sources.length;
+  root.querySelector<HTMLElement>('.monitor-subhead')!.hidden = !snapshot;
   if (!snapshot) {
     badge.textContent = '無法讀取';
     badge.dataset.health = 'stale';
-    status.textContent = error ?? '尚無 live-monitor.json。';
+    status.textContent = `目前無法取得採集狀態${error ? `（${error}）` : ''}，每 15 秒自動重試。仍可查看歷年回放。`;
     return;
   }
   const health = monitorHealth(snapshot, now);
@@ -92,6 +95,7 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
     metric('來源', number.format(snapshot.sources.length), `${snapshot.sources.filter(source => source.state === 'capturing').length} 個擷取中`),
     metric('最新讀值', number.format(snapshot.latest.length), `${snapshot.contests.length} 個選區`),
   );
+  if (!snapshot.sources.length) status.append('。目前沒有來源紀錄。');
   for (const source of snapshot.sources) {
     const row = element('tr');
     const name = element('th', source.name);
@@ -104,6 +108,11 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
     const errors = element('td', number.format(source.errors), source.errors ? 'monitor-errors' : undefined);
     row.append(name, state, last, element('td', number.format(source.frames)), element('td', number.format(source.analyzed)),
       errors, element('td', source.reason ?? '—'));
+    row.setAttribute('role', 'row');
+    for (const cell of row.cells) {
+      cell.setAttribute('role', cell === name ? 'rowheader' : 'cell');
+      cell.dataset.label = body.closest('table')?.tHead?.rows[0].cells[cell.cellIndex].textContent ?? '';
+    }
     body.append(row);
   }
   if (snapshot.analysis) {
@@ -129,7 +138,7 @@ export function renderMonitor(root: HTMLElement, intervalMs = 15_000) {
       const response = await fetch(`/live-monitor.json?t=${Date.now()}`, { cache: 'no-store' });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json() as MonitorSnapshot;
-      if (!data || typeof data.generatedAt !== 'string' || !Array.isArray(data.sources)) throw new Error('格式不符');
+      if (!data || typeof data.generatedAt !== 'string' || !Array.isArray(data.sources) || !Array.isArray(data.latest) || !Array.isArray(data.contests)) throw new Error('格式不符');
       last = data;
     } catch (cause) {
       error = cause instanceof Error ? cause.message : String(cause);

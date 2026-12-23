@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { candidateInfo, councilBook, COUNCIL_CITIES, councilRacesOf, districtLabel, groupByCity, markWinners } from '../src/council-board.ts';
+import { createRosterLoader, candidateInfo, councilBook, COUNCIL_CITIES, councilRacesOf, districtLabel, groupByCity, markWinners } from '../src/council-board.ts';
 import { summarizeRace } from '../src/live-board.ts';
 import type { RosterFile } from '../src/map-2026.ts';
 
@@ -49,4 +49,20 @@ test('councilBook gives the shared card ballot numbers and parties', () => {
   const race = { id: '2026-T1-臺北市-01', s: 'T1', t: '', c: ['甲', '乙'], n: [3, 5] };
   assert.deepEqual(councilBook(race, { seats: 1, url: '', candidates: { 甲: { no: 3, party: '民主進步黨' } } }),
     { 甲: { race: race.id, no: 3, party: '民主進步黨' }, 乙: { race: race.id, no: 5, party: null } });
+});
+
+test('a failed roster request can be retried, concurrent requests share a successful response', async () => {
+  let calls = 0;
+  const roster = { version: 1, election: '2026-11-28', races: [] };
+  const load = createRosterLoader(async () => {
+    calls++;
+    if (calls === 1) return new Response(null, { status: 503 });
+    return Response.json(roster);
+  });
+  assert.equal(await load('63000'), undefined);
+  const second = load('63000');
+  assert.equal(second, load('63000'));
+  assert.deepEqual(await second, roster);
+  assert.deepEqual(await load('63000'), roster);
+  assert.equal(calls, 2);
 });

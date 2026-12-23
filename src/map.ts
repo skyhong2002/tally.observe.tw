@@ -277,6 +277,7 @@ async function start() {
   let councilMeta: Record<string, { seats: number; url?: string; candidates: Record<string, { no: number; party: string }> }> | undefined;
   void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() : undefined).then(data => { councilMeta = data; }).catch(() => undefined);
   let liveFailed = false;
+  let polled = false;
   const opened = new Map<string, boolean>();
   const poll = async () => {
     try {
@@ -298,6 +299,7 @@ async function start() {
     } catch {
       liveFailed = true;
     }
+    polled = true;
     show(true);
   };
   // 鄉鎮村里 mode draws villages at every level: remember each village's county and township for clicks and colours.
@@ -308,6 +310,11 @@ async function start() {
     return villages;
   }))).flat();
   let allVillages: Promise<Region[]> | undefined;
+  let displayed: Selection | undefined;
+  const stage = ui('map-canvas').closest<HTMLElement>('.map-stage')!;
+  const panel = ui('map-results');
+  const crumbs = ui('map-crumbs');
+  const reading = () => panel.querySelector(':focus, .lb-box:hover, .lb-dist:hover');
   const view = new MapView(ui<HTMLCanvasElement>('map-canvas'), area => {
     (window as { tallyTrack?: (name: string, params: object) => void }).tallyTrack?.('map_click',
       { mode: selection.mode, level: villageParent.has(area.id) ? 'village' : ['county', 'town', 'village'][currentDepth], area: area.name });
@@ -322,7 +329,14 @@ async function start() {
     const request = ++renderId;
     const current = selection;
     const status = ui('map-status');
-    if (!refresh) status.textContent = '讀取地區資料…';
+    if (!refresh) {
+      status.textContent = '讀取地區資料…';
+      stage.inert = panel.inert = crumbs.inert = true;
+      ui('map-retry').hidden = true;
+      const newCounty = displayed?.county !== current.county;
+      if (newCounty) ui<HTMLSelectElement>('map-town').disabled = true;
+      if (newCounty || displayed?.town !== current.town) ui<HTMLSelectElement>('map-village').disabled = true;
+    }
     const county = state.counties.find(area => area.id === current.county);
     const towns = county ? await regionsOf(county.id) : [];
     const town = towns.find(area => area.id === current.town);
@@ -341,14 +355,17 @@ async function start() {
     const resultArea = reportFor(active);
     currentDepth = town ? 2 : county ? 1 : 0;
     if (current.mode === 'local' && !town) {
-      status.textContent = '讀取全部村里界線…';
-      if (!county) allVillages ??= Promise.all(state.counties.map(villagesIn)).then(lists => lists.flat());
+      if (!refresh) status.textContent = '讀取全部村里界線…';
+      if (!county) allVillages ??= Promise.all(state.counties.map(villagesIn)).then(lists => lists.flat()).catch(error => {
+        allVillages = undefined;
+        throw error;
+      });
     }
     const localAreas = current.mode === 'local' && !town
       ? (await (county ? villagesIn(county) : allVillages!)).map(area => ({ ...area, point: undefined }))
       : undefined;
     if (request !== renderId) return;
-    if (localAreas) status.textContent = '';
+    if (refresh && reading()) return;
     const areas = localAreas ?? (town ? villages : county ? towns : state.counties);
     const scope = [county?.id, town?.id, village?.id].filter(Boolean).join('/');
     const bounds = village?.box ?? boundsOf(areas);
@@ -421,37 +438,40 @@ async function start() {
     }, bounds, village?.id ?? '', lastScope !== `${selection.mode === 'local'}:${scope}` || lastScope === '', currentDepth === 0 ? OUTLYING_INSETS : {},
       area => villageParent.get(area.id)?.county.name ?? area.name);
     lastScope = `${selection.mode === 'local'}:${scope}`;
-    options(ui('map-county'), state.counties, selection.county, '全臺');
-    options(ui('map-town'), towns, selection.town, '全縣市');
-    options(ui('map-village'), villages, selection.village, '全鄉鎮市區');
-    const title = [county?.name, town?.name, village?.name].filter(Boolean).join(' › ') || '全臺';
-    ui('map-region').textContent = title;
-    ui('map-page').textContent = modes[selection.mode];
     const key = ui('map-key');
-    key.hidden = (currentDepth === 0 && selection.mode === 'mayor') || selection.mode === 'council';
-    key.textContent = key.hidden ? '' : selection.mode === 'local' ? '村里長領先者：藍 國民黨・綠 民進黨・赭 無黨籍・顏色越深差距越大・淺灰 尚未開出'
+    const partyKey = '藍 國民黨・綠 民進黨・青 民眾黨・灰 其他或無資料';
+    key.textContent = selection.mode === 'mayor' && currentDepth === 0 ? `領先者政黨，票差越大顏色越深。${partyKey}`
+      : selection.mode === 'council' && councilMeta ? `應選名次內席次最多的政黨，席差越大顏色越深。${partyKey}`
+      : selection.mode === 'local' ? '村里長領先者：藍 國民黨・綠 民進黨・赭 無黨籍・顏色越深差距越大・淺灰 尚未開出'
       : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・顏色越深差距越大'
       : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
-    const crumbs = ui('map-crumbs');
-    crumbs.replaceChildren();
-    const levels = [
-      { label: '全臺', county: '', town: '', village: '' },
-      ...(county ? [{ label: county.name, county: county.id, town: '', village: '' }] : []),
-      ...(town ? [{ label: town.name, county: county!.id, town: town.id, village: '' }] : []),
-      ...(village ? [{ label: village.name, county: county!.id, town: town!.id, village: village.id }] : []),
-    ];
-    for (const [index, { label, ...params }] of levels.entries()) {
-      if (index) crumbs.append(text('span', ' › '));
-      if (index === levels.length - 1) crumbs.append(text('strong', label));
-      else {
-        const button = text('button', label);
-        button.type = 'button';
-        button.addEventListener('click', () => change(params));
-        crumbs.append(button);
+    if (!refresh) {
+      options(ui('map-county'), state.counties, selection.county, '全臺');
+      options(ui('map-town'), towns, selection.town, '全縣市');
+      options(ui('map-village'), villages, selection.village, '全鄉鎮市區');
+      const title = [county?.name, town?.name, village?.name].filter(Boolean).join(' › ') || '全臺';
+      ui('map-region').textContent = title;
+      ui('map-page').textContent = modes[selection.mode];
+      displayed = selection;
+      crumbs.replaceChildren();
+      const levels = [
+        { label: '全臺', county: '', town: '', village: '' },
+        ...(county ? [{ label: county.name, county: county.id, town: '', village: '' }] : []),
+        ...(town ? [{ label: town.name, county: county!.id, town: town.id, village: '' }] : []),
+        ...(village ? [{ label: village.name, county: county!.id, town: town!.id, village: village.id }] : []),
+      ];
+      for (const [index, { label, ...params }] of levels.entries()) {
+        if (index) crumbs.append(text('span', ' › '));
+        if (index === levels.length - 1) crumbs.append(text('strong', label));
+        else {
+          const button = text('button', label);
+          button.type = 'button';
+          button.addEventListener('click', () => change(params));
+          crumbs.append(button);
+        }
       }
     }
-
-    const panel = ui('map-results');
+    stage.inert = panel.inert = crumbs.inert = false;
     for (const element of panel.querySelectorAll<HTMLDetailsElement>('details[data-race]')) opened.set(element.dataset.race!, element.open);
     const archiveOpen = panel.querySelector<HTMLDetailsElement>('details.m26-archive')?.open ?? false;
     panel.replaceChildren();
@@ -461,7 +481,7 @@ async function start() {
     live2026.className = 'm26';
     const referendumResult = selection.mode === 'referendum' ? referendum?.results.find(item => item.area === (county?.name ?? '全國')) : undefined;
     const reportingCount = referendumResult ? 1 : races.filter(race => reporting.has(race.id)).length;
-    const lead = text('p', referendumResult ? `2026 公投・中選會開票${county ? '' : '・點選縣市看各地結果'}${referendumResult.updatedAt ? `・更新 ${(await board).taipeiClock(referendumResult.updatedAt)}` : ''}`
+    const lead = text('p', referendumResult ? `2026 公投・中選會開票${county ? '' : '・點選縣市看各地結果'}${referendumResult.updatedAt ? `・更新 ${live.taipeiClock(referendumResult.updatedAt)}` : ''}`
       : races.length
       ? `2026 ${modes[selection.mode]}・${races.length} 場選舉，${reportingCount} 場已有開票畫面。`
       : selection.mode === 'council' && !county ? '選擇縣市，查看各議員選舉區的 2026 開票畫面。'
@@ -469,14 +489,14 @@ async function start() {
         : selection.mode === 'referendum' ? '公投開票畫面尚未納入。' : '名冊中沒有這個地區的 2026 選舉。');
     lead.className = 'm26-lead';
     live2026.append(lead);
-    if (liveFailed) live2026.append(text('p', '即時資料暫時無法更新，顯示上一次取得的畫面。'));
+    if (liveFailed) live2026.append(text('p', snapshot ? '即時資料暫時無法更新，顯示上一次取得的畫面。' : '尚未取得即時票數，稍後自動重試。'));
     if (referendumResult) live2026.append(makeReferendum2026(referendumResult, referendum?.question));
     for (const [index, race] of (referendumResult ? [] : races).entries()) {
       const card = makeLiveRace(live, race, snapshot, !county && selection.mode === 'mayor', official?.races.find(item => item.raceId === race.id), councilMeta?.[race.id]?.url);
       card.open = opened.get(race.id) ?? (index === 0 && Boolean(county));
       live2026.append(card);
     }
-    if (selection.mode === 'referendum' && races.length && !reportingCount) live2026.append(text('p', '中選會公投票數讀取中。'));
+    if (selection.mode === 'referendum' && races.length && !reportingCount) live2026.append(text('p', polled ? '目前沒有中選會公投票數。' : '中選會公投票數讀取中。'));
     panel.append(live2026);
     if (!county) {
       const shortcuts = document.createElement('div');
@@ -518,10 +538,17 @@ async function start() {
   }
 
   function show(refresh = false) {
+    // A poll may finish during navigation. Let the pending render use the fresh data.
+    const retry = ui('map-retry');
+    if (refresh && (retry === document.activeElement || (stage.inert && retry.hidden) || reading())) return;
+    if (stage.inert) refresh = false;
     const update = render(refresh);
     const request = renderId;
     void update.catch(() => {
-      if (request === renderId) ui('map-status').textContent = '地區資料暫時無法讀取，再選一次地區可重試。';
+      if (request !== renderId) return;
+      ui('map-status').textContent = '地區資料暫時無法讀取，請重新載入或選其他地區。';
+      panel.replaceChildren();
+      ui('map-retry').hidden = false;
     });
   }
   function change(update: Partial<Selection>) {
@@ -559,7 +586,7 @@ async function start() {
     event.preventDefault();
     if (selection.county || selection.town || selection.village) change({ county: '', town: '', village: '' });
     else view.fit();
-    document.getElementById('election-map')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('election-map')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
   });
   window.addEventListener('popstate', () => { selection = readSelection(); show(); });
   show();
@@ -567,4 +594,10 @@ async function start() {
   setInterval(() => { if (!document.hidden) void poll(); }, LIVE_POLL_MS);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) void poll(); });
 }
-void start().catch(() => { ui('map-status').textContent = '地圖暫時無法載入，重新整理後可再試。'; });
+ui('map-retry').addEventListener('click', () => location.reload());
+void start().catch(() => {
+  ui('map-status').textContent = '地圖暫時無法載入，請重新載入或稍後再試。';
+  ui('map-retry').hidden = false;
+  ui('map-county').replaceChildren(new Option('無法讀取'));
+  ui('map-canvas').closest<HTMLElement>('.map-figure')!.hidden = true;
+});

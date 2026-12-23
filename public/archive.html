@@ -27,18 +27,18 @@
     .ar button { background: var(--navy-raised); color: var(--dark-ink); border: 1px solid var(--dark-line); padding: .35rem .8rem; cursor: pointer; font: inherit; }
     .ar button[aria-pressed="true"] { border-color: var(--gold); color: var(--gold); }
     .ar-note { color: var(--dark-muted); font-size: .8rem; }
-    .ar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: .6rem; }
+    .ar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 305px), 1fr)); gap: .6rem; }
     .ar-card { background: var(--navy-raised); border: 1px solid var(--dark-line); padding: .6rem .75rem; cursor: pointer; }
     .ar-card[aria-pressed="true"] { border-color: var(--gold); }
     .ar-card h3 { margin: 0; font: 700 1.02rem var(--serif); display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
     .ar-card h3 small { font: 400 .72rem var(--sans); color: var(--dark-muted); }
     .ar-prog { height: 3px; background: var(--dark-line); margin: .35rem 0 .45rem; }
     .ar-prog span { display: block; height: 100%; background: #ef3b3b; }
-    .ar-row, .ar-head { display: grid; grid-template-columns: 8px minmax(5.5em, 1fr) auto auto; gap: .4rem; align-items: baseline; font-variant-numeric: tabular-nums; }
+    .ar-row, .ar-head { display: grid; grid-template-columns: 8px minmax(0, 1fr) 5.5em 5.5em; gap: .4rem; align-items: baseline; font-variant-numeric: tabular-nums; }
     .ar-head { font-size: .7rem; color: var(--dark-muted); }
-    .ar-head span:nth-child(n+3), .ar-row span:nth-child(n+3) { text-align: right; min-width: 6.5ch; }
+    .ar-head span:nth-child(n+3), .ar-row span:nth-child(n+3) { text-align: right; min-width: 0; }
     .ar-row i { width: 8px; height: 8px; border-radius: 50%; align-self: center; }
-    .ar-row .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .ar-row .name { overflow-wrap: anywhere; }
     .ar-row .cec { color: #ff8a8a; }
     .ar-row .med { color: var(--dark-muted); font-size: .85em; }
     .ar-row.lead .name b { color: var(--gold); }
@@ -51,7 +51,7 @@
     .ar-sw.dash { border-top-style: dashed; }
     .ar-tip { position: absolute; pointer-events: none; background: #0b0f17; border: 1px solid var(--dark-line); padding: .35rem .5rem; font-size: .78rem; display: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
     .ar-cities { display: flex; flex-wrap: wrap; gap: .3rem; margin-bottom: .6rem; }
-    .ar table { border-collapse: collapse; width: 100%; max-width: 40rem; font-variant-numeric: tabular-nums; }
+    .ar table { min-width: 0; border-collapse: collapse; width: 100%; max-width: 40rem; font-variant-numeric: tabular-nums; }
     .ar td { border-bottom: 1px solid var(--dark-line); padding: .3rem .5rem; }
     .ar td + td { text-align: right; }
     .ar section { padding-bottom: 1rem; }
@@ -69,58 +69,130 @@
     .ar-basis { display: flex; gap: .3rem; margin-bottom: .5rem; align-items: center; flex-wrap: wrap; }
     .ar-mapnote { position: absolute; left: .6rem; bottom: .5rem; color: #3b3a33; font-size: .75rem; background: rgb(255 255 255 / .7); padding: .1rem .4rem; }
     @media (max-width: 860px) { .ar-mapwrap { grid-template-columns: minmax(0, 1fr); } .ar-map canvas { height: 420px; } }
+    .ar { padding-bottom: 2rem; }
+    .ar-intro { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; padding-block: 1.5rem .6rem; }
+    .ar h1 { font-size: clamp(1.8rem, 4vw, 3rem); }
+    .ar-lead { font-size: .95rem; }
+    .ar button, .ar select, .ar input { min-height: 44px; }
+    .ar button:hover, .ar-card:hover { border-color: var(--gold); }
+    .ar button[aria-pressed="true"] { background: #342d22; }
+    .ar-map.ar-error { background: var(--navy-raised); }
+    .ar-map canvas { touch-action: none; }
+    .ar-map canvas:focus-visible { outline: 3px solid var(--red); outline-offset: -4px; }
+    #ar-loading.ar-error { margin-block: .5rem; }
+    .ar .ar-bar { gap: .45rem; padding-block: .35rem; border-top: 1px solid var(--dark-line); }
+    .ar-bar button { padding: .25rem .55rem; font-size: .9rem; }
+    .ar-bar button:disabled { opacity: .55; }
+    .ar-bar input { margin: 0 .5rem; cursor: pointer; }
+    .ar-bar .ar-note:empty { display: none; }
+    .ar-clock { font-size: 1.75rem; }
+    .ar-picker { display: flex; align-items: center; gap: .7rem; margin-bottom: .7rem; }
+    .ar select { color-scheme: dark; background: var(--navy-raised); color: var(--dark-ink); padding: .3rem .65rem; border: 1px solid #797d84; }
+    .ar :is(h2, .ar-chart, .ar-card, .ar-cities, button, select) { scroll-margin-top: 5rem; }
+    .ar-chart, .ar-card { min-width: 0; }
+    .ar-chart { container-type: inline-size; }
+    .ar-mapwrap .ar-chart { margin-top: 0; }
+    .ar-note, .ar-legend, .ar-head { font-size: .87rem; }
+    .ar-note { margin: .6rem 0; }
+    .ar-legend { gap: .4rem .9rem; }
+    .ar-legend strong { width: 100%; font: 700 1.2rem var(--serif); }
+    .ar-card h3 small { font-size: .8rem; }
+    .ar-card[aria-pressed=true] { box-shadow: inset 0 2px var(--gold); }
+    .ar-row, .ar-head { font-size: .9rem; padding-block: .13rem; }
+    .ar-row .med { font-size: 1em; }
+    .ar-tip { max-width: 100%; white-space: normal; z-index: 1; }
+    .ar-chart svg text { font-size: 16px; }
+    @container (max-width: 620px) {
+      .ar-chart svg text { font-size: 24px; }
+      .ar-chart svg .medium { display: none; }
+      .ar-chart svg path { stroke-width: 3; }
+    }
+    @container (max-width: 410px) {
+      .ar-chart svg text { font-size: 34px; }
+    }
+    .ar :is(#ar-loading, .ar-error) { padding: 1rem; border-left: 3px solid var(--gold); background: var(--navy-raised); }
+    .ar :is(#ar-loading, .ar-error) button { color: var(--gold); }
+    @media (max-width: 48rem) {
+      .ar-bar input { flex-basis: 100%; order: 2; margin: 0; }
+      .ar-bar .ar-note { margin: 0; }
+      .ar-bar { justify-content: space-between; }
+      .ar :is(h2, .ar-chart, .ar-card, .ar-cities, button, select) { scroll-margin-top: 9rem; }
+      .ar-bar button { padding-inline: .35rem; font-size: .84rem; }
+      .ar-clock { font-size: 1.4rem; }
+      .ar-intro { padding-block: 1rem 0; }
+      .ar section h2 { margin-top: 1.2rem; }
+      .ar-map canvas { height: clamp(18rem, 43svh, 25rem); }
+      .ar-chart { padding: .6rem; }
+      .ar-card { padding-inline: .55rem; }
+      .ar-row, .ar-head { font-size: .84rem; gap: .22rem; }
+    }
+    @media (max-height: 480px) { .ar .ar-bar { position: static; } }
   </style>
   <script src="/analytics.js"></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-C7BRK1SZMG"></script>
 </head>
 <body id="top">
+  <a class="skip" href="#ar-time">跳至時間控制</a>
   <div class="front">
     <header class="masthead wrap">
       <a class="wordmark" href="/"><img src="brand/logo-horizontal-dark.svg" alt="開票畫面觀測站"></a>
       <nav aria-label="站內導覽">
-        <a href="/#live">即時開票</a>
+        <a href="/#live">開票看板</a>
         <a href="/#election-map">選舉地圖</a>
-        <a href="/archive" class="live-link" aria-current="page">開票時間軸</a>
+        <a href="/archive" aria-current="page">時間軸</a>
+        <a href="/timing">時間差</a>
+        <a href="/status">網站狀態</a>
       </nav>
     </header>
     <main class="ar wrap">
-      <h1 class="map-heading" style="display:block"><span style="font: 700 clamp(2.3rem, 5vw, 4rem)/1.15 var(--serif); letter-spacing: -.04em">2026 開票時間軸</span></h1>
-      <p class="ar-lead">開票夜各電視台畫面辨識（清洗後，每台每分鐘一筆）與中選會網站每分鐘的票數。拖曳時間軸重看任一分鐘；點縣市或選區看完整走勢。<span id="ar-updated"></span></p>
-      <a href="/timing" id="ar-timing">開票時間差專題｜比較各來源何時達到指定票數 →</a>
-      <div class="ar-bar">
+      <div class="ar-intro">
+        <h1>2026 開票時間軸</h1>
+        <nav class="section-nav" aria-label="時間軸區段">
+          <a href="#ar-mayors">縣市長</a><a href="#ar-councils">議員</a><a href="#ar-ref">公投</a><a href="#ar-clean">資料與清洗</a>
+        </nav>
+      </div>
+      <p class="ar-lead">拖曳時間軸，比較同一分鐘的中選會快照與各台中位數。畫面辨識未逐筆複核，非官方結果。</p>
+      <a href="/timing" id="ar-timing">比較各來源首次達標時間 →</a>
+      <noscript>請啟用 JavaScript 播放時間軸，或<a href="/archive-2026/mayors.json">下載縣市長快照</a>。</noscript>
+      <p id="ar-loading" role="status">讀取開票夜快照中…</p>
+      <div class="ar-bar" hidden>
         <span class="ar-clock" id="ar-clock">--:--</span>
         <button type="button" id="ar-play" aria-pressed="false">▶ 播放</button>
-        <input type="range" id="ar-time" min="0" value="0" aria-label="時間">
+        <button type="button" id="ar-prev" aria-label="前一分鐘">−1 分</button>
+        <button type="button" id="ar-next" aria-label="後一分鐘">＋1 分</button>
+        <input type="range" id="ar-time" min="0" value="0" aria-label="台北時間">
         <span class="ar-note" id="ar-cecnote"></span>
       </div>
 
-      <section aria-labelledby="ar-mayors">
+      <section hidden aria-labelledby="ar-mayors">
         <h2 id="ar-mayors">縣市長</h2>
         <div class="ar-basis" role="group" aria-label="地圖上色依據"><span class="ar-note">地圖依</span>
           <button type="button" data-basis="cec" aria-pressed="true">中選會</button><button type="button" data-basis="median" aria-pressed="false">各台中位數</button>
-          <span class="ar-note">的領先者上色：藍 國民黨・綠 民進黨，顏色越深差距越大；灰色為尚無數字。點縣市看走勢。</span></div>
+          <span class="ar-note">的領先者上色。藍 國民黨・綠 民進黨・青 民眾黨・灰 其他或無資料。顏色越深差距越大。</span></div>
+        <label class="ar-picker">走勢縣市<select id="ar-city"></select></label>
         <div class="ar-mapwrap">
-          <div class="ar-map"><canvas id="ar-map-canvas" aria-label="各縣市長領先者地圖，隨時間軸變色"></canvas><span class="ar-mapnote" id="ar-mapnote"></span></div>
-          <div class="ar-chart" id="ar-mayor-chart" style="margin-top:0"></div>
+          <div class="ar-map"><canvas id="ar-map-canvas" tabindex="0" aria-label="各縣市長領先者地圖，隨時間軸變色"></canvas><span class="ar-mapnote" id="ar-mapnote"></span></div>
+          <div class="ar-chart" id="ar-mayor-chart" tabindex="-1"></div>
         </div>
-        <div class="ar-head" style="max-width:260px;margin-bottom:.25rem"><span></span><span>候選人</span><span>中選會</span><span>各台中位數</span></div>
+        <p class="ar-note">時間採台北時間，24:00 起為次日。選取縣市卡片查看走勢。每市列出前三名，破折號表示沒有讀值。</p>
         <div class="ar-grid" id="ar-mayor-grid"><p class="ar-note">載入中…</p></div>
       </section>
 
-      <section aria-labelledby="ar-councils">
+      <section hidden aria-labelledby="ar-councils">
         <h2 id="ar-councils">議員</h2>
         <div class="ar-cities" id="ar-cities" role="group" aria-label="縣市"></div>
+        <p id="ar-district-status" role="status" class="ar-note"></p>
         <div class="ar-grid" id="ar-council-grid"></div>
-        <div class="ar-chart" id="ar-council-chart"></div>
+        <div class="ar-chart" id="ar-council-chart" tabindex="-1"></div>
       </section>
 
-      <section aria-labelledby="ar-ref">
+      <section hidden aria-labelledby="ar-ref">
         <h2 id="ar-ref">全國性公投第 22 案</h2>
         <p class="ar-lead" id="ar-question"></p>
         <div class="ar-chart" id="ar-ref-chart"></div>
       </section>
 
-      <section aria-labelledby="ar-clean">
+      <section hidden aria-labelledby="ar-clean">
         <h2 id="ar-clean">資料與清洗</h2>
         <div id="ar-report"></div>
       </section>
@@ -130,7 +202,7 @@
     <div class="site-footer-grid">
       <div class="site-footer-about"><a class="site-footer-mark" href="/"><img src="brand/logo-horizontal-light.svg" alt="開票畫面觀測站"></a><p>2026 九合一開票，各電視台與中選會的數字並排看。</p><p>票數辨識自直播畫面與新聞台公開資料，取各台中位數；低於中選會公布數字時以中選會為準。</p></div>
       <nav class="site-footer-nav" aria-label="頁尾導覽">
-        <div><h2>開票</h2><ul><li><a href="/#live">六都市長</a></li><li><a href="/#council">議員開票</a></li><li><a href="/#election-map">選舉地圖</a></li><li><a href="/archive">開票時間軸</a></li><li><a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會開票 ↗</a></li><li><a href="/status.html">網站狀態</a></li><li><a href="/status.html?year=2022">2022 回放</a></li></ul></div>
+        <div><h2>開票</h2><ul><li><a href="/#live">六都市長</a></li><li><a href="/#council">議員開票</a></li><li><a href="/#election-map">選舉地圖</a></li><li><a href="/archive">開票時間軸</a></li><li><a href="/timing">開票時間差</a></li><li><a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會開票 ↗</a></li><li><a href="/status.html">網站狀態</a></li><li><a href="/status.html?year=2022">2022 回放</a></li></ul></div>
         <div><h2>觀測站與開發</h2><ul><li><a href="https://tag.observe.tw/">新文易數 ↗</a></li><li><a href="https://youtube.observe.tw/">有影 ↗</a></li><li><a href="https://live.observe.tw/">臺灣觀測站 ↗</a></li><li><a href="https://github.com/skyhong2002/tally.observe.tw">GitHub ↗</a></li><li><a href="https://github.com/skyhong2002/tally.observe.tw/issues/new">問題回報 ↗</a></li></ul></div>
       </nav>
     </div>
@@ -159,9 +231,25 @@
     const nameOf = id => names[id] ?? id;
     const get = path => fetch(path, { cache: 'no-cache' }).then(reply => reply.ok ? reply.json() : Promise.reject(new Error(String(reply.status))));
 
-    const [mayors, referendum, report, index] = await Promise.all(['mayors', 'referendum', 'cleaning-report', 'councils-index']
-      .map(name => get(`/archive-2026/${name}.json`)));
+    function unavailable(root, label) {
+      const retry = document.createElement('button');
+      retry.type = 'button';
+      retry.addEventListener('click', () => location.reload());
+      retry.textContent = '重新載入';
+      root.classList.add('ar-error');
+      root.replaceChildren(`${label}暫時無法讀取。 `, retry);
+    }
+
+    async function start() {
+    const optional = path => get(path).catch(() => null);
+    const [mayors, referendum, report, index, atlas, map] = await Promise.all([
+      get('/archive-2026/mayors.json'), optional('/archive-2026/referendum.json'),
+      optional('/archive-2026/cleaning-report.json'), optional('/archive-2026/councils-index.json'),
+      optional('/map/taiwan.json'), import('/assets/map-view.js').catch(() => null),
+    ]);
+    if (!mayors.races?.length || !Number.isInteger(mayors.lastMinute) || mayors.lastMinute < 0) throw new Error('無時間軸');
     const last = mayors.lastMinute;
+    const tickStep = Math.max(60, Math.ceil(last / 600) * 60);
     names = mayors.sourceNames ?? {};
     const slider = $('ar-time');
     slider.max = last;
@@ -173,7 +261,7 @@
     let mayorPick = (mayors.races.find(r => r.city === query.get('city')) ?? mayors.races[0]).id, council, councilPick;
     // Screen capture stopped here; afterwards each source's last reading stands.
     const captureEnd = Math.max(...mayors.races.map(r => r.median?.t.at(-1) ?? 0));
-    const firstCec = Math.min(...mayors.races.filter(r => r.cec).map(r => r.cec.t[0]));
+    const firstCec = Math.min(...mayors.races.flatMap(r => r.cec?.t.slice(0, 1) ?? []));
 
     // ---- values at a minute ----
     const cecAt = (race, name, m) => { const i = at(race.cec, m); return i >= 0 ? race.cec.votes[name]?.[i] : undefined; };
@@ -191,6 +279,7 @@
     function card(race, title, pressed, onPick, rows = 3, seats = 0) {
       const button = document.createElement('div');
       button.className = 'ar-card';
+      button.dataset.race = race.id;
       button.setAttribute('role', 'button');
       button.tabIndex = 0;
       button.setAttribute('aria-pressed', String(pressed));
@@ -199,6 +288,7 @@
         .sort((a, b) => (b.cec ?? b.med ?? -1) - (a.cec ?? a.med ?? -1));
       button.innerHTML = `<h3>${title}<small>${pct === undefined ? '中選會尚無資料' : `中選會開出 ${pct.toFixed(1)}%`}</small></h3>` +
         `<div class="ar-prog"><span style="width:${pct ?? 0}%"></span></div>` +
+        '<div class="ar-head"><span></span><span>候選人</span><span>中選會</span><span>各台中位數</span></div>' +
         list.slice(0, Math.max(rows, seats + 2)).map((c, i) => `<div class="ar-row${i === 0 && (c.cec || c.med) ? ' lead' : ''}${seats && i === seats - 1 ? ' cut' : ''}">` +
           `<i style="background:${color(c.party)}"></i><span class="name">${c.no ? `${c.no}號 ` : ''}<b>${c.name}</b></span>` +
           `<span class="cec">${fmt(c.cec)}</span><span class="med">${fmt(c.med)}</span></div>`).join('');
@@ -209,10 +299,10 @@
     }
 
     // ---- chart: CEC solid, channel median dashed, each channel thin grey for the leader ----
-    const W = 900, H = 330, L = 64, R = 16, T = 12, B = 30;
-    const x = m => L + m / last * (W - L - R);
+    const W = 900, H = 380, L = 112, R = 58, T = 24, B = 52;
+    const x = m => L + m / Math.max(1, last) * (W - L - R);
     function chart(root, race, title) {
-      if (!race) { root.replaceChildren(); return; }
+      if (!race?.candidates.length) { root.textContent = '目前沒有候選人走勢資料。'; return; }
       const ranked = race.candidates.map(c => ({ ...c, v: cecAt(race, c.name, last) ?? medianAt(race, c.name, last) ?? 0 })).sort((a, b) => b.v - a.v).slice(0, 3);
       const leader = ranked[0];
       const lines = [];
@@ -228,7 +318,7 @@
       const y = v => H - B - v / max * (H - B - T);
       let svg = '';
       for (let k = 0; k <= 4; k++) { const v = max * k / 4; svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3442"/><text x="${L - 6}" y="${y(v) + 4}" fill="#bdb7ad" font-size="11" text-anchor="end">${v >= 1e4 ? `${Math.round(v / 1000).toLocaleString()}k` : Math.round(v).toLocaleString()}</text>`; }
-      for (let m = 0; m <= last; m += 30) svg += `<text x="${x(m)}" y="${H - 10}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m)}</text>`;
+      for (let m = 0; m <= last; m += tickStep) svg += `<text class="${m % (tickStep * 2) ? 'medium' : ''}" x="${x(m)}" y="${H - 12}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m)}</text>`;
       const channelIds = Object.keys(race.channels);
       for (const id of channelIds) {
         const series = race.channels[id];
@@ -244,7 +334,7 @@
       root.innerHTML = `<div class="ar-legend"><strong style="color:var(--dark-ink)">${title}</strong>${ranked.map(c => `<span><i class="ar-sw" style="border-color:${color(c.party)}"></i>${c.name}</span>`).join('')}` +
         `<span><i class="ar-sw"></i>中選會</span><span><i class="ar-sw dash"></i>各台中位數</span><span><i class="ar-sw" style="border-color:#5b6372"></i>各台（${leader.name}）</span></div>` +
         `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}票數走勢">${svg}</svg><div class="ar-tip"></div>` +
-        `<p class="ar-note">灰線為各台（${leader.name}）：滑鼠靠近任一條線會標出是哪一台；也可以從下方選台。紅線為時間軸目前位置；點圖可跳到該分鐘。</p>` +
+        `<p class="ar-note">紅線是目前時間，點圖可跳至該分鐘。選台可標亮${leader.name}的灰線，按鈕列出各台最後讀值。</p>` +
         `<div class="ar-chips" role="group" aria-label="選台">${channelIds.map(id => {
           const series = race.channels[id], value = series.votes[leader.name]?.filter(v => v >= 0).at(-1);
           const logo = id.replace(/-api$/, '').replace(/^cec.*/, 'cec');
@@ -286,37 +376,62 @@
           ranked.map(c => `<br>${c.name}：中選會 ${fmt(cecAt(race, c.name, m))}・各台 ${fmt(medianAt(race, c.name, m))}`).join('') +
           (ranking.length ? `<br><span style="color:var(--dark-muted)">各台 ${leader.name}：</span>` + ranking.slice(0, 12).map(item => `<br><span style="color:${item.id === hovered ? 'var(--gold)' : 'var(--dark-muted)'}">${nameOf(item.id)} ${fmt(item.v)}</span>`).join('') : '');
         tip.style.display = 'block';
-        tip.style.left = `${Math.min(r.width - 240, event.clientX - r.left + 14)}px`;
-        tip.style.top = `${event.clientY - r.top + 10}px`;
+        tip.style.left = `${Math.max(0, Math.min(root.clientWidth - tip.offsetWidth, event.clientX - r.left + 14))}px`;
+        tip.style.top = `${event.clientY - root.getBoundingClientRect().top + 10}px`;
       });
       hit.addEventListener('mouseleave', () => { tip.style.display = 'none'; hover.setAttribute('opacity', '0'); hovered = undefined; paint(); });
       hit.addEventListener('click', event => { const m = minuteAt(event); setMinute(m); track('timeline_jump', { time: clock(m), race: title }); });
     }
 
     // ---- sections ----
+    function replaceCards(grid, cards) {
+      const focused = grid.contains(document.activeElement) && document.activeElement.dataset.race;
+      grid.replaceChildren(...cards);
+      if (focused) cards.find(card => card.dataset.race === focused)?.focus({ preventScroll: true });
+    }
+    function showChart(id) {
+      $(id).focus({ preventScroll: true });
+      $(id).scrollIntoView({ block: 'nearest' });
+    }
     function renderMayors() {
-      $('ar-mayor-grid').replaceChildren(...mayors.races.map(race => card(race, race.city, race.id === mayorPick, id => pickMayor(id, 'card'))));
+      replaceCards($('ar-mayor-grid'), mayors.races.map(race => card(race, race.city, race.id === mayorPick, id => pickMayor(id, 'card'))));
     }
     const renderMayorChart = () => {
       const race = mayors.races.find(r => r.id === mayorPick);
       $('ar-timing').href = '/timing?' + new URLSearchParams({ city: race.city });
-      $('ar-timing').textContent = `開票時間差專題｜比較${race.city}各來源何時達到指定票數 →`;
+      $('ar-timing').textContent = `比較${race.city}各來源首次達標時間 →`;
+      $('ar-city').value = race.id;
       chart($('ar-mayor-chart'), race, `${race.city}${race.office}`);
     };
     const districtName = id => `第${Number(id.split('-').at(-1))}選舉區`;
     function renderCouncils() {
       if (!council) return;
-      $('ar-council-grid').replaceChildren(...council.races.map(race => card(race, `${districtName(race.id)}<small>應選 ${race.seats} 席</small>`, race.id === councilPick,
-        id => { councilPick = id; renderCouncils(); renderCouncilChart(); track('archive_race', { kind: 'council', race: `${id.split('-')[2]} ${districtName(id)}`, via: 'card' }); }, 3, race.seats)));
+      replaceCards($('ar-council-grid'), council.races.map(race => card(race, `${districtName(race.id)}<small>應選 ${race.seats} 席</small>`, race.id === councilPick,
+        id => { councilPick = id; renderCouncils(); renderCouncilChart(); showChart('ar-council-chart'); track('archive_race', { kind: 'council', race: `${id.split('-')[2]} ${districtName(id)}`, via: 'card' }); }, 3, race.seats)));
     }
     const renderCouncilChart = () => { const race = council?.races.find(r => r.id === councilPick); chart($('ar-council-chart'), race, race ? `${race.id.split('-')[2]} ${districtName(race.id)}` : ''); };
+    let cityRequest = 0;
     async function pickCity(code) {
+      const request = ++cityRequest;
       for (const button of $('ar-cities').children) button.setAttribute('aria-pressed', String(button.dataset.code === code));
-      council = await get(`/archive-2026/councils/${code}.json`);
-      councilPick = council.races[0]?.id;
+      council = undefined;
+      $('ar-council-grid').replaceChildren();
+      $('ar-council-chart').hidden = true;
+      const status = $('ar-district-status');
+      status.textContent = '讀取選區中…';
+      const data = await optional(`/archive-2026/councils/${code}.json`);
+      if (request !== cityRequest) return;
+      if (!data?.races?.length) {
+        status.textContent = '目前無法取得選區資料，請再選一次縣市。';
+        return;
+      }
+      council = data;
+      councilPick = council.races[0].id;
+      status.textContent = '選取卡片查看選區走勢，虛線標出應選席次。';
+      $('ar-council-chart').hidden = false;
       renderCouncils(); renderCouncilChart();
     }
-    $('ar-cities').replaceChildren(...index.counties.map(({ city, code }) => {
+    $('ar-cities').replaceChildren(...(index?.counties ?? []).map(({ city, code }) => {
       const button = document.createElement('button');
       button.type = 'button'; button.textContent = city; button.dataset.code = code;
       button.addEventListener('click', () => { pickCity(code); track('council_city', { city, page: location.pathname }); });
@@ -324,13 +439,16 @@
     }));
 
     function renderReferendum() {
-      const national = referendum.areas.find(a => a.area === '全國');
-      $('ar-question').textContent = referendum.question ?? '';
-      if (!national) return;
-      const Hh = 260, max = Math.max(...national.agree, ...national.disagree) * 1.08, y = v => Hh - B - v / max * (Hh - B - T);
+      const national = referendum?.areas?.find(a => a.area === '全國');
+      $('ar-question').textContent = referendum?.question ?? '';
+      if (!national?.t.length) {
+        if (!$('ar-ref-chart').classList.contains('ar-error')) unavailable($('ar-ref-chart'), '公投資料');
+        return;
+      }
+      const Hh = 320, max = Math.max(1, ...national.agree, ...national.disagree) * 1.08, y = v => Hh - B - v / max * (Hh - B - T);
       let svg = '';
       for (let k = 0; k <= 4; k++) { const v = max * k / 4; svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3442"/><text x="${L - 6}" y="${y(v) + 4}" fill="#bdb7ad" font-size="11" text-anchor="end">${(v / 1e6).toFixed(1)}M</text>`; }
-      for (let m = 0; m <= last; m += 30) svg += `<text x="${x(m)}" y="${Hh - 10}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m)}</text>`;
+      for (let m = 0; m <= last; m += tickStep) svg += `<text class="${m % (tickStep * 2) ? 'medium' : ''}" x="${x(m)}" y="${Hh - 12}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m)}</text>`;
       const line = (values, stroke) => `<path d="${national.t.map((m, i) => `${i ? 'L' : 'M'}${x(m).toFixed(1)},${y(values[i]).toFixed(1)}`).join('')}" fill="none" stroke="${stroke}" stroke-width="2"/>`;
       svg += line(national.agree, '#3fae8c') + line(national.disagree, '#c4708a');
       const i = Math.max(0, at(national, minute));
@@ -342,23 +460,26 @@
         `<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="公投同意與不同意票數走勢">${svg}</svg><p class="ar-note">${note}</p>`;
     }
     function renderReport() {
+      if (!report) return unavailable($('ar-report'), '清洗紀錄');
       const rows = [['畫面張數', report.screenFrames], ['辨識出的票數欄', report.panels], ['新聞台 API 讀值', report.apiReadings],
         ['剔除：未知選區', report.droppedUnknownRace], ['剔除：開票後全為 0', report.droppedAllZero], ['剔除：超過中選會最終數字', report.droppedImpossible],
         ['剔除：其他選區或局部圖卡', report.droppedPartial], ['剔除：累計票數倒退', report.droppedDecrease], ['保留（每台每分鐘一筆）', report.keptPoints]];
       $('ar-report').innerHTML = `<table>${rows.map(([k, v]) => `<tr><td>${k}</td><td>${fmt(v)}</td></tr>`).join('')}</table>` +
-        `<ol class="ar-note">${mayors.rules.map(rule => `<li>${rule}</li>`).join('')}<li>中選會票數為網站每分鐘快照，市長與議員自 ${clock(firstCec)} 起；各台畫面自 16:00 起。</li><li>畫面辨識數字未經人工複核。</li></ol>`;
+        `<ol class="ar-note">${(mayors.rules ?? []).map(rule => `<li>${rule}</li>`).join('')}<li>中選會票數為網站每分鐘快照，${Number.isFinite(firstCec) ? `市長與議員自 ${clock(firstCec)} 起` : '尚無中選會快照'}；各台畫面自 16:00 起。</li><li>畫面辨識數字未經人工複核。</li></ol>`;
     }
 
     // ---- map: each county by its mayor race leader at the selected minute ----
     const LEAN = { 中國國民黨: [31, 74, 191], 民主進步黨: [27, 128, 62], 台灣民眾黨: [24, 140, 140] };
     const INSETS = { 金門縣: [987, -40], 連江縣: [308, 1006] };
     let basis = 'cec';
-    const [atlas, { MapView, boundsOf }] = await Promise.all([get('/map/taiwan.json'), import('/assets/map-view.js')]);
+    $('ar-city').replaceChildren(...mayors.races.map(race => new Option(race.city, race.id)));
+    $('ar-city').addEventListener('change', event => pickMayor(event.target.value, 'select'));
     const pickMayor = (id, via) => {
       mayorPick = id; renderMayors(); renderMayorChart();
+      if (via !== 'select') showChart('ar-mayor-chart');
       track('archive_race', { kind: 'mayor', race: mayors.races.find(r => r.id === id)?.city, via });
     };
-    const view = new MapView($('ar-map-canvas'), area => { const race = mayors.races.find(r => r.city === area.name); if (race) pickMayor(race.id, 'map'); });
+    const view = atlas && map && new map.MapView($('ar-map-canvas'), area => { const race = mayors.races.find(r => r.city === area.name); if (race) pickMayor(race.id, 'map'); });
     function leanAt(race, m) {
       const values = race.candidates.map(c => ({ party: c.party, v: basis === 'cec' ? cecAt(race, c.name, m) : medianAt(race, c.name, m) }))
         .filter(item => item.v > 0).sort((a, b) => b.v - a.v);
@@ -369,8 +490,9 @@
       return `rgba(${r}, ${g}, ${b}, ${Math.min(1, 0.35 + margin * 3.25).toFixed(2)})`;
     }
     function paintMap(refit = false) {
+      if (!view) return;
       view.setRegions(atlas.counties, area => { const race = mayors.races.find(r => r.city === area.name); return race ? leanAt(race, minute) : '#b5b7af'; },
-        boundsOf(atlas.counties), '', refit, INSETS);
+        map.boundsOf(atlas.counties), '', refit, INSETS);
       $('ar-mapnote').textContent = `${clock(minute)}・依${basis === 'cec' ? '中選會' : '各台中位數'}`;
     }
     for (const button of document.querySelectorAll('[data-basis]')) button.addEventListener('click', () => {
@@ -383,12 +505,17 @@
     function setMinute(m) {
       minute = m;
       slider.value = m;
+      slider.setAttribute('aria-valuetext', `${m >= 480 ? '次日 ' : ''}${clock(m, true)}`);
+      $('ar-prev').disabled = m === 0;
+      $('ar-next').disabled = m === last;
       $('ar-clock').textContent = clock(m);
-      $('ar-cecnote').textContent = m < firstCec ? `中選會快照自 ${clock(firstCec)} 起` :
+      $('ar-cecnote').textContent = !Number.isFinite(firstCec) ? '尚無中選會快照' : m < firstCec ? `中選會快照自 ${clock(firstCec)} 起` :
         m >= 480 ? `次日 ${clock(m, true)}` : '';
       renderMayors(); renderCouncils(); renderReferendum(); paintMap();
       for (const line of document.querySelectorAll('.ar-cursor')) { line.setAttribute('x1', x(m)); line.setAttribute('x2', x(m)); }
     }
+    $('ar-prev').addEventListener('click', () => setMinute(Math.max(0, minute - 1)));
+    $('ar-next').addEventListener('click', () => setMinute(Math.min(last, minute + 1)));
     slider.addEventListener('input', () => setMinute(Number(slider.value)));
     slider.addEventListener('change', () => track('timeline_scrub', { time: clock(Number(slider.value)) }));
     $('ar-play').addEventListener('click', event => {
@@ -403,9 +530,22 @@
       button.textContent = '❚❚ 暫停'; button.setAttribute('aria-pressed', 'true');
       playing = setInterval(() => { setMinute(Math.min(last, minute + 1)); if (minute >= last) button.click(); }, 120);
     });
+    for (const el of document.querySelectorAll('.ar section, .ar-bar')) el.hidden = false;
+    if (!view) unavailable(document.querySelector('.ar-map'), '地圖');
     renderMayorChart(); renderReport(); paintMap(true);
-    await pickCity(index.counties[0].code);
+    if (index?.counties?.length) void pickCity(index.counties[0].code);
+    else {
+      $('ar-council-chart').hidden = true;
+      unavailable($('ar-district-status'), '議員選區');
+    }
     setMinute(minute);
+    $('ar-loading').hidden = true;
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+    }
+    start().catch(() => {
+      for (const el of document.querySelectorAll('.ar section, .ar-bar, .ar-intro nav')) el.hidden = true;
+      unavailable($('ar-loading'), '開票時間軸');
+    });
   </script>
 </body>
 </html>

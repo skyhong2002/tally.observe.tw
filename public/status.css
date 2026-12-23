@@ -14,3 +14,59 @@
 .monitor [data-monitor="metrics"], .monitor [data-monitor="analysis"] { margin-block: .8rem; }
 .status-plate { background: var(--navy); padding: 1rem; margin-block: 1rem; }
 .status-plate .archive-plate { margin-block: 0; }
+
+.replay-link, .study-links a, .source-links a, #official-links a {
+  display: inline-flex; align-items: center; min-height: 44px; font-weight: 700;
+}
+.study-links { display: flex; flex-wrap: wrap; gap: 0 1rem; margin-bottom: .5rem; font-size: .92rem; }
+#observation :is(select, summary, button) { min-height: 44px; }
+#observation summary { padding-block: .55rem; }
+#observation :is(select, .source-card, .aggregation-metric) { min-width: 0; overflow-wrap: anywhere; }
+#observation select { font-size: 1rem; }
+.monitor .aggregation-metric { background: var(--surface); border-top: 2px solid var(--strong-line); }
+.monitor .aggregation-metric dt, .source-note, .source-state { font-size: .86rem; }
+#observation .table-wrap:has(tbody:empty), .monitor .aggregation-metrics:empty { display: none; }
+#observation .table-wrap { max-height: 65vh; }
+#observation .table-wrap thead th { position: sticky; top: 0; z-index: 1; }
+#observation .table-wrap tbody th { position: sticky; left: 0; background: var(--surface); }
+#observation .table-wrap thead th:first-child { left: 0; z-index: 2; }
+#observation .table-wrap tbody tr:is(:focus-within, :hover) { background: var(--highlight); }
+#observation .table-wrap { scroll-padding: 4rem 0 0 5rem; }
+#observation .table-wrap td a { padding-block: .25rem; }
+#official-detail table { min-width: 0; }
+#official-detail td:last-child { text-align: end; }
+#audit-frames { max-height: 65vh; overflow: auto; margin: 0; }
+#audit-frames li { padding-inline: .8rem; background: var(--surface); }
+#audit-frames a { display: inline-block; padding-block: .35rem; }
+#observation .stack-toggle { border-color: var(--dark-line); }
+#observation .stack-toggle[aria-pressed=true] { background: var(--navy-raised); }
+#observation .stack-toggle:hover { border-color: var(--gold); }
+#observation .cadence-grid { grid-template-columns: repeat(auto-fill, minmax(4rem, 1fr)); }
+#observation .cadence-grid button:hover { border-color: var(--ink); }
+.cadence-sources .source-card, .source-card { border-top-color: var(--red); }
+@media (max-width: 52rem) {
+  .monitor-table, .monitor-table tbody { display: block; min-width: 0; }
+  .monitor-table thead { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; }
+  .monitor-table tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); padding: .65rem .8rem; border-bottom: 1px solid var(--line); }
+  .monitor-table tbody tr:last-child { border: 0; }
+  #observation .monitor-table tbody th { position: static; background: none; grid-column: span 2; font: 700 1.1rem var(--sans); }
+  .monitor-table th small, .monitor-table td small { display: inline; margin-left: .5em; font-size: .8rem; }
+  .monitor-table :is(td, th) { border: none; padding: .2rem 0; white-space: normal; overflow-wrap: anywhere; font: .92rem var(--sans); }
+  .monitor-table td:nth-child(2) { text-align: end; }
+  .monitor-table td:nth-child(3), .monitor-table td:last-child { grid-column: 1 / -1; }
+  .monitor-table td:nth-child(n+3)::before { content: attr(data-label); display: block; font-size: .8rem; color: var(--quiet); }
+  .monitor-table td:last-child::before { display: inline; margin-right: .6rem; }
+  #observation .monitor .table-wrap { max-height: none; }
+}
+@media (max-width: 40rem) {
+  .front .section-nav { display: grid; grid-template-columns: repeat(4, 1fr); column-gap: .3rem; }
+  .front .section-nav a { justify-content: center; }
+  .monitor .aggregation-metrics { grid-template-columns: repeat(2, minmax(0,1fr)); }
+  .monitor .aggregation-metric:last-child:nth-child(odd) { grid-column: 1/-1; }
+  .filters label, .cadence-controls label { min-width: 0; }
+  .status-plate { padding: .5rem; }
+  .stack-controls { justify-content: space-between; width: 100%; }
+  .stack-legend { gap: .4rem .6rem; }
+  .stack-channel { width: 100%; justify-content: space-between; }
+  .stack-channel a { padding: .55rem 0; }
+}

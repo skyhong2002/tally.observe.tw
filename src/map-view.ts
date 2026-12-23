@@ -29,6 +29,7 @@ export class MapView {
       this.fit();
     }).observe(canvas);
     canvas.addEventListener('wheel', event => {
+      if (document.activeElement !== canvas || event.ctrlKey) return;
       event.preventDefault();
       const { x, y } = this.local(event);
       this.zoom(Math.exp(-event.deltaY * (event.deltaMode === 1 ? 0.035 : 0.0015)), x, y);
@@ -50,6 +51,7 @@ export class MapView {
       const shifts: Record<string, [number, number]> = {
         ArrowLeft: [45, 0], ArrowRight: [-45, 0], ArrowUp: [0, 45], ArrowDown: [0, -45],
       };
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
       if (event.key === '+' || event.key === '=') this.zoom(1.3);
       else if (event.key === '-') this.zoom(1 / 1.3);
       else if (event.key === 'Home') this.fit();
@@ -95,7 +97,7 @@ export class MapView {
       const { x, y } = this.local(event);
       const area = this.hit(x, y);
       if (area) this.onSelect(area);
-    } else if (performance.now() - this.movedAt < 90) {
+    } else if (performance.now() - this.movedAt < 90 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
       const step = () => {
         this.velocity.x *= 0.87;
         this.velocity.y *= 0.87;

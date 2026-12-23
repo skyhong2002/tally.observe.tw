@@ -118,6 +118,21 @@ function loadBoard(): Promise<typeof Board> {
   return import(tag?.src ?? './live-board.js') as Promise<typeof Board>;
 }
 
+// Share in-flight requests, but allow a retry after an HTTP or network failure.
+export function createRosterLoader(request = fetch) {
+  const rosters = new Map<string, Promise<RosterFile | undefined>>();
+  return (code: string) => {
+    if (!rosters.has(code)) rosters.set(code, request(`/roster-2026/${code}.json`).then(reply => {
+      if (!reply.ok) throw new Error(String(reply.status));
+      return reply.json() as Promise<RosterFile>;
+    }).catch(() => {
+      rosters.delete(code);
+      return undefined;
+    }));
+    return rosters.get(code)!;
+  };
+}
+
 export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   const board = await loadBoard();
   const switcher = root.querySelector<HTMLElement>('[data-council-cities]') ?? root.appendChild(el('div', 'cb-cities'));
@@ -127,14 +142,7 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   let media: MediaSnapshot | undefined;
   let official: OfficialSnapshot | undefined;
   let metaFile: CouncilMetaFile = {};
-  const rosters = new Map<string, Promise<RosterFile | undefined>>();
-  const rosterOf = (code: string) => {
-    if (!rosters.has(code)) rosters.set(code, fetch(`/roster-2026/${code}.json`).then(reply => reply.ok ? reply.json() as Promise<RosterFile> : undefined).catch(() => {
-      rosters.delete(code);
-      return undefined;
-    }));
-    return rosters.get(code)!;
-  };
+  const rosterOf = createRosterLoader();
   const buttons = COUNCIL_CITIES.map(([name]) => {
     const button = el('button', 'cb-city', name);
     button.type = 'button';
@@ -150,13 +158,22 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   const render = async (force = false) => {
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.textContent === city));
     const code = COUNCIL_CITIES.find(([name]) => name === city)?.[1];
+    const requested = city;
+    if (force) grid.replaceChildren(el('li', 'lb-meta', `讀取${city}議員名冊中…`));
     const roster = code ? await rosterOf(code) : undefined;
+    if (city !== requested) return;
     if (!roster) {
-      grid.replaceChildren(el('li', 'lb-meta', '載入中…'));
+      const notice = el('li', 'lb-meta', `${city}議員名冊暫時無法載入。`);
+      notice.setAttribute('role', 'status');
+      const retry = el('button', 'cb-city', '重試');
+      retry.type = 'button';
+      retry.addEventListener('click', () => void render(true));
+      notice.append(retry);
+      grid.replaceChildren(notice);
       return;
     }
     // Do not pull the distribution popover out from under the reader; refresh on the next poll instead.
-    if (!force && grid.querySelector('.lb-box:hover, .lb-box:focus')) return;
+    if (!force && grid.querySelector('.lb-box:hover, .lb-dist:hover, :focus')) return;
     const races = councilRacesOf(roster, city);
     const data = snapshot ?? { contests: [], latest: [], samples: [] };
     grid.replaceChildren(...races.map(race => {
@@ -166,7 +183,7 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   };
   void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() as Promise<CouncilMetaFile> : {}).then(data => {
     metaFile = data;
-    void render(true);
+    void render();
   }).catch(() => undefined);
   const poll = async () => {
     if (document.hidden) return;

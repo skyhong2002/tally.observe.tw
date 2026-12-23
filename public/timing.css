@@ -123,3 +123,35 @@ footer.site-footer-bottom { color: var(--quiet); padding-bottom: 1.5rem; margin-
   .presets span { display: none; }
   .presets { justify-content: space-between; }
 }
+.presets { gap: .35rem; margin-block: .55rem .25rem; }
+.presets button { min-height: 40px; border: 1px solid var(--dark-line); }
+.presets button[aria-pressed="true"] { background: var(--gold); color: var(--navy); font-weight: 700; }
+#summary, #figures > div { min-width: 0; overflow-wrap: anywhere; }
+#figures > div { padding-left: .85rem; border-left: 2px solid var(--dark-line); }
+#figures > div:last-child { border-color: var(--gold); }
+#empty, #warning:not(:empty), #error:not(:empty), #loading {
+  padding: .75rem 1rem; border-left: 3px solid var(--ref); background: var(--navy-raised); margin-block: .6rem;
+}
+#message { color: var(--bar); }
+.chart-guide { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-block: .55rem; }
+#guide { flex: 1 1 30rem; margin: 0; }
+#toggle-gaps { font-size: .87rem; color: var(--bar); }
+#chart details[open] { padding: .25rem .5rem; border-left: 2px solid var(--bar); background: var(--navy); }
+#chart summary, #chart td a { min-height: 40px; padding-block: .5rem; }
+#chart td a { white-space: normal; }
+#method { border-top: 1px solid var(--dark-line); padding-top: 1.5rem; }
+#method nav a { display: inline-flex; align-items: center; min-height: 44px; }
+@media (max-width: 40rem) {
+  .presets { justify-content: space-between; gap: .15rem; }
+  .presets span { margin: 0; }
+  .intro { padding-block: 1rem .7rem; }
+  .intro a { padding-block: .4rem; }
+  .result-head { margin-top: 1rem; }
+  .actions { width: 100%; }
+  .actions > * { flex: 1; justify-content: center; }
+  #figures > div { padding-left: .55rem; }
+  #figures div:last-child { margin-top: .35rem; }
+  .chart-guide button { width: 100%; }
+  #method nav { gap: .15rem 1rem; }
+}
+#loading button { display: inline-block; color: var(--gold); margin-inline: .3rem; }

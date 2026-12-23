@@ -372,7 +372,7 @@ function listSources(
 }
 
 function listAudit(audit: District['audit'], sources: Source[], candidate: string, sourceId: string) {
-  byId('audit').hidden = audit === undefined;
+  byId('audit-link').hidden = byId('audit').hidden = audit === undefined;
   if (!audit) return;
   const names = new Map(sources.map(source => [source.id, source.name]));
   const frames = audit.frames.filter(frame => !sourceId || frame.source === sourceId);
@@ -420,6 +420,7 @@ function cadenceMedia(frame: CadenceFrame, source: Source, district: string) {
     image.src = screenshot;
     image.alt = `${source.name} ${description}`;
     image.loading = 'lazy';
+    image.addEventListener('error', () => link.replaceWith(element('p', '截圖無法載入，可回到原影片。', 'caption')), { once: true });
     link.append(image);
     figure.append(link);
   } else {
@@ -484,6 +485,7 @@ function renderCadence(year: Year, district: District | undefined, sources: Sour
   const archive = year === 2022 && cadenceData !== undefined;
   cadenceStep.disabled = cadenceSlot.disabled = !archive;
   if (!archive) {
+    cadenceSlot.replaceChildren(new Option('無可用時段', ''));
     status.textContent = year === 2026 ? '本頁尚未收錄 2026 開票截圖。' : '截圖索引暫不可用。';
     return;
   }
@@ -844,9 +846,19 @@ const frameImages = new Set(cadenceData?.images);
 const messages: string[] = [];
 if (legacyResult.status === 'rejected') messages.push('2022 原始回放暫時無法載入。');
 if (researchResult.status === 'rejected') messages.push('擴充研究資料暫時無法載入。');
+if (new URLSearchParams(location.search).get('year') === '2026' &&
+    (liveResult.status === 'rejected' || !liveResult.value)) {
+  messages.push('無法取得 2026 回放，以下改列 2022 年資料。');
+}
 const alert = byId('load-status');
 alert.textContent = messages.join(' ');
 alert.hidden = !messages.length;
+if (messages.length) {
+  const retry = element('button', '重新載入');
+  retry.type = 'button';
+  retry.addEventListener('click', () => location.reload());
+  alert.append(' ', retry);
+}
 const legacy = legacyResult.status === 'fulfilled' ? legacyResult.value : undefined;
 const research = researchResult.status === 'fulfilled' ? researchResult.value : undefined;
 byId('research-download').hidden = !research;
