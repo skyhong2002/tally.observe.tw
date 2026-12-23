@@ -68,7 +68,7 @@
       <section id="results" aria-labelledby="selection" hidden>
         <div class="result-head">
           <div id="summary">
-            <h2 id="selection"></h2>
+            <h2 id="selection" tabindex="-1"></h2>
             <dl id="figures"></dl>
           </div>
           <div class="actions">
@@ -76,6 +76,7 @@
             <a id="csv" download>下載 CSV</a>
           </div>
         </div>
+        <button type="button" id="lower-limit" hidden></button>
         <p id="empty" hidden></p>
         <p id="message" role="status"></p>
         <input id="share-url" readonly aria-label="分享網址" hidden>

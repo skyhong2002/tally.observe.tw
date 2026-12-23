@@ -79,6 +79,8 @@ test('a source still showing an old pre-count panel does not drag the median to 
     reading('setn', '2026-11-28T08:02:00Z', 10, 15),
   ] }, race);
   assert.deepEqual(summary.sources, ['setn']);
+  assert.equal(summary.rows[0].bySource?.[0].capturedAt, '2026-11-28T08:02:00Z');
+  assert.deepEqual(summary.excluded?.map(item => item.source), ['ttv', 'ctv']);
   assert.equal(summary.rows[0].votes, 15);
 });
 

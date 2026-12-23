@@ -155,3 +155,6 @@ footer.site-footer-bottom { color: var(--quiet); padding-bottom: 1.5rem; margin-
   #method nav { gap: .15rem 1rem; }
 }
 #loading button { display: inline-block; color: var(--gold); margin-inline: .3rem; }
+
+#selection span { display: block; margin-top: .2rem; font: 600 1rem/1.5 var(--sans); color: var(--dark-muted); }
+#lower-limit { margin-block: .6rem; min-height: 44px; color: var(--gold); border-color: currentColor; }

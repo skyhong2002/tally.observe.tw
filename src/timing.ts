@@ -12,7 +12,7 @@ export function analyze(archive: Archive, race: Race, name: string, threshold: n
   function summarize(id: string, label: string, kind: TimingRow['kind'], series?: Series): TimingRow {
     const row: TimingRow = {
       id, label, kind, first: null, last: null, count: 0, gaps: [], hit: null, votes: null,
-      previous: null, delta: null, drops: 0,
+      previous: null, delta: null, peak: null, drops: 0,
     };
     const values = series?.votes[name];
     if (!series || !values) return row;
@@ -34,6 +34,7 @@ export function analyze(archive: Archive, race: Race, name: string, threshold: n
         row.votes = votes;
         row.previous = row.last;
       }
+      row.peak = Math.max(row.peak ?? 0, votes);
       row.first ??= minute;
       row.last = minute;
       row.count++;

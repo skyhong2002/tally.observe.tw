@@ -297,10 +297,11 @@ table tr:target { background: var(--highlight); }
 /* The map stays pinned while the results panel scrolls, filling the viewport height under the region selects. */
 #map-canvas { display: block; width: 100%; height: clamp(20rem, calc(100dvh - 9.5rem), 48rem); cursor: grab; }
 #map-canvas:active { cursor: grabbing; }
-.map-tools { position: absolute; top: .65rem; right: .65rem; display: grid; gap: .2rem; }
+.map-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .35rem; padding: .35rem; border-top: 1px solid var(--line); background: var(--surface); }
+.map-tools::before { content: '地圖操作'; margin-right: auto; color: var(--quiet); font-size: .86rem; }
 .map-tools button, .map-selects select { background: var(--surface); color: var(--ink); border: 1px solid var(--strong-line); }
 .map-tools button { min-width: 2.8rem; min-height: 2.55rem; cursor: pointer; }
-.map-tools button:last-child { font-size: var(--fs-xs); }
+.map-tools button:last-child { font-size: .85rem; }
 .map-key { position: relative; padding: .15rem .4rem; background: var(--surface); color: var(--quiet); font-size: var(--fs-2xs); pointer-events: none; }
 .map-key:empty { display: none; }
 .map-selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .55rem; }
@@ -396,8 +397,8 @@ table tr:target { background: var(--highlight); }
 :is(.live-board, .lb-scope) .lb-box-median { width: 2px; margin-left: -1px; background: #fff; }
 :is(.live-board, .lb-scope) .is-leader .lb-box-median { background: var(--gold); }
 :is(.live-board, .lb-scope) .lb-box-official { top: -.15rem !important; bottom: -.15rem !important; width: 2px; margin-left: -1px; background: #ef3b3b; }
-:is(.live-board, .lb-scope) a.lb-votes { color: inherit; text-decoration: none; }
-:is(.live-board, .lb-scope) a.lb-votes:hover { text-decoration: underline; text-decoration-color: #ef3b3b; }
+:is(.live-board, .lb-scope) .lb-votes[for] { cursor: pointer; }
+:is(.live-board, .lb-scope) .lb-votes[for]:hover { text-decoration: underline; text-decoration-color: #ef3b3b; }
 :is(.live-board, .lb-scope) .lb-votes.is-official { color: #ff6b6b; }
 :is(.live-board, .lb-scope) .lb-dist-row.is-official .lb-dist-name, :is(.live-board, .lb-scope) .lb-dist-row.is-official .lb-dist-votes { color: #ff6b6b; font-weight: 700; }
 :is(.live-board, .lb-scope) .lb-dist-row.is-official .lb-dist-bar > span { background: #ef3b3b; }
@@ -460,7 +461,7 @@ table tr:target { background: var(--highlight); }
 .live-board .cb-grid .lb-city { font-size: 1.1rem; }
 :is(.live-board, .lb-scope) .cb-seats { margin-right: auto; color: var(--gold); font-size: .78rem; font-weight: 700; }
 .live-board .cb-grid .lb-meta { flex-basis: 100%; }
-:is(.live-board, .lb-scope) .lb-row.cb-in { box-shadow: inset 2px 0 0 var(--gold); }
+:is(.live-board, .lb-scope) .lb-row.cb-in { box-shadow: -3px 0 0 var(--gold); }
 :is(.live-board, .lb-scope) .lb-row.cb-line { border-bottom: 1px solid var(--gold); }
 :is(.live-board, .lb-scope) .lb-row.cb-line + .lb-row { border-top-color: transparent; }
 /* council-board end */
@@ -506,9 +507,9 @@ table tr:target { background: var(--highlight); }
 :is(.live-board, .lb-scope) .lb-rows:not(:has(.lb-avatar:not(.is-none))) { grid-template-columns: 0 minmax(0, 1fr) auto; column-gap: 0; }
 :is(.live-board, .lb-scope) .lb-row { column-gap: inherit; }
 :is(.live-board, .lb-scope) .lb-name { padding-right: .3rem; }
-:is(.live-board, .lb-scope) .lb-row.cb-in { padding-left: .5rem; }
-:is(.live-board, .lb-scope) .lb-box { height: 1.65rem; margin-right: .6rem; }
-:is(.live-board, .lb-scope) .lb-box > span { transform: scaleY(.62); }
+:is(.live-board, .lb-scope) .lb-row.cb-in :is(.lb-name, .lb-box, .lb-avatar) { margin-left: .45rem; }
+:is(.live-board, .lb-scope) .lb-box { height: 44px; margin-right: .6rem; }
+:is(.live-board, .lb-scope) .lb-box > span { transform: scaleY(.42); }
 :is(.live-board, .lb-scope) .lb-dist { gap: .2rem; }
 :is(.live-board, .lb-scope) .lb-dist-row { font-size: .84rem; grid-template-columns: 18px minmax(0, 1fr) minmax(1rem, 1fr) auto; }
 .lb-dist-name { grid-column: 2; }
@@ -556,7 +557,7 @@ table tr:target { background: var(--highlight); }
 @media (max-width: 54rem) {
   .map-layout { grid-template-columns: minmax(0, 1fr); }
   .map-figure { position: static; }
-  #map-canvas { height: clamp(18rem, 45svh, 26rem); }
+  #map-canvas { height: clamp(18rem, 42svh, 26rem); }
   .map-modes { justify-content: space-between; width: 100%; }
   .map-modes a { padding-inline: .35rem; font-size: .93rem; }
 }
@@ -567,7 +568,7 @@ table tr:target { background: var(--highlight); }
 }
 
 .map-stage[inert], #map-results[inert] { opacity: .45; }
-#map-retry, .notice button { min-height: 44px; background: var(--surface); border: 1px solid currentColor; color: var(--red); padding-inline: .8rem; }
+#map-retry, .map-roster-retry, .notice button { min-height: 44px; background: var(--surface); border: 1px solid currentColor; color: var(--red); padding-inline: .8rem; }
 
 .lb-votes small { display: block; color: var(--dark-muted); font: 400 .75rem/1.25 var(--sans); }
 .lb-stations { grid-column: 2 / -1; font-size: .83rem; color: var(--dark-muted); }
@@ -593,3 +594,14 @@ table tr:target { background: var(--highlight); }
   .board-picker label:last-child { flex: 1.55; }
   .mayor-picker select { flex: 1; }
 }
+
+.lb-person::after { content: ' ↗'; font-size: .75em; color: var(--dark-muted); }
+.lb-excluded { font-size: .84rem; color: var(--dark-muted); }
+.lb-excluded summary { padding-block: .6rem; min-height: 44px; cursor: pointer; }
+.lb-dist-note, .lb-dist-name small { display: block; font: .8rem/1.5 var(--sans); color: var(--dark-muted); }
+:is(.live-board, .lb-scope) .lb-dist-name { white-space: normal; overflow-wrap: anywhere; }
+:is(.live-board, .lb-scope) .lb-dist-row { grid-template-columns: 18px minmax(5rem, 1fr) minmax(1rem, 1fr) auto; padding-block: .2rem; }
+.live-board .lb-pace-thumb:not(:has(img:not(.lb-pace-logo))) { display: grid; place-items: center; background: var(--navy-raised); }
+.live-board .lb-pace-thumb .lb-pace-logo:only-child { position: static; width: 28px; height: 28px; }
+.live-board .lb-pace-thumb:empty::before { content: attr(data-fallback); font-size: .8rem; }
+.map-selects select:disabled { background: #272d39; border-color: var(--dark-line); color: var(--dark-muted); opacity: 1; }

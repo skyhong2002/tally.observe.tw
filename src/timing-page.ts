@@ -136,7 +136,10 @@ function tableRow(row: TimingRow, end: number, reference: number | null, limit: 
   title.setAttribute('role', 'rowheader');
   title.append(element('small', labels[row.kind]));
   const hit = element('td');
-  if (row.hit === null) hit.textContent = observed(row);
+  if (row.hit === null) {
+    hit.textContent = observed(row);
+    if (row.peak !== null) hit.append(element('small', `最高 ${fmt(row.peak)} 票`));
+  }
   else {
     const link = element('a', observed(row));
     link.href = '/archive?' + new URLSearchParams({
@@ -220,7 +223,17 @@ function setup(archive: Archive) {
     ui('empty').textContent = absent ? `這份快照沒有「${source.selectedOptions[0].text}」，僅列出中選會基準。請改選其他來源。` : '';
     const reference = rows.find(row => row.kind === 'cec')!.hit;
     const title = `${race.city} ${candidate.value}・首次觀測到 ${fmt(limit)} 票以上`;
-    ui('selection').textContent = title;
+    const benchmark = rows.find(row => row.kind === 'cec')!.peak ?? 0;
+    const maximum = Math.min(benchmark, Math.max(0, ...rows.filter(row => row.kind !== 'cec').map(row => row.peak ?? 0)));
+    const lower = ui('lower-limit');
+    lower.hidden = maximum < 1 || rows.some(row => row.hit !== null);
+    lower.textContent = `改用可比較的最高門檻 ${fmt(maximum)} 票比較`;
+    lower.onclick = () => {
+      threshold.value = String(maximum);
+      threshold.dispatchEvent(new Event('input', { bubbles: true }));
+      ui('selection').focus();
+    };
+    ui('selection').replaceChildren(`${race.city} ${candidate.value}`, element('span', `首次觀測達 ${fmt(limit)} 票`));
     ui('caption').textContent = title + '，各來源與中選會的時間差及資料涵蓋時段';
     summary(rows);
     // Update the visible result immediately, but announce only after typing stops.
@@ -296,5 +309,10 @@ try {
   const retry = element('button', '重新載入');
   retry.type = 'button';
   retry.addEventListener('click', () => location.reload());
-  ui('loading').replaceChildren('無法讀取縣市長快照。請稍後', retry, '，或從下方取得公開資料。');
+  ui('loading').hidden = false;
+  ui('filters').hidden = true;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('#method a[href="#filters"], #method a[href$="/mayors.json"]')) link.hidden = true;
+  const board = element('a', '查看目前開票看板 →');
+  board.href = '/#live';
+  ui('loading').replaceChildren('縣市長快照暫時無法取得。', retry, ' 或 ', board);
 }

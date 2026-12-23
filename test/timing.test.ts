@@ -55,7 +55,7 @@ test('last row per minute wins even when missing, valid zero counts, and drops p
   const [, , screen] = analyze(archive, race, '甲', 10);
   assert.deepEqual(screen, {
     id: 'tv', label: '電視', kind: 'screen', first: 0, last: 5, count: 4, gaps: [[2, 2], [4, 4]],
-    hit: 3, votes: 13, previous: 1, delta: -1, drops: 1,
+    hit: 3, votes: 13, previous: 1, delta: -1, peak: 13, drops: 1,
   });
   assert.deepEqual(archive, snapshot);
 });
@@ -67,6 +67,7 @@ test('invalid or absent readings leave gaps and a missing comparator never gives
   assert.deepEqual(cec.gaps, [[1, 7]]);
   assert.equal(cec.count, 2);
   assert.equal(cec.hit, null);
+  assert.equal(cec.peak, 8);
   assert.equal(cec.previous, null);
   assert.equal(median.hit, 1);
   assert.equal(median.delta, null);

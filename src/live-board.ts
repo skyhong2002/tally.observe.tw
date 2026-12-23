@@ -29,8 +29,8 @@ export type CandidateRow = { name: string;
   fromOfficial?: boolean;
   min?: number; q1?: number; q3?: number; max?: number; reported: number; share?: number; leader: boolean;
   /** Each source's value for this candidate, highest first. */
-  bySource?: { source: string; votes: number }[] };
-export type RaceSummary = { id: string; city: string; sources: string[]; latestAt?: string; latestClock?: string; rows: CandidateRow[]; official?: { url: string } };
+  bySource?: { source: string; votes: number; capturedAt: string }[] };
+export type RaceSummary = { id: string; city: string; sources: string[]; latestAt?: string; latestClock?: string; rows: CandidateRow[]; excluded?: { source: string; reason: string }[]; official?: { url: string } };
 
 const time = (value: string) => Date.parse(value);
 
@@ -106,6 +106,10 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
   const totalOf = (reading: LiveReading) => Object.values(reading.votes).reduce((sum, value) => sum + (Number.isFinite(value) ? value : 0), 0);
   const typical = median(candidates.map(totalOf)) ?? 0;
   const readings = typical > 0 ? candidates.filter(reading => totalOf(reading) >= typical * 0.25) : candidates;
+  const excluded = all.filter(reading => !readings.includes(reading)).map(reading => ({
+    source: reading.source,
+    reason: !recent.includes(reading) ? '距最新取樣超過 5 分鐘' : !candidates.includes(reading) ? '全為零票' : '合計低於各台合計中位數的四分之一',
+  }));
   const rows: CandidateRow[] = choices.map(name => {
     const values = readings.map(reading => reading.votes[name]).filter((value): value is number => Number.isFinite(value));
     const quarter = quartiles(values);
@@ -114,7 +118,7 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
     const fromOfficial = cec !== undefined && cec > 0 && (middle === undefined || cec > middle);
     return { name, votes: fromOfficial ? cec : middle, median: middle, ...(cec !== undefined ? { official: cec } : {}), ...(fromOfficial ? { fromOfficial } : {}), min: values.length ? Math.min(...values) : undefined, q1: quarter?.q1, q3: quarter?.q3,
       max: values.length ? Math.max(...values) : undefined, reported: values.length, leader: false,
-      bySource: readings.flatMap(reading => Number.isFinite(reading.votes[name]) ? [{ source: reading.source, votes: reading.votes[name] }] : [])
+      bySource: readings.flatMap(reading => Number.isFinite(reading.votes[name]) ? [{ source: reading.source, votes: reading.votes[name], capturedAt: reading.capturedAt }] : [])
         .sort((a, b) => b.votes - a.votes) };
   });
   const total = rows.reduce((sum, row) => sum + (row.votes ?? 0), 0);
@@ -124,7 +128,7 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
   const newest = readings.reduce<LiveReading | undefined>((best, reading) =>
     !best || time(reading.capturedAt) > time(best.capturedAt) ? reading : best, undefined);
   return { id: race.id, city: race.city, sources: readings.map(reading => reading.source).sort(),
-    latestAt: newest?.capturedAt, latestClock: newest?.screenClock, rows, ...(official ? { official: { url: official.url } } : {}) };
+    latestAt: newest?.capturedAt, latestClock: newest?.screenClock, rows, excluded, ...(official ? { official: { url: official.url } } : {}) };
 }
 
 export type ChannelPace = { source: string; name: string; ratio: number; races: number; latestAt: string; videoId?: string };
@@ -199,8 +203,9 @@ function renderOfficialPace(official: OfficialPace, top: number): HTMLElement {
   link.href = 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html';
   link.target = '_blank';
   link.rel = 'noopener';
-  const thumb = el('span', 'lb-pace-thumb is-official', '官方');
+  const thumb = el('span', 'lb-pace-thumb is-official');
   const logo = el('img', 'lb-pace-logo');
+  logo.addEventListener('error', () => thumb.replaceChildren('官方'), { once: true });
   logo.src = '/channels/cec.webp';
   logo.alt = '';
   thumb.append(logo);
@@ -233,6 +238,7 @@ function renderPace(board: PaceBoard): HTMLElement[] {
       link.rel = 'noopener';
     }
     const thumb = el('span', 'lb-pace-thumb');
+    thumb.dataset.fallback = pace.name.slice(0, 2);
     if (pace.videoId) {
       const shot = el('img');
       shot.src = `https://i.ytimg.com/vi/${encodeURIComponent(pace.videoId)}/mqdefault_live.jpg`;
@@ -258,6 +264,7 @@ function renderPace(board: PaceBoard): HTMLElement[] {
     item.classList.toggle('is-ahead', delta >= 5);
     link.append(thumb, el('span', 'lb-pace-name', pace.name), bar, el('span', 'lb-pace-delta', paceLabel(pace.ratio)));
     link.title = `${pace.races} 市・最新畫面 ${taipeiClock(pace.latestAt)}`;
+    link.append(el('small', 'lb-stations', `${pace.races} 市・最新取樣 ${taipeiClock(pace.latestAt)}${pace.videoId ? ' ↗' : ''}`));
     item.append(link);
     return item;
   })];
@@ -404,12 +411,14 @@ function renderAvatar(info: CandidateInfo, name: string, ink: string): HTMLEleme
 let sourceNames = new Map<string, string>();
 
 let distributionSerial = 0;
-function renderDistribution(row: CandidateRow, scale: number): HTMLElement {
+function renderDistribution(row: CandidateRow, scale: number, updatedAt?: string): HTMLElement {
   const panel = el('span', 'lb-dist');
   panel.id = `distribution-${++distributionSerial}`;
-  const items = [...(row.official !== undefined ? [{ source: 'cec', votes: row.official }] : []), ...(row.bySource ?? [])];
+  panel.append(el('small', 'lb-dist-note', '各台列取樣時間，中選會快照列更新時間。'));
+  const items = [...(row.official !== undefined ? [{ source: 'cec', votes: row.official, capturedAt: updatedAt, web: true }] : []), ...(row.bySource ?? [])];
   for (const item of items) {
-    const line = el('span', item.source === 'cec' ? 'lb-dist-row is-official' : 'lb-dist-row');
+    const web = 'web' in item;
+    const line = el('span', web ? 'lb-dist-row is-official' : 'lb-dist-row');
     const logo = el('img', 'lb-dist-logo');
     logo.src = `/channels/${item.source.replace(/^cec-.*/, 'cec').replace(/-api$/, '')}.webp`;
     logo.alt = '';
@@ -418,7 +427,10 @@ function renderDistribution(row: CandidateRow, scale: number): HTMLElement {
     const fill = el('span');
     fill.style.width = `${Math.min(100, (item.votes / scale) * 100).toFixed(1)}%`;
     bar.append(fill);
-    line.append(logo, el('span', 'lb-dist-name', (item.source === 'cec' ? '中選會' : sourceNames.get(item.source) ?? item.source).replace(/（.*?）|\(.*?\)/g, '').replace(/新聞$/, '')), bar, el('span', 'lb-dist-votes', formatVotes(item.votes)));
+    const label = web ? '中選會快照' : item.source === 'cec' ? '中選會直播' : sourceNames.get(item.source) ?? item.source;
+    const name = el('span', 'lb-dist-name', label.replace(/（.*?）|\(.*?\)/g, '').replace(/新聞$/, ''));
+    name.append(el('small', undefined, item.capturedAt ? taipeiClock(item.capturedAt) : '時間未提供'));
+    line.append(logo, name, bar, el('span', 'lb-dist-votes', formatVotes(item.votes)));
     panel.append(line);
   }
   return panel;
@@ -428,6 +440,7 @@ function renderBox(row: CandidateRow, scale: number, panel: HTMLElement): HTMLEl
   const pct = (value: number) => `${Math.min(100, Math.max(0, (value / scale) * 100)).toFixed(2)}%`;
   const box = el('button', 'lb-box');
   box.type = 'button';
+  box.id = panel.id + '-toggle';
   box.setAttribute('aria-label', `${row.name}各台票數明細，${boxLabel(row)}`);
   box.setAttribute('aria-controls', panel.id);
   box.setAttribute('aria-expanded', 'false');
@@ -506,6 +519,7 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
   };
   if (cecUrl) {
     const progress = cecLink('lb-official', official ? `中選會 ${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)} 所` : '中選會開票');
+    progress.append(' ↗');
     progress.title = official ? '中選會已送投票所數／總投票所數' : '中選會開票結果';
     head.append(progress);
   }
@@ -528,21 +542,26 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
     if (info?.no) name.append(el('span', 'lb-no', `${info.no}號`));
     const person = personLink(row.name, 'lb-person');
     person.textContent = row.name;
+    person.setAttribute('aria-label', `${row.name}，前往外部人物資料`);
     name.append(person);
     if (style.short) name.append(el('span', 'lb-party', style.short));
     const label = row.votes === undefined ? (summary.sources.length ? '未顯示' : '暫無讀值') : formatVotes(row.votes);
-    const votes = cecUrl && row.votes !== undefined ? cecLink('lb-votes', label) : el('span', 'lb-votes', label);
+    const votes = el('label', 'lb-votes', label);
     if (row.votes === undefined) votes.classList.add('is-empty');
     if (row.fromOfficial) {
       votes.classList.add('is-official');
       votes.title = row.median === undefined ? '中選會公開票數' : `中選會公開票數（各台中位數 ${formatVotes(row.median)}）`;
-    } else if (cecUrl && row.votes !== undefined) votes.title = row.official !== undefined ? `各台中位數・中選會 ${formatVotes(row.official)}` : '各台中位數・點選看中選會開票';
+    }
     if (row.votes !== undefined) votes.append(el('small', undefined, row.fromOfficial ? '中選會' : '各台中位數'));
     item.append(name, votes);
     const plotted = row.reported + (row.official !== undefined ? 1 : 0) >= 2 && row.reported >= 1 && scale > 0 && (row.max ?? 0) > 0 && boxLabel(row) !== undefined;
     if (plotted) {
-      const panel = renderDistribution(row, scale);
-      item.append(renderBox(row, scale, panel), panel);
+      const panel = renderDistribution(row, scale, official?.updatedAt);
+      const box = renderBox(row, scale, panel);
+      votes.htmlFor = box.id;
+      votes.title = '展開或收合各台票數與取樣時間';
+      votes.addEventListener('mousedown', event => event.preventDefault());
+      item.append(box, panel);
     } else if (row.votes !== undefined && row.reported < summary.sources.length) item.append(el('span', 'lb-spread is-inline', `${row.reported} 台顯示`));
     else if (row.share !== undefined) item.append(el('span', 'lb-gap'));
     if (row.share !== undefined) item.append(el('span', 'lb-share', `${(row.share * 100).toFixed(1)}%`));
@@ -552,6 +571,12 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
     list.append(item);
   }
   card.append(head, list);
+  if (summary.excluded?.length) {
+    const details = el('details', 'lb-excluded');
+    details.append(el('summary', `未納入比較的 ${summary.excluded.length} 個來源`));
+    for (const { source, reason } of summary.excluded) details.append(el('p', undefined, `${sourceNames.get(source) ?? source}・${reason}`));
+    card.append(details);
+  }
   if (MAYOR_RACES.some(race => race.id === summary.id && race.city === summary.city)) {
     const replay = el('a', 'lb-replay', '回看時間軸 →');
     replay.href = '/archive?' + new URLSearchParams({ city: summary.city });

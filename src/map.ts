@@ -377,8 +377,8 @@ async function start() {
     const towns = county ? await regionsOf(county.id) : [];
     const town = towns.find(area => area.id === current.town);
     const villages = town ? await regionsOf(town.id) : [];
-    const [nationalRoster, countyRoster, live] = await Promise.all([rosterOf('national'),
-      county ? rosterOf(county.id) : undefined, board]);
+    const [nationalRoster, countyRoster, live] = await Promise.all([rosterOf('national').catch(() => undefined),
+      county ? rosterOf(county.id).catch(() => undefined) : undefined, board]);
     if (request !== renderId) return;
     const village = villages.find(area => area.id === current.village);
     selection = { mode: current.mode, county: county?.id ?? '', town: town?.id ?? '', village: village?.id ?? '' };
@@ -482,8 +482,8 @@ async function start() {
       : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     if (!refresh) {
       options(ui('map-county'), state.counties, selection.county, '全臺');
-      options(ui('map-town'), towns, selection.town, '全縣市');
-      options(ui('map-village'), villages, selection.village, '全鄉鎮市區');
+      options(ui('map-town'), towns, selection.town, county ? '全縣市' : '先選縣市');
+      options(ui('map-village'), villages, selection.village, town ? '全鄉鎮市區' : '先選鄉鎮');
       const title = [county?.name, town?.name, village?.name].filter(Boolean).join(' › ') || '全臺';
       ui('map-region').textContent = selection.mode === 'referendum' && county ? `${county.name}合計` : title;
       ui('map-page').textContent = modes[selection.mode];
@@ -513,7 +513,9 @@ async function start() {
     const archiveOpen = panel.querySelector<HTMLDetailsElement>('details.m26-archive')?.open ?? false;
     panel.replaceChildren();
     const place: Place = village ? placeOf(village, 2) : town ? placeOf(town, 1) : county ? { county: county.name } : {};
-    const races = racesFor(selection.mode === 'referendum' || !county ? nationalRoster.races : roster, place, selection.mode);
+    const sourceRoster = selection.mode === 'referendum' || !county ? nationalRoster : countyRoster;
+    const races = racesFor(sourceRoster?.races ?? [], place, selection.mode);
+    const missingRoster = !sourceRoster && selection.mode !== 'referendum';
     const live2026 = document.createElement('div');
     live2026.className = 'm26';
     const referendumResult = selection.mode === 'referendum' ? referendum?.results.find(item => item.area === (county?.name ?? '全國')) : undefined;
@@ -521,6 +523,7 @@ async function start() {
     const lead = text('p', referendumResult ? `2026 公投・中選會開票${county ? `・僅列${county.name}合計` : '・點選縣市看各地結果'}${referendumResult.updatedAt ? `・更新 ${live.taipeiClock(referendumResult.updatedAt)}` : ''}`
       : races.length
       ? `2026 ${modes[selection.mode]}・${races.length} 場選舉，${reportingCount} 場已有開票資料。`
+      : missingRoster ? '2026 名冊暫時無法取得，仍可查閱下方 2022 正式結果。'
       : selection.mode === 'council' && !county ? '選擇縣市，查看各議員選舉區的 2026 開票畫面。'
         : selection.mode === 'local' && !county ? '點選村里，查看村里長、鄉鎮市長與代表的中選會開票。'
         : selection.mode === 'referendum' ? '公投開票畫面尚未納入。' : '名冊中沒有這個地區的 2026 選舉。');
@@ -532,6 +535,16 @@ async function start() {
       : referendumResult ? `${referendumResult.area}已送 ${number.format(referendumResult.stationsReported)} / ${number.format(referendumResult.stationsTotal)} 所`
         : '點地圖查票，也可用上方選單。';
     live2026.append(lead);
+    if (missingRoster) {
+      const retry = text('button', '重試 2026 名冊');
+      retry.type = 'button';
+      retry.className = 'map-roster-retry';
+      retry.addEventListener('click', () => {
+        ui('map-region').focus({ preventScroll: true });
+        show();
+      });
+      live2026.append(retry);
+    }
     if (liveFailed && selection.mode !== 'referendum') live2026.append(text('p', snapshot
       ? `各台畫面更新失敗，保留 ${live.taipeiClock(snapshot.generatedAt)} 的讀值。` : '尚未取得各台畫面，稍後自動重試。'));
     if (cecFailed.has(selection.mode)) {
@@ -563,7 +576,7 @@ async function start() {
     }
     const archive = document.createElement('details');
     archive.className = 'm26-archive';
-    archive.open = archiveOpen;
+    archive.open = archiveOpen || missingRoster;
     archive.append(text('summary', '2022 上屆正式結果'));
     if (selection.mode === 'referendum') {
       archive.append(resultArea.referendum ? makeReferendum(resultArea.referendum) : text('p', '中選會資料中沒有這個地區的公投票數。'));

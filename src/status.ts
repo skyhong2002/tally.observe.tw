@@ -394,6 +394,7 @@ function previewStack(point: StackPoint, source: Source, readings: Reading[], re
     anchor.append(image);
     rest.push(anchor);
   }
+  if (!screenshot) rest.push(element('p', '這筆取樣沒有存檔截圖，可回原影片核對。', 'caption'));
   rest.push(external(point.href, '回到原影片 ↗'));
   const link = new URL(point.href);
   const videoId = link.searchParams.get('v') ?? '';
@@ -1279,6 +1280,13 @@ function render(persist = true) {
   const defaultDistrict = districts.find(district => district.replay?.observations.some(entry => entry.status === 'observed'));
   const preferredDistrict = districts.some(district => district.id === activeDistrict) ? activeDistrict : defaultDistrict?.id ?? '';
   setOptions(districtSelect, districts.map(district => [district.id, `${district.name}・${district.election}`]), preferredDistrict, '尚無公開選區');
+  const mismatch = byId('query-warning');
+  if (!persist && activeDistrict && activeDistrict !== districtSelect.value) {
+    const selected = districtSelect.selectedOptions[0]?.text;
+    mismatch.textContent = selected && districtSelect.value
+      ? `未取得連結指定的選區，以下改列「${selected}」。請確認選區後再比對。` : '未取得連結指定的選區，目前沒有可用的選區資料。';
+    mismatch.hidden = false;
+  }
   activeDistrict = districtSelect.value;
   const district = districts.find(item => item.id === activeDistrict);
   const replay = district?.replay;
@@ -1316,11 +1324,13 @@ function render(persist = true) {
 
 for (const button of yearButtons) button.addEventListener('click', () => {
   if (String(year) === button.dataset.year) return;
+  byId('query-warning').hidden = true;
   year = button.dataset.year === '2026' ? 2026 : 2022;
   activeDistrict = activeCandidate = activeSource = '';
   render();
 });
 districtSelect.addEventListener('change', () => {
+  byId('query-warning').hidden = true;
   activeDistrict = districtSelect.value;
   activeCandidate = activeSource = '';
   render();

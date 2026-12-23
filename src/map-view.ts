@@ -4,6 +4,7 @@ export type MapArea = { id: string; name: string; shape?: string; point?: [numbe
 export class MapView {
   private context: CanvasRenderingContext2D;
   private regions: { area: MapArea; path: Path2D; color: string; point?: [number, number]; frame?: Box }[] = [];
+  private labels: { area: MapArea; x: number; y: number; half: number }[] = [];
   private dense = false;
   private pointers = new Map<number, { x: number; y: number }>();
   private position = { x: 0, y: 0, scale: 1 };
@@ -185,6 +186,8 @@ export class MapView {
   }
 
   private hit(x: number, y: number) {
+    const label = this.labels.find(label => Math.abs(x - label.x) <= label.half && Math.abs(y - label.y) <= 8);
+    if (label) return label.area;
     const { context, position } = this;
     context.save();
     context.resetTransform();
@@ -233,18 +236,36 @@ export class MapView {
     for (const { frame } of this.regions) if (frame) context.strokeRect(frame[0], frame[1], frame[2] - frame[0], frame[3] - frame[1]);
     context.setLineDash([]);
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
-    context.font = '600 11px system-ui, sans-serif';
+    context.font = '600 12px system-ui, sans-serif';
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    const occupied: [number, number][] = [];
-    for (const { area, point } of this.regions) {
+    this.labels = [];
+    // Place the selected area and the six municipalities first. Short leaders keep adjacent names apart.
+    const priority = (area: MapArea) => area.id === this.active ? 3
+      : /^(臺北市|新北市|桃園市|臺中市|臺南市|高雄市)$/.test(area.name) ? 2 : area.id === this.hover ? 1 : 0;
+    const named = this.regions.filter(region => region.point).sort((a, b) => priority(b.area) - priority(a.area));
+    for (const { area, point } of named) {
       if (!point) continue;
-      const selected = area.id === this.active || area.id === this.hover;
-      const x = point[0] * position.scale + position.x;
-      const y = point[1] * position.scale + position.y;
-      if (x < 12 || y < 12 || x > this.width - 12 || y > this.height - 12) continue;
-      if (!selected && occupied.some(([ox, oy]) => Math.abs(ox - x) < 52 && Math.abs(oy - y) < 17)) continue;
-      occupied.push([x, y]);
+      const px = point[0] * position.scale + position.x;
+      const py = point[1] * position.scale + position.y;
+      if (px < 0 || py < 0 || px > this.width || py > this.height) continue;
+      const half = context.measureText(area.name).width / 2 + 3;
+      const offsets = priority(area) ? [[0, 0], [0, -19], [0, 19], [48, 0], [-48, 0], [44, -22], [-44, 22]] : [[0, 0]];
+      const label = offsets.map(([dx, dy]) => ({
+        x: Math.min(this.width - half, Math.max(half, px + dx)),
+        y: Math.min(this.height - 10, Math.max(10, py + dy)),
+      })).find(({ x, y }) => !this.labels.some(old => Math.abs(old.x - x) < old.half + half && Math.abs(old.y - y) < 18));
+      if (!label) continue;
+      const { x, y } = label;
+      this.labels.push({ area, x, y, half });
+      if (Math.hypot(px - x, py - y) > 10) {
+        context.beginPath();
+        context.moveTo(px, py);
+        context.lineTo(x, y);
+        context.strokeStyle = '#172b31';
+        context.lineWidth = 1;
+        context.stroke();
+      }
       context.strokeStyle = '#f3eee0';
       context.lineWidth = 2.7;
       context.strokeText(area.name, x, y);
