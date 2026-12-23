@@ -24,7 +24,7 @@
         <a href="/#election-map">選舉地圖</a>
         <a href="/archive">時間軸</a>
         <a href="/timing">時間差</a>
-        <a href="/status" aria-current="page">網站狀態</a>
+        <a href="/status" aria-current="page">監測回放</a>
       </nav>
     </header>
     <nav class="section-nav wrap" aria-label="狀態頁導覽">
@@ -40,6 +40,7 @@
       </div>
       <p data-monitor="status" class="coverage" role="status">讀取採集狀態中…</p>
       <a href="#editions" class="replay-link">查詢歷年回放與研究資料 ↓</a>
+      <a href="#monitor-issue" class="monitor-alert" data-monitor="alert" hidden></a>
       <dl data-monitor="metrics" class="aggregation-metrics" aria-label="管線摘要"></dl>
       <div class="table-wrap" role="region" aria-label="各來源擷取狀態" tabindex="0">
         <table class="monitor-table" role="table">
@@ -88,8 +89,11 @@
           <label>圖表指標<select id="stack-metric"><option value="votes">票數</option><option value="share">得票比例</option></select></label>
         </div>
       </figcaption>
-      <div id="stack-legend" class="stack-legend" aria-label="頻道與回放影片"></div>
-      <div id="plate" class="stack-plot" role="region" aria-label="堆疊折線圖，可左右滑動" tabindex="0">讀取回放資料中…</div>
+      <details id="stack-options">
+        <summary id="stack-count">顯示頻道與回放</summary>
+        <div id="stack-legend" class="stack-legend" aria-label="頻道與回放影片"></div>
+      </details>
+      <div id="plate" class="stack-plot" role="region" aria-label="堆疊折線圖" tabindex="0">讀取回放資料中…</div>
       <p id="stack-note" class="stack-note"></p>
       <div id="stack-proof" class="stack-proof" tabindex="-1" hidden></div>
     </figure>
@@ -105,7 +109,7 @@
           <label>時段（台灣）<select id="cadence-slot"></select></label>
         </div>
       </div>
-      <p id="cadence-status" role="status" class="coverage" role="status"></p>
+      <p id="cadence-status" role="status" class="coverage"></p>
       <div id="cadence-sources" class="cadence-sources"></div>
     </section>
 
@@ -116,10 +120,10 @@
       </div>
       <p id="official-status" class="coverage"></p>
       <div id="official-timeline" class="table-wrap" role="region" aria-label="中選會報票時間表" tabindex="0" hidden>
-        <table>
+        <table class="research-table" role="table">
           <caption id="official-candidate" class="sr-only"></caption>
-          <thead><tr><th scope="col">時間（台灣）</th><th scope="col">來源與畫面</th><th scope="col">票數</th><th scope="col">辨讀狀態</th></tr></thead>
-          <tbody id="official-reports"></tbody>
+          <thead role="rowgroup"><tr role="row"><th scope="col">時間（台灣）</th><th scope="col">來源與畫面</th><th scope="col">票數</th><th scope="col">辨讀狀態</th></tr></thead>
+          <tbody role="rowgroup" id="official-reports"></tbody>
         </table>
       </div>
       <details id="official-detail" hidden>
@@ -163,17 +167,17 @@
 
     <section id="evidence-section" class="chapter" aria-labelledby="evidence-title">
       <div class="section-head"><h2 id="evidence-title">取樣與缺漏</h2><a href="#workspace">變更選區或來源 ↑</a></div>
-      <p class="coverage">左右捲動表格，可核對畫面時間、票數與原始畫面。</p>
+      <p class="coverage">依目標時間排列。選取票數可回看原始畫面，「—」代表沒有讀值。</p>
       <p id="evidence-empty" class="empty" hidden></p>
       <div id="table-wrap" class="table-wrap" role="region" aria-label="觀測證據表" tabindex="0" hidden>
-        <table>
+        <table class="research-table" role="table">
           <caption class="sr-only">每個來源與目標時段的取樣結果，依目標時間排列</caption>
-          <thead><tr>
+          <thead role="rowgroup"><tr role="row">
             <th scope="col">目標</th><th scope="col">來源／證據</th><th scope="col">畫面時間</th>
             <th scope="col">我方觀測</th><th scope="col">票數欄與狀態</th><th scope="col">累計顯示票數</th>
             <th scope="col" id="change-column">五分鐘淨變化</th>
           </tr></thead>
-          <tbody id="evidence"></tbody>
+          <tbody role="rowgroup" id="evidence"></tbody>
         </table>
       </div>
     </section>

@@ -119,6 +119,48 @@ function previewStack(point: StackPoint, source: Source) {
   panel.scrollIntoView({ block: 'nearest' });
 }
 
+const narrow = matchMedia('(max-width: 40rem)');
+const stackOptions = byId<HTMLDetailsElement>('stack-options');
+stackOptions.open = !narrow.matches;
+
+// Provide the same destinations at touch size, including overlapping data points.
+function appendPlot(chart: HTMLElement, board: SVGElement) {
+  const points = board.querySelectorAll<SVGAElement>('a[aria-label]');
+  // Keyboard users reach the equivalent list in one tab stop.
+  for (const point of points) point.tabIndex = -1;
+  const details = element('details', undefined, 'point-list');
+  details.append(element('summary', `逐筆查閱・${format.format(points.length)} 筆`));
+  details.addEventListener('toggle', () => {
+    if (!details.open || details.querySelector('ol')) return;
+    const list = element('ol');
+    for (const point of points) {
+      const item = element('li');
+      const link = element('a', point.getAttribute('aria-label')!);
+      link.href = point.getAttribute('href')!;
+      if (point.hasAttribute('target')) {
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+      }
+      link.onclick = point.onclick;
+      item.append(link);
+      list.append(item);
+    }
+    details.append(list);
+  });
+  chart.append(board, details);
+}
+
+function timeTicks(first: number, last: number) {
+  if (narrow.matches) {
+    const middle = Math.round((first + last) / 120) * 60;
+    return last === first ? [first] : [first, middle, last];
+  }
+  const tick = ([5, 10, 15, 20, 30, 60, 120, 240].find(minutes => minutes * 60 * 7 >= last - first) ?? 240) * 60;
+  const ticks = [];
+  for (let second = Math.ceil(first / tick) * tick; second <= last; second += tick) ticks.push(second);
+  return ticks;
+}
+
 function drawStacks(district: District | undefined, sources: Source[]) {
   const chart = byId('plate');
   const legend = byId('stack-legend');
@@ -147,6 +189,8 @@ function drawStacks(district: District | undefined, sources: Source[]) {
     color: channelColors[source.id] ?? additionalChannelColors[index % additionalChannelColors.length],
   })).filter(({ groups }) => groups.length);
   const series = catalog.filter(({ source }) => !hiddenStackSources.has(source.id));
+  stackOptions.hidden = !catalog.length;
+  byId('stack-count').textContent = `顯示頻道與回放・已選 ${series.length} / ${catalog.length}`;
   const observed = matches.flat(2);
   const empty = element('p', undefined, 'stack-empty');
   empty.setAttribute('role', 'status');
@@ -190,8 +234,8 @@ function drawStacks(district: District | undefined, sources: Source[]) {
     return;
   }
 
-  const board = svg('svg', { viewBox: '0 0 960 320', role: 'group', 'aria-label': '各頻道候選人堆疊折線圖' });
-  const left = 81, right = 918, top = 20, bottom = 266;
+  const board = svg('svg', { viewBox: narrow.matches ? '0 0 380 306' : '0 0 960 320', role: 'group', 'aria-label': '各頻道候選人堆疊折線圖' });
+  const left = 81, right = narrow.matches ? 348 : 918, top = 20, bottom = 266;
   const times = observed.map(point => point.second);
   const first = Math.floor(Math.min(...times) / 300) * 300;
   const last = Math.max(first + 300, Math.ceil(Math.max(...times) / 300) * 300);
@@ -202,8 +246,7 @@ function drawStacks(district: District | undefined, sources: Source[]) {
     board.append(svg('line', { x1: left, x2: right, y1: y(value), y2: y(value), class: 'stack-grid' }),
       svg('text', { x: left - 12, y: y(value) + 4, 'text-anchor': 'end' }, (metric === 'share' ? shareFormat : format).format(value)));
   }
-  const tick = ([5, 10, 15, 30, 60, 120, 240].find(minutes => minutes * 60 * 7 >= last - first) ?? 240) * 60;
-  for (let second = Math.ceil(first / tick) * tick; second <= last; second += tick) {
+  for (const second of timeTicks(first, last)) {
     board.append(svg('text', { x: x(second), y: bottom + 23, 'text-anchor': 'middle' }, minuteLabel(second / 60)));
   }
   for (const { source, groups, color } of series) for (const bridge of channelBridges(groups, metric).filter(item => !item.common)) {
@@ -230,11 +273,11 @@ function drawStacks(district: District | undefined, sources: Source[]) {
       const votes = point.bands.map(({ name, votes }) => `${name} ${format.format(votes)} 票`).join('、');
       const label = `${source.name}・${point.clock}・${chartClock[point.clockBasis]}・共同候選人小計 ${format.format(point.total)} 票・${votes}`;
       const item = svg('a', { href: point.href, 'aria-label': label, target: '_blank', rel: 'noopener noreferrer' });
-      item.addEventListener('click', event => {
+      item.onclick = event => {
         if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
         event.preventDefault();
         previewStack(point, source);
-      });
+      };
       const cx = x(point.second);
       const topY = y(point.bands.at(-1)!.upper);
       item.append(svg('title', {}, label));
@@ -253,7 +296,7 @@ function drawStacks(district: District | undefined, sources: Source[]) {
   }
   for (const { lines } of layers.values()) board.append(lines);
   for (const { points } of layers.values()) board.append(points);
-  chart.append(board);
+  appendPlot(chart, board);
 }
 
 function showPlayer(source: Source, offset: number) {
@@ -462,6 +505,7 @@ function cadenceNavigation(slots: number[], items: Map<number, CadenceFrame[]>, 
       const button = element('button', minuteLabel(time), state);
       button.type = 'button';
       button.title = label;
+      button.append(element('small', reviewed ? '已複核' : proposed ? '候補' : frames.length ? '其他畫面' : '無畫面'));
       button.setAttribute('aria-label', `${minuteLabel(time)}・${label}`);
       if (time === current) button.setAttribute('aria-current', 'time');
       button.addEventListener('click', () => {
@@ -532,6 +576,15 @@ function renderCadence(year: Year, district: District | undefined, sources: Sour
   }
 }
 
+function labelResearchRow(row: HTMLTableRowElement) {
+  const headings = row.closest('table')!.tHead!.rows[0].cells;
+  row.setAttribute('role', 'row');
+  for (const cell of row.cells) {
+    cell.setAttribute('role', cell.tagName === 'TH' ? 'rowheader' : 'cell');
+    cell.dataset.label = headings[cell.cellIndex].textContent ?? '';
+  }
+}
+
 function renderOfficial(edition: Edition, district: District | undefined, sources: Source[], candidate: string) {
   const links = byId('official-links');
   const status = byId('official-status');
@@ -565,8 +618,18 @@ function renderOfficial(edition: Edition, district: District | undefined, source
     : edition.year === 2026 ? '本頁尚無本屆報票快照。可由中選會的查詢或直播入口查看。'
       : '本站尚無所選選區的中選會報票取樣。';
   const clockLabels = { screen: '畫面鐘', ocr: '畫面鐘（OCR）', estimated: '平台推算', target: '取樣目標', unknown: '未定位' };
+  const firstReading = timeline.find(report => report.votes !== undefined);
+  if (firstReading) {
+    const jump = element('a', '跳至首筆票數 ↓');
+    jump.href = '#first-reading';
+    status.append(' ', jump);
+  }
   for (const item of timeline) {
     const row = element('tr');
+    if (item === firstReading) {
+      row.id = 'first-reading';
+      row.tabIndex = -1;
+    }
     const time = element('th', item.time ?? '—');
     time.scope = 'row';
     time.append(element('small', clockLabels[item.timeBasis]));
@@ -582,6 +645,7 @@ function renderOfficial(edition: Edition, district: District | undefined, source
     state.textContent = item.status;
     if (item.panel) state.append(element('small', item.panel));
     reports.append(row);
+    labelResearchRow(row);
   }
 
   const result = district?.officialResult;
@@ -661,8 +725,8 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
     legend.append(item);
   }
 
-  const board = svg('svg', { viewBox: '0 0 960 322', role: 'group', 'aria-label': `${candidate}・${byId('curve-title').textContent}` });
-  const left = 92, right = 908, top = 23, bottom = 270;
+  const board = svg('svg', { viewBox: narrow.matches ? '0 0 380 322' : '0 0 960 322', role: 'group', 'aria-label': `${candidate}・${byId('curve-title').textContent}` });
+  const left = 92, right = narrow.matches ? 348 : 908, top = 23, bottom = 270;
   const times = points.map(point => point.second);
   const first = changes ? seconds(replay!.start) : Math.floor(Math.min(...times) / 300) * 300;
   const last = changes ? seconds(replay!.end) : Math.max(first + 300, Math.ceil(Math.max(...times) / 300) * 300);
@@ -673,8 +737,7 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
     board.append(svg('line', { x1: left, x2: right, y1: y(votes), y2: y(votes), class: votes === 0 ? 'zero' : 'grid' }),
       svg('text', { x: left - 12, y: y(votes) + 5, 'text-anchor': 'end' }, (changes ? signed : format).format(votes)));
   }
-  const tick = ([5, 10, 15, 20, 30, 60, 120, 240].find(minute => minute * 60 * 7 >= last - first) ?? 240) * 60;
-  for (let second = Math.ceil(first / tick) * tick; second <= last; second += tick) {
+  for (const second of timeTicks(first, last)) {
     board.append(svg('text', { x: x(second), y: bottom + 29, 'text-anchor': 'middle' }, minuteLabel(second / 60)));
   }
   for (const { source, groups, color } of series) for (const group of groups) {
@@ -691,7 +754,7 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
         link.setAttribute('target', '_blank');
         link.setAttribute('rel', 'noopener noreferrer');
         const screenshot = frameScreenshot(point.href, frameImages);
-        if (screenshot) link.addEventListener('click', event => {
+        if (screenshot) link.onclick = event => {
           if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
           event.preventDefault();
           const image = element('img');
@@ -703,7 +766,7 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
           proof.hidden = false;
           proof.focus();
           proof.scrollIntoView({ block: 'nearest' });
-        });
+        };
       }
       link.append(svg('title', {}, label), svg('circle', {
         cx, cy, r: 5.2, fill: point.hollow ? 'var(--paper)' : color, stroke: color, 'stroke-width': 2,
@@ -713,9 +776,12 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
   }
   chart.className = 'plot-scroll';
   chart.setAttribute('role', 'region');
-  chart.setAttribute('aria-label', '取樣圖表，可水平捲動');
+  chart.setAttribute('aria-label', '取樣圖表');
   chart.tabIndex = 0;
-  chart.append(board);
+  appendPlot(chart, board);
+  const latest = points.reduce((last, point) => point.second > last.second ? point : last);
+  const latestSource = series.find(item => item.groups.some(group => group.includes(latest)))!;
+  chart.prepend(element('p', `末筆・${latestSource.source.name}・${latest.description}`, 'latest-reading'));
   byId('chart-caption').textContent = changes
     ? '相鄰的兩次五分鐘取樣相減，保留負值。點資料點可核對前後兩格。'
     : '點選可核對截圖與原片。空心點的畫面鐘由 OCR 讀取。相隔超過五分鐘的點斷線。';
@@ -780,6 +846,7 @@ function listEvidence(replay: Replay | undefined, sources: Source[], candidate: 
         external(evidenceLink(source, delta.entry, candidate)!, '這一格 ↗'));
     }
     body.append(row);
+    labelResearchRow(row);
   }
 }
 
@@ -877,6 +944,7 @@ let activeCandidate = params.get('candidate') ?? '';
 let activeSource = params.get('source') ?? '';
 metricSelect.value = params.get('metric') === 'change' ? 'change' : 'total';
 
+let redrawPlots: () => void;
 function render(persist = true) {
   const edition = editions.find(item => item.year === year)!;
   const districts = edition.districts ?? [];
@@ -903,7 +971,6 @@ function render(persist = true) {
   activeSource = sourceSelect.value;
   const sources = activeSource ? allSources.filter(source => source.id === activeSource) : allSources;
   scope(edition, district);
-  drawStacks(district, sources);
   renderCadence(year, district, sources);
   renderOfficial(edition, district, allSources, activeCandidate);
 
@@ -919,7 +986,11 @@ function render(persist = true) {
   }
   listSources(sources, replay, activeCandidate, Boolean(activeSource), district?.audit);
   listAudit(district?.audit, sources, activeCandidate, activeSource);
-  draw(district, sources, allSources, activeCandidate, metricSelect.value === 'change');
+  redrawPlots = () => {
+    drawStacks(district, sources);
+    draw(district, sources, allSources, activeCandidate, metricSelect.value === 'change');
+  };
+  redrawPlots();
   listEvidence(replay, sources, activeCandidate);
   if (persist) {
     const url = new URL(location.href);
@@ -957,5 +1028,6 @@ metricSelect.addEventListener('change', () => render());
 stackMetric.addEventListener('change', () => render());
 cadenceStep.addEventListener('change', () => render());
 cadenceSlot.addEventListener('change', () => { activeCadenceMinute = Number(cadenceSlot.value); render(); });
+narrow.addEventListener('change', () => redrawPlots());
 render(false);
 if (location.hash.startsWith('#frame-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();

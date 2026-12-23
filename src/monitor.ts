@@ -69,6 +69,7 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
   const body = root.querySelector<HTMLElement>('[data-monitor="sources"]')!;
   const analysis = root.querySelector<HTMLElement>('[data-monitor="analysis"]')!;
   const badge = root.querySelector<HTMLElement>('[data-monitor="health"]')!;
+  const alert = root.querySelector<HTMLElement>('[data-monitor="alert"]')!;
   metrics.replaceChildren();
   body.replaceChildren();
   analysis.replaceChildren();
@@ -76,6 +77,7 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
   table.hidden = !snapshot?.sources.length;
   root.querySelector<HTMLElement>('.monitor-subhead')!.hidden = !snapshot;
   if (!snapshot) {
+    alert.hidden = true;
     badge.textContent = '無法讀取';
     badge.dataset.health = 'stale';
     status.textContent = `目前無法取得採集狀態${error ? `（${error}）` : ''}，每 15 秒自動重試。仍可查看歷年回放。`;
@@ -96,8 +98,14 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
     metric('最新讀值', number.format(snapshot.latest.length), `${snapshot.contests.length} 個選區`),
   );
   if (!snapshot.sources.length) status.append('。目前沒有來源紀錄。');
+  const issues = snapshot.sources.filter(source => source.state === 'gap' || source.errors > 0);
+  alert.hidden = !issues.length;
+  if (issues.length) {
+    alert.textContent = `${issues.length} 個來源中斷或有錯誤・查看${issues[0].name} ↓`;
+  }
   for (const source of snapshot.sources) {
     const row = element('tr');
+    if (source === issues[0]) row.id = 'monitor-issue';
     const name = element('th', source.name);
     name.scope = 'row';
     name.append(element('small', source.id));

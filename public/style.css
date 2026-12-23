@@ -295,7 +295,7 @@ table tr:target { background: var(--highlight); }
 .map-figure { position: sticky; top: .55rem; align-self: start; }
 .map-stage { position: relative; overflow: hidden; background: var(--map-ground); }
 /* The map stays pinned while the results panel scrolls, filling the viewport height under the region selects. */
-#map-canvas { display: block; width: 100%; height: clamp(20rem, calc(100dvh - 9rem), 48rem); touch-action: none; cursor: grab; }
+#map-canvas { display: block; width: 100%; height: clamp(20rem, calc(100dvh - 9.5rem), 48rem); touch-action: none; cursor: grab; }
 #map-canvas:active { cursor: grabbing; }
 .map-tools { position: absolute; top: .65rem; right: .65rem; display: grid; gap: .2rem; }
 .map-tools button, .map-selects select { background: var(--surface); color: var(--ink); border: 1px solid var(--strong-line); }
@@ -533,7 +533,13 @@ table tr:target { background: var(--highlight); }
 }
 
 /* Election map */
-.map-help { color: var(--dark-muted); font-size: .84rem; margin-bottom: .45rem; }
+.map-help { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; color: var(--dark-muted); font-size: .84rem; }
+.front .map-help a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); }
+#map-region { scroll-margin-top: 4rem; }
+@media (max-width: 40rem) {
+  .map-help span { display: none; }
+  .map-help::before { content: "可點選地圖或用選單查票"; }
+}
 #map-canvas:focus-visible { outline: 3px solid var(--red); outline-offset: -4px; }
 .map-figure[hidden] + .map-panel { grid-column: 1 / -1; }
 .map-key { font-size: .82rem; border: 1px solid var(--line); }
@@ -563,3 +569,6 @@ table tr:target { background: var(--highlight); }
 
 .map-stage[inert], #map-results[inert] { opacity: .45; }
 #map-retry, .notice button { min-height: 44px; background: var(--surface); border: 1px solid currentColor; color: var(--red); padding-inline: .8rem; }
+
+.lb-stations { grid-column: 2 / -1; font-size: .83rem; color: var(--dark-muted); }
+.live-board .lb-pace-list { align-items: start; }

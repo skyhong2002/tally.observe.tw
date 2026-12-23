@@ -40,7 +40,7 @@
         <a href="#election-map">選舉地圖</a>
         <a href="/archive">時間軸</a>
         <a href="/timing">時間差</a>
-        <a href="/status">網站狀態</a>
+        <a href="/status">監測回放</a>
       </nav>
     </header>
     <main>
@@ -87,9 +87,14 @@
       </div>
       <div class="map-layout">
         <div class="map-figure">
-          <p class="map-help">點選地區或用下方選單查票。聚焦地圖後可用滾輪或 ＋／− 縮放，方向鍵平移。</p>
+          <div class="map-selects">
+            <label>縣市<select id="map-county" disabled><option>讀取中</option></select></label>
+            <label>鄉鎮市區<select id="map-town" disabled><option>先選縣市</option></select></label>
+            <label>村里<select id="map-village" disabled><option>先選鄉鎮市區</option></select></label>
+          </div>
+          <div class="map-help"><span>點選地圖查票，聚焦後可縮放或用方向鍵平移。</span><a href="#map-region">查看結果 ↓</a></div>
           <div class="map-stage">
-            <canvas id="map-canvas" tabindex="0" aria-label="臺灣行政區地圖，可縮放及拖曳。也可用下方地區選單。"></canvas>
+            <canvas id="map-canvas" tabindex="0" aria-label="臺灣行政區地圖，可縮放及拖曳。也可用上方地區選單。"></canvas>
             <div class="map-tools" aria-label="地圖縮放">
               <button id="map-zoom-in" type="button" aria-label="放大地圖">＋</button>
               <button id="map-zoom-out" type="button" aria-label="縮小地圖">−</button>
@@ -97,20 +102,15 @@
             </div>
             <p id="map-key" class="map-key"></p>
           </div>
-          <div class="map-selects">
-            <label>縣市<select id="map-county" disabled><option>讀取中</option></select></label>
-            <label>鄉鎮市區<select id="map-town" disabled><option>先選縣市</option></select></label>
-            <label>村里<select id="map-village" disabled><option>先選鄉鎮市區</option></select></label>
-          </div>
         </div>
         <aside class="map-panel" aria-labelledby="map-region">
           <nav id="map-crumbs" aria-label="地區層級"></nav>
           <p id="map-page" class="map-office">縣市長</p>
-          <h2 id="map-region" aria-live="polite">全臺</h2>
+          <h2 id="map-region" tabindex="-1" aria-live="polite">全臺</h2>
           <button type="button" id="map-retry" hidden>重新載入地圖</button>
           <p id="map-status" role="status">讀取地圖資料中…</p>
           <div id="map-results"></div>
-          <p class="map-citation">2026 候選人依中選會名冊（2026 結果待中選會公布）・<a href="https://data.gov.tw/dataset/13119">2022 正式結果</a>・<a href="https://data.gov.tw/dataset/7438">國土測繪中心 2026 年圖界</a></p>
+          <p class="map-citation"><a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會開票查詢 ↗</a>・2026 候選人依中選會名冊（2026 結果待中選會公布）・<a href="https://data.gov.tw/dataset/13119">2022 正式結果</a>・<a href="https://data.gov.tw/dataset/7438">國土測繪中心 2026 年圖界</a></p>
         </aside>
       </div>
     </section>

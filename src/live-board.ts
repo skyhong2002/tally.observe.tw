@@ -207,16 +207,20 @@ function renderOfficialPace(official: OfficialPace, top: number): HTMLElement {
   bar.setAttribute('aria-hidden', 'true');
   const fill = el('span');
   fill.style.width = `${Math.min(100, (official.ratio / top) * 100).toFixed(1)}%`;
-  bar.append(fill);
+  const mid = el('i');
+  mid.style.left = `${100 / top}%`;
+  bar.append(fill, mid);
   link.append(thumb, el('span', 'lb-pace-name', '中選會'), bar,
-    el('span', 'lb-pace-delta', `開出 ${official.stationsTotal ? ((official.stationsReported / official.stationsTotal) * 100).toFixed(1) : '0'}%`));
+    el('span', 'lb-pace-delta', paceLabel(official.ratio)));
+  const progress = official.stationsTotal ? `（${((official.stationsReported / official.stationsTotal) * 100).toFixed(1)}%）` : '';
+  link.append(el('small', 'lb-stations', `已送投票所 ${formatVotes(official.stationsReported)} / ${formatVotes(official.stationsTotal)}${progress}`));
   link.title = `中選會計票網站・六都已送投票所 ${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)}・票數為各台中位數的 ${Math.round(official.ratio * 100)}%`;
   item.append(link);
   return item;
 }
 
 function renderPace(board: PaceBoard): HTMLElement[] {
-  const top = Math.max(1, ...board.channels.map(pace => pace.ratio));
+  const top = Math.max(1, board.official?.ratio ?? 0, ...board.channels.map(pace => pace.ratio));
   const official = board.official ? [renderOfficialPace(board.official, top)] : [];
   return [...official, ...board.channels.map(pace => {
     const item = el('li', 'lb-pace-row');
@@ -236,7 +240,7 @@ function renderPace(board: PaceBoard): HTMLElement[] {
       thumb.append(shot);
     }
     const logo = el('img', 'lb-pace-logo');
-    logo.src = `/channels/${pace.source}.webp`;
+    logo.src = `/channels/${pace.source.replace(/-api$/, '')}.webp`;
     logo.alt = '';
     logo.addEventListener('error', () => logo.remove(), { once: true });
     thumb.append(logo);
@@ -293,7 +297,7 @@ export function taipeiClock(iso: string): string {
 export const formatVotes = (votes: number) => voteFormat.format(votes);
 
 export function reportLine(summary: RaceSummary): string {
-  if (!summary.sources.length) return '尚未開出';
+  if (!summary.sources.length) return summary.official ? '僅有中選會快照' : '尚無各台讀值';
   // Our capture time, not the on-screen clock: a replayed segment or misread clock would show a wrong time.
   const clock = summary.latestAt ? taipeiClock(summary.latestAt) : summary.latestClock ?? '';
   return `${summary.sources.length} 台回報${clock ? `・最新 ${clock}` : ''}`;
@@ -509,7 +513,7 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
     person.textContent = row.name;
     name.append(person);
     if (style.short) name.append(el('span', 'lb-party', style.short));
-    const label = row.votes === undefined ? (summary.sources.length ? '未顯示' : '尚未開出') : formatVotes(row.votes);
+    const label = row.votes === undefined ? (summary.sources.length ? '未顯示' : '暫無讀值') : formatVotes(row.votes);
     const votes = cecUrl && row.votes !== undefined ? cecLink('lb-votes', label) : el('span', 'lb-votes', label);
     if (row.votes === undefined) votes.classList.add('is-empty');
     if (row.fromOfficial) {
@@ -562,8 +566,12 @@ export function mountLiveBoard(root: HTMLElement): void {
     const retry = root.querySelector<HTMLElement>('[data-live-retry]');
     if (retry) retry.hidden = !fetchFailed;
     if (!last) {
-      grid.replaceChildren(...MAYOR_RACES.map(race => renderCard({ id: race.id, city: race.city, sources: [],
-        rows: race.choices.map(name => ({ name, reported: 0, leader: false })) }, book, officialFor(race.id))));
+      if (!grid.matches(':focus-within')) grid.replaceChildren(...MAYOR_RACES.map(race => {
+        const card = renderCard({ id: race.id, city: race.city, sources: [],
+          rows: race.choices.map(name => ({ name, reported: 0, leader: false })) }, book, officialFor(race.id), undefined, cecViewUrl(race.id));
+        card.querySelector('.lb-meta')!.textContent = fetchFailed ? '資料暫時無法取得' : '載入中…';
+        return card;
+      }));
       setStatus(fetchFailed ? '暫時無法取得開票資料，稍後自動重試' : '載入中…');
       return;
     }
@@ -573,7 +581,7 @@ export function mountLiveBoard(root: HTMLElement): void {
     if (!paused) grid.replaceChildren(...summarizeBoard(last, official).map(summary => renderCard(summary, book, officialFor(summary.id))));
     if (pace && !pace.matches(':focus-within')) {
       pace.replaceChildren(...renderPace(channelPace(last, official)));
-      if (paceTitle) paceTitle.textContent = '各台票數 vs 各台中位數';
+      if (paceTitle) paceTitle.textContent = '各來源票數與各台中位數的差距';
     }
     setStatus(boardStatus(last, Date.now(), fetchFailed) + (paused && !last.archivedAt ? '。查看明細或聚焦卡片時暫停更新卡片。' : ''));
   };

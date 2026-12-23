@@ -195,13 +195,25 @@ export class MapView {
     context.resetTransform();
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.setTransform(position.scale * ratio, 0, 0, position.scale * ratio, position.x * ratio, position.y * ratio);
-    for (const { path, area, color } of this.regions) {
-      context.fillStyle = area.id === this.active ? '#bd8b45' : area.id === this.hover ? '#397984' : color;
+    for (const { path, color } of this.regions) {
+      context.fillStyle = color;
       // Thousands of villages: hairline borders, or the white outlines wash out the colours at national scale.
       context.strokeStyle = this.dense ? 'rgba(237, 233, 218, .55)' : '#ede9da';
       context.lineWidth = (this.dense ? 0.4 : 0.95) / position.scale;
       context.fill(path, 'evenodd');
       context.stroke(path);
+    }
+    // Keep the fill reserved for election data, including when a region is selected.
+    for (const id of [this.active, this.hover]) {
+      if (!id) continue;
+      const region = this.regions.find(item => item.area.id === id);
+      if (!region) continue;
+      context.strokeStyle = '#fff';
+      context.lineWidth = 4 / position.scale;
+      context.stroke(region.path);
+      context.strokeStyle = '#101622';
+      context.lineWidth = 2 / position.scale;
+      context.stroke(region.path);
     }
     context.setLineDash([4 / position.scale, 3 / position.scale]);
     context.strokeStyle = '#9a9a8c';

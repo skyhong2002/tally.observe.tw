@@ -58,8 +58,8 @@
     .ar-ch { transition: opacity .12s; }
     .ar-chart.focus .ar-ch { opacity: .18; }
     .ar-chart .ar-ch.on { stroke: var(--gold); stroke-width: 2.2; opacity: 1; }
-    .ar-chips { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .5rem; }
-    .ar-chip { display: inline-flex; gap: .4rem; align-items: center; font-size: .78rem; padding: .2rem .55rem !important; }
+    .ar-chips { gap: .35rem; margin-top: .5rem; }
+    .ar-chip { align-items: center; }
     .ar-chip img { width: 16px; height: 16px; border-radius: 50%; }
     .ar-chip small { color: var(--dark-muted); font-variant-numeric: tabular-nums; }
     .ar-chip.on { border-color: var(--gold) !important; color: var(--gold) !important; }
@@ -95,6 +95,12 @@
     .ar-note, .ar-legend, .ar-head { font-size: .87rem; }
     .ar-note { margin: .6rem 0; }
     .ar-legend { gap: .4rem .9rem; }
+    .ar-chart path { stroke-linecap: round; }
+    .ar-reading { font-size: .94rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .ar-chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 10.5rem), 1fr)); }
+    .ar .ar-chip { display: grid; grid-template-columns: auto 1fr auto; gap: .1rem .35rem; font-size: .88rem; text-align: left; font-variant-numeric: tabular-nums; padding: .4rem; }
+    .ar-chip small { grid-column: 1 / -1; font-size: .8rem; }
+    .ar-chip strong { grid-column: 3; text-align: right; }
     .ar-legend strong { width: 100%; font: 700 1.2rem var(--serif); }
     .ar-card h3 small { font-size: .8rem; }
     .ar-card[aria-pressed=true] { box-shadow: inset 0 2px var(--gold); }
@@ -123,6 +129,9 @@
       .ar section h2 { margin-top: 1.2rem; }
       .ar-map canvas { height: clamp(18rem, 43svh, 25rem); }
       .ar-chart { padding: .6rem; }
+      .ar-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ar .ar-chip { grid-template-columns: auto 1fr; overflow-wrap: anywhere; }
+      .ar-chip strong { grid-column: 1 / -1; text-align: left; font-size: 1rem; }
       .ar-card { padding-inline: .55rem; }
       .ar-row, .ar-head { font-size: .84rem; gap: .22rem; }
     }
@@ -141,7 +150,7 @@
         <a href="/#election-map">選舉地圖</a>
         <a href="/archive" aria-current="page">時間軸</a>
         <a href="/timing">時間差</a>
-        <a href="/status">網站狀態</a>
+        <a href="/status">監測回放</a>
       </nav>
     </header>
     <main class="ar wrap">
@@ -301,13 +310,25 @@
     // ---- chart: CEC solid, channel median dashed, each channel thin grey for the leader ----
     const W = 900, H = 380, L = 112, R = 58, T = 24, B = 52;
     const x = m => L + m / Math.max(1, last) * (W - L - R);
+    // Never draw through an unobserved minute. Leave a round dot for an isolated sample.
+    const pathOf = (t, values, y) => {
+      let d = '', previous;
+      t.forEach((m, i) => {
+        const v = values?.[i];
+        if (v == null || v < 0) return;
+        const point = `${x(m).toFixed(1)},${y(v).toFixed(1)}`;
+        d += previous === m - 1 ? `L${point}` : `M${point}h0`;
+        previous = m;
+      });
+      return d;
+    };
+    const readings = new Map();
     function chart(root, race, title) {
+      readings.delete(root);
       if (!race?.candidates.length) { root.textContent = '目前沒有候選人走勢資料。'; return; }
       const ranked = race.candidates.map(c => ({ ...c, v: cecAt(race, c.name, last) ?? medianAt(race, c.name, last) ?? 0 })).sort((a, b) => b.v - a.v).slice(0, 3);
       const leader = ranked[0];
-      const lines = [];
       let max = 1;
-      const pathOf = (t, values, y) => { let d = ''; t.forEach((m, i) => { const v = values?.[i]; if (v == null || v < 0) return; d += `${d ? 'L' : 'M'}${x(m).toFixed(1)},${y(v).toFixed(1)}`; }); return d; };
       const medianSeries = race.median ?? (() => {
         const t = [], votes = Object.fromEntries(ranked.map(c => [c.name, []]));
         for (let m = 0; m <= last; m++) { const vs = ranked.map(c => medianAt(race, c.name, m)); if (vs.every(v => v === undefined)) continue; t.push(m); ranked.forEach((c, i) => votes[c.name].push(vs[i] ?? -1)); }
@@ -334,13 +355,25 @@
       root.innerHTML = `<div class="ar-legend"><strong style="color:var(--dark-ink)">${title}</strong>${ranked.map(c => `<span><i class="ar-sw" style="border-color:${color(c.party)}"></i>${c.name}</span>`).join('')}` +
         `<span><i class="ar-sw"></i>中選會</span><span><i class="ar-sw dash"></i>各台中位數</span><span><i class="ar-sw" style="border-color:#5b6372"></i>各台（${leader.name}）</span></div>` +
         `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${title}票數走勢">${svg}</svg><div class="ar-tip"></div>` +
-        `<p class="ar-note">紅線是目前時間，點圖可跳至該分鐘。選台可標亮${leader.name}的灰線，按鈕列出各台最後讀值。</p>` +
-        `<div class="ar-chips" role="group" aria-label="選台">${channelIds.map(id => {
+        `<p class="ar-note">點圖或移動時間軸查票，紅線標出所選分鐘。折線中斷表示缺測。選台可標亮灰線。</p>` +
+        `<p class="ar-reading"></p><div class="ar-chips" role="group" aria-label="選台">${channelIds.map(id => {
           const series = race.channels[id], value = series.votes[leader.name]?.filter(v => v >= 0).at(-1);
           const logo = id.replace(/-api$/, '').replace(/^cec.*/, 'cec');
-          return `<button type="button" class="ar-chip" data-src="${id}" aria-pressed="false"><img src="/channels/${logo}.webp" alt="" onerror="this.remove()">${nameOf(id)}<small>${fmt(value)}</small></button>`;
+          return `<button type="button" class="ar-chip" data-src="${id}" aria-pressed="false"><img src="/channels/${logo}.webp" alt="" onerror="this.remove()">${nameOf(id)}<strong></strong><small>末筆 ${fmt(value)}</small></button>`;
         }).join('')}</div>`;
       const box = root.querySelector('svg'), tip = root.querySelector('.ar-tip'), hover = root.querySelector('.ar-hover'), hit = root.querySelector('.ar-hit');
+      const chips = [...root.querySelectorAll('.ar-chip')];
+      // Match the tooltip to the exact-minute readings shown below the chart.
+      const channelAt = (id, m) => { const series = race.channels[id]; const i = at(series, m); const v = series.t[i] === m ? series.votes[leader.name]?.[i] : undefined; return v >= 0 ? v : undefined; };
+      const updateReadings = () => {
+        root.querySelector('.ar-reading').textContent = `${clock(minute)} · ${leader.name} 各台讀值${chips.length ? '（票）' : '：無來源'}`;
+        for (const chip of chips) {
+          const value = channelAt(chip.dataset.src, minute);
+          chip.querySelector('strong').textContent = value === undefined ? '無讀值' : fmt(value);
+        }
+      };
+      readings.set(root, updateReadings);
+      updateReadings();
       const pinned = new Set();
       let hovered;
       const paint = () => {
@@ -359,8 +392,6 @@
           track('channel_pin', { channel: nameOf(chip.dataset.src), race: title, pinned: pinned.has(chip.dataset.src) });
         });
       }
-      // The channel value for the leader at a minute (its latest reading at or before it).
-      const channelAt = (id, m) => { const series = race.channels[id]; const i = at(series, m); const v = i >= 0 ? series.votes[leader.name]?.[i] : -1; return v >= 0 && v <= max ? v : undefined; };
       const minuteAt = event => { const r = box.getBoundingClientRect(); return Math.max(0, Math.min(last, Math.round(((event.clientX - r.left) / r.width * W - L) / (W - L - R) * last))); };
       hit.addEventListener('mousemove', event => {
         const m = minuteAt(event), r = box.getBoundingClientRect();
@@ -415,6 +446,7 @@
       const request = ++cityRequest;
       for (const button of $('ar-cities').children) button.setAttribute('aria-pressed', String(button.dataset.code === code));
       council = undefined;
+      readings.delete($('ar-council-chart'));
       $('ar-council-grid').replaceChildren();
       $('ar-council-chart').hidden = true;
       const status = $('ar-district-status');
@@ -449,7 +481,7 @@
       let svg = '';
       for (let k = 0; k <= 4; k++) { const v = max * k / 4; svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3442"/><text x="${L - 6}" y="${y(v) + 4}" fill="#bdb7ad" font-size="11" text-anchor="end">${(v / 1e6).toFixed(1)}M</text>`; }
       for (let m = 0; m <= last; m += tickStep) svg += `<text class="${m % (tickStep * 2) ? 'medium' : ''}" x="${x(m)}" y="${Hh - 12}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m)}</text>`;
-      const line = (values, stroke) => `<path d="${national.t.map((m, i) => `${i ? 'L' : 'M'}${x(m).toFixed(1)},${y(values[i]).toFixed(1)}`).join('')}" fill="none" stroke="${stroke}" stroke-width="2"/>`;
+      const line = (values, stroke) => `<path d="${pathOf(national.t, values, y)}" fill="none" stroke="${stroke}" stroke-width="2"/>`;
       svg += line(national.agree, '#3fae8c') + line(national.disagree, '#c4708a');
       const i = Math.max(0, at(national, minute));
       const pct = national.agreeOfElectoratePct[i];
@@ -512,6 +544,7 @@
       $('ar-cecnote').textContent = !Number.isFinite(firstCec) ? '尚無中選會快照' : m < firstCec ? `中選會快照自 ${clock(firstCec)} 起` :
         m >= 480 ? `次日 ${clock(m, true)}` : '';
       renderMayors(); renderCouncils(); renderReferendum(); paintMap();
+      for (const update of readings.values()) update();
       for (const line of document.querySelectorAll('.ar-cursor')) { line.setAttribute('x1', x(m)); line.setAttribute('x2', x(m)); }
     }
     $('ar-prev').addEventListener('click', () => setMinute(Math.max(0, minute - 1)));

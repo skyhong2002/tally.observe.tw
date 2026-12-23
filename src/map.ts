@@ -207,7 +207,7 @@ function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnaps
   const clock = summary.latestClock || (summary.latestAt ? board.taipeiClock(summary.latestAt) : '');
   const meta = text('small', summary.sources.length
     ? `${leader ? `${leader.name} ${board.formatVotes(leader.votes!)}・` : ''}${summary.sources.length} 台回報${clock ? `・最新 ${clock}` : ''}`
-    : `${race.c.length} 位候選人・尚未有畫面`);
+    : `${race.c.length} 位候選人・${official ? '中選會快照' : '尚無各台讀值'}`);
   meta.className = summary.sources.length ? 'm26-meta m26-on' : 'm26-meta';
   head.append(title, meta);
   details.append(head);
@@ -442,7 +442,7 @@ async function start() {
     const partyKey = '藍 國民黨・綠 民進黨・青 民眾黨・灰 其他或無資料';
     key.textContent = selection.mode === 'mayor' && currentDepth === 0 ? `領先者政黨，票差越大顏色越深。${partyKey}`
       : selection.mode === 'council' && councilMeta ? `應選名次內席次最多的政黨，席差越大顏色越深。${partyKey}`
-      : selection.mode === 'local' ? '村里長領先者：藍 國民黨・綠 民進黨・赭 無黨籍・顏色越深差距越大・淺灰 尚未開出'
+      : selection.mode === 'local' ? '村里長領先者：藍 國民黨・綠 民進黨・赭 無黨籍・顏色越深差距越大・淺灰 尚無資料'
       : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・顏色越深差距越大'
       : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     if (!refresh) {
@@ -452,6 +452,7 @@ async function start() {
       const title = [county?.name, town?.name, village?.name].filter(Boolean).join(' › ') || '全臺';
       ui('map-region').textContent = title;
       ui('map-page').textContent = modes[selection.mode];
+      document.querySelector('.map-help a')!.textContent = `${village?.name ?? town?.name ?? county?.name ?? '全臺'}結果 ↓`;
       displayed = selection;
       crumbs.replaceChildren();
       const levels = [

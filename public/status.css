@@ -70,3 +70,34 @@
   .stack-channel { width: 100%; justify-content: space-between; }
   .stack-channel a { padding: .55rem 0; }
 }
+
+.monitor-alert { display: block; width: fit-content; color: var(--red); font-weight: 700; padding-block: .55rem; }
+#monitor-issue { scroll-margin-top: 4rem; }
+.cadence-grid small { display: block; font: .78rem var(--sans); }
+#stack-count, .point-list summary { cursor: pointer; font-weight: 700; font-size: .92rem; }
+#stack-count, #plate .point-list :is(a, summary) { color: var(--gold); }
+.point-list { border-top: 1px solid var(--line); }
+#plate .point-list { border-color: var(--dark-line); }
+#chart .point-list { padding-inline: .75rem; }
+.point-list ol { max-height: 45vh; margin: 0; overflow: auto; padding-inline-start: 2rem; }
+.point-list a { display: block; padding-block: .65rem; font-size: .92rem; }
+#observation :is(.plot-scroll, .stack-plot) > svg { min-width: 0; }
+@media (max-width: 55rem) {
+  #observation :is(#official-timeline, #table-wrap) { scroll-padding: 0; }
+  .research-table, .research-table tbody { display: block; min-width: 0; }
+  .research-table thead { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+  .research-table tbody tr {
+    display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .45rem .65rem;
+    border-bottom: 1px solid var(--strong-line); padding: .8rem;
+  }
+  #observation .research-table tbody th { position: static; background: transparent; font-size: 1rem; }
+  .research-table :is(th, td, a) { white-space: normal; overflow-wrap: anywhere; border: 0; padding: 0; }
+  .research-table :is(td, th)::before { content: attr(data-label); display: block; font: .8rem var(--sans); color: var(--quiet); margin-bottom: .2rem; }
+  .research-table th small { display: block; font-weight: 400; }
+  #official-reports td:nth-child(3) { grid-area: 1 / 2; font-weight: 700; font-size: 1.1rem; }
+  #official-reports td:nth-child(4), #evidence td:nth-child(5) { font-family: var(--sans); }
+  #evidence td:nth-child(5) { grid-column: 1 / -1; }
+  #observation .research-table td a { padding-block: .45rem; }
+}
+.latest-reading { padding: .65rem .85rem; font-size: .92rem; font-weight: 700; background: var(--surface-sunk); }
+#official-status a { display: inline-block; padding-block: .5rem; font-weight: 700; }

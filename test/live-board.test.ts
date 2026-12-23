@@ -50,7 +50,7 @@ test('prestart snapshot shows every candidate as not yet reported', () => {
     assert.equal(summary.sources.length, 0);
     assert.deepEqual(summary.rows.map(r => r.name), [...MAYOR_RACES[i].choices]);
     assert.ok(summary.rows.every(r => r.votes === undefined && !r.leader));
-    assert.equal(reportLine(summary), '尚未開出');
+    assert.equal(reportLine(summary), '尚無各台讀值');
   }
   assert.equal(boardStatus(prestart, Date.parse('2026-11-28T07:20:30Z')), '16:00 開票，等候第一筆畫面');
   assert.match(boardStatus(prestart, Date.parse('2026-11-28T08:00:30Z')), /^已開票，等候第一筆畫面/);
@@ -197,4 +197,9 @@ test('an archived snapshot reports the end of counting instead of staleness', ()
   const later = Date.parse('2026-11-29T03:00:00Z');
   assert.equal(isStale(snapshot, later), false);
   assert.equal(boardStatus(snapshot, later), '開票已結束・各台畫面辨識至 20:56，資料已封存');
+});
+
+test('an official count without a channel reading does not imply voting has yet to start', () => {
+  const summary = summarizeBoard(prestart)[0];
+  assert.equal(reportLine({ ...summary, official: { url: 'https://vote.cec.gov.tw/' } }), '僅有中選會快照');
 });
