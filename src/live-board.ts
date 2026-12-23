@@ -1,3 +1,4 @@
+import { markWinners } from './council-seats.ts';
 import type { LiveReading, LiveSnapshot } from './live-snapshot.ts';
 import type { OfficialRace, OfficialSnapshot } from './cec-official.ts';
 import type { MediaSnapshot } from './media-official.ts';
@@ -213,8 +214,9 @@ function renderOfficialPace(official: OfficialPace, top: number): HTMLElement {
   link.append(thumb, el('span', 'lb-pace-name', '中選會'), bar,
     el('span', 'lb-pace-delta', paceLabel(official.ratio)));
   const progress = official.stationsTotal ? `（${((official.stationsReported / official.stationsTotal) * 100).toFixed(1)}%）` : '';
-  link.append(el('small', 'lb-stations', `已送投票所 ${formatVotes(official.stationsReported)} / ${formatVotes(official.stationsTotal)}${progress}`));
-  link.title = `中選會計票網站・六都已送投票所 ${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)}・票數為各台中位數的 ${Math.round(official.ratio * 100)}%`;
+  const scope = `納入比較的 ${official.races} 市`;
+  link.append(el('small', 'lb-stations', `${scope}・已送投票所 ${formatVotes(official.stationsReported)} / ${formatVotes(official.stationsTotal)}${progress}`));
+  link.title = `中選會計票網站・${scope}・已送投票所 ${formatVotes(official.stationsReported)}/${formatVotes(official.stationsTotal)}・票數為各台中位數的 ${Math.round(official.ratio * 100)}%`;
   item.append(link);
   return item;
 }
@@ -457,13 +459,25 @@ function renderBox(row: CandidateRow, scale: number, panel: HTMLElement): HTMLEl
   return box;
 }
 
-export type RaceCardOptions = { book?: CandidateBook; official?: OfficialRace; numbers?: Record<string, number>;
+export type RaceCardOptions = { seats?: number; book?: CandidateBook; official?: OfficialRace; numbers?: Record<string, number>;
   /** CEC result page for races without a polled snapshot (the header and the numbers link there). */
   officialUrl?: string };
 
 /** The shared race card: used by the mayor board, the map panel and the council board. */
 export function renderRaceCard(summary: RaceSummary, options: RaceCardOptions = {}): HTMLElement {
-  return renderCard(summary, options.book, options.official, options.numbers, options.officialUrl);
+  const card = renderCard(summary, options.book, options.official, options.numbers, options.officialUrl);
+  if (options.seats) {
+    card.querySelector('.lb-city')?.after(el('span', 'cb-seats', `應選 ${options.seats} 席`));
+    const marked = markWinners(summary.rows, options.seats);
+    const items = card.querySelectorAll<HTMLElement>('.lb-row');
+    marked.forEach((row, index) => {
+      if (!row.elected) return;
+      items[index].classList.add('cb-in');
+      items[index].append(el('span', 'sr-only', '目前排名在應選席次內'));
+      if (index < marked.length - 1 && !marked[index + 1].elected) items[index].classList.add('cb-line');
+    });
+  }
+  return card;
 }
 
 /** Channel names for popovers; call with each fresh snapshot. */
@@ -581,7 +595,7 @@ export function mountLiveBoard(root: HTMLElement): void {
     if (!paused) grid.replaceChildren(...summarizeBoard(last, official).map(summary => renderCard(summary, book, officialFor(summary.id))));
     if (pace && !pace.matches(':focus-within')) {
       pace.replaceChildren(...renderPace(channelPace(last, official)));
-      if (paceTitle) paceTitle.textContent = '各來源票數與各台中位數的差距';
+      if (paceTitle) paceTitle.textContent = '各來源與中位數差距';
     }
     setStatus(boardStatus(last, Date.now(), fetchFailed) + (paused && !last.archivedAt ? '。查看明細或聚焦卡片時暫停更新卡片。' : ''));
   };

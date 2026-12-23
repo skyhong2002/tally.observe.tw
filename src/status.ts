@@ -123,11 +123,18 @@ const narrow = matchMedia('(max-width: 40rem)');
 const stackOptions = byId<HTMLDetailsElement>('stack-options');
 stackOptions.open = !narrow.matches;
 
+// Only redraw SVG geometry on rotation. Keep focus, open lists and players intact.
+const plots = new Map<HTMLElement, () => SVGElement>();
+narrow.addEventListener('change', () => {
+  for (const [chart, plot] of plots) chart.querySelector(':scope > svg')?.replaceWith(plot());
+});
+
 // Provide the same destinations at touch size, including overlapping data points.
-function appendPlot(chart: HTMLElement, board: SVGElement) {
+function appendPlot(chart: HTMLElement, plot: () => SVGElement) {
+  plots.set(chart, plot);
+  const board = plot();
   const points = board.querySelectorAll<SVGAElement>('a[aria-label]');
   // Keyboard users reach the equivalent list in one tab stop.
-  for (const point of points) point.tabIndex = -1;
   const details = element('details', undefined, 'point-list');
   details.append(element('summary', `逐筆查閱・${format.format(points.length)} 筆`));
   details.addEventListener('toggle', () => {
@@ -169,7 +176,8 @@ function drawStacks(district: District | undefined, sources: Source[]) {
   const metric = stackMetric.value === 'share' ? 'share' : 'votes';
   const date = district?.replay?.date ?? (district?.id.startsWith('2022-') ? district.id.slice(0, 10) : '');
   byId('plate-date').textContent = date;
-  byId('stack-context').textContent = district ? `${district.name}・${district.election}` : '';
+  byId('stack-context').textContent = district ? `${district.name}・${district.election}・共同候選人堆疊` : '';
+  plots.delete(chart);
   chart.replaceChildren();
   legend.replaceChildren();
   proof.replaceChildren();
@@ -198,7 +206,6 @@ function drawStacks(district: District | undefined, sources: Source[]) {
   note.textContent = `${scope}各頻道按自己的畫面鐘出點，圓點可回查截圖。` +
     (metric === 'share' ? ' 比例以共同候選人小計為分母。' : '');
   note.textContent += ' 虛線只跨越兩筆可比較的取樣。';
-  const layers = new Map(series.map(({ source }) => [source.id, { lines: svg('g'), points: svg('g') }]));
   for (const { source, color } of catalog) {
     const item = element('div', undefined, 'stack-channel');
     const button = element('button', undefined, 'stack-toggle');
@@ -234,69 +241,72 @@ function drawStacks(district: District | undefined, sources: Source[]) {
     return;
   }
 
-  const board = svg('svg', { viewBox: narrow.matches ? '0 0 380 306' : '0 0 960 320', role: 'group', 'aria-label': '各頻道候選人堆疊折線圖' });
-  const left = 81, right = narrow.matches ? 348 : 918, top = 20, bottom = 266;
-  const times = observed.map(point => point.second);
-  const first = Math.floor(Math.min(...times) / 300) * 300;
-  const last = Math.max(first + 300, Math.ceil(Math.max(...times) / 300) * 300);
-  const { upper, step } = metric === 'share' ? { upper: 1, step: .25 } : scaleFor(observed.map(point => point.total));
-  const x = (t: number) => left + (t - first) / (last - first) * (right - left);
-  const y = (n: number) => bottom - n / upper * (bottom - top);
-  for (let value = 0; value <= upper; value += step) {
-    board.append(svg('line', { x1: left, x2: right, y1: y(value), y2: y(value), class: 'stack-grid' }),
-      svg('text', { x: left - 12, y: y(value) + 4, 'text-anchor': 'end' }, (metric === 'share' ? shareFormat : format).format(value)));
-  }
-  for (const second of timeTicks(first, last)) {
-    board.append(svg('text', { x: x(second), y: bottom + 23, 'text-anchor': 'middle' }, minuteLabel(second / 60)));
-  }
-  for (const { source, groups, color } of series) for (const bridge of channelBridges(groups, metric).filter(item => !item.common)) {
-    const line = svg('line', {
-      x1: x(bridge.from.second), y1: y(bridge.start), x2: x(bridge.to.second), y2: y(bridge.end),
-      stroke: color, 'stroke-width': bridge.edge ? 2.3 : 1.1,
-      'stroke-dasharray': bridge.common ? '2 5' : '6 4', 'stroke-opacity': bridge.edge ? .82 : .42,
-      class: 'stack-bridge', 'data-source': source.id,
-    });
-    line.append(svg('title', {}, `${source.name}・${bridge.from.clock}–${bridge.to.clock}・${bridge.common ? '共同候選人小計' : '兩筆取樣之間的連線'}`));
-    layers.get(source.id)!.lines.append(line);
-  }
-  for (const { source, groups, color } of series) for (const group of groups) {
-    const { lines, points } = layers.get(source.id)!;
-    if (group.length > 1) for (const [index] of group[0].bands.entries()) {
-      const high = group.map(point => `${x(point.second)},${y(point.bands[index].upper)}`);
-      const low = group.map(point => `${x(point.second)},${y(point.bands[index].lower)}`).reverse();
-      const edge = index === group[0].bands.length - 1;
-      lines.append(svg('polygon', { points: [...high, ...low].join(' '), fill: color, opacity: 0.045 + (index % 3) * 0.03 }),
-        svg('polyline', { points: high.join(' '), fill: 'none', stroke: color,
-          'stroke-width': edge ? 2.8 : 1.3, 'stroke-opacity': edge ? 1 : 0.65 }));
+  appendPlot(chart, () => {
+    const layers = new Map(series.map(({ source }) => [source.id, { lines: svg('g'), points: svg('g') }]));
+    const board = svg('svg', { viewBox: narrow.matches ? '0 0 380 306' : '0 0 960 320', role: 'group', 'aria-label': '各頻道候選人堆疊折線圖' });
+    const left = 81, right = narrow.matches ? 348 : 918, top = 20, bottom = 266;
+    const times = observed.map(point => point.second);
+    const first = Math.floor(Math.min(...times) / 300) * 300;
+    const last = Math.max(first + 300, Math.ceil(Math.max(...times) / 300) * 300);
+    const { upper, step } = metric === 'share' ? { upper: 1, step: .25 } : scaleFor(observed.map(point => point.total));
+    const x = (t: number) => left + (t - first) / (last - first) * (right - left);
+    const y = (n: number) => bottom - n / upper * (bottom - top);
+    for (let value = 0; value <= upper; value += step) {
+      board.append(svg('line', { x1: left, x2: right, y1: y(value), y2: y(value), class: 'stack-grid' }),
+        svg('text', { x: left - 12, y: y(value) + 4, 'text-anchor': 'end' }, (metric === 'share' ? shareFormat : format).format(value)));
     }
-    for (const point of group) {
-      const votes = point.bands.map(({ name, votes }) => `${name} ${format.format(votes)} 票`).join('、');
-      const label = `${source.name}・${point.clock}・${chartClock[point.clockBasis]}・共同候選人小計 ${format.format(point.total)} 票・${votes}`;
-      const item = svg('a', { href: point.href, 'aria-label': label, target: '_blank', rel: 'noopener noreferrer' });
-      item.onclick = event => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        previewStack(point, source);
-      };
-      const cx = x(point.second);
-      const topY = y(point.bands.at(-1)!.upper);
-      item.append(svg('title', {}, label));
-      for (const [index, band] of point.bands.entries()) {
-        const edge = index === point.bands.length - 1;
-        const marker = svg('circle', { cx, cy: y(band.upper), r: edge ? 4.3 : 2.1,
-          fill: edge && point.clockBasis === 'ocr' ? '#171d29' : color, stroke: color, 'stroke-width': 1.5 });
-        marker.append(svg('title', {}, `${source.name}・${point.clock}・${band.name} ${format.format(band.votes)} 票${point.total ? `（${shareFormat.format(band.votes / point.total)}）` : ''}`));
-        item.append(marker);
-      }
-      if (group.length === 1) {
-        item.prepend(svg('line', { x1: cx, x2: cx, y1: bottom, y2: topY, stroke: color, 'stroke-opacity': 0.42, 'stroke-width': 2 }));
-      }
-      points.append(item);
+    for (const second of timeTicks(first, last)) {
+      board.append(svg('text', { x: x(second), y: bottom + 23, 'text-anchor': 'middle' }, minuteLabel(second / 60)));
     }
-  }
-  for (const { lines } of layers.values()) board.append(lines);
-  for (const { points } of layers.values()) board.append(points);
-  appendPlot(chart, board);
+    for (const { source, groups, color } of series) for (const bridge of channelBridges(groups, metric).filter(item => !item.common)) {
+      const line = svg('line', {
+        x1: x(bridge.from.second), y1: y(bridge.start), x2: x(bridge.to.second), y2: y(bridge.end),
+        stroke: color, 'stroke-width': bridge.edge ? 2.3 : 1.1,
+        'stroke-dasharray': bridge.common ? '2 5' : '6 4', 'stroke-opacity': bridge.edge ? .82 : .42,
+        class: 'stack-bridge', 'data-source': source.id,
+      });
+      line.append(svg('title', {}, `${source.name}・${bridge.from.clock}–${bridge.to.clock}・${bridge.common ? '共同候選人小計' : '兩筆取樣之間的連線'}`));
+      layers.get(source.id)!.lines.append(line);
+    }
+    for (const { source, groups, color } of series) for (const group of groups) {
+      const { lines, points } = layers.get(source.id)!;
+      if (group.length > 1) for (const [index] of group[0].bands.entries()) {
+        const high = group.map(point => `${x(point.second)},${y(point.bands[index].upper)}`);
+        const low = group.map(point => `${x(point.second)},${y(point.bands[index].lower)}`).reverse();
+        const edge = index === group[0].bands.length - 1;
+        lines.append(svg('polygon', { points: [...high, ...low].join(' '), fill: color, opacity: 0.045 + (index % 3) * 0.03 }),
+          svg('polyline', { points: high.join(' '), fill: 'none', stroke: color,
+            'stroke-width': edge ? 2.8 : 1.3, 'stroke-opacity': edge ? 1 : 0.65 }));
+      }
+      for (const point of group) {
+        const votes = point.bands.map(({ name, votes }) => `${name} ${format.format(votes)} 票`).join('、');
+        const label = `${source.name}・${point.clock}・${chartClock[point.clockBasis]}・共同候選人小計 ${format.format(point.total)} 票・${votes}`;
+        const item = svg('a', { tabindex: -1, href: point.href, 'aria-label': label, target: '_blank', rel: 'noopener noreferrer' });
+        item.onclick = event => {
+          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+          event.preventDefault();
+          previewStack(point, source);
+        };
+        const cx = x(point.second);
+        const topY = y(point.bands.at(-1)!.upper);
+        item.append(svg('title', {}, label));
+        for (const [index, band] of point.bands.entries()) {
+          const edge = index === point.bands.length - 1;
+          const marker = svg('circle', { cx, cy: y(band.upper), r: edge ? 4.3 : 2.1,
+            fill: edge && point.clockBasis === 'ocr' ? '#171d29' : color, stroke: color, 'stroke-width': 1.5 });
+          marker.append(svg('title', {}, `${source.name}・${point.clock}・${band.name} ${format.format(band.votes)} 票${point.total ? `（${shareFormat.format(band.votes / point.total)}）` : ''}`));
+          item.append(marker);
+        }
+        if (group.length === 1) {
+          item.prepend(svg('line', { x1: cx, x2: cx, y1: bottom, y2: topY, stroke: color, 'stroke-opacity': 0.42, 'stroke-width': 2 }));
+        }
+        points.append(item);
+      }
+    }
+    for (const { lines } of layers.values()) board.append(lines);
+    for (const { points } of layers.values()) board.append(points);
+    return board;
+  });
 }
 
 function showPlayer(source: Source, offset: number) {
@@ -689,6 +699,7 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
   chart.removeAttribute('tabindex');
   chart.removeAttribute('aria-label');
   chart.removeAttribute('role');
+  plots.delete(chart);
   chart.replaceChildren();
   proof.replaceChildren();
   proof.hidden = true;
@@ -725,60 +736,62 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
     legend.append(item);
   }
 
-  const board = svg('svg', { viewBox: narrow.matches ? '0 0 380 322' : '0 0 960 322', role: 'group', 'aria-label': `${candidate}・${byId('curve-title').textContent}` });
-  const left = 92, right = narrow.matches ? 348 : 908, top = 23, bottom = 270;
-  const times = points.map(point => point.second);
-  const first = changes ? seconds(replay!.start) : Math.floor(Math.min(...times) / 300) * 300;
-  const last = changes ? seconds(replay!.end) : Math.max(first + 300, Math.ceil(Math.max(...times) / 300) * 300);
-  const { step, lower, upper } = scaleFor(points.map(point => point.count));
-  const x = (second: number) => last === first ? (left + right) / 2 : left + (second - first) / (last - first) * (right - left);
-  const y = (votes: number) => bottom - (votes - lower) / (upper - lower) * (bottom - top);
-  for (let votes = lower; votes <= upper; votes += step) {
-    board.append(svg('line', { x1: left, x2: right, y1: y(votes), y2: y(votes), class: votes === 0 ? 'zero' : 'grid' }),
-      svg('text', { x: left - 12, y: y(votes) + 5, 'text-anchor': 'end' }, (changes ? signed : format).format(votes)));
-  }
-  for (const second of timeTicks(first, last)) {
-    board.append(svg('text', { x: x(second), y: bottom + 29, 'text-anchor': 'middle' }, minuteLabel(second / 60)));
-  }
-  for (const { source, groups, color } of series) for (const group of groups) {
-    const stroke = { stroke: color, 'stroke-width': 2, 'stroke-dasharray': source.dash };
-    if (group.length > 1) board.append(svg('polyline', {
-      points: group.map(point => `${x(point.second)},${y(point.count)}`).join(' '), fill: 'none', ...stroke,
-    }));
-    for (const point of group) {
-      const cx = x(point.second), cy = y(point.count);
-      if (changes) board.append(svg('line', { x1: cx, x2: cx, y1: y(0), y2: cy, ...stroke, opacity: 0.55 }));
-      const label = `${source.name}・${point.description}`;
-      const link = svg('a', { href: point.href, 'aria-label': label });
-      if (!changes) {
-        link.setAttribute('target', '_blank');
-        link.setAttribute('rel', 'noopener noreferrer');
-        const screenshot = frameScreenshot(point.href, frameImages);
-        if (screenshot) link.onclick = event => {
-          if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-          event.preventDefault();
-          const image = element('img');
-          image.src = screenshot;
-          image.alt = label;
-          const still = external(screenshot, '');
-          still.append(image);
-          proof.replaceChildren(element('p', label), still, external(point.href, '回到原始影片 ↗'));
-          proof.hidden = false;
-          proof.focus();
-          proof.scrollIntoView({ block: 'nearest' });
-        };
-      }
-      link.append(svg('title', {}, label), svg('circle', {
-        cx, cy, r: 5.2, fill: point.hollow ? 'var(--paper)' : color, stroke: color, 'stroke-width': 2,
-      }));
-      board.append(link);
-    }
-  }
   chart.className = 'plot-scroll';
   chart.setAttribute('role', 'region');
   chart.setAttribute('aria-label', '取樣圖表');
   chart.tabIndex = 0;
-  appendPlot(chart, board);
+  appendPlot(chart, () => {
+    const board = svg('svg', { viewBox: narrow.matches ? '0 0 380 322' : '0 0 960 322', role: 'group', 'aria-label': `${candidate}・${byId('curve-title').textContent}` });
+    const left = 92, right = narrow.matches ? 348 : 908, top = 23, bottom = 270;
+    const times = points.map(point => point.second);
+    const first = changes ? seconds(replay!.start) : Math.floor(Math.min(...times) / 300) * 300;
+    const last = changes ? seconds(replay!.end) : Math.max(first + 300, Math.ceil(Math.max(...times) / 300) * 300);
+    const { step, lower, upper } = scaleFor(points.map(point => point.count));
+    const x = (second: number) => last === first ? (left + right) / 2 : left + (second - first) / (last - first) * (right - left);
+    const y = (votes: number) => bottom - (votes - lower) / (upper - lower) * (bottom - top);
+    for (let votes = lower; votes <= upper; votes += step) {
+      board.append(svg('line', { x1: left, x2: right, y1: y(votes), y2: y(votes), class: votes === 0 ? 'zero' : 'grid' }),
+        svg('text', { x: left - 12, y: y(votes) + 5, 'text-anchor': 'end' }, (changes ? signed : format).format(votes)));
+    }
+    for (const second of timeTicks(first, last)) {
+      board.append(svg('text', { x: x(second), y: bottom + 29, 'text-anchor': 'middle' }, minuteLabel(second / 60)));
+    }
+    for (const { source, groups, color } of series) for (const group of groups) {
+      const stroke = { stroke: color, 'stroke-width': 2, 'stroke-dasharray': source.dash };
+      if (group.length > 1) board.append(svg('polyline', {
+        points: group.map(point => `${x(point.second)},${y(point.count)}`).join(' '), fill: 'none', ...stroke,
+      }));
+      for (const point of group) {
+        const cx = x(point.second), cy = y(point.count);
+        if (changes) board.append(svg('line', { x1: cx, x2: cx, y1: y(0), y2: cy, ...stroke, opacity: 0.55 }));
+        const label = `${source.name}・${point.description}`;
+        const link = svg('a', { tabindex: -1, href: point.href, 'aria-label': label });
+        if (!changes) {
+          link.setAttribute('target', '_blank');
+          link.setAttribute('rel', 'noopener noreferrer');
+          const screenshot = frameScreenshot(point.href, frameImages);
+          if (screenshot) link.onclick = event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            const image = element('img');
+            image.src = screenshot;
+            image.alt = label;
+            const still = external(screenshot, '');
+            still.append(image);
+            proof.replaceChildren(element('p', label), still, external(point.href, '回到原始影片 ↗'));
+            proof.hidden = false;
+            proof.focus();
+            proof.scrollIntoView({ block: 'nearest' });
+          };
+        }
+        link.append(svg('title', {}, label), svg('circle', {
+          cx, cy, r: 5.2, fill: point.hollow ? 'var(--paper)' : color, stroke: color, 'stroke-width': 2,
+        }));
+        board.append(link);
+      }
+    }
+    return board;
+  });
   const latest = points.reduce((last, point) => point.second > last.second ? point : last);
   const latestSource = series.find(item => item.groups.some(group => group.includes(latest)))!;
   chart.prepend(element('p', `末筆・${latestSource.source.name}・${latest.description}`, 'latest-reading'));
@@ -944,7 +957,6 @@ let activeCandidate = params.get('candidate') ?? '';
 let activeSource = params.get('source') ?? '';
 metricSelect.value = params.get('metric') === 'change' ? 'change' : 'total';
 
-let redrawPlots: () => void;
 function render(persist = true) {
   const edition = editions.find(item => item.year === year)!;
   const districts = edition.districts ?? [];
@@ -986,11 +998,8 @@ function render(persist = true) {
   }
   listSources(sources, replay, activeCandidate, Boolean(activeSource), district?.audit);
   listAudit(district?.audit, sources, activeCandidate, activeSource);
-  redrawPlots = () => {
-    drawStacks(district, sources);
-    draw(district, sources, allSources, activeCandidate, metricSelect.value === 'change');
-  };
-  redrawPlots();
+  drawStacks(district, sources);
+  draw(district, sources, allSources, activeCandidate, metricSelect.value === 'change');
   listEvidence(replay, sources, activeCandidate);
   if (persist) {
     const url = new URL(location.href);
@@ -1028,6 +1037,5 @@ metricSelect.addEventListener('change', () => render());
 stackMetric.addEventListener('change', () => render());
 cadenceStep.addEventListener('change', () => render());
 cadenceSlot.addEventListener('change', () => { activeCadenceMinute = Number(cadenceSlot.value); render(); });
-narrow.addEventListener('change', () => redrawPlots());
 render(false);
 if (location.hash.startsWith('#frame-')) document.getElementById(location.hash.slice(1))?.scrollIntoView();

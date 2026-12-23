@@ -195,7 +195,7 @@ function loadBoard(): Promise<typeof Board> {
   return import(tag?.src ?? './live-board.js') as Promise<typeof Board>;
 }
 
-function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnapshot | undefined, compact: boolean, official?: OfficialRace, officialUrl?: string) {
+function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnapshot | undefined, compact: boolean, official?: OfficialRace, officialUrl?: string, seats?: number) {
   const details = document.createElement('details');
   details.className = 'm26-race';
   details.dataset.race = race.id;
@@ -220,7 +220,7 @@ function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: LiveSnaps
     const no = ballotNumber(race, name);
     return no === undefined ? [] : [[name, no]];
   }));
-  grid.append(board.renderRaceCard({ ...summary, city: compact ? race.t.split(' ')[0] : race.t }, { numbers, official, officialUrl }));
+  grid.append(board.renderRaceCard({ ...summary, city: compact ? race.t.split(' ')[0] : race.t }, { numbers, official, officialUrl, seats }));
   scope.append(grid);
   details.append(scope);
   return details;
@@ -234,7 +234,7 @@ const LEAN_BASE: Record<string, [number, number, number]> = {
 };
 /** Party colour with opacity growing with the lead (a 20-point lead is fully saturated). */
 export function leanColor(party: string | undefined, margin: number) {
-  const [r, g, b] = (party && LEAN_BASE[party]) || [110, 114, 122];
+  const [r, g, b] = (party && LEAN_BASE[party]) || [176, 124, 58];
   const alpha = Math.min(1, 0.35 + Math.max(0, margin) * 3.25);
   return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
 }
@@ -439,11 +439,11 @@ async function start() {
       area => villageParent.get(area.id)?.county.name ?? area.name);
     lastScope = `${selection.mode === 'local'}:${scope}`;
     const key = ui('map-key');
-    const partyKey = '藍 國民黨・綠 民進黨・青 民眾黨・灰 其他或無資料';
+    const partyKey = '藍 國民黨・綠 民進黨・青 民眾黨・赭 其他或黨籍未明・灰 無可比較票數';
     key.textContent = selection.mode === 'mayor' && currentDepth === 0 ? `領先者政黨，票差越大顏色越深。${partyKey}`
       : selection.mode === 'council' && councilMeta ? `應選名次內席次最多的政黨，席差越大顏色越深。${partyKey}`
       : selection.mode === 'local' ? '村里長領先者：藍 國民黨・綠 民進黨・赭 無黨籍・顏色越深差距越大・淺灰 尚無資料'
-      : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・顏色越深差距越大'
+      : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・灰：尚無有效票・顏色越深差距越大'
       : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     if (!refresh) {
       options(ui('map-county'), state.counties, selection.county, '全臺');
@@ -489,11 +489,17 @@ async function start() {
         : selection.mode === 'local' && !county ? '點選村里，查看村里長、鄉鎮市長與代表的中選會開票。'
         : selection.mode === 'referendum' ? '公投開票畫面尚未納入。' : '名冊中沒有這個地區的 2026 選舉。');
     lead.className = 'm26-lead';
+    if (selection.mode === 'council' && county && councilMeta) lead.append('金線標出目前排名在應選席次內的人選。');
+    const preview = document.querySelector<HTMLElement>('.map-help span')!;
+    preview.textContent = county && races.length && !referendumResult
+      ? `${reportingCount} / ${races.length} 場有開票畫面`
+      : referendumResult ? `已送 ${number.format(referendumResult.stationsReported)} / ${number.format(referendumResult.stationsTotal)} 所`
+        : '點選地圖查票，聚焦後可縮放或用方向鍵平移。';
     live2026.append(lead);
     if (liveFailed) live2026.append(text('p', snapshot ? '即時資料暫時無法更新，顯示上一次取得的畫面。' : '尚未取得即時票數，稍後自動重試。'));
     if (referendumResult) live2026.append(makeReferendum2026(referendumResult, referendum?.question));
     for (const [index, race] of (referendumResult ? [] : races).entries()) {
-      const card = makeLiveRace(live, race, snapshot, !county && selection.mode === 'mayor', official?.races.find(item => item.raceId === race.id), councilMeta?.[race.id]?.url);
+      const card = makeLiveRace(live, race, snapshot, !county && selection.mode === 'mayor', official?.races.find(item => item.raceId === race.id), councilMeta?.[race.id]?.url, councilMeta?.[race.id]?.seats);
       card.open = opened.get(race.id) ?? (index === 0 && Boolean(county));
       live2026.append(card);
     }

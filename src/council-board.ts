@@ -1,6 +1,5 @@
 // Live board for the 2026 city/county council races: one card per district for the selected city.
 import type * as Board from './live-board.ts';
-import type { CandidateRow, RaceSummary } from './live-board.ts';
 import type { LiveSnapshot } from './live-snapshot.ts';
 import type { MediaSnapshot } from './media-official.ts';
 import type { OfficialRace, OfficialSnapshot } from './cec-official.ts';
@@ -50,16 +49,7 @@ export function districtLabel(id: string, meta?: Pick<CouncilMeta, 'url'>): stri
   return `第${districtNumber(id)}選舉區${kind}`;
 }
 
-export type CouncilRow = CandidateRow & { elected: boolean };
-
-/**
- * Mark the top `seats` candidates (by median votes, as `summarizeRace` sorted them) as inside the winning line.
- * Nobody is marked before any votes are shown, or when seats are unknown.
- */
-export function markWinners(rows: readonly CandidateRow[], seats: number): CouncilRow[] {
-  const counting = rows.some(row => (row.votes ?? 0) > 0);
-  return rows.map((row, index) => ({ ...row, elected: counting && seats > 0 && index < seats && (row.votes ?? 0) > 0 }));
-}
+export { markWinners, type CouncilRow } from './council-seats.ts';
 
 /** Ballot number and party; a name spelled differently on the CEC page (e.g. indigenous names) falls back to the ballot number. */
 export function candidateInfo(race: Pick<RosterRace, 'c' | 'n'>, name: string, meta?: Pick<CouncilMeta, 'candidates'>): { no?: number; party?: string } | undefined {
@@ -84,20 +74,6 @@ export function councilBook(race: RosterRace, meta?: CouncilMeta): Board.Candida
     if (info?.no !== undefined) book[name] = { race: race.id, no: info.no, party: info.party ?? null };
   }
   return book;
-}
-
-/** The mayor board's card, plus the seats in its head and a gold marker on rows inside the winning line. */
-function renderCard(board: typeof Board, race: RosterRace, summary: RaceSummary, meta?: CouncilMeta, official?: OfficialRace): HTMLElement {
-  const card = board.renderRaceCard(summary, { book: councilBook(race, meta), official, officialUrl: meta?.url });
-  if (meta?.seats) card.querySelector('.lb-city')?.after(el('span', 'cb-seats', `應選 ${meta.seats} 席`));
-  const marked = markWinners(summary.rows, meta?.seats ?? 0);
-  const items = [...card.querySelectorAll<HTMLElement>('.lb-row')];
-  const lastIn = marked.reduce((last, row, index) => row.elected ? index : last, -1);
-  marked.forEach((row, index) => {
-    if (row.elected) items[index]?.classList.add('cb-in');
-    if (index === lastIn && index < items.length - 1) items[index]?.classList.add('cb-line');
-  });
-  return card;
 }
 
 function readCity(): string {
@@ -178,15 +154,25 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     const data = snapshot ?? { contests: [], latest: [], samples: [] };
     grid.replaceChildren(...races.map(race => {
       const cec = official?.races.find(item => item.raceId === race.id);
-      return renderCard(board, race, board.summarizeRace(data, { id: race.id, city: districtLabel(race.id, metaFile[race.id]), choices: race.c }, cec), metaFile[race.id], cec);
+      const meta = metaFile[race.id];
+      const summary = board.summarizeRace(data, { id: race.id, city: districtLabel(race.id, meta), choices: race.c }, cec);
+      return board.renderRaceCard(summary, { book: councilBook(race, meta), seats: meta?.seats, official: cec, officialUrl: meta?.url });
     }));
   };
   void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() as Promise<CouncilMetaFile> : {}).then(data => {
     metaFile = data;
     void render();
   }).catch(() => undefined);
+  const notice = el('p', 'lb-meta');
+  notice.setAttribute('role', 'status');
+  const retry = el('button', 'cb-city', '重新取得議員票數');
+  retry.type = 'button';
+  notice.hidden = retry.hidden = true;
+  grid.before(notice, retry);
+  let pending = false;
   const poll = async () => {
-    if (document.hidden) return;
+    if (document.hidden || pending) return;
+    pending = true;
     try {
       const reply = await fetch('/live-monitor.json', { cache: 'no-store' });
       if (!reply.ok) throw new Error(String(reply.status));
@@ -197,9 +183,17 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
         .then(next => next.ok ? next.json() as Promise<OfficialSnapshot> : official).catch(() => official);
       snapshot = board.withMediaReadings(live, media);
       board.useSourceNames(snapshot);
-    } catch { /* keep the last snapshot */ }
+      if (document.activeElement === retry) switcher.querySelector<HTMLButtonElement>('[aria-pressed="true"]')?.focus({ preventScroll: true });
+      notice.hidden = retry.hidden = true;
+    } catch {
+      notice.textContent = (snapshot ? `議員票數更新失敗，保留 ${board.taipeiClock(snapshot.generatedAt)} 的資料。` : '暫時無法取得議員票數。') + '每 15 秒自動重試。';
+      notice.hidden = retry.hidden = false;
+    } finally {
+      pending = false;
+    }
     await render();
   };
+  retry.addEventListener('click', poll);
   void render(true);
   void poll();
   setInterval(() => void poll(), COUNCIL_POLL_MS);

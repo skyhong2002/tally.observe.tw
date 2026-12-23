@@ -320,7 +320,7 @@ table tr:target { background: var(--highlight); }
 .map-shortcuts button:hover, #map-results summary:hover { background: var(--paper); }
 #map-results details { border-top: 1px solid var(--line); }
 #map-results summary { font-weight: 800; cursor: pointer; padding: .55rem 0; }
-#map-results details > p, #map-results h3 + p { color: var(--quiet); font-size: var(--fs-sm); }
+#map-results details > p, #map-results h3 + p:not(.lb-meta) { color: var(--quiet); font-size: var(--fs-sm); }
 .map-votes { width: 100%; min-width: 0; margin-block: .4rem; font-size: var(--fs-md); }
 .map-votes th, .map-votes td { padding: .38rem .35rem; text-align: end; }
 .map-votes th:first-child, .map-votes td:first-child { text-align: start; }
@@ -458,11 +458,11 @@ table tr:target { background: var(--highlight); }
 @media (max-width: 64rem) { .live-board .cb-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 40rem) { .live-board .cb-grid { grid-template-columns: minmax(0, 1fr); } }
 .live-board .cb-grid .lb-city { font-size: 1.1rem; }
-.live-board .cb-seats { margin-right: auto; color: var(--gold); font-size: .78rem; font-weight: 700; }
+:is(.live-board, .lb-scope) .cb-seats { margin-right: auto; color: var(--gold); font-size: .78rem; font-weight: 700; }
 .live-board .cb-grid .lb-meta { flex-basis: 100%; }
-.live-board .lb-row.cb-in { box-shadow: inset 2px 0 0 var(--gold); }
-.live-board .lb-row.cb-line { border-bottom: 1px solid var(--gold); }
-.live-board .lb-row.cb-line + .lb-row { border-top-color: transparent; }
+:is(.live-board, .lb-scope) .lb-row.cb-in { box-shadow: inset 2px 0 0 var(--gold); }
+:is(.live-board, .lb-scope) .lb-row.cb-line { border-bottom: 1px solid var(--gold); }
+:is(.live-board, .lb-scope) .lb-row.cb-line + .lb-row { border-top-color: transparent; }
 /* council-board end */
 
 /* Shared navigation and in-page shortcuts */
@@ -537,8 +537,7 @@ table tr:target { background: var(--highlight); }
 .front .map-help a { display: inline-flex; align-items: center; min-height: 44px; color: var(--gold); }
 #map-region { scroll-margin-top: 4rem; }
 @media (max-width: 40rem) {
-  .map-help span { display: none; }
-  .map-help::before { content: "可點選地圖或用選單查票"; }
+  .map-help span { flex: 1 1 10rem; }
 }
 #map-canvas:focus-visible { outline: 3px solid var(--red); outline-offset: -4px; }
 .map-figure[hidden] + .map-panel { grid-column: 1 / -1; }

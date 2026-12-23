@@ -168,6 +168,7 @@ test('the CEC official count is a separate reference row, not the baseline', asy
   assert.deepEqual(pace.channels.map(item => item.source), ['tv1', 'tv2', 'tv3']);
   assert.equal(pace.channels[0].videoId, 'tv1-v');
   assert.equal(paceLabel(pace.channels[0].ratio), '多 20%');
+  assert.equal(pace.official?.races, 1);
   assert.equal(pace.official?.stationsReported, 10);
   assert.equal(pace.official?.ratio, 0.1);
   assert.equal(paceLabel(1.002), '相同');

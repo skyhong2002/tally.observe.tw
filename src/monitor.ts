@@ -2,7 +2,7 @@ export type MonitorSourceState = 'waiting' | 'connecting' | 'capturing' | 'gap' 
 
 export type MonitorSnapshot = {
   election: string; recognizer?: string; mode: 'live' | 'replay'; generatedAt: string; scheduledStart?: string;
-  pending: number; deferred?: number;
+  archivedAt?: string; pending: number; deferred?: number;
   sources: { id: string; name: string; state: MonitorSourceState; lastCapture?: string; reason?: string; frames: number; analyzed: number; errors: number }[];
   contests: { id: string; label: string; choices: string[] }[];
   latest: { source: string; raceId: string; capturedAt: string; screenClock?: string; votes: Record<string, number> }[];
@@ -30,7 +30,7 @@ export function ageLabel(seconds: number | undefined) {
 
 /** Overall health: stale when the monitor has not written for 2 minutes, degraded when any source has a gap or errors. */
 export function monitorHealth(snapshot: MonitorSnapshot, now: number): 'ok' | 'degraded' | 'stale' | 'archived' {
-  if ((snapshot as { archivedAt?: string }).archivedAt) return 'archived';
+  if (snapshot.archivedAt) return 'archived';
   const age = ageSeconds(snapshot.generatedAt, now);
   if (age === undefined || age > 120) return 'stale';
   return snapshot.sources.some(source => source.state === 'gap' || source.errors > 0) || (snapshot.analysis?.errors ?? 0) > 0
@@ -84,14 +84,17 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
     return;
   }
   const health = monitorHealth(snapshot, now);
+  const archived = health === 'archived';
+  root.querySelector<HTMLElement>('#monitor-title')!.textContent = archived ? '採集管線封存紀錄' : '即時採集管線';
   badge.textContent = healthNames[health];
   badge.dataset.health = health;
   const age = ageSeconds(snapshot.generatedAt, now);
-  status.textContent = `${snapshot.election}・${snapshot.mode === 'live' ? '直播' : '回放'}模式・監測檔產生於 ${timeLabel(snapshot.generatedAt)}（${ageLabel(age)}）` +
-    (snapshot.scheduledStart ? `・預定開始 ${timeLabel(snapshot.scheduledStart)}` : '') +
+  status.textContent = (archived ? `${snapshot.election}・封存於 ${timeLabel(snapshot.archivedAt)}・以下為封存當時的狀態` :
+    `${snapshot.election}・${snapshot.mode === 'live' ? '直播' : '回放'}模式・監測檔產生於 ${timeLabel(snapshot.generatedAt)}（${ageLabel(age)}）` +
+    (snapshot.scheduledStart ? `・預定開始 ${timeLabel(snapshot.scheduledStart)}` : '')) +
     (snapshot.recognizer ? `・辨識器 ${snapshot.recognizer}` : '') + (error ? `・最近一次更新失敗：${error}` : '');
   metrics.append(
-    metric('監測檔年齡', ageLabel(age)),
+    archived ? metric('原始模式', snapshot.mode === 'live' ? '直播' : '回放', timeLabel(snapshot.generatedAt)) : metric('監測檔年齡', ageLabel(age)),
     metric('待分析', number.format(snapshot.pending)),
     metric('延後', number.format(snapshot.deferred ?? 0)),
     metric('來源', number.format(snapshot.sources.length), `${snapshot.sources.filter(source => source.state === 'capturing').length} 個擷取中`),
@@ -101,7 +104,7 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
   const issues = snapshot.sources.filter(source => source.state === 'gap' || source.errors > 0);
   alert.hidden = !issues.length;
   if (issues.length) {
-    alert.textContent = `${issues.length} 個來源中斷或有錯誤・查看${issues[0].name} ↓`;
+    alert.textContent = `${archived ? '封存時 ' : ''}${issues.length} 個來源中斷或有錯誤・查看${issues[0].name} ↓`;
   }
   for (const source of snapshot.sources) {
     const row = element('tr');
@@ -112,7 +115,7 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
     const state = element('td');
     state.append(element('span', monitorStateNames[source.state] ?? source.state, `monitor-state ${source.state}`));
     const last = element('td', timeLabel(source.lastCapture));
-    last.append(element('small', ageLabel(ageSeconds(source.lastCapture, now))));
+    if (!archived) last.append(element('small', ageLabel(ageSeconds(source.lastCapture, now))));
     const errors = element('td', number.format(source.errors), source.errors ? 'monitor-errors' : undefined);
     row.append(name, state, last, element('td', number.format(source.frames)), element('td', number.format(source.analyzed)),
       errors, element('td', source.reason ?? '—'));

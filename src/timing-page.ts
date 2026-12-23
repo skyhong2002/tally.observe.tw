@@ -127,7 +127,7 @@ function coverage(row: TimingRow, end: number) {
   return cell;
 }
 
-function tableRow(row: TimingRow, end: number, reference: number | null) {
+function tableRow(row: TimingRow, end: number, reference: number | null, limit: number) {
   const tr = element('tr');
   tr.setAttribute('role', 'row');
   tr.dataset.source = row.id;
@@ -139,7 +139,9 @@ function tableRow(row: TimingRow, end: number, reference: number | null) {
   if (row.hit === null) hit.textContent = observed(row);
   else {
     const link = element('a', observed(row));
-    link.href = '/archive?' + new URLSearchParams({ city: city.value, minute: String(row.hit) });
+    link.href = '/archive?' + new URLSearchParams({
+      city: city.value, minute: String(row.hit), candidate: candidate.value, source: row.id, filter: source.value, threshold: String(limit),
+    }) + '#ar-mayor-chart';
     link.setAttribute('aria-label', `${observed(row)}，回看${city.value}時間軸（${row.label}）`);
     hit.append(link, element('small', `${fmt(row.votes!)} 票`));
   }
@@ -224,7 +226,7 @@ function setup(archive: Archive) {
     announcement = window.setTimeout(() => {
       ui('announcement').textContent = ui('summary').innerText.replaceAll('\n', '，');
     }, 450);
-    ui('rows').replaceChildren(...rows.map(row => tableRow(row, end, reference)));
+    ui('rows').replaceChildren(...rows.map(row => tableRow(row, end, reference, limit)));
     updateToggle();
     const official = ui<HTMLAnchorElement>('official');
     const url = race.url?.startsWith('https://vote.cec.gov.tw/') ? race.url : null;
