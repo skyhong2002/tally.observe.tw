@@ -158,11 +158,12 @@ function appendPlot(chart: HTMLElement, plot: () => SVGElement) {
     search.setAttribute('aria-label', search.placeholder);
     const count = element('span');
     count.setAttribute('role', 'status');
+    const normalize = (value: string) => value.trim().toLowerCase().replaceAll(',', '');
     search.addEventListener('input', () => {
-      const query = search.value.trim().toLowerCase();
+      const query = normalize(search.value);
       let matches = 0;
       for (const item of list.querySelectorAll('li')) {
-        item.hidden = !item.textContent.toLowerCase().includes(query);
+        item.hidden = !normalize(item.textContent).includes(query);
         if (!item.hidden) matches++;
       }
       count.textContent = query ? `符合 ${matches} 筆` : '';
@@ -942,17 +943,22 @@ const frameImages = new Set(cadenceData?.images);
 const messages: string[] = [];
 if (legacyResult.status === 'rejected') messages.push('2022 原始回放暫時無法載入。');
 if (researchResult.status === 'rejected') messages.push('擴充研究資料暫時無法載入。');
-if (new URLSearchParams(location.search).get('year') === '2026' &&
-    (liveResult.status === 'rejected' || !liveResult.value)) {
+const initialUrl = new URL(location.href);
+const missingRequestedYear = initialUrl.searchParams.get('year') === '2026' &&
+  (liveResult.status === 'rejected' || !liveResult.value);
+if (missingRequestedYear) {
   messages.push('無法取得 2026 回放，以下改列 2022 年資料。');
 }
 const alert = byId('load-status');
 alert.textContent = messages.join(' ');
 alert.hidden = !messages.length;
 if (messages.length) {
-  const retry = element('button', '重新載入');
+  const retry = element('button', missingRequestedYear ? '重試 2026 原查詢' : '重新載入');
   retry.type = 'button';
-  retry.addEventListener('click', () => location.reload());
+  retry.addEventListener('click', () => {
+    if (missingRequestedYear) history.replaceState(null, '', initialUrl);
+    location.reload();
+  });
   alert.append(' ', retry);
 }
 const legacy = legacyResult.status === 'fulfilled' ? legacyResult.value : undefined;

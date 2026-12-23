@@ -1,3 +1,4 @@
+import { councilPartyLead } from '../src/council-seats.ts';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
@@ -71,4 +72,16 @@ test('a tied final seat is not assigned by roster order', () => {
   const rows = [120, 90, 90, 60].map((votes, i) => ({ name: String(i), votes, reported: 1, leader: i === 0 }));
   assert.deepEqual(markWinners(rows, 2).map(row => row.elected), [true, false, false, false]);
   assert.deepEqual(markWinners(rows, 3).map(row => row.elected), [true, true, true, false]);
+});
+
+test('an unresolved final seat does not discard clear seats or imply a party lead', () => {
+  const district = (votes: number[], seats: number, party: string) => ({
+    rows: votes.map((votes, i) => ({ name: String(i), votes, reported: 1, leader: i === 0 })),
+    seats, candidates: Object.fromEntries(votes.map((_, i) => [String(i), { party }])),
+  });
+  const tied = district([120, 100, 90, 90], 3, '甲');
+  const other = district([200, 50], 1, '乙');
+  assert.equal(councilPartyLead([tied, other]), undefined);
+  assert.equal(councilPartyLead([tied, other, district([100], 1, '甲')])?.party, '甲');
+  assert.equal(councilPartyLead([other])?.margin, .5);
 });

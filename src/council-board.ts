@@ -131,10 +131,14 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     return button;
   });
   switcher.replaceChildren(...buttons);
+  const paused = el('p', 'lb-meta', '查看卡片時暫停更新，離開卡片後顯示新資料。');
+  paused.setAttribute('role', 'status');
+  paused.hidden = true;
   const render = async (force = false) => {
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.textContent === city));
     const code = COUNCIL_CITIES.find(([name]) => name === city)?.[1];
     const requested = city;
+    if (force) paused.hidden = true;
     if (force) grid.replaceChildren(el('li', 'lb-meta', `讀取${city}議員名冊中…`));
     const roster = code ? await rosterOf(code) : undefined;
     if (city !== requested) return;
@@ -148,8 +152,10 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
       grid.replaceChildren(notice);
       return;
     }
-    // Do not pull the distribution popover out from under the reader; refresh on the next poll instead.
-    if (!force && grid.querySelector('.lb-box:hover, .lb-dist:hover, :focus')) return;
+    // Keep the displayed snapshot stable and labelled while a reader is inspecting it.
+    const reading = !force && grid.querySelector('.lb-box:hover, .lb-dist:hover, :focus');
+    paused.hidden = !reading;
+    if (reading) return;
     const races = councilRacesOf(roster, city);
     const data = snapshot ?? { contests: [], latest: [], samples: [] };
     grid.replaceChildren(...races.map(race => {
@@ -168,7 +174,12 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   const retry = el('button', 'cb-city', '重新取得議員票數');
   retry.type = 'button';
   notice.hidden = retry.hidden = true;
-  grid.before(notice, retry);
+  grid.before(notice, retry, paused);
+  const resume = () => {
+    if (!paused.hidden) requestAnimationFrame(() => { if (!paused.hidden) void render(); });
+  };
+  grid.addEventListener('focusout', resume);
+  grid.addEventListener('pointerout', resume);
   let pending = false;
   const poll = async () => {
     if (document.hidden || pending) return;

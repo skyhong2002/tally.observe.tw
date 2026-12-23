@@ -55,9 +55,9 @@
       <button type="button" data-live-retry hidden>重新取得開票資料</button>
       <noscript>請啟用 JavaScript 查看開票與地圖，或到<a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會查詢正式結果</a>。</noscript>
       <div class="board-guide">
-        <p>票數取各台中位數，若中選會較高則採用<span>中選會票數</span>。畫面辨識未逐筆複核，非官方結果。</p>
+        <p>票數取各台中位數，若中選會較高則採用<span>中選會票數</span>。點圖條看各台票數。畫面辨識未逐筆複核，非官方結果。</p>
         <details><summary>怎麼讀盒鬚圖？</summary>
-          <p>選取圖條可查看各台票數。盒內直線標出中位數，盒子涵蓋中間一半的讀值，兩端是最低與最高票，紅線是中選會。每張卡片各用一組刻度。</p>
+          <p>百分比以這張卡片有讀值者的顯示票數合計為分母。盒內直線標出中位數，盒子涵蓋中間一半的讀值，兩端是最低與最高票，紅線是中選會。每張卡片各用一組刻度。</p>
         </details>
       </div>
       <ol class="lb-grid" data-live-grid></ol>
@@ -92,7 +92,7 @@
             <label>鄉鎮市區<select id="map-town" disabled><option>先選縣市</option></select></label>
             <label>村里<select id="map-village" disabled><option>先選鄉鎮市區</option></select></label>
           </div>
-          <div class="map-help"><span>點選地圖查票，聚焦後可縮放或用方向鍵平移。</span><a href="#map-region">查看結果 ↓</a></div>
+          <div class="map-help"><span>點選地圖查票，聚焦後可縮放或用方向鍵平移。</span><a href="#map-region" hidden>查看結果 ↓</a></div>
           <div class="map-stage">
             <canvas id="map-canvas" tabindex="0" aria-label="臺灣行政區地圖，可縮放及拖曳。也可用上方地區選單。"></canvas>
             <div class="map-tools" aria-label="地圖縮放">

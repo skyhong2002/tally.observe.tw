@@ -335,7 +335,7 @@ export function boardStatus(snapshot: LiveSnapshot, now: number, fetchFailed = f
   const summaries = summarizeBoard(snapshot);
   const reporting = summaries.filter(summary => summary.sources.length).length;
   if (snapshot.archivedAt) {
-    parts.push(`開票已結束・各台畫面辨識至 ${taipeiClock(snapshot.generatedAt)}，資料已封存`);
+    parts.push(`各台畫面已封存・最後辨識 ${taipeiClock(snapshot.generatedAt)}`);
   } else if (!reporting) {
     const start = countingStart(snapshot);
     parts.push(Number.isFinite(start) && now < start ? '16:00 開票，等候第一筆畫面' : '已開票，等候第一筆畫面');
@@ -537,6 +537,7 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
       votes.classList.add('is-official');
       votes.title = row.median === undefined ? '中選會公開票數' : `中選會公開票數（各台中位數 ${formatVotes(row.median)}）`;
     } else if (cecUrl && row.votes !== undefined) votes.title = row.official !== undefined ? `各台中位數・中選會 ${formatVotes(row.official)}` : '各台中位數・點選看中選會開票';
+    if (row.votes !== undefined) votes.append(el('small', undefined, row.fromOfficial ? '中選會' : '各台中位數'));
     item.append(name, votes);
     const plotted = row.reported + (row.official !== undefined ? 1 : 0) >= 2 && row.reported >= 1 && scale > 0 && (row.max ?? 0) > 0 && boxLabel(row) !== undefined;
     if (plotted) {
@@ -572,6 +573,7 @@ export function mountLiveBoard(root: HTMLElement): void {
   let book: CandidateBook = {};
   const officialFor = (id: string) => official?.races.find(race => race.raceId === id);
   let failed = false;
+  let warnings = '';
   void fetch('/candidates/2026-mayors.json').then(response => response.ok ? response.json() : {}).then((data: CandidateBook) => {
     book = data;
     render(failed);
@@ -581,15 +583,17 @@ export function mountLiveBoard(root: HTMLElement): void {
   const render = (fetchFailed: boolean) => {
     failed = fetchFailed;
     const retry = root.querySelector<HTMLElement>('[data-live-retry]');
-    if (retry) retry.hidden = !fetchFailed;
+    if (retry) retry.hidden = !fetchFailed && !warnings;
     if (!last) {
       if (!grid.matches(':focus-within')) grid.replaceChildren(...MAYOR_RACES.map(race => {
-        const card = renderCard({ id: race.id, city: race.city, sources: [],
-          rows: race.choices.map(name => ({ name, reported: 0, leader: false })) }, book, officialFor(race.id), undefined, cecViewUrl(race.id));
-        card.querySelector('.lb-meta')!.textContent = fetchFailed ? '資料暫時無法取得' : '載入中…';
+        const cec = officialFor(race.id);
+        const summary = summarizeRace({ contests: [], samples: [], latest: media?.readings ?? [] }, race, cec);
+        const card = renderCard(summary, book, cec, undefined, cecViewUrl(race.id));
+        if (!summary.sources.length && !cec) card.querySelector('.lb-meta')!.textContent = fetchFailed ? '資料暫時無法取得' : '載入中…';
         return card;
       }));
-      setStatus(fetchFailed ? '暫時無法取得開票資料，稍後自動重試' : '載入中…');
+      const stamp = official ? `・中選會快照 ${taipeiClock(official.generatedAt)}` : '';
+      setStatus(fetchFailed ? '各台畫面暫時無法取得，稍後自動重試' + stamp + warnings : '載入中…');
       return;
     }
     sourceNames = new Map((last.sources ?? []).map(source => [source.id, source.name]));
@@ -600,22 +604,29 @@ export function mountLiveBoard(root: HTMLElement): void {
       pace.replaceChildren(...renderPace(channelPace(last, official)));
       if (paceTitle) paceTitle.textContent = '各來源與中位數差距';
     }
-    setStatus(boardStatus(last, Date.now(), fetchFailed) + (paused && !last.archivedAt ? '。查看明細或聚焦卡片時暫停更新卡片。' : ''));
+    setStatus(boardStatus(last, Date.now(), fetchFailed) + warnings + (paused ? '。查看明細或聚焦卡片時暫停更新卡片。' : ''));
   };
   let fetching = false;
   const poll = async () => {
     if (document.hidden || fetching) return;
     fetching = true;
     try {
-      const response = await fetch('/live-monitor.json', { cache: 'no-store' });
-      if (!response.ok) throw new Error(String(response.status));
-      const [live, mediaReply] = await Promise.all([response.json() as Promise<LiveSnapshot>,
-        fetch('/media-official.json', { cache: 'no-store' }).then(reply => reply.ok ? reply.json() as Promise<MediaSnapshot> : media).catch(() => media)]);
-      media = mediaReply;
-      last = withMediaReadings(live, media);
-      official = await fetch('/cec-official.json', { cache: 'no-store' })
-        .then(reply => reply.ok ? reply.json() as Promise<OfficialSnapshot> : official).catch(() => official);
-      render(false);
+      const read = async <T>(path: string) => {
+        const reply = await fetch(path, { cache: 'no-store' });
+        if (!reply.ok) throw new Error(String(reply.status));
+        return await reply.json() as T;
+      };
+      const [live, news, cec] = await Promise.all([
+        read<LiveSnapshot>('/live-monitor.json').catch(() => undefined),
+        read<MediaSnapshot>('/media-official.json').catch(() => undefined),
+        read<OfficialSnapshot>('/cec-official.json').catch(() => undefined),
+      ]);
+      warnings = (!cec && official ? `。中選會更新失敗，沿用 ${taipeiClock(official.generatedAt)} 快照` : '') +
+        (!news && media?.readings.length ? `。媒體 API 更新失敗，沿用 ${taipeiClock(media.generatedAt)} 讀值` : '');
+      if (news) media = news;
+      if (cec) official = cec;
+      if (live) last = withMediaReadings(live, media);
+      render(!live);
     } catch {
       render(true);
     } finally {

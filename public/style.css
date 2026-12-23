@@ -301,7 +301,7 @@ table tr:target { background: var(--highlight); }
 .map-tools button, .map-selects select { background: var(--surface); color: var(--ink); border: 1px solid var(--strong-line); }
 .map-tools button { min-width: 2.8rem; min-height: 2.55rem; cursor: pointer; }
 .map-tools button:last-child { font-size: var(--fs-xs); }
-.map-key { position: absolute; left: .5rem; bottom: .5rem; max-width: calc(100% - 1rem); padding: .15rem .4rem; background: var(--surface); color: var(--quiet); font-size: var(--fs-2xs); pointer-events: none; }
+.map-key { position: relative; padding: .15rem .4rem; background: var(--surface); color: var(--quiet); font-size: var(--fs-2xs); pointer-events: none; }
 .map-key:empty { display: none; }
 .map-selects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: .55rem; }
 .map-selects label { display: grid; gap: .15rem; font-size: var(--fs-xs); color: var(--dark-muted); }
@@ -569,5 +569,6 @@ table tr:target { background: var(--highlight); }
 .map-stage[inert], #map-results[inert] { opacity: .45; }
 #map-retry, .notice button { min-height: 44px; background: var(--surface); border: 1px solid currentColor; color: var(--red); padding-inline: .8rem; }
 
+.lb-votes small { display: block; color: var(--dark-muted); font: 400 .75rem/1.25 var(--sans); }
 .lb-stations { grid-column: 2 / -1; font-size: .83rem; color: var(--dark-muted); }
 .live-board .lb-pace-list { align-items: start; }
