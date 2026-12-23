@@ -103,8 +103,30 @@ function reveal(id: string) {
   const view = target?.closest('[data-view]')?.id ??
     (/^(?:frame-|first-reading$)/.test(id) ? 'samples' : /^(?:shot|origin)-/.test(id) ? 'verify' : id === 'monitor-issue' ? 'monitor' : undefined);
   if (view) showView(view);
+  // A link to a row without votes has to bring that row back.
+  const filtered = target?.closest('tr[data-empty]')?.closest<HTMLElement>('.table-wrap');
+  if (filtered) setReadable(filtered.id, false);
   for (let details = target?.closest('details'); details; details = details.parentElement?.closest('details')) details.open = true;
   return target;
+}
+
+function setReadable(id: string, on: boolean) {
+  document.querySelector<HTMLInputElement>(`[data-readable="${id}"]`)!.checked = on;
+  byId(id).toggleAttribute('data-readable-only', on);
+}
+
+for (const box of document.querySelectorAll<HTMLInputElement>('[data-readable]')) {
+  box.addEventListener('change', () => setReadable(box.dataset.readable!, box.checked));
+}
+
+/** Offer to skip the rows without votes, and say how many of each there are. */
+function countReadable(id: string) {
+  const rows = byId(id).querySelectorAll('tbody tr').length;
+  const readable = rows - byId(id).querySelectorAll('tr[data-empty]').length;
+  const label = document.querySelector<HTMLInputElement>(`[data-readable="${id}"]`)!.closest('label')!;
+  label.hidden = !readable || readable === rows;
+  if (label.hidden) setReadable(id, false);
+  label.querySelector('span')!.textContent = `只看有票數的 ${readable} 列（共 ${rows} 列）`;
 }
 
 function goTo(id: string) {
@@ -297,6 +319,7 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
   let channels: Channel[] = [];
   let plot: ((visible: Set<string>) => SVGElement) | undefined;
   let opener: Element | null = null;
+  let howToRead = '';
 
   const sides = [element('select'), element('select')];
   const pair = element('div', undefined, 'board-pair');
@@ -320,10 +343,19 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
   time.addEventListener('change', () => setMinute(Number(time.value), time));
   const label = element('label', '時刻');
   label.append(time);
-  const shots = jumpLink('此時段截圖 →', 'cadence');
+  const shots = jumpLink('截圖 →', 'cadence');
+  shots.setAttribute('aria-label', '此時段截圖 →');
   const clock = element('div', undefined, 'reading-clock');
-  clock.append(label, actionButton('前 5 分', button => setMinute(activeCadenceMinute - 5, button)),
-    actionButton('後 5 分', button => setMinute(activeCadenceMinute + 5, button)), shots);
+  const earlier = actionButton('−5 分', button => setMinute(activeCadenceMinute - 5, button));
+  const later = actionButton('＋5 分', button => setMinute(activeCadenceMinute + 5, button));
+  earlier.setAttribute('aria-label', '前 5 分');
+  later.setAttribute('aria-label', '後 5 分');
+  const nearest = actionButton('', () => {
+    setMinute(Number(nearest.value), time);
+    time.focus({ preventScroll: true });
+  });
+  nearest.className = 'reading-nearest';
+  clock.append(label, earlier, later, shots, nearest);
   tools.append(pair, restore, clock);
 
   const compact = actionButton('精簡 2 台', button => pick('compact', button));
@@ -359,7 +391,7 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
     const split = visible.size > overlayLimit && !stacked;
     const values = visible.size <= overlayLimit;
     key.className = `legend${values ? ' key-values' : ''}`;
-    if (split) return key.replaceChildren(element('p', '每格一個來源，橫軸與縱軸相同。灰點是其他來源的取樣，供對照。'));
+    if (split) return key.replaceChildren(element('p', `每格一個來源，橫軸與縱軸相同。灰點是其他來源的取樣，供對照。${howToRead}`));
     // Keep the value under its picker, even if the selection reverses catalogue order.
     const selected = visible.size <= 2
       ? [...visible].map(id => channels.find(channel => channel.source.id === id)!)
@@ -376,6 +408,7 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
       }
       return item;
     }));
+    if (howToRead && visible.size) key.append(element('p', howToRead, 'how-to-read'));
     if (visible.size === 1 && channels.length > 1) key.append(element('p', '再選一個來源，就能並排比較。'));
   }
 
@@ -400,12 +433,21 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
       toggle.setAttribute('aria-pressed', String(visible.has(source.id)));
       showReading(evidence, nearestReading(readings, activeCadenceMinute));
     }
+    const near = channels.filter(({ source }) => visible.has(source.id)).map(({ readings }) => nearestReading(readings, activeCadenceMinute));
+    const gap = (reading: Reading) => Math.abs(Math.floor(reading.second / 60) - activeCadenceMinute);
+    nearest.hidden = !near.length || near.some(reading => gap(reading) <= readingWindow);
+    if (!nearest.hidden) {
+      const minute = slotOf(near.reduce((best, reading) => gap(reading) < gap(best) ? reading : best).second);
+      nearest.value = String(minute);
+      nearest.textContent = `這個時刻沒有讀值，改看最近的 ${minuteLabel(minute)}`;
+    }
     empty.hidden = visible.size > 0;
     chart.querySelector(':scope > svg')?.replaceWith(plot!(visible));
   }
 
-  function update(next: Channel[], sources: Source[], text: (string | Node)[], draw: typeof plot) {
+  function update(next: Channel[], sources: Source[], text: (string | Node)[], draw: typeof plot, reading = '') {
     channels = next;
+    howToRead = reading;
     plot = draw;
     rows.clear();
     for (const root of [chart, key, list, proof]) root.replaceChildren();
@@ -530,8 +572,26 @@ function pick(next: Pick, control: Element) {
   persistUrl();
 }
 
+/** The five-minute step that holds a sample, within the hours the time menu offers. */
+function slotOf(second: number) {
+  return Math.min(cadenceEnd - 5, Math.max(cadenceStart, Math.floor(second / 300) * 5));
+}
+
+/** Start where there is something to read. A minute the reader or a link asked for is left alone. */
+function settleMinute() {
+  if (minuteChosen) return;
+  const spans = [stackTally, curveTally].filter(item => item !== undefined);
+  const first = Math.min(...spans.map(({ first }) => first)), last = Math.max(...spans.map(({ last }) => last));
+  const minute = spans.length ? slotOf(Math.min(last, Math.max(first, defaultMinute * 60))) : defaultMinute;
+  if (minute === activeCadenceMinute) return;
+  activeCadenceMinute = minute;
+  renderCadence(year, view.district, view.sources);
+  for (const board of [stackBoard, curveBoard]) board.sync();
+}
+
 /** Readings and screenshots share one minute, so a number and its frames never drift apart. */
 function setMinute(minute: number, control: Element) {
+  minuteChosen = true;
   activeCadenceMinute = Math.min(cadenceEnd - 5, Math.max(cadenceStart, minute));
   keepPlace(control, () => {
     renderCadence(year, view.district, view.sources);
@@ -720,8 +780,8 @@ function drawStacks(district: District | undefined, sources: Source[], candidate
   });
   stackTally = tally(channels);
   stackCandidates = candidates;
-  byId('stack-context').textContent = !district ? '' : `${district.name}・${district.election}・不隨候選人選項改變` +
-    (stackTally ? `・${spanLabel(stackTally)}，${stackTally.channels} 台共 ${format.format(stackTally.count)} 筆` : '');
+  byId('stack-context').textContent = !district ? '' : [district.name,
+    ...(stackTally ? [spanLabel(stackTally), `${stackTally.channels} 台 ${format.format(stackTally.count)} 筆`] : [])].join('・');
   const caption: (string | Node)[] = [];
   if (candidate && shown === candidate) caption.push(`讀值列 ${candidate} 的${unit}。`);
   else {
@@ -784,7 +844,7 @@ function drawStacks(district: District | undefined, sources: Source[], candidate
       first, last, lower: 0, upper, step, label: '各頻道候選人堆疊折線圖',
       format: value => metric === 'share' ? shareFormat.format(value) : axisVotes(format, value),
     });
-  });
+  }, candidates.length > 1 ? `同色線由下往上依序疊加${candidates.join('、')}，最粗的線是合計，不隨候選人選項改變。` : '');
   if (!catalog.length) {
     const empty = element('p', !recorded.length ? '此選區與來源尚無已複核的開票票數。'
       : metric === 'share' && candidates.length ? '共同候選人尚無可計算比例的票數。'
@@ -1133,6 +1193,7 @@ function labelResearchRow(row: HTMLTableRowElement) {
   for (const cell of row.cells) {
     cell.setAttribute('role', cell.tagName === 'TH' ? 'rowheader' : 'cell');
     cell.dataset.label = headings[cell.cellIndex].textContent ?? '';
+    cell.toggleAttribute('data-blank', cell.textContent === '—');
   }
 }
 
@@ -1195,9 +1256,11 @@ function renderOfficial(edition: Edition, district: District | undefined, source
     const state = row.insertCell();
     state.textContent = item.status;
     if (item.panel) state.append(element('small', item.panel));
+    row.toggleAttribute('data-empty', item.votes === undefined);
     reports.append(row);
     labelResearchRow(row);
   }
+  countReadable('official-timeline');
 
   const result = district?.officialResult;
   detail.hidden = !result;
@@ -1389,9 +1452,11 @@ function listEvidence(replay: Replay | undefined, sources: Source[], candidate: 
         external(evidenceLink(source, delta.previous, candidate)!, '前一格 ↗'),
         external(evidenceLink(source, delta.entry, candidate)!, '這一格 ↗'));
     }
+    row.toggleAttribute('data-empty', !entry?.votes);
     body.append(row);
     labelResearchRow(row);
   }
+  countReadable('table-wrap');
 }
 
 function setOptions(select: HTMLSelectElement, options: [string, string][], selected: string, placeholder: string) {
@@ -1559,8 +1624,9 @@ loadStatus.hidden = !loadStatus.childElementCount;
 const params = new URL(location.href).searchParams;
 stackMetric.value = params.get('stack') === 'share' ? 'share' : 'votes';
 const requestedMinute = Number(params.get('slot'));
-let activeCadenceMinute = Number.isInteger(requestedMinute) && requestedMinute >= cadenceStart && requestedMinute < cadenceEnd
-  ? Math.floor(requestedMinute / 5) * 5 : 18 * 60;
+const defaultMinute = 18 * 60;
+let minuteChosen = Number.isInteger(requestedMinute) && requestedMinute >= cadenceStart && requestedMinute < cadenceEnd;
+let activeCadenceMinute = minuteChosen ? Math.floor(requestedMinute / 5) * 5 : defaultMinute;
 picked = readPick(params.get('channels'));
 stacked = params.get('layout') === 'overlay';
 cadenceStep.value = String(cadences.find(n => n === Number(params.get('cadence'))) ?? 5);
@@ -1642,6 +1708,7 @@ function render(persist = true) {
   listAudit(district?.audit, sources, activeCandidate, activeSource);
   drawStacks(district, sources, activeCandidate);
   draw(district, sources, allSources, activeCandidate, metricSelect.value === 'change');
+  settleMinute();
   listEvidence(replay, sources, activeCandidate);
   describeScope(district, sources, replay, activeCandidate);
   if (persist) persistUrl();

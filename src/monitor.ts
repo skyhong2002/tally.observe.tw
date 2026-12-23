@@ -106,7 +106,8 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
   if (issues.length) {
     alert.textContent = `${archived ? '封存時 ' : ''}${issues.length} 個來源中斷或有錯誤・查看${issues[0].name} ↓`;
   }
-  for (const source of snapshot.sources) {
+  // Sources that need attention come first. The rest keep their catalogue order.
+  for (const source of [...issues, ...snapshot.sources.filter(source => !issues.includes(source))]) {
     const row = element('tr');
     if (source === issues[0]) row.id = 'monitor-issue';
     const name = element('th', source.name);
@@ -122,6 +123,7 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
     row.setAttribute('role', 'row');
     for (const cell of row.cells) {
       cell.setAttribute('role', cell === name ? 'rowheader' : 'cell');
+      cell.toggleAttribute('data-blank', cell.textContent === '—');
       cell.dataset.label = body.closest('table')?.tHead?.rows[0].cells[cell.cellIndex].textContent ?? '';
     }
     body.append(row);

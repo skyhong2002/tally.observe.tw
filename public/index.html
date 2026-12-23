@@ -54,13 +54,13 @@
       <p class="lb-status" data-live-status aria-live="polite">載入中…</p>
       <button type="button" data-live-retry hidden>重新取得開票資料</button>
       <noscript>請啟用 JavaScript 查看開票與地圖，或到<a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會查詢正式結果</a>。</noscript>
+      <ul class="lb-overview" data-live-overview aria-label="六都領先者，點選可看各台明細"></ul>
       <div class="board-guide">
         <p>票數取各台中位數，若中選會較高則採用<span>中選會票數</span>。點票數或圖條查各台取樣。畫面辨識未逐筆複核，非官方結果。</p>
         <details><summary>怎麼讀盒鬚圖？</summary>
           <p>百分比以這張卡片有讀值者的顯示票數合計為分母。盒內直線標出中位數，盒子涵蓋中間一半的讀值，兩端是最低與最高票，紅線是中選會。每張卡片各用一組刻度。各台只取距最新取樣 5 分鐘內的讀值。有正票數後排除全零畫面，再排除合計低於各台合計中位數四分之一的畫面。</p>
         </details>
       </div>
-      <label class="board-picker mayor-picker">快速查票<select id="mayor-jump"><option value="">選擇六都</option></select></label>
       <ol class="lb-grid" data-live-grid></ol>
       <section id="pace" class="lb-pace" aria-labelledby="lb-pace-title">
         <h2 id="lb-pace-title" data-live-pace-title>各台票數比較</h2>

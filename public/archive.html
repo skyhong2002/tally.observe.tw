@@ -47,6 +47,8 @@
     .ar-chart svg { width: 100%; height: auto; display: block; }
     .ar-legend { display: flex; gap: .9rem; flex-wrap: wrap; font-size: .8rem; color: var(--dark-muted); margin-bottom: .35rem; }
     .ar-legend span { display: inline-flex; gap: .35rem; align-items: center; }
+    .ar-legend span[hidden] { display: none; }
+    .ar-legend .ar-pinned { color: var(--gold); }
     .ar-sw { width: 18px; border-top: 2px solid; }
     .ar-sw.dash { border-top-style: dashed; }
     .ar-tip { position: absolute; pointer-events: none; background: #0b0f17; border: 1px solid var(--dark-line); padding: .35rem .5rem; font-size: .78rem; display: none; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -427,7 +429,7 @@
       for (const c of ranked) {
         const used = [...colors.values()];
         const party = PARTY[c.party];
-        const ink = party && !used.includes(party) ? party : ['#ffab7e', '#cfafff', '#ff86ac', '#fff38c'].find(value => !used.includes(value));
+        const ink = party && !used.includes(party) ? party : ['#cfafff', '#ff86ac', '#ffab7e', '#fff38c'].find(value => !used.includes(value));
         colors.set(c.name, ink);
       }
       const source = fromSource === 'cec' || fromSource === 'median' || Object.hasOwn(race.channels, fromSource) ? fromSource : null;
@@ -480,7 +482,7 @@
       svg += `<line class="ar-cursor" x1="${x(minute)}" x2="${x(minute)}" y1="${T}" y2="${H - B}" stroke="#ef3b3b" stroke-width="1.5"/>` +
         `<line class="ar-hover" y1="${T}" y2="${H - B}" stroke="#e5b971" opacity="0"/><rect class="ar-hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - B - T}" fill="transparent"/>`;
       root.innerHTML = `<div class="ar-legend"><strong style="color:var(--dark-ink)">${title}</strong>${plotted.map(c => `<span><i class="ar-sw" style="border-color:${colors.get(c.name)}"></i>${c.name}</span>`).join('')}` +
-        `<span><i class="ar-sw"></i>中選會</span><span><i class="ar-sw dash"></i>各台中位數</span><span><i class="ar-sw" style="border-color:#5b6372"></i>各台（${subject.name}）</span>` +
+        `<span><i class="ar-sw"></i>實線 中選會</span><span><i class="ar-sw dash"></i>虛線 各台中位數</span><span><i class="ar-sw" style="border-color:#5b6372"></i>灰線 各台（${subject.name}）</span><span class="ar-pinned" hidden><i class="ar-sw" style="border-color:var(--gold)"></i><b></b></span>` +
         (target ? `<span><i class="ar-sw ar-limit"></i>門檻 ${fmt(threshold)} 票</span>` : '') + '</div>' +
         `<div class="ar-picker"><label>查閱候選人 <select></select></label>` +
         (ranked.length > 1 ? `<button type="button" class="ar-solo" aria-pressed="${single}">只看這位候選人</button>` : '') +
@@ -551,6 +553,9 @@
         root.classList.toggle('focus', lit.size > 0);
         for (const path of root.querySelectorAll('.ar-ch')) { path.classList.toggle('on', lit.has(path.dataset.src)); if (lit.has(path.dataset.src)) path.parentNode.appendChild(path); }
         for (const chip of root.querySelectorAll('.ar-chip')) { chip.classList.toggle('on', lit.has(chip.dataset.src)); chip.setAttribute('aria-pressed', String(pinned.has(chip.dataset.src))); }
+        const names = chips.filter(chip => lit.has(chip.dataset.src)).map(chip => nameOf(chip.dataset.src));
+        root.querySelector('.ar-pinned').hidden = !names.length;
+        root.querySelector('.ar-pinned b').textContent = `金線 ${names.join('、')}（${subject.name}）`;
         // Keep the cursor and hit area on top of re-ordered paths.
         for (const node of root.querySelectorAll('.ar-threshold, .ar-cursor, .ar-sample, .ar-hover, .ar-hit')) box.appendChild(node);
       };

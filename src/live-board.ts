@@ -586,25 +586,58 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
   return card;
 }
 
+/** The leader and the lead for one race. Votes counted on different bases are never subtracted from each other. */
+export function raceLead(rows: readonly Pick<CandidateRow, 'name' | 'votes' | 'fromOfficial'>[]) {
+  const [first, second] = rows;
+  if (first?.votes === undefined) return { text: '尚無讀值' };
+  if (!first.votes) return { votes: 0, text: '尚未開出票數' };
+  const basis = first.fromOfficial ? '中選會' : '各台中位數';
+  if (second?.votes === undefined) return { leader: first, basis, text: '其他人尚無讀值' };
+  if (first.votes === second.votes) return { basis, votes: first.votes, text: '首位同票' };
+  if (Boolean(first.fromOfficial) !== Boolean(second.fromOfficial)) return { leader: first, basis, text: '前兩名來源不同，不計差距' };
+  return { leader: first, basis, text: `領先 ${formatVotes(first.votes - second.votes)}` };
+}
+
 export function mountLiveBoard(root: HTMLElement): void {
   const status = root.querySelector<HTMLElement>('[data-live-status]') ?? root.appendChild(el('p', 'lb-status'));
   status.setAttribute('aria-live', 'polite');
   const pace = root.querySelector<HTMLElement>('[data-live-pace]');
   const paceTitle = root.querySelector<HTMLElement>('[data-live-pace-title]');
   const grid = root.querySelector<HTMLElement>('[data-live-grid]') ?? root.appendChild(el('ol', 'lb-grid'));
-  const jump = root.querySelector<HTMLSelectElement>('#mayor-jump');
-  if (jump) {
-    for (const race of MAYOR_RACES) jump.add(new Option(race.city, race.id));
-    jump.addEventListener('change', () => {
-      const index = MAYOR_RACES.findIndex(race => race.id === jump.value);
+  const overview = root.querySelector<HTMLElement>('[data-live-overview]');
+  // The buttons stay in place between polls, so a refresh never drops keyboard focus.
+  const leads = overview ? MAYOR_RACES.map((race, index) => {
+    const button = el('button', 'lb-lead');
+    button.type = 'button';
+    button.addEventListener('click', () => {
       const title = grid.children[index]?.querySelector<HTMLElement>('.lb-city');
       if (!title) return;
       title.tabIndex = -1;
       title.focus({ preventScroll: true });
       title.scrollIntoView({ block: 'start' });
-      jump.value = '';
     });
-  }
+    const item = el('li');
+    item.append(button);
+    overview.append(item);
+    return button;
+  }) : [];
+  const renderLeads = (summaries: RaceSummary[]) => {
+    for (const [index, button] of leads.entries()) {
+      const { city, id, rows } = summaries[index];
+      const { leader, votes = leader?.votes, basis, text } = raceLead(rows);
+      const cec = officialFor(id);
+      const party = leader && partyStyle(cec?.candidates.find(({ name }) => name === leader.name)?.party ?? book[leader.name]?.party);
+      const who = el('span', 'lb-lead-who', leader?.name ?? '—');
+      if (party?.short) who.append(' ', el('span', 'lb-party', party.short));
+      button.style.setProperty('--party', party?.mark ?? 'var(--dark-line)');
+      const official = basis === '中選會';
+      const place = el('span', 'lb-lead-place');
+      place.append(el('strong', undefined, city), ' ', who);
+      button.replaceChildren(place, ' ', el('span', official ? 'lb-lead-votes is-official' : 'lb-lead-votes', votes === undefined ? '—' : formatVotes(votes)),
+        ' ', el('small', undefined, official ? `${text}（中選會票數）` : text));
+      if (cec) button.append(' ', el('small', undefined, `中選會 ${formatVotes(cec.stationsReported)}/${formatVotes(cec.stationsTotal)} 所`));
+    }
+  };
   let last: LiveSnapshot | undefined;
   let official: OfficialSnapshot | undefined;
   let media: MediaSnapshot | undefined;
@@ -630,6 +663,7 @@ export function mountLiveBoard(root: HTMLElement): void {
         if (!summary.sources.length && !cec) card.querySelector('.lb-meta')!.textContent = fetchFailed ? '資料暫時無法取得' : '載入中…';
         return card;
       }));
+      renderLeads(MAYOR_RACES.map(race => summarizeRace({ contests: [], samples: [], latest: media?.readings ?? [] }, race, officialFor(race.id))));
       const stamp = official ? `・中選會快照 ${taipeiClock(official.generatedAt)}` : '';
       setStatus(fetchFailed ? '各台畫面暫時無法取得，稍後自動重試' + stamp + warnings : '載入中…');
       return;
@@ -637,7 +671,9 @@ export function mountLiveBoard(root: HTMLElement): void {
     sourceNames = new Map((last.sources ?? []).map(source => [source.id, source.name]));
     // Do not pull the distribution popover out from under the reader; refresh on the next poll instead.
     const paused = Boolean(grid.querySelector('.lb-box:hover, .lb-dist:hover, :focus'));
-    if (!paused) grid.replaceChildren(...summarizeBoard(last, official).map(summary => renderCard(summary, book, officialFor(summary.id))));
+    const summaries = summarizeBoard(last, official);
+    if (!paused) grid.replaceChildren(...summaries.map(summary => renderCard(summary, book, officialFor(summary.id))));
+    renderLeads(summaries);
     if (pace && !pace.matches(':focus-within')) {
       pace.replaceChildren(...renderPace(channelPace(last, official)));
       if (paceTitle) paceTitle.textContent = '各來源與中位數差距';

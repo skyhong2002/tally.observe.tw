@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { boardStatus, boxCaption, cecViewUrl, boxLabel, isStale, latestPerSource, median, MAYOR_RACES, quartiles, reportLine, spreadLine, summarizeBoard, summarizeRace } from '../src/live-board.ts';
+import { boardStatus, boxCaption, cecViewUrl, boxLabel, isStale, latestPerSource, median, MAYOR_RACES, quartiles, raceLead, reportLine, spreadLine, summarizeBoard, summarizeRace } from '../src/live-board.ts';
 import type { LiveSnapshot } from '../src/live-snapshot.ts';
 
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')) as LiveSnapshot;
@@ -205,4 +205,17 @@ test('an archived snapshot describes the end of capture without declaring counti
 test('an official count without a channel reading does not imply voting has yet to start', () => {
   const summary = summarizeBoard(prestart)[0];
   assert.equal(reportLine({ ...summary, official: { url: 'https://vote.cec.gov.tw/' } }), '僅有中選會快照');
+});
+
+test('the overview names a lead only when both numbers share a basis', () => {
+  const row = (name: string, votes?: number, fromOfficial = false) => ({ name, votes, fromOfficial });
+  assert.equal(raceLead([row('甲', 500), row('乙', 380)]).text, '領先 120');
+  assert.equal(raceLead([row('甲', 500, true), row('乙', 380)]).text, '前兩名來源不同，不計差距');
+  assert.equal(raceLead([row('甲', 500), row('乙')]).text, '其他人尚無讀值');
+  const tie = raceLead([row('甲', 500), row('乙', 500)]);
+  assert.equal(tie.text, '首位同票');
+  assert.equal(tie.leader, undefined);
+  assert.equal(raceLead([row('甲', 0), row('乙', 0)]).text, '尚未開出票數');
+  assert.equal(raceLead([row('甲')]).text, '尚無讀值');
+  assert.equal(raceLead([]).text, '尚無讀值');
 });
