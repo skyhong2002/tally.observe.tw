@@ -182,8 +182,7 @@ function visibleChannels(channels: Channel[]) {
   if (ids.length < 2) return new Set(ids);
   let choice = picked ?? startPick;
   if (choice instanceof Set) {
-    const chosen = choice;
-    const kept = ids.filter(id => chosen.has(id));
+    const kept = [...choice].filter(id => ids.includes(id));
     if (kept.length || !chosen.size) return new Set(kept);
     choice = startPick;
   }
@@ -345,8 +344,7 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
   empty.setAttribute('role', 'status');
 
   function syncPair(visible: Set<string>) {
-    const order = picked instanceof Set ? [...picked].filter(id => visible.has(id)) : [];
-    const shown = [...new Set([...order, ...visible])];
+    const shown = [...visible];
     const few = shown.length <= 2;
     for (const [index, select] of sides.entries()) {
       select.options[0].text = few ? '選擇來源' : `已顯示 ${shown.length} 台`;
@@ -362,7 +360,11 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
     const values = visible.size <= overlayLimit;
     key.className = `legend${values ? ' key-values' : ''}`;
     if (split) return key.replaceChildren(element('p', '每格一個來源，橫軸與縱軸相同。灰點是其他來源的取樣，供對照。'));
-    key.replaceChildren(...channels.filter(({ source }) => visible.has(source.id)).map(channel => {
+    // Keep the value under its picker, even if the selection reverses catalogue order.
+    const selected = visible.size <= 2
+      ? [...visible].map(id => channels.find(channel => channel.source.id === id)!)
+      : channels.filter(({ source }) => visible.has(source.id));
+    key.replaceChildren(...selected.map(channel => {
       const item = element('span');
       const name = element('b');
       name.append(swatch(channel), channel.source.name);
