@@ -356,6 +356,7 @@ async function start() {
   let allVillages: Promise<Region[]> | undefined;
   let displayed: Selection | undefined;
   let incomplete = false;
+  let loadedLevels = '';
   const stage = ui('map-canvas').closest<HTMLElement>('.map-stage')!;
   const panel = ui('map-results');
   const crumbs = ui('map-crumbs');
@@ -365,6 +366,8 @@ async function start() {
   const view = new MapView(ui<HTMLCanvasElement>('map-canvas'), area => {
     (window as { tallyTrack?: (name: string, params: object) => void }).tallyTrack?.('map_click',
       { mode: selection.mode, level: villageParent.has(area.id) ? 'village' : ['county', 'town', 'village'][currentDepth], area: area.name });
+    // With an area file missing the map shows the parent itself. Selecting it again must not replace the asked place.
+    if (area.id === selection.county || area.id === selection.town) return;
     const parent = selection.mode === 'local' ? villageParent.get(area.id) : undefined;
     if (parent) change({ county: parent.county.id, town: parent.town.id, village: area.id });
     else if (currentDepth === 0) change({ county: area.id, town: '', village: '' });
@@ -420,8 +423,11 @@ async function start() {
       : undefined;
     if (request !== renderId) return;
     if (refresh && reading()) return;
-    if (refresh && incomplete && !failed) return show();
+    // Headings and menus only change in a full render, so run one whenever another level has arrived.
+    const levels = `${failed}/${towns.length}/${villages.length}`;
+    if (refresh && incomplete && levels !== loadedLevels) return show();
     incomplete = failed;
+    loadedLevels = levels;
     const parts = localAreas?.length ? localAreas : town ? villages : county ? towns : state.counties;
     const areas = parts.length ? parts : [town ?? county!];
     const scope = [county?.id, town?.id, village?.id].filter(Boolean).join('/');
@@ -498,11 +504,12 @@ async function start() {
     const partyKey = '藍 國民黨・綠 民進黨・青 民眾黨・赭 其他或黨籍未明・灰 同票或無可比較票數';
     key.textContent = selection.mode === 'mayor' && currentDepth === 0 ? `領先者政黨，票差越大顏色越深。${partyKey}`
       : selection.mode === 'council' && councilMeta ? `應選名次內席次最多的政黨，席差越大顏色越深。${partyKey}`
+      : selection.mode === 'local' && failed ? '灰色：分區界線尚未載入，不代表沒有票數。'
       : selection.mode === 'local' ? '村里長領先者：藍 國民黨・綠 民進黨・赭 無黨籍・顏色越深差距越大・淺灰 同票或尚無資料'
       : selection.mode === 'referendum' && county ? `2026 僅有縣市合計，未提供鄉鎮或村里票色。可查下方 2022 正式結果。`
       : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・灰：同票或尚無有效票・顏色越深差距越大'
       : selection.mode === 'mayor' ? '縣市長票數只有全縣市合計，不分區上色。' + (areas.some(area => ownRaces(roster, placeOf(area as Region, currentDepth), 'mayor').length)
-        ? '藍綠色：已有 2026 鄉鎮市長即時畫面・灰色：尚無畫面' : '')
+        ? `藍綠色：已有 2026 ${currentDepth === 2 ? '村里長或鄉鎮市長' : '鄉鎮市長'}即時畫面・灰色：尚無畫面` : '')
       : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     if (!refresh) {
       options(ui('map-county'), state.counties, selection.county, '全臺', directory);
@@ -533,6 +540,7 @@ async function start() {
       }
     }
     stage.inert = panel.inert = crumbs.inert = false;
+    const openBoxes = live.openBoxes(panel);
     for (const element of panel.querySelectorAll<HTMLDetailsElement>('details[data-race]')) opened.set(element.dataset.race!, element.open);
     const archiveOpen = panel.querySelector<HTMLDetailsElement>('details.m26-archive')?.open ?? false;
     panel.replaceChildren();
@@ -618,6 +626,7 @@ async function start() {
       if (!results.length) archive.append(text('p', '中選會資料中沒有這個地區的正式得票。'));
     }
     panel.append(archive);
+    live.reopenBoxes(panel, openBoxes);
     ui('map-retry').hidden = !failed;
     status.textContent = failed ? `${county ? '分區' : '村里'}地圖與名單暫時無法讀取，以下列${town?.name ?? county?.name ?? '全臺'}層級的資料。`
       : resultArea.combined ? `中選會合併公布 ${resultArea.name} 的票數，以下為合計。`

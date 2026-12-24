@@ -155,7 +155,7 @@ export function renderMonitor(root: HTMLElement, intervalMs = 15_000) {
       if (!data || typeof data.generatedAt !== 'string' || !Array.isArray(data.sources) || !Array.isArray(data.latest) || !Array.isArray(data.contests)) throw new Error('格式不符');
       last = data;
     } catch (cause) {
-      error = cause instanceof TypeError ? '網路連線失敗' : cause instanceof Error ? cause.message : String(cause);
+      error = cause instanceof TypeError ? '網路連線失敗' : cause instanceof SyntaxError ? '格式不符' : cause instanceof Error ? cause.message : String(cause);
     }
     draw(root, last, error);
     if (retry) {
@@ -164,7 +164,7 @@ export function renderMonitor(root: HTMLElement, intervalMs = 15_000) {
       if (focused && !error) root.querySelector<HTMLElement>('#monitor-title')?.focus({ preventScroll: true });
     }
     const stamp = root.querySelector<HTMLElement>('[data-monitor="checked"]');
-    if (stamp) stamp.textContent = `頁面最近檢查 ${clock.format(Date.now())}・每 ${intervalMs / 1000} 秒更新`;
+    if (stamp) stamp.textContent = `頁面最近檢查 ${clock.format(Date.now())}・${last?.archivedAt ? '已封存，內容不再變動' : `每 ${intervalMs / 1000} 秒更新`}`;
   };
   retry?.addEventListener('click', () => void refresh());
   void refresh();

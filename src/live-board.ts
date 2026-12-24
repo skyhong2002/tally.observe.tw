@@ -448,7 +448,6 @@ function renderBox(row: CandidateRow, scale: number, panel: HTMLElement): HTMLEl
     box.setAttribute('aria-expanded', 'false');
     box.classList.add('dismissed');
   };
-  box.addEventListener('blur', close);
   box.addEventListener('pointerenter', () => box.classList.remove('dismissed'));
   box.addEventListener('click', () => {
     if (box.getAttribute('aria-expanded') === 'true') close();
@@ -498,6 +497,14 @@ export function renderRaceCard(summary: RaceSummary, options: RaceCardOptions = 
 /** Channel names for popovers; call with each fresh snapshot. */
 export function useSourceNames(snapshot: Pick<LiveSnapshot, 'sources'>) {
   sourceNames = new Map((snapshot.sources ?? []).map(source => [source.id, source.name]));
+}
+
+/** Details a reader opened stay open when the cards are drawn again. */
+export function openBoxes(root: ParentNode): Set<string | undefined> {
+  return new Set([...root.querySelectorAll<HTMLElement>('.lb-box[aria-expanded="true"]')].map(box => box.dataset.key));
+}
+export function reopenBoxes(root: ParentNode, open: Set<string | undefined>): void {
+  if (open.size) for (const box of root.querySelectorAll<HTMLElement>('.lb-box')) if (open.has(box.dataset.key)) box.setAttribute('aria-expanded', 'true');
 }
 
 let cardSerial = 0;
@@ -558,6 +565,7 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
     if (plotted) {
       const panel = renderDistribution(row, scale, official?.updatedAt);
       const box = renderBox(row, scale, panel);
+      box.dataset.key = `${summary.id}|${row.name}`;
       votes.htmlFor = box.id;
       votes.title = '展開或收合各台票數與取樣時間';
       votes.addEventListener('mousedown', event => event.preventDefault());
@@ -662,6 +670,7 @@ export function mountLiveBoard(root: HTMLElement): void {
     if (retry) retry.hidden = !fetchFailed && !warnings;
     if (!last) {
       const place = placed();
+      const open = openBoxes(grid);
       if (place >= 0 || !grid.matches(':focus-within')) grid.replaceChildren(...MAYOR_RACES.map(race => {
         const cec = officialFor(race.id);
         const summary = summarizeRace({ contests: [], samples: [], latest: media?.readings ?? [] }, race, cec);
@@ -669,6 +678,7 @@ export function mountLiveBoard(root: HTMLElement): void {
         if (!summary.sources.length && !cec) card.querySelector('.lb-meta')!.textContent = fetchFailed ? '資料暫時無法取得' : '載入中…';
         return card;
       }));
+      reopenBoxes(grid, open);
       if (place >= 0) focusCard(place);
       renderLeads(MAYOR_RACES.map(race => summarizeRace({ contests: [], samples: [], latest: media?.readings ?? [] }, race, officialFor(race.id))));
       const stamp = official ? `・中選會快照 ${taipeiClock(official.generatedAt)}` : '';
@@ -680,7 +690,9 @@ export function mountLiveBoard(root: HTMLElement): void {
     const paused = Boolean(grid.querySelector('.lb-box:hover, .lb-dist:hover, :focus:not(.lb-city)'));
     const place = placed();
     const summaries = summarizeBoard(last, official);
+    const open = openBoxes(grid);
     if (!paused) grid.replaceChildren(...summaries.map(summary => renderCard(summary, book, officialFor(summary.id))));
+    if (!paused) reopenBoxes(grid, open);
     if (!paused && place >= 0) focusCard(place);
     renderLeads(summaries);
     if (pace && !pace.matches(':focus-within')) {
@@ -704,7 +716,7 @@ export function mountLiveBoard(root: HTMLElement): void {
         read<MediaSnapshot>('/media-official.json').catch(() => undefined),
         read<OfficialSnapshot>('/cec-official.json').catch(() => undefined),
       ]);
-      warnings = (!cec && official ? `。中選會更新失敗，沿用 ${taipeiClock(official.generatedAt)} 快照` : '') +
+      warnings = (cec ? '' : official ? `。中選會更新失敗，沿用 ${taipeiClock(official.generatedAt)} 快照` : '。未取得中選會快照，目前只列各台讀值') +
         (!news && media?.readings.length ? `。媒體 API 更新失敗，沿用 ${taipeiClock(media.generatedAt)} 讀值` : '');
       if (news) media = news;
       if (cec) official = cec;

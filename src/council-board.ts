@@ -108,7 +108,17 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   const board = await loadBoard();
   const switcher = root.querySelector<HTMLElement>('[data-council-cities]') ?? root.appendChild(el('div', 'cb-cities'));
   const grid = root.querySelector<HTMLElement>('[data-council-grid]') ?? root.appendChild(el('ol', 'lb-grid cb-grid'));
-  let city = readCity();
+  // A shared link names the city and ward. Otherwise start from this browser's last city.
+  const linked = new URL(location.href).searchParams;
+  let linkedWard = linked.get('ward');
+  let city = COUNCIL_CITIES.find(([, code]) => code === linked.get('council'))?.[0] ?? readCity();
+  const share = () => {
+    const url = new URL(location.href);
+    url.searchParams.set('council', COUNCIL_CITIES.find(([name]) => name === city)?.[1] ?? '');
+    if (district.value) url.searchParams.set('ward', district.value);
+    else url.searchParams.delete('ward');
+    history.replaceState(history.state, '', url);
+  };
   let snapshot: LiveSnapshot | undefined;
   let media: MediaSnapshot | undefined;
   let official: OfficialSnapshot | undefined;
@@ -121,10 +131,16 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     if (city === name) return;
     city = name;
     saveCity(city);
+    linkedWard = null;
+    district.value = '';
+    share();
     void render(true);
   };
   cityPicker.addEventListener('change', () => pickCity(cityPicker.value));
-  district.addEventListener('change', () => void render());
+  district.addEventListener('change', () => {
+    share();
+    void render();
+  });
   const buttons = COUNCIL_CITIES.map(([name]) => {
     const button = el('button', 'cb-city', name);
     button.type = 'button';
@@ -166,9 +182,10 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     const races = councilRacesOf(roster, city);
     const options = [new Option('全部選區', ''), ...races.map(race => new Option(districtLabel(race.id, metaFile[race.id]), race.id))];
     if (district.length !== options.length || options.some((option, i) => option.text !== district.options[i].text || option.value !== district.options[i].value)) {
-      const selected = district.value;
+      const selected = district.value || linkedWard;
+      linkedWard = null;
       district.replaceChildren(...options);
-      if (races.some(race => race.id === selected)) district.value = selected;
+      if (selected && races.some(race => race.id === selected)) district.value = selected;
     }
     district.disabled = !races.length;
     if (!races.length) {
@@ -176,12 +193,14 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
       return;
     }
     const data = snapshot ?? { contests: [], latest: [], samples: [] };
+    const open = board.openBoxes(grid);
     grid.replaceChildren(...races.filter(race => !district.value || district.value === race.id).map(race => {
       const cec = official?.races.find(item => item.raceId === race.id);
       const meta = metaFile[race.id];
       const summary = board.summarizeRace(data, { id: race.id, city: districtLabel(race.id, meta), choices: race.c }, cec);
       return board.renderRaceCard(summary, { book: councilBook(race, meta), seats: meta?.seats, official: cec, officialUrl: meta?.url });
     }));
+    board.reopenBoxes(grid, open);
   };
   void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() as Promise<CouncilMetaFile> : {}).then(data => {
     metaFile = data;
@@ -204,13 +223,14 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     pending = true;
     const failures: string[] = [];
     // Supplemental files may be absent. Flag failures when a retained value still affects the ranking.
-    async function update<T extends { generatedAt: string }>(url: string, previous: T | undefined, label: string) {
+    async function update<T extends { generatedAt: string }>(url: string, previous: T | undefined, label: string, required = false) {
       try {
         const reply = await fetch(url, { cache: 'no-store' });
         if (!reply.ok) throw new Error(String(reply.status));
         return await reply.json() as T;
       } catch {
         if (previous) failures.push(`${label}更新失敗，保留 ${board.taipeiClock(previous.generatedAt)} 的資料。`);
+        else if (required) failures.push(`未取得${label}，目前只列各台讀值。`);
         return previous;
       }
     }
@@ -218,7 +238,7 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
       const [live, news, cec] = await Promise.all([
         update<LiveSnapshot>('/live-monitor.json', undefined, '各台議員畫面'),
         update('/media-official.json', media, '媒體 API'),
-        update('/cec-council.json', official, '中選會議員票數'),
+        update('/cec-council.json', official, '中選會議員票數', true),
       ]);
       media = news;
       official = cec;

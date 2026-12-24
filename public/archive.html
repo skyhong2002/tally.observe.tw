@@ -130,6 +130,7 @@
     .ar-row .med { font-size: 1em; }
     .ar-tip { max-width: 100%; white-space: normal; z-index: 1; }
     .ar-chart svg text { font-size: 16px; }
+    @media (min-width: 861px) { #ar-ref-chart svg text { font-size: 12px; } }
     @container (max-width: 620px) {
       .ar-chart svg text { font-size: 24px; }
       .ar-chart svg .medium { display: none; }
@@ -370,6 +371,12 @@
 
     // ---- chart: CEC solid, channel median dashed, each channel thin grey for the selected candidate ----
     const axis = value => value >= 10000 ? `${Number((value / 10000).toFixed(1))}萬` : Math.round(value).toLocaleString();
+    // Round gridlines, so a value can be read between them.
+    const gridValues = max => {
+      const raw = max / 4, size = 10 ** Math.floor(Math.log10(Math.max(1, raw)));
+      const step = [1, 2, size >= 1000 ? 2.5 : 5, 5, 10].find(n => n * size >= raw) * size;
+      return Array.from({ length: Math.floor(max / step) + 1 }, (_, i) => i * step);
+    };
     const W = 900, L = 130, R = 58, T = 24, B = 52;
     // A phone shows the same 900 units in a third of the width, so give the plot more height there.
     const phone = matchMedia('(max-width: 40rem)');
@@ -470,8 +477,8 @@
       max *= 1.06;
       const y = v => H - B - v / max * (H - B - T);
       let svg = '';
-      for (let k = 0; k <= 4; k++) { const v = max * k / 4; svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3442"/><text x="${L - 6}" y="${y(v) + 4}" fill="#bdb7ad" font-size="11" text-anchor="end">${axis(v)}</text>`; }
-      for (let m = 0; m <= last; m += tickStep) svg += `<text class="${m % (tickStep * 2) ? 'medium' : ''}" x="${x(m)}" y="${H - 12}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m, true)}</text>`;
+      for (const v of gridValues(max)) svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3442"/><text x="${L - 6}" y="${y(v) + 4}" fill="#bdb7ad" font-size="11" text-anchor="end">${axis(v)}</text>`;
+      for (let m = 0; m <= last; m += tickStep) svg += `<text class="${m % (tickStep * 2) ? 'medium' : ''}" x="${x(m)}" y="${H - 12}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m, true)}</text>` + (m === 480 ? `<text class="medium" x="${x(m)}" y="${H - 30}" fill="#bdb7ad" text-anchor="middle">次日</text>` : '');
       const channelIds = Object.keys(race.channels);
       for (const id of channelIds) {
         const series = race.channels[id];
@@ -611,6 +618,19 @@
     function renderMayors() {
       replaceCards($('ar-mayor-grid'), mayors.races.map(race => card(race, race.city, race.id === mayorPick, id => pickMayor(id, 'card'))));
     }
+    // Rotating a phone changes the plot's proportions. Keep the reader's candidate, stations and scale.
+    const redraw = (root, race, title) => {
+      if (!race || !root.querySelector('select')) return;
+      const source = root.id === 'ar-mayor-chart' && race.city === query.get('city') ? query.get('source') : null;
+      chart(root, race, title, root.querySelector('select').value, source,
+        new Set([...root.querySelectorAll('.ar-chip[aria-pressed=true]')].map(chip => chip.dataset.src)), root.querySelector('.ar-solo')?.getAttribute('aria-pressed') === 'true');
+    };
+    phone.addEventListener('change', () => {
+      const race = mayors.races.find(r => r.id === mayorPick), ward = council?.races.find(r => r.id === councilPick);
+      if (race) redraw($('ar-mayor-chart'), race, `${race.city}${race.office}`);
+      if (ward) redraw($('ar-council-chart'), ward, `${ward.id.split('-')[2]} ${districtName(ward.id)}`);
+      renderReferendum();
+    });
     const renderMayorChart = (fromTiming = false) => {
       const race = mayors.races.find(r => r.id === mayorPick);
       $('ar-timing').textContent = `比較${race.city}各來源首次達標時間 →`;
@@ -703,8 +723,8 @@
       }
       const Hh = phone.matches ? 560 : 320, max = Math.max(1, ...national.agree, ...national.disagree) * 1.08, y = v => Hh - B - v / max * (Hh - B - T);
       let svg = '';
-      for (let k = 0; k <= 4; k++) { const v = max * k / 4; svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3442"/><text x="${L - 6}" y="${y(v) + 4}" fill="#bdb7ad" font-size="11" text-anchor="end">${axis(v)}</text>`; }
-      for (let m = 0; m <= last; m += tickStep) svg += `<text class="${m % (tickStep * 2) ? 'medium' : ''}" x="${x(m)}" y="${Hh - 12}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m, true)}</text>`;
+      for (const v of gridValues(max)) svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3442"/><text x="${L - 6}" y="${y(v) + 4}" fill="#bdb7ad" font-size="11" text-anchor="end">${axis(v)}</text>`;
+      for (let m = 0; m <= last; m += tickStep) svg += `<text class="${m % (tickStep * 2) ? 'medium' : ''}" x="${x(m)}" y="${Hh - 12}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m, true)}</text>` + (m === 480 ? `<text class="medium" x="${x(m)}" y="${Hh - 30}" fill="#bdb7ad" text-anchor="middle">次日</text>` : '');
       const line = (values, stroke) => `<path d="${pathOf(national.t, values, y)}" fill="none" stroke="${stroke}" stroke-width="2"/>`;
       svg += line(national.agree, '#3fae8c') + line(national.disagree, '#c4708a');
       const i = Math.max(0, at(national, minute));

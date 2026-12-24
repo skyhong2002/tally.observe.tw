@@ -106,7 +106,10 @@ function reveal(id: string) {
   if (view) showView(view);
   // A link to a row without votes has to bring that row back.
   const filtered = target?.closest('tr[data-empty]')?.closest<HTMLElement>('.table-wrap');
-  if (filtered) setReadable(filtered.id, false);
+  if (filtered) {
+    document.querySelector<HTMLInputElement>(`[data-readable="${filtered.id}"]`)!.dataset.wanted = 'false';
+    setReadable(filtered.id, false);
+  }
   if (target?.closest('tr[data-off]')) {
     evidenceTime.value = '';
     filterTime();
@@ -121,7 +124,10 @@ function setReadable(id: string, on: boolean) {
 }
 
 for (const box of document.querySelectorAll<HTMLInputElement>('[data-readable]')) {
-  box.addEventListener('change', () => setReadable(box.dataset.readable!, box.checked));
+  box.addEventListener('change', () => {
+    box.dataset.wanted = String(box.checked);
+    setReadable(box.dataset.readable!, box.checked);
+  });
 }
 
 /** Offer to skip the rows without votes, and say how many of each there are. */
@@ -130,7 +136,7 @@ function countReadable(id: string) {
   const readable = rows - byId(id).querySelectorAll('tr[data-empty]:not([data-off])').length;
   const label = document.querySelector<HTMLInputElement>(`[data-readable="${id}"]`)!.closest('label')!;
   label.hidden = !readable || readable === rows;
-  if (label.hidden) setReadable(id, false);
+  setReadable(id, !label.hidden && label.querySelector('input')!.dataset.wanted === 'true');
   label.querySelector('span')!.textContent = `只看有票數的 ${readable} 列（共 ${rows} 列）`;
 }
 
@@ -395,7 +401,7 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
     const shown = [...visible];
     const few = shown.length <= 2;
     for (const [index, select] of sides.entries()) {
-      select.options[0].text = few ? '選擇來源' : `共 ${shown.length} 台`;
+      select.options[0].text = few ? '選擇來源' : `顯示 ${shown.length} 台`;
       select.value = few ? shown[index] ?? '' : '';
       for (const option of select.querySelectorAll<HTMLOptionElement>('option[data-channel]')) {
         option.disabled = few && option.value === shown[1 - index];
@@ -407,7 +413,7 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
     const split = visible.size > overlayLimit && !stacked;
     const values = visible.size <= overlayLimit;
     key.className = `legend${values ? ' key-values' : ''}`;
-    if (split) return key.replaceChildren(element('p', `每格一台，兩軸相同，灰點是其他台。數字是 ${minuteLabel(activeCadenceMinute)} 的讀值，「—」表示前後五分鐘沒有取樣。${howToRead}`));
+    if (split) return key.replaceChildren(element('p', `每格一台，兩軸相同，灰點是其他台。數字取最接近 ${minuteLabel(activeCadenceMinute)} 的讀值，旁註取樣早晚。「—」表示前後五分鐘沒有可用讀值。${howToRead}`));
     // Keep the value under its picker, even if the selection reverses catalogue order.
     const selected = visible.size <= 2
       ? [...visible].map(id => channels.find(channel => channel.source.id === id)!)
@@ -617,6 +623,29 @@ function setMinute(minute: number, control: Element) {
   persistUrl();
 }
 
+/** The archived frame when there is one, the original video, and a player at that second. */
+function proofOf(source: Source, href: string, alt: string) {
+  const rest: Node[] = [];
+  const screenshot = frameScreenshot(href, frameImages);
+  if (screenshot) {
+    const image = element('img');
+    image.src = screenshot;
+    image.alt = alt;
+    const anchor = external(screenshot, '');
+    anchor.append(image);
+    rest.push(anchor);
+  }
+  if (!screenshot) rest.push(element('p', '這筆取樣沒有存檔截圖，可回原影片核對。', 'caption'));
+  rest.push(external(href, '回到原影片 ↗'));
+  const link = new URL(href);
+  const videoId = link.searchParams.get('v') ?? '';
+  const time = link.searchParams.get('t')?.match(/^(\d+)s$/)?.[1];
+  if (link.hostname === 'www.youtube.com' && /^[\w-]{11}$/.test(videoId) && time !== undefined) {
+    rest.push(showPlayer({ ...source, videoId }, Number(time)));
+  }
+  return rest;
+}
+
 function previewStack(point: StackPoint, source: Source, readings: Reading[], reading: Reading) {
   const clock = chartClock[point.clockBasis];
   const title = element('strong', `${source.name}・${point.clock}・${clock}`);
@@ -626,31 +655,14 @@ function previewStack(point: StackPoint, source: Source, readings: Reading[], re
     const percent = point.total ? `（${shareFormat.format(votes / point.total)}）` : '';
     candidates.append(element('li', `${name} ${format.format(votes)} 票${percent}`, name === activeCandidate ? 'current-candidate' : undefined));
   }
-  const rest: Node[] = [];
-  const screenshot = frameScreenshot(point.href, frameImages);
-  if (screenshot) {
-    const image = element('img');
-    image.src = screenshot;
-    image.alt = `${source.name} ${point.clock} 的票數畫面`;
-    const anchor = external(screenshot, '');
-    anchor.append(image);
-    rest.push(anchor);
-  }
-  if (!screenshot) rest.push(element('p', '這筆取樣沒有存檔截圖，可回原影片核對。', 'caption'));
-  rest.push(external(point.href, '回到原影片 ↗'));
-  const link = new URL(point.href);
-  const videoId = link.searchParams.get('v') ?? '';
-  const time = link.searchParams.get('t')?.match(/^(\d+)s$/)?.[1];
-  if (link.hostname === 'www.youtube.com' && /^[\w-]{11}$/.test(videoId) && time !== undefined) {
-    rest.push(showPlayer({ ...source, videoId }, Number(time)));
-  }
-  stackBoard.show(source, readings, reading, [title, summary, candidates], rest);
+  stackBoard.show(source, readings, reading, [title, summary, candidates], proofOf(source, point.href, `${source.name} ${point.clock} 的票數畫面`));
 }
 
 type Scale = { x: (second: number) => number; y: (value: number) => number };
 type Panel = {
   channel: Channel;
   trace: [second: number, value: number][];
+  ends?: () => [second: number, value: number, name: string][];
   paint: (lines: SVGElement, points: SVGElement, scale: Scale, small: boolean, fill: boolean) => void;
 };
 type Axis = { first: number; last: number; lower: number; upper: number; step: number; format: (value: number) => string; label: string };
@@ -665,7 +677,7 @@ function plotPanels(panels: Panel[], { first, last, lower, upper, step, format, 
   const split = panels.length > overlayLimit && !stacked;
   const columns = split ? phone ? 2 : 4 : 1;
   const width = phone ? 380 : 960;
-  const left = 62, right = split ? 8 : 24, gap = 14, head = split ? 28 : 24, foot = split ? 24 : 32;
+  const left = 62, right = split ? 8 : 24, gap = 14, head = split ? 44 : 24, foot = split ? 24 : 32;
   const plotHeight = split ? phone ? 72 : 88 : 244;
   const cellWidth = (width - left - right - gap * (columns - 1)) / columns;
   const cellHeight = head + plotHeight + foot;
@@ -687,10 +699,10 @@ function plotPanels(panels: Panel[], { first, last, lower, upper, step, format, 
     }
     if (split) {
       const { color, shape, source } = members[0].channel;
-      board.append(drawMark(shape, start + 6, top - 14, 4.6, { fill: color }), svg('text', { x: start + 16, y: top - 9, class: 'panel-name' }, source.name));
+      board.append(drawMark(shape, start + 6, top - 30, 4.6, { fill: color }), svg('text', { x: start + 16, y: top - 25, class: 'panel-name' }, source.name));
       const reading = nearestReading(members[0].channel.readings, activeCadenceMinute);
       const near = Math.abs(Math.floor(reading.second / 60) - activeCadenceMinute) <= readingWindow;
-      board.append(svg('text', { x: end, y: top - 9, class: 'panel-value', 'text-anchor': 'end' }, near ? reading.value.replace(' 票', '') : '—'));
+      board.append(svg('text', { x: start + 16, y: top - 9, class: 'panel-value' }, near ? `${reading.value.replace(' 票', '')}・${clockDrift(reading.clock, activeCadenceMinute)}` : '—'));
       // Show only observations in the background, without connecting gaps between them.
       for (const { trace, channel } of panels) {
         if (channel === members[0].channel) continue;
@@ -702,6 +714,16 @@ function plotPanels(panels: Panel[], { first, last, lower, upper, step, format, 
     const lines = svg('g'), points = svg('g');
     for (const { paint } of members) paint(lines, points, { x, y }, split, split || members.length <= 2);
     board.append(lines, points);
+    if (!split && members.length && members.length <= 2) {
+      // Name the lines where they end, on the channel that runs longest.
+      const longest = members.reduce((best, item) => (item.trace.at(-1)?.[0] ?? 0) > (best.trace.at(-1)?.[0] ?? 0) ? item : best);
+      let below = Infinity;
+      for (const [second, value, name] of longest.ends?.() ?? []) {
+        const at = Math.min(y(value) - 9, below - 15);
+        below = at;
+        board.append(svg('text', { x: Math.min(x(second) + 4, end), y: at, class: 'line-name', 'text-anchor': 'end' }, name));
+      }
+    }
   }
   return board;
 }
@@ -774,11 +796,11 @@ function drawStacks(district: District | undefined, sources: Source[], candidate
   note.textContent += ' 虛線只連接前後兩筆可比較的取樣，不代表中間讀值。';
 
   const shown = candidates.includes(candidate) ? candidate : metric === 'share' ? candidates[0] : undefined;
-  const unit = metric === 'share' ? '得票比例' : '票數';
   const valueOf = (point: StackPoint) => {
+    // The number has to be one of the drawn lines: the total, or the chosen share.
     const votes = point.bands.find(({ name }) => name === shown)?.votes;
-    if (votes === undefined) return `${format.format(point.total)} 票`;
-    return metric === 'votes' ? `${format.format(votes)} 票` : point.total ? shareFormat.format(votes / point.total) : '—';
+    if (metric === 'votes' || votes === undefined) return `${format.format(point.total)} 票`;
+    return point.total ? shareFormat.format(votes / point.total) : '—';
   };
   const labelOf = (point: StackPoint, source: Source) => {
     const votes = point.bands.map(({ name, votes }) => `${name} ${format.format(votes)} 票`).join('、');
@@ -802,11 +824,12 @@ function drawStacks(district: District | undefined, sources: Source[], candidate
   byId('stack-context').textContent = !district ? '' : [district.name,
     ...(stackTally ? [spanLabel(stackTally), `${stackTally.channels} 台 ${format.format(stackTally.count)} 筆`] : [])].join('・');
   const caption: (string | Node)[] = [];
-  if (candidate && shown === candidate) caption.push(`讀值列 ${candidate} 的${unit}。`);
+  const listed = metric === 'share' && shown ? `${shown}的得票比例` : '共同候選人合計';
+  if (metric === 'share' && candidate && shown === candidate) caption.push(`讀值列 ${listed}。`);
   else {
-    caption.push(`${candidate ? `${candidate}不在各台共同候選人之列，` : ''}讀值改列${shown ? `${shown}的${unit}` : '共同候選人小計'}。`);
+    caption.push(`${candidate && !candidates.includes(candidate) ? `${candidate}不在各台共同候選人之列，` : ''}讀值列${listed}。`);
     if (candidate) {
-      const link = element('a', `查 ${candidate} 的各台讀值 ↓`);
+      const link = element('a', `查 ${candidate} 的各台讀值 ↑`);
       link.href = '#curve';
       link.addEventListener('click', () => { curveBoard.options.open = true; });
       caption.push(link, ' ');
@@ -819,6 +842,10 @@ function drawStacks(district: District | undefined, sources: Source[], candidate
     return {
       channel,
       trace: groups.flat().sort((a, b) => a.second - b.second).map(point => [point.second, point.bands.at(-1)!.upper]),
+      ends: () => {
+        const last = groups.flat().reduce((best, point) => point.second > best.second ? point : best);
+        return last.bands.map(({ name, upper }, index) => [last.second, upper, index === last.bands.length - 1 && index ? '合計' : index ? `＋${name}` : name]);
+      },
       paint: (lines, points, { x, y }, small, fill) => {
         for (const bridge of channelBridges(groups, metric).filter(item => !item.common)) {
           const line = svg('line', {
@@ -863,7 +890,7 @@ function drawStacks(district: District | undefined, sources: Source[], candidate
       first, last, lower: 0, upper, step, label: '各頻道候選人堆疊折線圖',
       format: value => metric === 'share' ? shareFormat.format(value) : axisVotes(format, value),
     });
-  }, candidates.length > 1 ? `讀值列${shown ?? '共同候選人小計'}。線由下往上疊加${candidates.join('、')}，粗線是合計。` : '');
+  }, candidates.length > 1 ? `讀值列${listed}。線由下往上疊加${candidates.join('、')}，粗線是合計。` : '');
   if (!catalog.length) {
     const empty = element('p', !recorded.length ? year === 2026 ? '此選區與來源尚無開票票數。' : '此選區與來源尚無已複核的開票票數。'
       : metric === 'share' && candidates.length ? '共同候選人尚無可計算比例的票數。'
@@ -1174,7 +1201,7 @@ function renderCadence(year: Year, district: District | undefined, sources: Sour
     otherFrames.set(frame.source, items);
   }
   status.textContent = `截圖按畫面時間或平台推算分格，每台以 16:00–24:00 的 ${slots.length} 格為分母。時段與各台讀值同步，不隨候選人選項改變。`;
-  status.append(' ', jumpLink('各台讀值 →', 'stack-options'));
+  status.append(' ', jumpLink('各台讀值 →', 'curve-options'));
   for (const source of sources) {
     const districtId = district?.id ?? '';
     const byTime = bySource.get(source.id);
@@ -1301,7 +1328,7 @@ function scaleFor(values: number[]) {
   const max = Math.max(0, ...values);
   const raw = Math.max(1, (max - min) / 5);
   const magnitude = 10 ** Math.floor(Math.log10(raw));
-  const step = ([1, 2, 5, 10].find(value => value * magnitude >= raw) ?? 10) * magnitude;
+  const step = ([1, 2, magnitude >= 1000 ? 2.5 : 5, 5, 10].find(value => value * magnitude >= raw) ?? 10) * magnitude;
   return { step, lower: Math.floor(min / step) * step, upper: Math.max(max === min ? step : 0, Math.ceil(max / step) * step) };
 }
 
@@ -1359,15 +1386,7 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
         second: point.second, clock: point.clock, value: `${(changes ? signed : format).format(point.count)} 票`,
         label: `${source.name}・${point.description}`, href: point.href,
       };
-      const screenshot = changes ? undefined : frameScreenshot(point.href, frameImages);
-      if (screenshot) reading.open = () => {
-        const image = element('img');
-        image.src = screenshot;
-        image.alt = reading.label;
-        const still = external(screenshot, '');
-        still.append(image);
-        curveBoard.show(source, readings, reading, [element('p', reading.label)], [still, external(point.href, '回到原始影片 ↗')]);
-      };
+      if (!changes) reading.open = () => curveBoard.show(source, readings, reading, [element('p', reading.label)], proofOf(source, point.href, reading.label));
       readings.push(reading);
       byPoint.set(point, reading);
     }
@@ -1412,7 +1431,7 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
   });
   const latest = points.reduce((last, point) => point.second > last.second ? point : last);
   const latestSource = series.find(item => item.groups.some(group => group.includes(latest)))!;
-  chart.prepend(element('p', `最晚一筆・${latestSource.source.name}・${latest.description}`, 'latest-reading'));
+  chart.querySelector(':scope > svg')!.after(element('p', `最晚一筆・${latestSource.source.name}・${latest.description}`, 'latest-reading'));
   byId('chart-caption').textContent = changes
     ? '相鄰的兩次五分鐘取樣相減，保留負值。點資料點可核對前後兩格。'
     : '點選可核對截圖與原片。空心點的畫面鐘由 OCR 讀取。相隔超過五分鐘的點斷線。';
@@ -1710,6 +1729,7 @@ function render(persist = true) {
   const preferredDistrict = districts.some(district => district.id === activeDistrict) ? activeDistrict : defaultDistrict?.id ?? '';
   setOptions(districtSelect, districts.map(district => [district.id, `${district.name}・${district.election}`]), preferredDistrict, '尚無公開選區');
   const mismatch = byId('query-warning');
+  const asked = { candidate: activeCandidate, source: activeSource };
   if (!persist && activeDistrict && activeDistrict !== districtSelect.value) {
     const selected = districtSelect.selectedOptions[0]?.text;
     mismatch.textContent = selected && districtSelect.value
@@ -1727,6 +1747,11 @@ function render(persist = true) {
   setOptions(sourceSelect, allSources.length ? [['', '所有來源'], ...allSources.map(source => [source.id, source.name] as [string, string])] : [],
     activeSource, '尚無公開來源');
   activeSource = sourceSelect.value;
+  if (!persist && mismatch.hidden) {
+    const lost = [asked.candidate && asked.candidate !== activeCandidate && '候選人', asked.source && asked.source !== activeSource && '來源'].filter(Boolean);
+    mismatch.textContent = lost.length ? `未取得連結指定的${lost.join('與')}，以下改列「${[activeCandidate, sourceSelect.selectedOptions[0]?.text].filter(Boolean).join('・')}」。` : '';
+    mismatch.hidden = !lost.length;
+  }
   const sources = activeSource ? allSources.filter(source => source.id === activeSource) : allSources;
   view = { district, sources };
   scope(edition, district);

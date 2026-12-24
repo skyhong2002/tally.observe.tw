@@ -87,29 +87,8 @@
 
     <section id="compare" class="task-view" data-view aria-label="比較各台">
       <nav class="view-links" aria-label="比較各台的內容">
-        <a href="#index-plate">共同候選人堆疊</a><a href="#stack-options">某時刻各台讀值</a><a href="#curve">單一候選人走勢</a>
+        <a href="#curve">單一候選人走勢</a><a href="#curve-options">某時刻各台讀值</a><a href="#index-plate">共同候選人堆疊</a>
       </nav>
-      <div class="status-plate">
-        <figure class="index-plate archive-plate" id="index-plate" aria-labelledby="plate-title">
-          <figcaption>
-            <div><strong id="plate-title">各頻道的開票走勢</strong><p id="stack-context"></p></div>
-            <div class="stack-controls">
-              <span id="plate-date"></span>
-              <label><span class="control-name">圖表指標</span><select id="stack-metric"><option value="votes">票數</option><option value="share">得票比例</option></select></label>
-            </div>
-          </figcaption>
-          <div id="stack-tools" class="board-tools" role="group" aria-label="頻道比較的來源與時刻" hidden></div>
-          <div id="stack-key" class="legend"></div>
-          <div id="plate" class="stack-plot" role="region" aria-label="堆疊折線圖" tabindex="0">讀取回放資料中…</div>
-          <details id="stack-options" class="reading-options" open hidden>
-            <summary id="stack-count">各台讀值與選台</summary>
-            <div id="stack-legend" class="reading-panel"></div>
-          </details>
-          <div id="stack-proof" class="stack-proof" role="region" aria-label="頻道比較的畫面證據" tabindex="-1" hidden></div>
-          <p id="stack-note" class="stack-note"></p>
-        </figure>
-      </div>
-
       <section id="curve" class="chapter" aria-labelledby="curve-title">
         <div class="section-head">
           <div><h2 id="curve-title">各來源顯示的票數</h2><p id="chart-context"></p></div>
@@ -119,14 +98,35 @@
         </div>
         <div id="curve-tools" class="board-tools" role="group" aria-label="走勢圖的來源與時刻" hidden></div>
         <div id="legend" class="legend"></div>
-        <div id="chart"></div>
-        <details id="curve-options" class="reading-options" hidden>
+        <div id="chart">讀取回放資料中…</div>
+        <details id="curve-options" class="reading-options" open hidden>
           <summary id="curve-count">各台讀值與選台</summary>
           <div id="curve-readings" class="reading-panel"></div>
         </details>
         <div id="chart-proof" class="chart-proof" role="region" aria-label="圖表資料點的畫面" tabindex="-1" hidden></div>
         <p id="chart-caption" class="caption"></p>
       </section>
+
+      <div class="status-plate">
+        <figure class="index-plate archive-plate" id="index-plate" aria-labelledby="plate-title">
+          <figcaption>
+            <div><strong id="plate-title">共同候選人堆疊</strong><p id="stack-context"></p></div>
+            <div class="stack-controls">
+              <span id="plate-date"></span>
+              <label><span class="control-name">圖表指標</span><select id="stack-metric"><option value="votes">票數</option><option value="share">得票比例</option></select></label>
+            </div>
+          </figcaption>
+          <div id="stack-tools" class="board-tools" role="group" aria-label="頻道比較的來源與時刻" hidden></div>
+          <div id="stack-key" class="legend"></div>
+          <div id="plate" class="stack-plot" role="region" aria-label="堆疊折線圖" tabindex="0">讀取回放資料中…</div>
+          <details id="stack-options" class="reading-options" hidden>
+            <summary id="stack-count">各台讀值與選台</summary>
+            <div id="stack-legend" class="reading-panel"></div>
+          </details>
+          <div id="stack-proof" class="stack-proof" role="region" aria-label="頻道比較的畫面證據" tabindex="-1" hidden></div>
+          <p id="stack-note" class="stack-note"></p>
+        </figure>
+      </div>
     </section>
 
     <section id="verify" class="task-view" data-view aria-label="核對畫面" hidden>

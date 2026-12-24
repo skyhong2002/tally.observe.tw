@@ -630,3 +630,4 @@ table tr:target { background: var(--highlight); }
   .lb-lead-who { font-size: .92rem; }
   .lb-lead-votes { font-size: 1.2rem; }
 }
+.lb-head .lb-official { display: inline-flex; align-items: center; min-height: 44px; margin-block: -.45rem; }

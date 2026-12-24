@@ -273,6 +273,7 @@ html { scroll-padding-top: 3.6rem; }
 #evidence-times[hidden] { display: none; }
 .monitor-retry { border: 1px solid var(--red); background: var(--surface); color: var(--red); padding: .3rem .9rem; font-weight: 700; margin-block: .5rem; }
 #plate .panel-value { fill: var(--gold); font: 700 13px var(--sans); }
+#plate .line-name { fill: var(--dark-ink); font: 700 13px var(--sans); paint-order: stroke; stroke: #171d29; stroke-width: 4px; }
 #chart .panel-value { fill: var(--red); font: 700 13px var(--sans); }
 #observation .board-tools .reading-nearest { border-color: var(--link); color: var(--link); font-weight: 700; }
 #observation .board-tools .reading-nearest[hidden] { display: none; }
@@ -298,4 +299,12 @@ html { scroll-padding-top: 3.6rem; }
   .reading-nearest { width: 100%; }
   #curve .metric { display: flex; align-items: center; gap: .5rem; }
   #evidence td[data-blank]:is(:nth-child(3), :nth-child(4), :nth-child(7)) { display: none; }
+  /* One sample: time and source, then status beside votes. */
+  #evidence tr { gap: .15rem .65rem; padding: .55rem .8rem; }
+  #evidence :is(th, td:nth-child(2), td:nth-child(5), td:nth-child(6))::before { content: none; }
+  #evidence td:nth-child(5) { grid-column: 1; grid-row: 2; }
+  #evidence td:nth-child(6) { grid-column: 2; grid-row: 2; }
+  #evidence td:nth-child(2) { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .6rem; }
+  #evidence td:nth-child(6)[data-blank]::after { content: ' 無票數'; font: .86rem var(--sans); color: var(--quiet); }
 }
+.chart-proof:not([hidden]) { padding: .6rem .75rem; }
