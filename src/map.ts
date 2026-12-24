@@ -297,9 +297,17 @@ async function start() {
   let referendum: ReferendumSnapshot | undefined;
   let councilMeta: Record<string, { seats: number; url?: string; candidates: Record<string, { no: number; party: string }> }> | undefined;
   let metaFailed = false;
+  let metaPending = false;
+  // Runs beside the vote requests and never delays them. Each poll tries again until the file has loaded.
   const loadCouncilMeta = async () => {
-    councilMeta ??= await fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() : undefined).catch(() => undefined);
+    if (councilMeta || metaPending) return;
+    metaPending = true;
+    councilMeta = await fetch('/council-meta-2026.json', { signal: AbortSignal.timeout(10_000) })
+      .then(reply => reply.ok ? reply.json() : undefined).catch(() => undefined);
+    metaPending = false;
+    const news = Boolean(councilMeta) || !metaFailed;
     metaFailed = !councilMeta;
+    if (news) show(true);
   };
   let liveFailed = false;
   let referendumFailed = false;
@@ -308,13 +316,13 @@ async function start() {
   let polled = false;
   const opened = new Map<string, boolean>();
   const poll = async () => {
+    void loadCouncilMeta();
     const wantLocal = selection.mode === 'local' || Boolean(selection.town);
     if (polling) {
       needsLocal = wantLocal;
       return;
     }
     polling = true;
-    await loadCouncilMeta();
     needsLocal = false;
     try {
       // A missing screen capture must not suppress independent CEC results.

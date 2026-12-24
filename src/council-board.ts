@@ -115,7 +115,8 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   const share = () => {
     const url = new URL(location.href);
     url.searchParams.set('council', COUNCIL_CITIES.find(([name]) => name === city)?.[1] ?? '');
-    if (district.value) url.searchParams.set('ward', district.value);
+    const ward = district.value || linkedWard;
+    if (ward) url.searchParams.set('ward', ward);
     else url.searchParams.delete('ward');
     history.replaceState(history.state, '', url);
   };
@@ -139,9 +140,10 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   };
   cityPicker.addEventListener('change', () => pickCity(cityPicker.value));
   // The map adds history entries on this page. After going back, the address must still name the ward on screen.
-  let chosen = false;
+  let chosen = linked.has('council');
   addEventListener('popstate', () => { if (chosen) share(); });
   district.addEventListener('change', () => {
+    linkedWard = null;
     chosen = true;
     share();
     void render();
@@ -209,17 +211,22 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   };
   // Seats come from this file. Without it nothing can be marked as inside the winning line, so say so and try again.
   const explain = root.querySelector<HTMLElement>('.lb-explain');
-  let metaLoaded = false;
+  let metaLoaded = false, metaPending = false, seatsMissing = false;
+  // Runs beside the vote requests and never delays them.
   const loadMeta = async () => {
-    if (metaLoaded) return true;
+    if (metaLoaded || metaPending) return;
+    metaPending = true;
     try {
-      const reply = await fetch('/council-meta-2026.json');
+      const reply = await fetch('/council-meta-2026.json', { signal: AbortSignal.timeout(10_000) });
       if (!reply.ok) throw new Error(String(reply.status));
       metaFile = await reply.json() as CouncilMetaFile;
       metaLoaded = true;
     } catch { /* The next poll tries again. */ }
-    if (explain) explain.hidden = !metaLoaded;
-    return metaLoaded;
+    metaPending = false;
+    seatsMissing = !metaLoaded;
+    if (explain) explain.hidden = seatsMissing;
+    tell();
+    await render();
   };
   const notice = el('p', 'lb-meta');
   notice.setAttribute('role', 'status');
@@ -232,9 +239,22 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   };
   grid.addEventListener('focusout', resume);
   grid.addEventListener('pointerout', resume);
+  let problems: string[] = [];
+  const tell = () => {
+    const all = [...problems, ...(seatsMissing ? ['應選席次暫時無法取得，先不標示應選名次。'] : [])];
+    if (!all.length && document.activeElement === retry) {
+      const active = cityPicker.offsetWidth ? cityPicker : switcher.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+      active?.focus({ preventScroll: true });
+    }
+    notice.hidden = retry.hidden = !all.length;
+    const text = all.length ? all.join('') + '每 15 秒自動重試。' : '';
+    if (notice.textContent !== text) notice.textContent = text;
+  };
   let pending = false;
   const poll = async () => {
-    if (document.hidden || pending) return;
+    if (document.hidden) return;
+    void loadMeta();
+    if (pending) return;
     pending = true;
     const failures: string[] = [];
     // Supplemental files may be absent. Flag failures when a retained value still affects the ranking.
@@ -249,7 +269,6 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
         return previous;
       }
     }
-    const seats = loadMeta();
     try {
       const [live, news, cec] = await Promise.all([
         update<LiveSnapshot>('/live-monitor.json', undefined, '各台議員畫面'),
@@ -264,15 +283,10 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     } catch {
       failures.push(snapshot ? `議員票數更新失敗，保留 ${board.taipeiClock(snapshot.generatedAt)} 的資料。` : '暫時無法取得各台議員票數。' + (official ? '仍可查看中選會快照。' : ''));
     } finally {
-      if (!await seats) failures.push('應選席次暫時無法取得，先不標示應選名次。');
       pending = false;
     }
-    if (!failures.length && document.activeElement === retry) {
-      const active = cityPicker.offsetWidth ? cityPicker : switcher.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
-      active?.focus({ preventScroll: true });
-    }
-    notice.hidden = retry.hidden = !failures.length;
-    notice.textContent = failures.length ? failures.join('') + '每 15 秒自動重試。' : '';
+    problems = failures;
+    tell();
     await render();
   };
   retry.addEventListener('click', poll);
