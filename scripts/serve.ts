@@ -105,7 +105,7 @@ createServer(async (request, response) => {
     });
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch (error) {
-    const missing = (optional.has(file) || Boolean(research ?? shot ?? geography ?? roster ?? logo ?? brand ?? script ?? candidate)) && (error as NodeJS.ErrnoException).code === 'ENOENT';
+    const missing = (optional.has(file) || Boolean(timeline ?? research ?? shot ?? geography ?? roster ?? logo ?? brand ?? script ?? candidate)) && (error as NodeJS.ErrnoException).code === 'ENOENT';
     if (missing) notFound(request, response);
     else response.writeHead(500).end('Build assets unavailable');
   }
