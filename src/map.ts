@@ -296,7 +296,11 @@ async function start() {
   let official: OfficialSnapshot | undefined;
   let referendum: ReferendumSnapshot | undefined;
   let councilMeta: Record<string, { seats: number; url?: string; candidates: Record<string, { no: number; party: string }> }> | undefined;
-  void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() : undefined).then(data => { councilMeta = data; }).catch(() => undefined);
+  let metaFailed = false;
+  const loadCouncilMeta = async () => {
+    councilMeta ??= await fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() : undefined).catch(() => undefined);
+    metaFailed = !councilMeta;
+  };
   let liveFailed = false;
   let referendumFailed = false;
   let polling = false;
@@ -310,6 +314,7 @@ async function start() {
       return;
     }
     polling = true;
+    await loadCouncilMeta();
     needsLocal = false;
     try {
       // A missing screen capture must not suppress independent CEC results.
@@ -424,6 +429,7 @@ async function start() {
     if (request !== renderId) return;
     if (refresh && reading()) return;
     // Headings and menus only change in a full render, so run one whenever another level has arrived.
+    const sixFirst = [...state.counties].sort((a, b) => Number(b.id.startsWith('6')) - Number(a.id.startsWith('6')));
     const levels = `${failed}/${towns.length}/${villages.length}`;
     if (refresh && incomplete && levels !== loadedLevels) return show();
     incomplete = failed;
@@ -462,8 +468,12 @@ async function start() {
       for (const id of raceIds) {
         const meta = councilMeta?.[id];
         if (!meta?.seats || !available.has(id)) continue;
-        const summary = live.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id, city: id, choices: Object.keys(meta.candidates) }, official?.races.find(item => item.raceId === id));
-        districts.push({ rows: summary.rows, seats: meta.seats, candidates: meta.candidates });
+        const cec = official?.races.find(item => item.raceId === id);
+        const summary = live.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id, city: id, choices: Object.keys(meta.candidates) }, cec);
+        // The same party the card shows: the CEC result page first, then the roster.
+        const candidates = Object.fromEntries(Object.entries(meta.candidates).map(([name, info]) =>
+          [name, { party: cec?.candidates.find(candidate => candidate.name === name)?.party ?? info.party }]));
+        districts.push({ rows: summary.rows, seats: meta.seats, candidates });
       }
       const lead = councilPartyLead(districts);
       return lead && leanColor(lead.party, lead.margin);
@@ -509,10 +519,10 @@ async function start() {
       : selection.mode === 'referendum' && county ? `2026 僅有縣市合計，未提供鄉鎮或村里票色。可查下方 2022 正式結果。`
       : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・灰：同票或尚無有效票・顏色越深差距越大'
       : selection.mode === 'mayor' ? '縣市長票數只有全縣市合計，不分區上色。' + (areas.some(area => ownRaces(roster, placeOf(area as Region, currentDepth), 'mayor').length)
-        ? `藍綠色：已有 2026 ${currentDepth === 2 ? '村里長或鄉鎮市長' : '鄉鎮市長'}即時畫面・灰色：尚無畫面` : '')
+        ? `藍綠色：已有 2026 ${currentDepth === 2 ? '村里長或鄉鎮市區長' : '鄉鎮市區長'}即時畫面・灰色：尚無畫面` : '')
       : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     if (!refresh) {
-      options(ui('map-county'), state.counties, selection.county, '全臺', directory);
+      options(ui('map-county'), sixFirst, selection.county, '全臺', directory);
       options(ui('map-town'), towns, town?.id ?? '', !county ? '先選縣市' : towns.length ? '全縣市' : '暫時無法讀取');
       options(ui('map-village'), villages, village?.id ?? '', !town ? '先選鄉鎮' : villages.length ? '全鄉鎮市區' : '暫時無法讀取');
       const title = [county?.name, town?.name, village?.name].filter(Boolean).join(' › ') || '全臺';
@@ -560,6 +570,7 @@ async function start() {
         : selection.mode === 'local' && !county ? '選擇縣市、鄉鎮市區與村里，查看村里長、鄉鎮市長與代表的中選會開票。'
         : selection.mode === 'referendum' ? '公投開票畫面尚未納入。' : '名冊中沒有這個地區的 2026 選舉。');
     lead.className = 'm26-lead';
+    if (selection.mode === 'council' && metaFailed) lead.append('應選席次暫時無法取得，先不標示應選名次與政黨色。');
     if (selection.mode === 'council' && county && councilMeta) lead.append('金線標出目前排名在應選席次內的人選。');
     resultLink.hidden = false;
     preview.textContent = county && races.length && !referendumResult
@@ -598,7 +609,7 @@ async function start() {
     if (!county) {
       const shortcuts = document.createElement('div');
       shortcuts.className = 'map-shortcuts';
-      for (const area of state.counties) {
+      for (const area of sixFirst) {
         const button = text('button', area.name);
         button.type = 'button';
         button.addEventListener('click', () => change({ county: area.id, town: '', village: '' }));

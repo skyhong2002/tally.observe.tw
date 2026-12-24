@@ -401,7 +401,7 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
     const shown = [...visible];
     const few = shown.length <= 2;
     for (const [index, select] of sides.entries()) {
-      select.options[0].text = few ? '選擇來源' : `顯示 ${shown.length} 台`;
+      select.options[0].text = few ? '選擇來源' : index ? '選第二台' : '選第一台';
       select.value = few ? shown[index] ?? '' : '';
       for (const option of select.querySelectorAll<HTMLOptionElement>('option[data-channel]')) {
         option.disabled = few && option.value === shown[1 - index];
@@ -635,9 +635,10 @@ function proofOf(source: Source, href: string, alt: string) {
     anchor.append(image);
     rest.push(anchor);
   }
-  if (!screenshot) rest.push(element('p', '這筆取樣沒有存檔截圖，可回原影片核對。', 'caption'));
-  rest.push(external(href, '回到原影片 ↗'));
   const link = new URL(href);
+  const video = link.hostname === 'www.youtube.com' && link.searchParams.has('v');
+  if (!screenshot) rest.push(element('p', video ? '這筆取樣沒有存檔截圖，可回原影片核對。' : '這筆取樣沒有存檔截圖，也沒有對應影片。', 'caption'));
+  rest.push(external(href, video ? '回到原影片 ↗' : '來源網站 ↗'));
   const videoId = link.searchParams.get('v') ?? '';
   const time = link.searchParams.get('t')?.match(/^(\d+)s$/)?.[1];
   if (link.hostname === 'www.youtube.com' && /^[\w-]{11}$/.test(videoId) && time !== undefined) {
@@ -717,10 +718,12 @@ function plotPanels(panels: Panel[], { first, last, lower, upper, step, format, 
     if (!split && members.length && members.length <= 2) {
       // Name the lines where they end, on the channel that runs longest.
       const longest = members.reduce((best, item) => (item.trace.at(-1)?.[0] ?? 0) > (best.trace.at(-1)?.[0] ?? 0) ? item : best);
-      let below = Infinity;
-      for (const [second, value, name] of longest.ends?.() ?? []) {
-        const at = Math.min(y(value) - 9, below - 15);
-        below = at;
+      let above = -Infinity;
+      for (const [second, value, name] of (longest.ends?.() ?? []).reverse()) {
+        // Two lines close together: leave the lower name to the caption rather than place it on the other line.
+        const at = y(value) - 9;
+        if (at < above + 24) continue;
+        above = at;
         board.append(svg('text', { x: Math.min(x(second) + 4, end), y: at, class: 'line-name', 'text-anchor': 'end' }, name));
       }
     }
@@ -1431,7 +1434,7 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
   });
   const latest = points.reduce((last, point) => point.second > last.second ? point : last);
   const latestSource = series.find(item => item.groups.some(group => group.includes(latest)))!;
-  chart.querySelector(':scope > svg')!.after(element('p', `最晚一筆・${latestSource.source.name}・${latest.description}`, 'latest-reading'));
+  chart.querySelector(':scope > svg')!.after(element('p', `全部來源最晚一筆・${latestSource.source.name}・${latest.description}`, 'latest-reading'));
   byId('chart-caption').textContent = changes
     ? '相鄰的兩次五分鐘取樣相減，保留負值。點資料點可核對前後兩格。'
     : '點選可核對截圖與原片。空心點的畫面鐘由 OCR 讀取。相隔超過五分鐘的點斷線。';
@@ -1751,6 +1754,7 @@ function render(persist = true) {
     const lost = [asked.candidate && asked.candidate !== activeCandidate && '候選人', asked.source && asked.source !== activeSource && '來源'].filter(Boolean);
     mismatch.textContent = lost.length ? `未取得連結指定的${lost.join('與')}，以下改列「${[activeCandidate, sourceSelect.selectedOptions[0]?.text].filter(Boolean).join('・')}」。` : '';
     mismatch.hidden = !lost.length;
+    if (lost.length) mismatch.dataset.about = 'choice';
   }
   const sources = activeSource ? allSources.filter(source => source.id === activeSource) : allSources;
   view = { district, sources };
@@ -1791,8 +1795,15 @@ districtSelect.addEventListener('change', () => {
   activeCandidate = activeSource = '';
   render();
 });
-candidateSelect.addEventListener('change', () => { activeCandidate = candidateSelect.value; render(); });
-sourceSelect.addEventListener('change', () => { activeSource = sourceSelect.value; render(); });
+/** The notice names the current candidate and source, so it ends once either is chosen by hand. */
+function dropChoiceNotice() {
+  const notice = byId('query-warning');
+  if (notice.dataset.about !== 'choice') return;
+  notice.hidden = true;
+  delete notice.dataset.about;
+}
+candidateSelect.addEventListener('change', () => { dropChoiceNotice(); activeCandidate = candidateSelect.value; render(); });
+sourceSelect.addEventListener('change', () => { dropChoiceNotice(); activeSource = sourceSelect.value; render(); });
 metricSelect.addEventListener('change', () => render());
 stackMetric.addEventListener('change', () => render());
 cadenceStep.addEventListener('change', () => { renderCadence(year, view.district, view.sources); persistUrl(); });

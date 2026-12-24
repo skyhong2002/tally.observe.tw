@@ -133,11 +133,16 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     saveCity(city);
     linkedWard = null;
     district.value = '';
+    chosen = true;
     share();
     void render(true);
   };
   cityPicker.addEventListener('change', () => pickCity(cityPicker.value));
+  // The map adds history entries on this page. After going back, the address must still name the ward on screen.
+  let chosen = false;
+  addEventListener('popstate', () => { if (chosen) share(); });
   district.addEventListener('change', () => {
+    chosen = true;
     share();
     void render();
   });
@@ -202,10 +207,20 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     }));
     board.reopenBoxes(grid, open);
   };
-  void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() as Promise<CouncilMetaFile> : {}).then(data => {
-    metaFile = data;
-    void render();
-  }).catch(() => undefined);
+  // Seats come from this file. Without it nothing can be marked as inside the winning line, so say so and try again.
+  const explain = root.querySelector<HTMLElement>('.lb-explain');
+  let metaLoaded = false;
+  const loadMeta = async () => {
+    if (metaLoaded) return true;
+    try {
+      const reply = await fetch('/council-meta-2026.json');
+      if (!reply.ok) throw new Error(String(reply.status));
+      metaFile = await reply.json() as CouncilMetaFile;
+      metaLoaded = true;
+    } catch { /* The next poll tries again. */ }
+    if (explain) explain.hidden = !metaLoaded;
+    return metaLoaded;
+  };
   const notice = el('p', 'lb-meta');
   notice.setAttribute('role', 'status');
   const retry = el('button', 'cb-city', '重新取得議員票數');
@@ -230,10 +245,11 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
         return await reply.json() as T;
       } catch {
         if (previous) failures.push(`${label}更新失敗，保留 ${board.taipeiClock(previous.generatedAt)} 的資料。`);
-        else if (required) failures.push(`未取得${label}，目前只列各台讀值。`);
+        else if (required) failures.push(`未取得${label}。`);
         return previous;
       }
     }
+    const seats = loadMeta();
     try {
       const [live, news, cec] = await Promise.all([
         update<LiveSnapshot>('/live-monitor.json', undefined, '各台議員畫面'),
@@ -248,6 +264,7 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     } catch {
       failures.push(snapshot ? `議員票數更新失敗，保留 ${board.taipeiClock(snapshot.generatedAt)} 的資料。` : '暫時無法取得各台議員票數。' + (official ? '仍可查看中選會快照。' : ''));
     } finally {
+      if (!await seats) failures.push('應選席次暫時無法取得，先不標示應選名次。');
       pending = false;
     }
     if (!failures.length && document.activeElement === retry) {

@@ -135,6 +135,7 @@
       .ar-chart svg text { font-size: 24px; }
       .ar-chart svg .medium { display: none; }
       .ar-chart svg path { stroke-width: 3; }
+      .ar-chart svg .ar-cursor { stroke-width: 5; }
     }
     @container (max-width: 410px) {
       .ar-chart svg text { font-size: 34px; }
@@ -447,6 +448,7 @@
         colors.set(c.name, ink);
       }
       const source = fromSource === 'cec' || fromSource === 'median' || Object.hasOwn(race.channels, fromSource) ? fromSource : null;
+      root.dataset.source = source ?? '';
       const threshold = Number(query.get('threshold'));
       // The CEC livestream and the official website can both have the ID 'cec'.
       const kind = query.get('kind');
@@ -621,8 +623,7 @@
     // Rotating a phone changes the plot's proportions. Keep the reader's candidate, stations and scale.
     const redraw = (root, race, title) => {
       if (!race || !root.querySelector('select')) return;
-      const source = root.id === 'ar-mayor-chart' && race.city === query.get('city') ? query.get('source') : null;
-      chart(root, race, title, root.querySelector('select').value, source,
+      chart(root, race, title, root.querySelector('select').value, root.dataset.source || null,
         new Set([...root.querySelectorAll('.ar-chip[aria-pressed=true]')].map(chip => chip.dataset.src)), root.querySelector('.ar-solo')?.getAttribute('aria-pressed') === 'true');
     };
     phone.addEventListener('change', () => {
@@ -693,7 +694,7 @@
       $('ar-district').replaceChildren(new Option('全部選區', ''), ...council.races.map(r => new Option(districtName(r.id), r.id)));
       if (linked && query.get('only') === '1') $('ar-district').value = linked;
       $('ar-district').disabled = false;
-      status.textContent = '選取卡片查看選區走勢，虛線標出應選席次。';
+      status.textContent = '選取卡片查看選區走勢，虛線標出應選席次。名次依中選會票數，沒有時依各台中位數。';
       $('ar-council-chart').hidden = false;
       renderCouncils(); renderCouncilChart();
     }

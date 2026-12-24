@@ -716,7 +716,7 @@ export function mountLiveBoard(root: HTMLElement): void {
         read<MediaSnapshot>('/media-official.json').catch(() => undefined),
         read<OfficialSnapshot>('/cec-official.json').catch(() => undefined),
       ]);
-      warnings = (cec ? '' : official ? `。中選會更新失敗，沿用 ${taipeiClock(official.generatedAt)} 快照` : '。未取得中選會快照，目前只列各台讀值') +
+      warnings = (cec ? '' : official ? `。中選會更新失敗，沿用 ${taipeiClock(official.generatedAt)} 快照` : `。未取得中選會快照${live ?? last ? '，目前只列各台讀值' : ''}`) +
         (!news && media?.readings.length ? `。媒體 API 更新失敗，沿用 ${taipeiClock(media.generatedAt)} 讀值` : '');
       if (news) media = news;
       if (cec) official = cec;
