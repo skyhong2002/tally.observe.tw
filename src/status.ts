@@ -78,7 +78,7 @@ function field(label: string, value: string) {
 
 const taskViews = Array.from(document.querySelectorAll<HTMLElement>('[data-view]'));
 let activeView = 'compare';
-let ready = false;
+let changed = false;
 
 function showView(id: string) {
   activeView = id;
@@ -107,6 +107,10 @@ function reveal(id: string) {
   // A link to a row without votes has to bring that row back.
   const filtered = target?.closest('tr[data-empty]')?.closest<HTMLElement>('.table-wrap');
   if (filtered) setReadable(filtered.id, false);
+  if (target?.closest('tr[data-off]')) {
+    evidenceTime.value = '';
+    filterTime();
+  }
   for (let details = target?.closest('details'); details; details = details.parentElement?.closest('details')) details.open = true;
   return target;
 }
@@ -122,13 +126,21 @@ for (const box of document.querySelectorAll<HTMLInputElement>('[data-readable]')
 
 /** Offer to skip the rows without votes, and say how many of each there are. */
 function countReadable(id: string) {
-  const rows = byId(id).querySelectorAll('tbody tr').length;
-  const readable = rows - byId(id).querySelectorAll('tr[data-empty]').length;
+  const rows = byId(id).querySelectorAll('tbody tr:not([data-off])').length;
+  const readable = rows - byId(id).querySelectorAll('tr[data-empty]:not([data-off])').length;
   const label = document.querySelector<HTMLInputElement>(`[data-readable="${id}"]`)!.closest('label')!;
   label.hidden = !readable || readable === rows;
   if (label.hidden) setReadable(id, false);
   label.querySelector('span')!.textContent = `只看有票數的 ${readable} 列（共 ${rows} 列）`;
 }
+
+const evidenceTime = byId<HTMLSelectElement>('evidence-time');
+
+function filterTime() {
+  for (const row of byId('evidence').querySelectorAll<HTMLElement>('tr')) row.toggleAttribute('data-off', Boolean(evidenceTime.value) && row.dataset.time !== evidenceTime.value);
+  countReadable('table-wrap');
+}
+evidenceTime.addEventListener('change', filterTime);
 
 function goTo(id: string) {
   const target = reveal(id);
@@ -146,8 +158,8 @@ for (const event of ['hashchange', 'popstate']) addEventListener(event, () => {
   const id = hashId(location.hash);
   if (id) goTo(id);
   else showView('compare');
-  // Going back changes the task, not the filters. Keep the address in step with what is on screen.
-  if (ready) persistUrl();
+  // Going back changes the task, not the filters. Once a filter has changed, keep the address in step with the screen.
+  if (changed) persistUrl(true);
 });
 reveal(hashId(location.hash));
 
@@ -383,7 +395,7 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
     const shown = [...visible];
     const few = shown.length <= 2;
     for (const [index, select] of sides.entries()) {
-      select.options[0].text = few ? '選擇來源' : `已顯示 ${shown.length} 台`;
+      select.options[0].text = few ? '選擇來源' : `共 ${shown.length} 台`;
       select.value = few ? shown[index] ?? '' : '';
       for (const option of select.querySelectorAll<HTMLOptionElement>('option[data-channel]')) {
         option.disabled = few && option.value === shown[1 - index];
@@ -395,7 +407,7 @@ function readingBoard(ids: { chart: string; tools: string; key: string; options:
     const split = visible.size > overlayLimit && !stacked;
     const values = visible.size <= overlayLimit;
     key.className = `legend${values ? ' key-values' : ''}`;
-    if (split) return key.replaceChildren(element('p', `每格一個來源，橫軸與縱軸相同。灰點是其他來源的取樣，供對照。${howToRead}`));
+    if (split) return key.replaceChildren(element('p', `每格一台，兩軸相同，灰點是其他台。數字是 ${minuteLabel(activeCadenceMinute)} 的讀值，「—」表示前後五分鐘沒有取樣。${howToRead}`));
     // Keep the value under its picker, even if the selection reverses catalogue order.
     const selected = visible.size <= 2
       ? [...visible].map(id => channels.find(channel => channel.source.id === id)!)
@@ -676,6 +688,9 @@ function plotPanels(panels: Panel[], { first, last, lower, upper, step, format, 
     if (split) {
       const { color, shape, source } = members[0].channel;
       board.append(drawMark(shape, start + 6, top - 14, 4.6, { fill: color }), svg('text', { x: start + 16, y: top - 9, class: 'panel-name' }, source.name));
+      const reading = nearestReading(members[0].channel.readings, activeCadenceMinute);
+      const near = Math.abs(Math.floor(reading.second / 60) - activeCadenceMinute) <= readingWindow;
+      board.append(svg('text', { x: end, y: top - 9, class: 'panel-value', 'text-anchor': 'end' }, near ? reading.value.replace(' 票', '') : '—'));
       // Show only observations in the background, without connecting gaps between them.
       for (const { trace, channel } of panels) {
         if (channel === members[0].channel) continue;
@@ -848,9 +863,9 @@ function drawStacks(district: District | undefined, sources: Source[], candidate
       first, last, lower: 0, upper, step, label: '各頻道候選人堆疊折線圖',
       format: value => metric === 'share' ? shareFormat.format(value) : axisVotes(format, value),
     });
-  }, candidates.length > 1 ? `同色線由下往上依序疊加${candidates.join('、')}，最粗的線是合計，不隨候選人選項改變。` : '');
+  }, candidates.length > 1 ? `讀值列${shown ?? '共同候選人小計'}。線由下往上疊加${candidates.join('、')}，粗線是合計。` : '');
   if (!catalog.length) {
-    const empty = element('p', !recorded.length ? '此選區與來源尚無已複核的開票票數。'
+    const empty = element('p', !recorded.length ? year === 2026 ? '此選區與來源尚無開票票數。' : '此選區與來源尚無已複核的開票票數。'
       : metric === 'share' && candidates.length ? '共同候選人尚無可計算比例的票數。'
         : '所選頻道尚無可比較的共同候選人畫面。', 'stack-empty');
     empty.setAttribute('role', 'status');
@@ -1332,7 +1347,7 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
     curveTally = undefined;
     curveBoard.update([], sources, [], undefined);
     chart.append(element('p', changes ? '所選候選人與來源沒有連續兩筆可比較的五分鐘取樣。'
-      : '所選候選人與來源尚無可定位時間的已複核票數。', 'empty'));
+      : year === 2026 ? '所選候選人與來源尚無可定位時間的票數。' : '所選候選人與來源尚無可定位時間的已複核票數。', 'empty'));
     return;
   }
   type Point = typeof points[number];
@@ -1413,6 +1428,7 @@ function listEvidence(replay: Replay | undefined, sources: Source[], candidate: 
   empty.hidden = !wrap.hidden;
   if (!replay || !available.length) {
     empty.textContent = '所選選區與來源尚無公開取樣紀錄。';
+    byId('evidence-times').hidden = true;
     countReadable('table-wrap');
     return;
   }
@@ -1428,6 +1444,7 @@ function listEvidence(replay: Replay | undefined, sources: Source[], candidate: 
     const row = element('tr');
     row.id = id;
     row.tabIndex = -1;
+    row.dataset.time = shortTime(target);
     const time = element('th', shortTime(target));
     time.scope = 'row';
     row.append(time);
@@ -1466,7 +1483,12 @@ function listEvidence(replay: Replay | undefined, sources: Source[], candidate: 
     body.append(row);
     labelResearchRow(row);
   }
-  countReadable('table-wrap');
+  const times = targets(replay).map(shortTime);
+  const chosen = times.includes(evidenceTime.value) ? evidenceTime.value : '';
+  evidenceTime.replaceChildren(new Option(`全部 ${times.length} 個`, ''), ...times.map(time => new Option(time, time)));
+  evidenceTime.value = chosen;
+  byId('evidence-times').hidden = false;
+  filterTime();
 }
 
 function setOptions(select: HTMLSelectElement, options: [string, string][], selected: string, placeholder: string) {
@@ -1486,6 +1508,8 @@ function showMinute() {
   const item = byId('scope-minute');
   item.hidden = !stackTally && !curveTally;
   item.querySelector('dd')!.textContent = minuteLabel(activeCadenceMinute);
+  // Point out the minute used by the charts, so the same reading is easy to find in the samples.
+  for (const option of evidenceTime.options) option.text = !option.value ? option.text : option.value === minuteLabel(activeCadenceMinute) ? `${option.value}（目前讀值時刻）` : option.value;
 }
 
 /** The counts on this page have different populations. State each one's range, unit and use in one place. */
@@ -1652,7 +1676,8 @@ metricSelect.value = params.get('metric') === 'change' ? 'change' : 'total';
 
 let view: { district?: District; sources: Source[] } = { sources: [] };
 
-function persistUrl() {
+function persistUrl(keepHash = false) {
+  changed = true;
   const url = new URL(location.href);
   const channels = picked instanceof Set ? [...picked].join(',') || 'none' : picked;
   for (const [key, value] of Object.entries({ year, district: activeDistrict, candidate: activeCandidate, source: activeSource, metric: metricSelect.value, stack: stackMetric.value === 'share' ? 'share' : '', channels, layout: stacked ? 'overlay' : '', slot: activeCadenceMinute })) {
@@ -1663,7 +1688,7 @@ function persistUrl() {
   if (year === 2022) url.searchParams.set('cadence', cadenceStep.value);
   else url.searchParams.delete('cadence');
   // Reloading must return to the task on screen, even after its exact target has gone.
-  if (!document.getElementById(hashId(url.hash))?.closest(`#${activeView}`)) url.hash = activeView === 'compare' ? '' : activeView;
+  if (!keepHash && !document.getElementById(hashId(url.hash))?.closest(`#${activeView}`)) url.hash = activeView === 'compare' ? '' : activeView;
   history.replaceState(null, '', url);
 }
 
@@ -1748,5 +1773,4 @@ stackMetric.addEventListener('change', () => render());
 cadenceStep.addEventListener('change', () => { renderCadence(year, view.district, view.sources); persistUrl(); });
 cadenceSlot.addEventListener('change', () => setMinute(Number(cadenceSlot.value), cadenceSlot));
 render(false);
-ready = true;
 if (location.hash) goTo(hashId(location.hash));

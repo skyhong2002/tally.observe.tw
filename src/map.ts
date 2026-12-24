@@ -355,6 +355,7 @@ async function start() {
   }))).flat();
   let allVillages: Promise<Region[]> | undefined;
   let displayed: Selection | undefined;
+  let incomplete = false;
   const stage = ui('map-canvas').closest<HTMLElement>('.map-stage')!;
   const panel = ui('map-results');
   const crumbs = ui('map-crumbs');
@@ -386,14 +387,18 @@ async function start() {
       if (newCounty || displayed?.town !== current.town) ui<HTMLSelectElement>('map-village').disabled = true;
     }
     const county = state.counties.find(area => area.id === current.county);
-    const towns = county ? await regionsOf(county.id) : [];
+    // Boundaries and names below the county come from separate files. Losing one must not hide the 2026 votes.
+    let failed = false;
+    const lost = (): Region[] => { failed = true; return []; };
+    const towns = county ? await regionsOf(county.id).catch(lost) : [];
     const town = towns.find(area => area.id === current.town);
-    const villages = town ? await regionsOf(town.id) : [];
+    const villages = town ? await regionsOf(town.id).catch(lost) : [];
     const [nationalRoster, countyRoster, live] = await Promise.all([rosterOf('national').catch(() => undefined),
       county ? rosterOf(county.id).catch(() => undefined) : undefined, board]);
     if (request !== renderId) return;
     const village = villages.find(area => area.id === current.village);
-    selection = { mode: current.mode, county: county?.id ?? '', town: town?.id ?? '', village: village?.id ?? '' };
+    // Keep the requested place, so a retry can still reach it.
+    selection = failed ? current : { mode: current.mode, county: county?.id ?? '', town: town?.id ?? '', village: village?.id ?? '' };
     const active = village ?? town ?? county ?? state.national;
     const reportFor = (region: Region) => {
       const hasOwnResult = selection.mode === 'referendum' ? region.referendum
@@ -402,7 +407,7 @@ async function start() {
     };
     const resultArea = reportFor(active);
     currentDepth = town ? 2 : county ? 1 : 0;
-    const drawVillages = current.mode === 'local' && !town && !directory;
+    const drawVillages = current.mode === 'local' && !town && !directory && !failed;
     if (drawVillages) {
       if (!refresh) status.textContent = '讀取全部村里界線…';
       if (!county) allVillages ??= Promise.all(state.counties.map(villagesIn)).then(lists => lists.flat()).catch(error => {
@@ -411,11 +416,14 @@ async function start() {
       });
     }
     const localAreas = drawVillages
-      ? (await (county ? villagesIn(county) : allVillages!)).map(area => ({ ...area, point: undefined }))
+      ? (await (county ? villagesIn(county) : allVillages!).catch(lost)).map(area => ({ ...area, point: undefined }))
       : undefined;
     if (request !== renderId) return;
     if (refresh && reading()) return;
-    const areas = localAreas ?? (town ? villages : county ? towns : state.counties);
+    if (refresh && incomplete && !failed) return show();
+    incomplete = failed;
+    const parts = localAreas?.length ? localAreas : town ? villages : county ? towns : state.counties;
+    const areas = parts.length ? parts : [town ?? county!];
     const scope = [county?.id, town?.id, village?.id].filter(Boolean).join('/');
     const bounds = village?.box ?? boundsOf(areas);
     const reporting = reportingRaces(snapshot);
@@ -493,11 +501,13 @@ async function start() {
       : selection.mode === 'local' ? '村里長領先者：藍 國民黨・綠 民進黨・赭 無黨籍・顏色越深差距越大・淺灰 同票或尚無資料'
       : selection.mode === 'referendum' && county ? `2026 僅有縣市合計，未提供鄉鎮或村里票色。可查下方 2022 正式結果。`
       : selection.mode === 'referendum' ? '綠：同意較多・紫紅：不同意較多・灰：同票或尚無有效票・顏色越深差距越大'
+      : selection.mode === 'mayor' ? '縣市長票數只有全縣市合計，不分區上色。' + (areas.some(area => ownRaces(roster, placeOf(area as Region, currentDepth), 'mayor').length)
+        ? '藍綠色：已有 2026 鄉鎮市長即時畫面・灰色：尚無畫面' : '')
       : `藍綠色：已有 2026 ${modes[selection.mode]}即時畫面・灰色：尚無畫面`;
     if (!refresh) {
       options(ui('map-county'), state.counties, selection.county, '全臺', directory);
-      options(ui('map-town'), towns, selection.town, county ? '全縣市' : '先選縣市');
-      options(ui('map-village'), villages, selection.village, town ? '全鄉鎮市區' : '先選鄉鎮');
+      options(ui('map-town'), towns, town?.id ?? '', !county ? '先選縣市' : towns.length ? '全縣市' : '暫時無法讀取');
+      options(ui('map-village'), villages, village?.id ?? '', !town ? '先選鄉鎮' : villages.length ? '全鄉鎮市區' : '暫時無法讀取');
       const title = [county?.name, town?.name, village?.name].filter(Boolean).join(' › ') || '全臺';
       ui('map-region').textContent = selection.mode === 'referendum' && county ? `${county.name}合計` : title;
       ui('map-page').textContent = modes[selection.mode];
@@ -608,7 +618,9 @@ async function start() {
       if (!results.length) archive.append(text('p', '中選會資料中沒有這個地區的正式得票。'));
     }
     panel.append(archive);
-    status.textContent = resultArea.combined ? `中選會合併公布 ${resultArea.name} 的票數，以下為合計。`
+    ui('map-retry').hidden = !failed;
+    status.textContent = failed ? `${county ? '分區' : '村里'}地圖與名單暫時無法讀取，以下列${town?.name ?? county?.name ?? '全臺'}層級的資料。`
+      : resultArea.combined ? `中選會合併公布 ${resultArea.name} 的票數，以下為合計。`
       : !directory && active !== state.national && !active.shape ? '此歷史地區的票數可查，現行底圖沒有相符界線。' : '';
     for (const anchor of document.querySelectorAll<HTMLAnchorElement>('[data-map-mode]')) {
       const mode = anchor.dataset.mapMode as Mode;

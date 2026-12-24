@@ -61,7 +61,7 @@ a:focus-visible{outline:2px solid #933d2b;outline-offset:4px}
 <body>
 <header><a href="/"><img src="/brand/logo-horizontal-dark.svg" alt="開票畫面觀測站"></a></header>
 <main><p class="kicker">404</p><h1>找不到這個頁面</h1><p>網址可能有誤，或頁面已移除。請確認網址，或選擇下方功能繼續查詢。</p>
-<nav aria-label="開票查詢"><a href="/">回到開票畫面觀測站首頁</a><a href="/#election-map">選舉地圖</a><a href="/archive">開票時間軸</a><a href="/timing">開票時間差</a><a href="/status">網站狀態</a></nav></main>
+<nav aria-label="開票查詢"><a href="/">回到開票畫面觀測站首頁</a><a href="/#election-map">選舉地圖</a><a href="/archive">開票時間軸</a><a href="/timing">開票時間差</a><a href="/status">監測回放</a></nav></main>
 </body>
 </html>
 `;

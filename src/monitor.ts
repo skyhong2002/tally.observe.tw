@@ -80,7 +80,7 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
     alert.hidden = true;
     badge.textContent = '無法讀取';
     badge.dataset.health = 'stale';
-    status.textContent = `目前無法取得採集狀態${error ? `（${error}）` : ''}，每 15 秒自動重試。仍可查看歷年回放。`;
+    status.textContent = `目前無法取得採集狀態${error ? `，${error}` : ''}。每 15 秒自動重試，仍可查看歷年回放。`;
     return;
   }
   const health = monitorHealth(snapshot, now);
@@ -145,21 +145,28 @@ function draw(root: HTMLElement, snapshot: MonitorSnapshot | undefined, error: s
 /** Poll /live-monitor.json and render pipeline health into `root` every `intervalMs`. */
 export function renderMonitor(root: HTMLElement, intervalMs = 15_000) {
   let last: MonitorSnapshot | undefined;
+  const retry = root.querySelector<HTMLButtonElement>('[data-monitor="retry"]');
   const refresh = async () => {
     let error: string | undefined;
     try {
       const response = await fetch(`/live-monitor.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      if (!response.ok) throw new Error(response.status === 404 ? '監測檔不存在或尚未發布' : `伺服器暫時無法回應（${response.status}）`);
       const data = await response.json() as MonitorSnapshot;
       if (!data || typeof data.generatedAt !== 'string' || !Array.isArray(data.sources) || !Array.isArray(data.latest) || !Array.isArray(data.contests)) throw new Error('格式不符');
       last = data;
     } catch (cause) {
-      error = cause instanceof Error ? cause.message : String(cause);
+      error = cause instanceof TypeError ? '網路連線失敗' : cause instanceof Error ? cause.message : String(cause);
     }
     draw(root, last, error);
+    if (retry) {
+      const focused = retry === document.activeElement;
+      retry.hidden = !error;
+      if (focused && !error) root.querySelector<HTMLElement>('#monitor-title')?.focus({ preventScroll: true });
+    }
     const stamp = root.querySelector<HTMLElement>('[data-monitor="checked"]');
     if (stamp) stamp.textContent = `頁面最近檢查 ${clock.format(Date.now())}・每 ${intervalMs / 1000} 秒更新`;
   };
+  retry?.addEventListener('click', () => void refresh());
   void refresh();
   return setInterval(refresh, intervalMs);
 }

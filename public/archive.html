@@ -58,7 +58,7 @@
     .ar td + td { text-align: right; }
     .ar section { padding-bottom: 1rem; }
     .ar-ch { transition: opacity .12s; }
-    .ar-chart.focus .ar-ch { opacity: .18; }
+    .ar-chart.focus .ar-ch { opacity: .4; }
     .ar-chart .ar-ch.on { stroke: var(--gold); stroke-width: 2.2; opacity: 1; }
     .ar-chips { gap: .35rem; margin-top: .5rem; }
     .ar-chip { align-items: center; }
@@ -97,7 +97,8 @@
     .ar-bar button:disabled { opacity: .55; }
     .ar-bar input { margin: 0 .5rem; cursor: pointer; }
     .ar-bar .ar-note:empty { display: none; }
-    .ar .ar-bar .ar-clock { font-size: 1.75rem; }
+    .ar .ar-bar .ar-clock { font-size: 1.75rem; white-space: nowrap; }
+    .ar-clock small { font-size: .9rem; }
     .ar-picker { display: flex; align-items: center; gap: .7rem; margin-bottom: .7rem; }
     .ar select { color-scheme: dark; background: var(--navy-raised); color: var(--dark-ink); padding: .3rem .65rem; border: 1px solid #797d84; }
     .ar :is(h2, .ar-chart, .ar-card, .ar-cities, button, select) { scroll-margin-top: 5rem; }
@@ -215,7 +216,7 @@
             <span class="ar-mapnote" id="ar-mapnote"></span></div>
           <div class="ar-chart" id="ar-mayor-chart" tabindex="-1"></div>
         </div>
-        <p class="ar-note">時間採台北時間，24:00 起為次日。選取縣市卡片查看走勢。每市列出前三名，破折號表示沒有讀值。</p>
+        <p class="ar-note">時間採台北時間，過了午夜標「次日」。選取縣市卡片查看走勢。每市列出前三名，破折號表示沒有讀值。</p>
         <div class="ar-grid" id="ar-mayor-grid"><p class="ar-note">載入中…</p></div>
       </section>
 
@@ -248,7 +249,7 @@
     <div class="site-footer-grid">
       <div class="site-footer-about"><a class="site-footer-mark" href="/"><img src="brand/logo-horizontal-light.svg" alt="開票畫面觀測站"></a><p>2026 九合一開票，各電視台與中選會的數字並排看。</p><p>票數辨識自直播畫面與新聞台公開資料，取各台中位數；低於中選會公布數字時以中選會為準。</p></div>
       <nav class="site-footer-nav" aria-label="頁尾導覽">
-        <div><h2>開票</h2><ul><li><a href="/#live">六都市長</a></li><li><a href="/#council">議員開票</a></li><li><a href="/#election-map">選舉地圖</a></li><li><a href="/archive">開票時間軸</a></li><li><a href="/timing">開票時間差</a></li><li><a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會開票 ↗</a></li><li><a href="/status.html">網站狀態</a></li><li><a href="/status.html?year=2022">2022 回放</a></li></ul></div>
+        <div><h2>開票</h2><ul><li><a href="/#live">六都市長</a></li><li><a href="/#council">議員開票</a></li><li><a href="/#election-map">選舉地圖</a></li><li><a href="/archive">開票時間軸</a></li><li><a href="/timing">開票時間差</a></li><li><a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會開票 ↗</a></li><li><a href="/status.html">監測回放</a></li><li><a href="/status.html?year=2022">2022 回放</a></li></ul></div>
         <div><h2>觀測站與開發</h2><ul><li><a href="https://tag.observe.tw/">新文易數 ↗</a></li><li><a href="https://youtube.observe.tw/">有影 ↗</a></li><li><a href="https://live.observe.tw/">臺灣觀測站 ↗</a></li><li><a href="https://github.com/skyhong2002/tally.observe.tw">GitHub ↗</a></li><li><a href="https://github.com/skyhong2002/tally.observe.tw/issues/new">問題回報 ↗</a></li></ul></div>
       </nav>
     </div>
@@ -260,7 +261,7 @@
     const fmt = n => n == null || n < 0 ? '—' : n.toLocaleString('zh-TW');
     const clock = (m, wrap = false) => {
       const hour = 16 + Math.floor(m / 60);
-      return `${String(wrap ? hour % 24 : hour).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+      return `${!wrap && hour >= 24 ? '次日 ' : ''}${String(hour % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
     };
     const at = (series, minute) => {
       if (!series) return -1;
@@ -369,7 +370,9 @@
 
     // ---- chart: CEC solid, channel median dashed, each channel thin grey for the selected candidate ----
     const axis = value => value >= 10000 ? `${Number((value / 10000).toFixed(1))}萬` : Math.round(value).toLocaleString();
-    const W = 900, H = 380, L = 130, R = 58, T = 24, B = 52;
+    const W = 900, L = 130, R = 58, T = 24, B = 52;
+    // A phone shows the same 900 units in a third of the width, so give the plot more height there.
+    const phone = matchMedia('(max-width: 40rem)');
     const x = m => L + m / Math.max(1, last) * (W - L - R);
     // Never draw through an unobserved minute. Leave a round dot for an isolated sample.
     const pathOf = (t, values, y) => {
@@ -424,6 +427,7 @@
     const savedPins = key => query.has(key) ? new Set(query.get(key).split(',').filter(Boolean)) : undefined;
     function chart(root, race, title, selected, fromSource, pins, single) {
       readings.delete(root);
+      const H = phone.matches ? 660 : 380;
       if (!race?.candidates.length) { root.textContent = '目前沒有候選人走勢資料。'; return; }
       const ranked = race.candidates.map(c => ({ ...c, v: cecAt(race, c.name, last) ?? medianAt(race, c.name, last) ?? 0 })).sort((a, b) => b.v - a.v).slice(0, 3);
       const subject = race.candidates.find(c => c.name === selected) ?? ranked[0];
@@ -467,12 +471,12 @@
       const y = v => H - B - v / max * (H - B - T);
       let svg = '';
       for (let k = 0; k <= 4; k++) { const v = max * k / 4; svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3442"/><text x="${L - 6}" y="${y(v) + 4}" fill="#bdb7ad" font-size="11" text-anchor="end">${axis(v)}</text>`; }
-      for (let m = 0; m <= last; m += tickStep) svg += `<text class="${m % (tickStep * 2) ? 'medium' : ''}" x="${x(m)}" y="${H - 12}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m)}</text>`;
+      for (let m = 0; m <= last; m += tickStep) svg += `<text class="${m % (tickStep * 2) ? 'medium' : ''}" x="${x(m)}" y="${H - 12}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m, true)}</text>`;
       const channelIds = Object.keys(race.channels);
       for (const id of channelIds) {
         const series = race.channels[id];
         const values = series.votes[subject.name];
-        svg += `<path class="ar-ch" data-src="${id}" d="${pathOf(series.t, values, y)}" fill="none" stroke="#5b6372" stroke-width="1" opacity=".55"/>`;
+        svg += `<path class="ar-ch" data-src="${id}" d="${pathOf(series.t, values, y)}" fill="none" stroke="#8d96a7" stroke-width="1.3" opacity=".8"/>`;
       }
       for (const c of plotted) {
         svg += `<path d="${pathOf(medianSeries.t, medianSeries.votes[c.name], y)}" fill="none" stroke="${colors.get(c.name)}" stroke-width="2" stroke-dasharray="5 4"/>`;
@@ -485,7 +489,7 @@
       svg += `<line class="ar-cursor" x1="${x(minute)}" x2="${x(minute)}" y1="${T}" y2="${H - B}" stroke="#ef3b3b" stroke-width="1.5"/>` +
         `<line class="ar-hover" y1="${T}" y2="${H - B}" stroke="#e5b971" opacity="0"/><rect class="ar-hit" x="${L}" y="${T}" width="${W - L - R}" height="${H - B - T}" fill="transparent"/>`;
       root.innerHTML = `<div class="ar-legend"><strong style="color:var(--dark-ink)">${title}</strong>${plotted.map(c => `<span><i class="ar-sw" style="border-color:${colors.get(c.name)}"></i>${c.name}</span>`).join('')}` +
-        `<span><i class="ar-sw"></i>實線 中選會</span><span><i class="ar-sw dash"></i>虛線 各台中位數</span><span><i class="ar-sw" style="border-color:#5b6372"></i>灰線 各台（${subject.name}）</span><span class="ar-pinned" hidden><i class="ar-sw" style="border-color:var(--gold)"></i><b></b></span>` +
+        `<span><i class="ar-sw"></i>實線 中選會</span><span><i class="ar-sw dash"></i>虛線 各台中位數</span><span><i class="ar-sw" style="border-color:#8d96a7"></i>灰線 各台（${subject.name}）</span><span class="ar-pinned" hidden><i class="ar-sw" style="border-color:var(--gold)"></i><b></b></span>` +
         (target ? `<span><i class="ar-sw ar-limit"></i>門檻 ${fmt(threshold)} 票</span>` : '') + '</div>' +
         `<div class="ar-picker"><label>查閱候選人 <select></select></label>` +
         (ranked.length > 1 ? `<button type="button" class="ar-solo" aria-pressed="${single}">只看這位候選人</button>` : '') +
@@ -697,10 +701,10 @@
         if (!$('ar-ref-chart').classList.contains('ar-error')) unavailable($('ar-ref-chart'), '公投資料');
         return;
       }
-      const Hh = 320, max = Math.max(1, ...national.agree, ...national.disagree) * 1.08, y = v => Hh - B - v / max * (Hh - B - T);
+      const Hh = phone.matches ? 560 : 320, max = Math.max(1, ...national.agree, ...national.disagree) * 1.08, y = v => Hh - B - v / max * (Hh - B - T);
       let svg = '';
       for (let k = 0; k <= 4; k++) { const v = max * k / 4; svg += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#2c3442"/><text x="${L - 6}" y="${y(v) + 4}" fill="#bdb7ad" font-size="11" text-anchor="end">${axis(v)}</text>`; }
-      for (let m = 0; m <= last; m += tickStep) svg += `<text class="${m % (tickStep * 2) ? 'medium' : ''}" x="${x(m)}" y="${Hh - 12}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m)}</text>`;
+      for (let m = 0; m <= last; m += tickStep) svg += `<text class="${m % (tickStep * 2) ? 'medium' : ''}" x="${x(m)}" y="${Hh - 12}" fill="#bdb7ad" font-size="11" text-anchor="middle">${clock(m, true)}</text>`;
       const line = (values, stroke) => `<path d="${pathOf(national.t, values, y)}" fill="none" stroke="${stroke}" stroke-width="2"/>`;
       svg += line(national.agree, '#3fae8c') + line(national.disagree, '#c4708a');
       const i = Math.max(0, at(national, minute));
@@ -771,10 +775,9 @@
       slider.setAttribute('aria-valuetext', `${m >= 480 ? '次日 ' : ''}${clock(m, true)}`);
       $('ar-prev').disabled = m === 0;
       $('ar-next').disabled = m === last;
-      $('ar-clock').textContent = clock(m);
+      $('ar-clock').replaceChildren(...(m >= 480 ? [Object.assign(document.createElement('small'), { textContent: '次日 ' })] : []), clock(m, true));
       $('ar-clock').setAttribute('aria-label', `${slider.getAttribute('aria-valuetext')}，跳至指定時間`);
-      $('ar-cecnote').textContent = !hasMayors ? (m >= 480 ? `次日 ${clock(m, true)}` : '') : !Number.isFinite(firstCec) ? '尚無中選會快照' : m < firstCec ? `中選會快照自 ${clock(firstCec)} 起` :
-        m >= 480 ? `次日 ${clock(m, true)}` : '';
+      $('ar-cecnote').textContent = !hasMayors ? '' : !Number.isFinite(firstCec) ? '尚無中選會快照' : m < firstCec ? `中選會快照自 ${clock(firstCec)} 起` : '';
       if (hasMayors) renderMayors();
       renderCouncils(); renderReferendum(); paintMap();
       if (!playing && !scrubbing) remember();

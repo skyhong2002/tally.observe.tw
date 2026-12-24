@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="robots" content="noindex">
-  <meta name="description" content="tally.observe.tw 網站狀態：即時採集管線健康度、逐時截圖、畫面索引與取樣紀錄。">
+  <meta name="description" content="tally.observe.tw 監測回放：即時採集管線健康度、逐時截圖、畫面索引與取樣紀錄。">
   <title>監測回放｜tally.observe.tw</title>
   <link rel="icon" href="brand/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="brand/favicon.ico" sizes="any">
@@ -169,7 +169,10 @@
         <div class="section-head"><h2 id="evidence-title">五分鐘取樣與缺漏</h2><a href="#workspace">變更選區或來源 ↑</a></div>
         <p id="coverage" class="coverage"></p>
         <p class="coverage">依目標時間排列。選取票數可回看原始畫面，「—」代表沒有讀值。</p>
-        <label class="readable-only" hidden><input type="checkbox" data-readable="table-wrap"><span></span></label>
+        <div class="evidence-tools">
+          <label id="evidence-times" hidden>時刻<select id="evidence-time"></select></label>
+          <label class="readable-only" hidden><input type="checkbox" data-readable="table-wrap"><span></span></label>
+        </div>
         <p id="evidence-empty" class="empty" hidden></p>
         <div id="table-wrap" class="table-wrap" role="region" aria-label="觀測證據表" tabindex="0" hidden>
           <table class="research-table" role="table">
@@ -209,8 +212,9 @@
     </section>
 
     <section id="monitor" class="task-view chapter monitor" data-view aria-labelledby="monitor-title" hidden>
-      <h2 id="monitor-title">即時採集管線</h2>
+      <h2 id="monitor-title" tabindex="-1">即時採集管線</h2>
       <p data-monitor="status" class="coverage" role="status">讀取採集狀態中…</p>
+      <button type="button" class="monitor-retry" data-monitor="retry" hidden>重新讀取採集狀態</button>
       <dl data-monitor="metrics" class="aggregation-metrics" aria-label="管線摘要"></dl>
       <div class="table-wrap" role="region" aria-label="各來源擷取狀態" tabindex="0">
         <table class="monitor-table" role="table">

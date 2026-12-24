@@ -267,7 +267,13 @@ html { scroll-padding-top: 3.6rem; }
 .readable-only { display: flex; align-items: center; gap: .5rem; width: fit-content; min-height: 44px; font-weight: 700; font-size: .92rem; cursor: pointer; }
 .readable-only[hidden] { display: none; }
 .readable-only input { width: 1.25rem; height: 1.25rem; accent-color: var(--red); }
-[data-readable-only] tr[data-empty] { display: none; }
+[data-readable-only] tr[data-empty], tr[data-off] { display: none !important; }
+.evidence-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .3rem 1.2rem; margin-block: .3rem; }
+#evidence-times { display: flex; align-items: center; gap: .5rem; font-weight: 700; font-size: .92rem; }
+#evidence-times[hidden] { display: none; }
+.monitor-retry { border: 1px solid var(--red); background: var(--surface); color: var(--red); padding: .3rem .9rem; font-weight: 700; margin-block: .5rem; }
+#plate .panel-value { fill: var(--gold); font: 700 13px var(--sans); }
+#chart .panel-value { fill: var(--red); font: 700 13px var(--sans); }
 #observation .board-tools .reading-nearest { border-color: var(--link); color: var(--link); font-weight: 700; }
 #observation .board-tools .reading-nearest[hidden] { display: none; }
 

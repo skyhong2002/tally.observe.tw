@@ -611,6 +611,8 @@ export function mountLiveBoard(root: HTMLElement): void {
     title.focus({ preventScroll: true });
     return title;
   };
+  // A heading reached from the overview is only a place marker. Refresh the cards and return to it.
+  const placed = () => [...grid.children].findIndex(card => card.querySelector('.lb-city:focus'));
   const overview = root.querySelector<HTMLElement>('[data-live-overview]');
   // The buttons stay in place between polls, so a refresh never drops keyboard focus.
   const leads = overview ? MAYOR_RACES.map((race, index) => {
@@ -659,13 +661,15 @@ export function mountLiveBoard(root: HTMLElement): void {
     const retry = root.querySelector<HTMLElement>('[data-live-retry]');
     if (retry) retry.hidden = !fetchFailed && !warnings;
     if (!last) {
-      if (!grid.matches(':focus-within')) grid.replaceChildren(...MAYOR_RACES.map(race => {
+      const place = placed();
+      if (place >= 0 || !grid.matches(':focus-within')) grid.replaceChildren(...MAYOR_RACES.map(race => {
         const cec = officialFor(race.id);
         const summary = summarizeRace({ contests: [], samples: [], latest: media?.readings ?? [] }, race, cec);
         const card = renderCard(summary, book, cec, undefined, cecViewUrl(race.id));
         if (!summary.sources.length && !cec) card.querySelector('.lb-meta')!.textContent = fetchFailed ? '資料暫時無法取得' : '載入中…';
         return card;
       }));
+      if (place >= 0) focusCard(place);
       renderLeads(MAYOR_RACES.map(race => summarizeRace({ contests: [], samples: [], latest: media?.readings ?? [] }, race, officialFor(race.id))));
       const stamp = official ? `・中選會快照 ${taipeiClock(official.generatedAt)}` : '';
       setStatus(fetchFailed ? '各台畫面暫時無法取得，稍後自動重試' + stamp + warnings : '載入中…');
@@ -674,8 +678,7 @@ export function mountLiveBoard(root: HTMLElement): void {
     sourceNames = new Map((last.sources ?? []).map(source => [source.id, source.name]));
     // Do not pull the distribution popover out from under the reader; refresh on the next poll instead.
     const paused = Boolean(grid.querySelector('.lb-box:hover, .lb-dist:hover, :focus:not(.lb-city)'));
-    // A heading reached from the overview is only a place marker. Refresh the cards and return to it.
-    const place = [...grid.children].findIndex(card => card.querySelector('.lb-city:focus'));
+    const place = placed();
     const summaries = summarizeBoard(last, official);
     if (!paused) grid.replaceChildren(...summaries.map(summary => renderCard(summary, book, officialFor(summary.id))));
     if (!paused && place >= 0) focusCard(place);
