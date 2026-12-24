@@ -78,6 +78,7 @@ function field(label: string, value: string) {
 
 const taskViews = Array.from(document.querySelectorAll<HTMLElement>('[data-view]'));
 let activeView = 'compare';
+let ready = false;
 
 function showView(id: string) {
   activeView = id;
@@ -140,10 +141,13 @@ document.addEventListener('click', event => {
   const link = event.target instanceof Element ? event.target.closest('a[href^="#"]') : null;
   if (link && !event.defaultPrevented && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) reveal(hashId(link.getAttribute('href')!));
 });
-addEventListener('hashchange', () => {
+// Browsers skip hashchange when the filters in the address differ too, so history moves need popstate as well.
+for (const event of ['hashchange', 'popstate']) addEventListener(event, () => {
   const id = hashId(location.hash);
   if (id) goTo(id);
   else showView('compare');
+  // Going back changes the task, not the filters. Keep the address in step with what is on screen.
+  if (ready) persistUrl();
 });
 reveal(hashId(location.hash));
 
@@ -604,7 +608,7 @@ function setMinute(minute: number, control: Element) {
 function previewStack(point: StackPoint, source: Source, readings: Reading[], reading: Reading) {
   const clock = chartClock[point.clockBasis];
   const title = element('strong', `${source.name}・${point.clock}・${clock}`);
-  const summary = element('p', `共同候選人小計 ${format.format(point.total)} 票・${chartReview[point.review]}`);
+  const summary = element('p', `共同候選人小計 ${format.format(point.total)} 票・${reviewName(point.review)}`);
   const candidates = element('ul', undefined, 'stack-candidates');
   for (const { name, votes } of point.bands) {
     const percent = point.total ? `（${shareFormat.format(votes / point.total)}）` : '';
@@ -1294,6 +1298,11 @@ const chartColors = [
 const chartClock = { screen: '畫面鐘', ocr: '畫面鐘（OCR）', capture: '我方觀測時間' };
 const chartReview = { transcript: '回放轉錄', human: '人工目視複核', model: '模型目視複核' };
 
+/** The 2026 readings come straight from recognition. Never present them as transcribed or reviewed. */
+function reviewName(review: keyof typeof chartReview) {
+  return year === 2026 && review === 'transcript' ? '畫面辨識・未經人工複核' : chartReview[review];
+}
+
 function draw(district: District | undefined, sources: Source[], allSources: Source[], candidate: string, changes: boolean) {
   const chart = byId('chart');
   const replay = district?.replay;
@@ -1313,7 +1322,7 @@ function draw(district: District | undefined, sources: Source[], allSources: Sou
       }])
       : reviewedTallySeries(district, source, candidate).map(group => group.map(point => ({
         second: point.second, count: point.count, clock: point.clock, href: point.href,
-        description: `${point.clock}・${chartClock[point.clockBasis]}・${format.format(point.count)} 票・${chartReview[point.review]}`,
+        description: `${point.clock}・${chartClock[point.clockBasis]}・${format.format(point.count)} 票・${reviewName(point.review)}`,
         hollow: point.clockBasis === 'ocr', capture: point.clockBasis === 'capture',
       })));
     return { source, groups, ...channelStyle(source, allSources.indexOf(source), 'light') };
@@ -1404,6 +1413,7 @@ function listEvidence(replay: Replay | undefined, sources: Source[], candidate: 
   empty.hidden = !wrap.hidden;
   if (!replay || !available.length) {
     empty.textContent = '所選選區與來源尚無公開取樣紀錄。';
+    countReadable('table-wrap');
     return;
   }
 
@@ -1490,12 +1500,13 @@ function describeScope(district: District | undefined, sources: Source[], replay
   grid.querySelector('dd')!.textContent = gridSpan;
   showMinute();
 
+  const checked = year === 2026 ? '畫面辨識、未經人工複核' : '已轉錄或複核';
   const rows: [label: string, target: string, range: string, count: string, basis: string, use: string][] = [];
   if (stackTally) rows.push(['頻道比較圖', 'index-plate', spanLabel(stackTally), `${format.format(stackTally.count)} 筆`,
-    `${stackTally.channels} 台已轉錄或複核、有畫面鐘，且同時讀到共同候選人（${stackCandidates.join('、')}）的畫面`, '比較各台總量與先後']);
+    `${stackTally.channels} 台${checked}、有畫面鐘，且同時讀到共同候選人（${stackCandidates.join('、')}）的畫面`, '比較各台總量與先後']);
   const changes = metricSelect.value === 'change';
   if (curveTally) rows.push([changes ? '五分鐘淨變化圖' : '單一候選人走勢', 'curve', spanLabel(curveTally), `${format.format(curveTally.count)} 筆`,
-    changes ? `相鄰兩格都讀到 ${candidate} 的五分鐘取樣` : `${curveTally.channels} 台已轉錄或複核、讀到 ${candidate} 的畫面，不要求同時讀到其他人`,
+    changes ? `相鄰兩格都讀到 ${candidate} 的五分鐘取樣` : `${curveTally.channels} 台${checked}、讀到 ${candidate} 的畫面，不要求同時讀到其他人`,
     changes ? '看每五分鐘增減' : '看一位候選人在各台的累計票數']);
   if (replay && gridSources.length) {
     const times = targets(replay).length;
@@ -1533,6 +1544,9 @@ function scope(edition: Edition, district?: District) {
   note.textContent = [edition.note ?? fallback, edition.updatedAt ? `進度更新於 ${capturedLabel(edition.updatedAt)}（臺灣時間）` : '']
     .filter(Boolean).join(' ');
   note.hidden = !note.textContent;
+  // How this year's numbers were read is a condition of use, so it stays in view.
+  if (edition.year === 2026) byId('data-scope').before(note);
+  else byId('data-scope').append(note);
   // Without a district the note is all there is to read.
   if (!district) byId<HTMLDetailsElement>('data-scope').open = true;
 }
@@ -1734,4 +1748,5 @@ stackMetric.addEventListener('change', () => render());
 cadenceStep.addEventListener('change', () => { renderCadence(year, view.district, view.sources); persistUrl(); });
 cadenceSlot.addEventListener('change', () => setMinute(Number(cadenceSlot.value), cadenceSlot));
 render(false);
+ready = true;
 if (location.hash) goTo(hashId(location.hash));

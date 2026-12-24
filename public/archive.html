@@ -414,7 +414,10 @@
         else params.delete('only');
         saveChart($('ar-council-chart'), 'member', 'memberPins');
       }
-      if (url.href !== location.href) history.replaceState(null, '', url);
+      // Browsers limit how often an address may change. Missing one update must not stop the charts.
+      try {
+        if (url.href !== location.href) history.replaceState(null, '', url);
+      } catch { /* The next change saves it. */ }
     }
     // Browser reload during playback should return to the minute that was on screen.
     window.addEventListener('pagehide', remember);
@@ -629,6 +632,7 @@
       remember();
     }
     let cityRequest = 0;
+    let linkUsed = false;
     async function pickCity(code) {
       const request = ++cityRequest;
       for (const button of $('ar-cities').children) button.setAttribute('aria-pressed', String(button.dataset.code === code));
@@ -658,9 +662,12 @@
         return;
       }
       council = data;
-      councilPick = council.races.find(r => r.id === query.get('district'))?.id ?? council.races[0].id;
+      // The link's district applies once. Later city changes start from all districts.
+      const linked = linkUsed ? undefined : council.races.find(r => r.id === query.get('district'))?.id;
+      linkUsed = true;
+      councilPick = linked ?? council.races[0].id;
       $('ar-district').replaceChildren(new Option('全部選區', ''), ...council.races.map(r => new Option(districtName(r.id), r.id)));
-      if (query.get('only') === '1' && query.get('district') === councilPick) $('ar-district').value = councilPick;
+      if (linked && query.get('only') === '1') $('ar-district').value = linked;
       $('ar-district').disabled = false;
       status.textContent = '選取卡片查看選區走勢，虛線標出應選席次。';
       $('ar-council-chart').hidden = false;

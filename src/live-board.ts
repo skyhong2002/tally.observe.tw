@@ -604,17 +604,20 @@ export function mountLiveBoard(root: HTMLElement): void {
   const pace = root.querySelector<HTMLElement>('[data-live-pace]');
   const paceTitle = root.querySelector<HTMLElement>('[data-live-pace-title]');
   const grid = root.querySelector<HTMLElement>('[data-live-grid]') ?? root.appendChild(el('ol', 'lb-grid'));
+  const focusCard = (index: number) => {
+    const title = grid.children[index]?.querySelector<HTMLElement>('.lb-city');
+    if (!title) return;
+    title.tabIndex = -1;
+    title.focus({ preventScroll: true });
+    return title;
+  };
   const overview = root.querySelector<HTMLElement>('[data-live-overview]');
   // The buttons stay in place between polls, so a refresh never drops keyboard focus.
   const leads = overview ? MAYOR_RACES.map((race, index) => {
     const button = el('button', 'lb-lead');
     button.type = 'button';
     button.addEventListener('click', () => {
-      const title = grid.children[index]?.querySelector<HTMLElement>('.lb-city');
-      if (!title) return;
-      title.tabIndex = -1;
-      title.focus({ preventScroll: true });
-      title.scrollIntoView({ block: 'start' });
+      focusCard(index)?.scrollIntoView({ block: 'start' });
     });
     const item = el('li');
     item.append(button);
@@ -670,9 +673,12 @@ export function mountLiveBoard(root: HTMLElement): void {
     }
     sourceNames = new Map((last.sources ?? []).map(source => [source.id, source.name]));
     // Do not pull the distribution popover out from under the reader; refresh on the next poll instead.
-    const paused = Boolean(grid.querySelector('.lb-box:hover, .lb-dist:hover, :focus'));
+    const paused = Boolean(grid.querySelector('.lb-box:hover, .lb-dist:hover, :focus:not(.lb-city)'));
+    // A heading reached from the overview is only a place marker. Refresh the cards and return to it.
+    const place = [...grid.children].findIndex(card => card.querySelector('.lb-city:focus'));
     const summaries = summarizeBoard(last, official);
     if (!paused) grid.replaceChildren(...summaries.map(summary => renderCard(summary, book, officialFor(summary.id))));
+    if (!paused && place >= 0) focusCard(place);
     renderLeads(summaries);
     if (pace && !pace.matches(':focus-within')) {
       pace.replaceChildren(...renderPace(channelPace(last, official)));
