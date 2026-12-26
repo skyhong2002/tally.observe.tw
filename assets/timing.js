@@ -9,7 +9,7 @@ export function analyze(archive, race, name, threshold) {
     function summarize(id, label, kind, series) {
         const row = {
             id, label, kind, first: null, last: null, count: 0, gaps: [], hit: null, votes: null,
-            previous: null, delta: null, drops: 0,
+            previous: null, delta: null, peak: null, drops: 0,
         };
         const values = series?.votes[name];
         if (!series || !values)
@@ -35,6 +35,7 @@ export function analyze(archive, race, name, threshold) {
                 row.votes = votes;
                 row.previous = row.last;
             }
+            row.peak = Math.max(row.peak ?? 0, votes);
             row.first ??= minute;
             row.last = minute;
             row.count++;

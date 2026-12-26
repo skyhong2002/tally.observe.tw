@@ -25,43 +25,64 @@
   <link rel="icon" href="brand/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="brand/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <link rel="stylesheet" href="./style.css?v=5afd9cdbbf">
-  <script type="module" src="./assets/map.js?v=a66909956c"></script>
+  <link rel="stylesheet" href="./style.css?v=d36ad119cb">
+  <script type="module" src="./assets/map.js?v=fe6b2a8d74"></script>
   <script src="/analytics.js"></script>
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-C7BRK1SZMG"></script>
 </head>
 <body id="top">
-  <a class="skip" href="#election-map">跳至選舉地圖</a>
+  <a class="skip" href="#live">跳至開票看板</a>
   <div class="front">
     <header class="masthead wrap">
       <a class="wordmark" href="/"><img src="brand/logo-horizontal-dark.svg" alt="開票畫面觀測站"></a>
       <nav aria-label="站內導覽">
-        <a href="#live" class="live-link">即時開票</a>
+        <a href="#live" aria-current="page">開票看板</a>
         <a href="#election-map">選舉地圖</a>
-        <a href="/archive">開票時間軸</a>
+        <a href="/archive">時間軸</a>
+        <a href="/timing">時間差</a>
+        <a href="/status">監測回放</a>
       </nav>
     </header>
+    <main>
     <section id="live" class="live-board wrap" aria-labelledby="live-title">
       <div class="lb-heading">
-        <h2 id="live-title">2026 六都市長開票</h2>
+        <h1 id="live-title">2026 六都市長開票</h1>
+        <nav aria-label="看板區段" class="section-nav">
+          <a href="#pace">各台比較 ↓</a><a href="#council">議員開票 ↓</a><a href="#election-map">選舉地圖 ↓</a>
+        </nav>
       </div>
       <p class="lb-status" data-live-status aria-live="polite">載入中…</p>
+      <button type="button" data-live-retry hidden>重新取得開票資料</button>
+      <noscript>請啟用 JavaScript 查看開票與地圖，或到<a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會查詢正式結果</a>。</noscript>
+      <ul class="lb-overview" data-live-overview aria-label="六都領先者，點選可看各台明細"></ul>
+      <div class="board-guide">
+        <p>票數取各台中位數，若中選會較高則採用<span>中選會票數</span>。點票數或圖條查各台取樣。畫面辨識未逐筆複核，非官方結果。</p>
+        <details><summary>怎麼讀盒鬚圖？</summary>
+          <p>百分比以這張卡片有讀值者的顯示票數合計為分母。盒內直線標出中位數，盒子涵蓋中間一半的讀值，兩端是最低與最高票，紅線是中選會。每張卡片各用一組刻度。各台只取距最新取樣 5 分鐘內的讀值。有正票數後排除全零畫面，再排除合計低於各台合計中位數四分之一的畫面。</p>
+        </details>
+      </div>
       <ol class="lb-grid" data-live-grid></ol>
-      <section class="lb-pace" aria-labelledby="lb-pace-title">
-        <h3 id="lb-pace-title" data-live-pace-title>各台票數</h3>
+      <section id="pace" class="lb-pace" aria-labelledby="lb-pace-title">
+        <h2 id="lb-pace-title" data-live-pace-title>各台票數比較</h2>
+        <p class="lb-explain">以各市前兩名合計票數對照各台中位數，再取各市比值的平均。白線代表相同，差距不代表準確度。</p>
         <ol class="lb-pace-list" data-live-pace></ol>
       </section>
-      <script type="module" src="./assets/live-board.js?v=57bd36da81"></script>
+      <script type="module" src="./assets/live-board.js?v=d57b4714df"></script>
       <section id="council" class="council-board" aria-labelledby="council-title">
-        <h3 id="council-title">議員開票</h3>
+        <h2 id="council-title">議員開票</h2>
+        <p class="lb-explain">金線標出目前排名在應選席次內的人選，實際當選名單以中選會公告為準。</p>
         <div class="cb-cities" data-council-cities role="group" aria-label="縣市"></div>
+        <div class="board-picker">
+          <label class="council-picker">縣市<select id="council-city"></select></label>
+          <label>選區<select id="council-district" disabled><option>讀取中</option></select></label>
+        </div>
         <ol class="lb-grid cb-grid" data-council-grid></ol>
-        <script type="module" src="./assets/council-board.js?v=2f0242ef1b"></script>
+        <script type="module" src="./assets/council-board.js?v=ca33f0de26"></script>
       </section>
     </section>
     <section class="map-hero wrap" id="election-map" aria-labelledby="map-title">
       <div class="map-heading">
-        <h1 id="map-title"><a href="#election-map" data-map-home title="回到全臺">2026 臺灣選舉地圖</a></h1>
+        <h2 id="map-title"><a href="#election-map" data-map-home title="回到全臺">2026 臺灣選舉地圖</a></h2>
         <nav class="map-modes" aria-label="選舉類型">
           <a href="?map=mayor#election-map" data-map-mode="mayor" aria-current="page">縣市長</a>
           <a href="?map=council#election-map" data-map-mode="council">議員</a>
@@ -71,38 +92,46 @@
       </div>
       <div class="map-layout">
         <div class="map-figure">
+          <div class="map-selects">
+            <label>縣市<select id="map-county" disabled><option>讀取中</option></select></label>
+            <label>鄉鎮市區<select id="map-town" disabled><option>先選縣市</option></select></label>
+            <label>村里<select id="map-village" disabled><option>先選鄉鎮市區</option></select></label>
+          </div>
+          <div class="map-help"><span>點選地圖查票，開啟拖曳可移動地圖。</span><a href="#map-region" hidden>查看結果 ↓</a></div>
+          <div id="map-unavailable" hidden>
+            <p role="status">全臺底圖暫時無法載入。仍可用選單查詢 2026 年開票資料。</p>
+            <button type="button" id="map-atlas-retry">重新載入地圖</button>
+          </div>
           <div class="map-stage">
-            <canvas id="map-canvas" tabindex="0" aria-label="臺灣行政區地圖，可縮放及拖曳。也可用下方地區選單。"></canvas>
-            <div class="map-tools" aria-label="地圖縮放">
+            <canvas id="map-canvas" tabindex="0" aria-label="臺灣行政區地圖，可縮放及拖曳。也可用上方地區選單。"></canvas>
+            <div class="map-tools" aria-label="地圖操作">
+              <button type="button" data-map-touch aria-pressed="false" aria-label="觸控拖曳地圖">拖曳</button>
               <button id="map-zoom-in" type="button" aria-label="放大地圖">＋</button>
               <button id="map-zoom-out" type="button" aria-label="縮小地圖">−</button>
               <button id="map-reset" type="button" aria-label="重設地圖視角">重設</button>
             </div>
             <p id="map-key" class="map-key"></p>
           </div>
-          <div class="map-selects">
-            <label>縣市<select id="map-county" disabled><option>讀取中</option></select></label>
-            <label>鄉鎮市區<select id="map-town" disabled><option>先選縣市</option></select></label>
-            <label>村里<select id="map-village" disabled><option>先選鄉鎮市區</option></select></label>
-          </div>
         </div>
         <aside class="map-panel" aria-labelledby="map-region">
           <nav id="map-crumbs" aria-label="地區層級"></nav>
           <p id="map-page" class="map-office">縣市長</p>
-          <h2 id="map-region" aria-live="polite">全臺</h2>
+          <h2 id="map-region" tabindex="-1" aria-live="polite">全臺</h2>
+          <button type="button" id="map-retry" hidden>重新載入地圖</button>
           <p id="map-status" role="status">讀取地圖資料中…</p>
           <div id="map-results"></div>
-          <p class="map-citation">2026 候選人依中選會名冊（2026 結果待中選會公布）・<a href="https://data.gov.tw/dataset/13119">2022 正式結果</a>・<a href="https://data.gov.tw/dataset/7438">國土測繪中心 2026 年圖界</a></p>
+          <p class="map-citation"><a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會開票查詢 ↗</a>・2026 候選人依中選會名冊（2026 結果待中選會公布）・<a href="https://data.gov.tw/dataset/13119">2022 正式結果</a>・<a href="https://data.gov.tw/dataset/7438">國土測繪中心 2026 年圖界</a></p>
         </aside>
       </div>
     </section>
+    </main>
   </div>
 
   <footer class="site-footer"><div class="site-footer-inner wrap">
     <div class="site-footer-grid">
       <div class="site-footer-about"><a class="site-footer-mark" href="/"><img src="brand/logo-horizontal-light.svg" alt="開票畫面觀測站"></a><p>2026 九合一開票，各電視台與中選會的數字並排看。</p><p>票數辨識自直播畫面與新聞台公開資料，取各台中位數；低於中選會公布數字時以中選會為準。</p></div>
       <nav class="site-footer-nav" aria-label="頁尾導覽">
-        <div><h2>開票</h2><ul><li><a href="/#live">六都市長</a></li><li><a href="/#council">議員開票</a></li><li><a href="/#election-map">選舉地圖</a></li><li><a href="/archive">開票時間軸</a></li><li><a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會開票 ↗</a></li><li><a href="/status.html">網站狀態</a></li><li><a href="/status.html?year=2022">2022 回放</a></li></ul></div>
+        <div><h2>開票</h2><ul><li><a href="#live">六都市長</a></li><li><a href="#council">議員開票</a></li><li><a href="#election-map">選舉地圖</a></li><li><a href="/archive">開票時間軸</a></li><li><a href="/timing">開票時間差</a></li><li><a href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會開票 ↗</a></li><li><a href="/status.html">監測回放</a></li><li><a href="/status.html?year=2022">2022 回放</a></li></ul></div>
         <div><h2>觀測站與開發</h2><ul><li><a href="https://tag.observe.tw/">新文易數 ↗</a></li><li><a href="https://youtube.observe.tw/">有影 ↗</a></li><li><a href="https://live.observe.tw/">臺灣觀測站 ↗</a></li><li><a href="https://github.com/skyhong2002/tally.observe.tw">GitHub ↗</a></li><li><a href="https://github.com/skyhong2002/tally.observe.tw/issues/new">問題回報 ↗</a></li></ul></div>
       </nav>
     </div>

@@ -3,6 +3,7 @@ export class MapView {
     onSelect;
     context;
     regions = [];
+    labels = [];
     dense = false;
     pointers = new Map();
     position = { x: 0, y: 0, scale: 1 };
@@ -28,7 +29,20 @@ export class MapView {
             canvas.height = Math.round(this.height * ratio);
             this.fit();
         }).observe(canvas);
+        // A normal swipe must scroll past the map. Opt in to touch dragging and pinch to zoom.
+        const touch = canvas.parentElement?.querySelector('[data-map-touch]');
+        const setDrag = (active) => {
+            canvas.classList.toggle('touch-drag', active);
+            if (touch) {
+                touch.setAttribute('aria-pressed', String(active));
+                touch.textContent = active ? '完成' : '拖曳';
+                touch.setAttribute('aria-label', active ? '完成拖曳，恢復頁面捲動' : '觸控拖曳地圖');
+            }
+        };
+        touch?.addEventListener('click', () => setDrag(!canvas.classList.contains('touch-drag')));
         canvas.addEventListener('wheel', event => {
+            if (document.activeElement !== canvas || event.ctrlKey)
+                return;
             event.preventDefault();
             const { x, y } = this.local(event);
             this.zoom(Math.exp(-event.deltaY * (event.deltaMode === 1 ? 0.035 : 0.0015)), x, y);
@@ -39,7 +53,7 @@ export class MapView {
             cancelAnimationFrame(this.animation);
             this.pointers.set(event.pointerId, this.local(event));
             canvas.setPointerCapture(event.pointerId);
-            this.drag = 0;
+            this.drag = this.pointers.size > 1 ? 8 : 0;
             this.movedAt = performance.now();
             this.velocity = { x: 0, y: 0 };
         });
@@ -51,10 +65,16 @@ export class MapView {
             const shifts = {
                 ArrowLeft: [45, 0], ArrowRight: [-45, 0], ArrowUp: [0, 45], ArrowDown: [0, -45],
             };
+            if (event.ctrlKey || event.metaKey || event.altKey)
+                return;
             if (event.key === '+' || event.key === '=')
                 this.zoom(1.3);
             else if (event.key === '-')
                 this.zoom(1 / 1.3);
+            else if (event.key === 'Escape') {
+                setDrag(false);
+                canvas.blur();
+            }
             else if (event.key === 'Home')
                 this.fit();
             else if (shifts[event.key])
@@ -79,6 +99,8 @@ export class MapView {
         this.pointers.set(event.pointerId, next);
         const dx = next.x - previous.x, dy = next.y - previous.y;
         this.drag += Math.hypot(dx, dy);
+        if (event.pointerType === 'touch' && !this.canvas.classList.contains('touch-drag'))
+            return;
         this.movedAt = performance.now();
         if (other) {
             const before = Math.hypot(previous.x - other.x, previous.y - other.y);
@@ -102,7 +124,7 @@ export class MapView {
             if (area)
                 this.onSelect(area);
         }
-        else if (performance.now() - this.movedAt < 90) {
+        else if (performance.now() - this.movedAt < 90 && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
             const step = () => {
                 this.velocity.x *= 0.87;
                 this.velocity.y *= 0.87;
@@ -178,6 +200,9 @@ export class MapView {
         this.draw();
     }
     hit(x, y) {
+        const label = this.labels.find(label => Math.abs(x - label.x) <= label.half && Math.abs(y - label.y) <= 8);
+        if (label)
+            return label.area;
         const { context, position } = this;
         context.save();
         context.resetTransform();
@@ -200,13 +225,27 @@ export class MapView {
         context.resetTransform();
         context.clearRect(0, 0, canvas.width, canvas.height);
         context.setTransform(position.scale * ratio, 0, 0, position.scale * ratio, position.x * ratio, position.y * ratio);
-        for (const { path, area, color } of this.regions) {
-            context.fillStyle = area.id === this.active ? '#bd8b45' : area.id === this.hover ? '#397984' : color;
+        for (const { path, color } of this.regions) {
+            context.fillStyle = color;
             // Thousands of villages: hairline borders, or the white outlines wash out the colours at national scale.
             context.strokeStyle = this.dense ? 'rgba(237, 233, 218, .55)' : '#ede9da';
             context.lineWidth = (this.dense ? 0.4 : 0.95) / position.scale;
             context.fill(path, 'evenodd');
             context.stroke(path);
+        }
+        // Keep the fill reserved for election data, including when a region is selected.
+        for (const id of [this.active, this.hover]) {
+            if (!id)
+                continue;
+            const region = this.regions.find(item => item.area.id === id);
+            if (!region)
+                continue;
+            context.strokeStyle = '#fff';
+            context.lineWidth = 4 / position.scale;
+            context.stroke(region.path);
+            context.strokeStyle = '#101622';
+            context.lineWidth = 2 / position.scale;
+            context.stroke(region.path);
         }
         context.setLineDash([4 / position.scale, 3 / position.scale]);
         context.strokeStyle = '#9a9a8c';
@@ -215,21 +254,39 @@ export class MapView {
                 context.strokeRect(frame[0], frame[1], frame[2] - frame[0], frame[3] - frame[1]);
         context.setLineDash([]);
         context.setTransform(ratio, 0, 0, ratio, 0, 0);
-        context.font = '600 11px system-ui, sans-serif';
+        context.font = '600 12px system-ui, sans-serif';
         context.textAlign = 'center';
         context.textBaseline = 'middle';
-        const occupied = [];
-        for (const { area, point } of this.regions) {
+        this.labels = [];
+        // Place the selected area and the six municipalities first. Short leaders keep adjacent names apart.
+        const priority = (area) => area.id === this.active ? 3
+            : /^(臺北市|新北市|桃園市|臺中市|臺南市|高雄市)$/.test(area.name) ? 2 : area.id === this.hover ? 1 : 0;
+        const named = this.regions.filter(region => region.point).sort((a, b) => priority(b.area) - priority(a.area));
+        for (const { area, point } of named) {
             if (!point)
                 continue;
-            const selected = area.id === this.active || area.id === this.hover;
-            const x = point[0] * position.scale + position.x;
-            const y = point[1] * position.scale + position.y;
-            if (x < 12 || y < 12 || x > this.width - 12 || y > this.height - 12)
+            const px = point[0] * position.scale + position.x;
+            const py = point[1] * position.scale + position.y;
+            if (px < 0 || py < 0 || px > this.width || py > this.height)
                 continue;
-            if (!selected && occupied.some(([ox, oy]) => Math.abs(ox - x) < 52 && Math.abs(oy - y) < 17))
+            const half = context.measureText(area.name).width / 2 + 3;
+            const offsets = priority(area) ? [[0, 0], [0, -19], [0, 19], [48, 0], [-48, 0], [44, -22], [-44, 22]] : [[0, 0]];
+            const label = offsets.map(([dx, dy]) => ({
+                x: Math.min(this.width - half, Math.max(half, px + dx)),
+                y: Math.min(this.height - 10, Math.max(10, py + dy)),
+            })).find(({ x, y }) => !this.labels.some(old => Math.abs(old.x - x) < old.half + half && Math.abs(old.y - y) < 18));
+            if (!label)
                 continue;
-            occupied.push([x, y]);
+            const { x, y } = label;
+            this.labels.push({ area, x, y, half });
+            if (Math.hypot(px - x, py - y) > 10) {
+                context.beginPath();
+                context.moveTo(px, py);
+                context.lineTo(x, y);
+                context.strokeStyle = '#172b31';
+                context.lineWidth = 1;
+                context.stroke();
+            }
             context.strokeStyle = '#f3eee0';
             context.lineWidth = 2.7;
             context.strokeText(area.name, x, y);
