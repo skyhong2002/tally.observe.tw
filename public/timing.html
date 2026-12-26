@@ -26,9 +26,11 @@
     <header class="masthead wrap">
       <a class="wordmark" href="/"><img src="/brand/logo-horizontal-dark.svg" alt="開票畫面觀測站"></a>
       <nav aria-label="站內導覽">
+        <a href="/#live">開票看板</a>
         <a href="/#election-map">選舉地圖</a>
-        <a href="/archive">開票時間軸</a>
-        <a href="/timing" class="live-link" aria-current="page">開票時間差</a>
+        <a href="/archive">時間軸</a>
+        <a href="/timing" aria-current="page">時間差</a>
+        <a href="/status">監測回放</a>
       </nav>
     </header>
     <main class="wrap">
@@ -52,7 +54,7 @@
           <label>票數門檻<input id="threshold" type="text" inputmode="numeric" required autocomplete="off" aria-describedby="error" value="300000"></label>
         </div>
         <div class="presets" role="group" aria-label="常用票數門檻">
-          <span>快速選票數</span>
+          <span>常用門檻</span>
           <button type="button" value="1000">1 千</button>
           <button type="button" value="10000">1 萬</button>
           <button type="button" value="100000">10 萬</button>
@@ -66,7 +68,7 @@
       <section id="results" aria-labelledby="selection" hidden>
         <div class="result-head">
           <div id="summary">
-            <h2 id="selection"></h2>
+            <h2 id="selection" tabindex="-1"></h2>
             <dl id="figures"></dl>
           </div>
           <div class="actions">
@@ -74,6 +76,8 @@
             <a id="csv" download>下載 CSV</a>
           </div>
         </div>
+        <button type="button" id="lower-limit" hidden></button>
+        <p id="empty" hidden></p>
         <p id="message" role="status"></p>
         <input id="share-url" readonly aria-label="分享網址" hidden>
         <p class="caution">首次觀測時間受取樣與資料缺漏影響，無法判定實際跨過門檻的時刻。時間差不代表準確性或舞弊。</p>
@@ -84,7 +88,10 @@
           <span><i class="benchmark"></i>中選會首次達標</span>
           <span id="period"></span>
         </div>
-        <p id="guide">點選時間回看該縣市的開票時間軸。短缺段在小螢幕上可能不易看見，展開有效分鐘數可查閱所有缺漏時段與倒退次數。</p>
+        <div class="chart-guide">
+          <p id="guide">點選時間回看該縣市的開票時間軸。短缺段在小螢幕上可能不易看見，展開有效分鐘數可查閱所有缺漏時段與倒退次數。</p>
+          <button id="toggle-gaps" type="button" aria-controls="rows">展開所有缺漏</button>
+        </div>
         <table id="chart" role="table" aria-describedby="guide">
           <caption class="sr-only" id="caption"></caption>
           <thead role="rowgroup">
@@ -116,6 +123,7 @@
         <nav aria-label="資料來源與程式">
           <a href="/archive-2026/mayors.json">縣市長快照 JSON</a>
           <a href="/archive-2026/cleaning-report.json">清洗紀錄 JSON</a>
+          <a href="#filters">返回比較條件 ↑</a>
           <a href="/archive#ar-clean">時間軸與清洗規則</a>
           <a id="official" href="https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html">中選會開票 ↗</a>
           <a href="/timing-method.md" download>離線重算說明（Markdown）</a>

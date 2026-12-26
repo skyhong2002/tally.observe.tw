@@ -29,6 +29,27 @@ export function minuteLabel(minute: number) {
   return `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
 }
 
+/** The original sample closest to the chosen minute. In a sorted series, ties keep the earlier one; nothing is interpolated. */
+export function nearestReading<T extends { second: number }>(readings: readonly T[], minute: number) {
+  const start = minute * 60;
+  const distance = ({ second }: T) => Math.max(start - second, second - start - 59, 0);
+  return readings.reduce((best, reading) => distance(reading) < distance(best) ? reading : best);
+}
+
+/** Distance from the start of the chosen minute, only as precise as the archived clock: 「HH:MM」 counts minutes, 「HH:MM:SS」 counts seconds. */
+export function clockDrift(clock: string, minute: number) {
+  const [hours, minutes, seconds] = clock.split(':').map(Number);
+  if (seconds === undefined) {
+    const gap = hours * 60 + minutes - minute;
+    return gap ? `${gap < 0 ? '早' : '晚'} ${Math.abs(gap)} 分` : '同一分';
+  }
+  const gap = (hours * 60 + minutes - minute) * 60 + seconds;
+  if (!gap) return '相差 0 秒';
+  const size = Math.abs(gap);
+  const parts = [size >= 60 ? `${Math.floor(size / 60)} 分` : '', size % 60 ? `${size % 60} 秒` : ''];
+  return `${gap < 0 ? '早' : '晚'} ${parts.filter(Boolean).join(' ')}`;
+}
+
 export function frameKey(video: string, offset: number) {
   return `${video}/${offset}.webp`;
 }

@@ -57,6 +57,12 @@ function summary(rows: TimingRow[]) {
     group.append(element('dt', label), reading);
     figures.append(group);
   }
+  if (!others.length) {
+    metric('比較來源', '無資料');
+    metric(cec.label, observed(cec), boundary(cec));
+    metric('首次觀測相較中選會', '無法比較');
+    return;
+  }
   if (focus) metric(focus.label, observed(focus), boundary(focus));
   else metric(`${labels[others[0].kind]}達標`, `${others.filter(row => row.hit !== null).length} / ${others.length} 路`);
   metric(cec.label, observed(cec), boundary(cec));
@@ -121,7 +127,7 @@ function coverage(row: TimingRow, end: number) {
   return cell;
 }
 
-function tableRow(row: TimingRow, end: number, reference: number | null) {
+function tableRow(row: TimingRow, end: number, reference: number | null, limit: number) {
   const tr = element('tr');
   tr.setAttribute('role', 'row');
   tr.dataset.source = row.id;
@@ -130,10 +136,16 @@ function tableRow(row: TimingRow, end: number, reference: number | null) {
   title.setAttribute('role', 'rowheader');
   title.append(element('small', labels[row.kind]));
   const hit = element('td');
-  if (row.hit === null) hit.textContent = observed(row);
+  if (row.hit === null) {
+    hit.textContent = observed(row);
+    if (row.peak !== null) hit.append(element('small', `最高 ${fmt(row.peak)} 票`));
+  }
   else {
     const link = element('a', observed(row));
-    link.href = '/archive?' + new URLSearchParams({ city: city.value, minute: String(row.hit) });
+    link.href = '/archive?' + new URLSearchParams({
+      city: city.value, minute: String(row.hit), candidate: candidate.value,
+      source: row.id, kind: row.kind, filter: source.value, threshold: String(limit),
+    }) + '#ar-mayor-chart';
     link.setAttribute('aria-label', `${observed(row)}，回看${city.value}時間軸（${row.label}）`);
     hit.append(link, element('small', `${fmt(row.votes!)} 票`));
   }
@@ -189,10 +201,12 @@ function setup(archive: Archive) {
   ui('period').textContent = `台北時間 ${range(0, end)}`;
   ui('axis').replaceChildren(...[0, Math.round(end / 3), Math.round(2 * end / 3), end].map(m => element('span', clock(m))));
 
+  const presets = document.querySelectorAll<HTMLButtonElement>('.presets button');
   let announcement: number | undefined;
   function render() {
     window.clearTimeout(announcement);
     const limit = thresholdValue(threshold.value);
+    for (const preset of presets) preset.setAttribute('aria-pressed', String(limit === Number(preset.value)));
     ui('results').hidden = limit === null;
     ui('message').textContent = '';
     shareUrl.hidden = true;
@@ -204,16 +218,30 @@ function setup(archive: Archive) {
     }
 
     const rows = selectRows(analyze(archive, race, candidate.value, limit), source.value);
+    const absent = rows.length === 1;
+    ui('empty').hidden = !absent;
+    ui('empty').textContent = absent ? `這份快照沒有「${source.selectedOptions[0].text}」，僅列出中選會基準。請改選其他來源。` : '';
     const reference = rows.find(row => row.kind === 'cec')!.hit;
     const title = `${race.city} ${candidate.value}・首次觀測到 ${fmt(limit)} 票以上`;
-    ui('selection').textContent = title;
+    const benchmark = rows.find(row => row.kind === 'cec')!.peak ?? 0;
+    const maximum = Math.min(benchmark, Math.max(0, ...rows.filter(row => row.kind !== 'cec').map(row => row.peak ?? 0)));
+    const lower = ui('lower-limit');
+    lower.hidden = maximum < 1 || rows.some(row => row.hit !== null);
+    lower.textContent = `改用可比較的最高門檻 ${fmt(maximum)} 票比較`;
+    lower.onclick = () => {
+      threshold.value = String(maximum);
+      threshold.dispatchEvent(new Event('input', { bubbles: true }));
+      ui('selection').focus();
+    };
+    ui('selection').replaceChildren(`${race.city} ${candidate.value}`, element('span', `首次觀測達 ${fmt(limit)} 票`));
     ui('caption').textContent = title + '，各來源與中選會的時間差及資料涵蓋時段';
     summary(rows);
     // Update the visible result immediately, but announce only after typing stops.
     announcement = window.setTimeout(() => {
       ui('announcement').textContent = ui('summary').innerText.replaceAll('\n', '，');
     }, 450);
-    ui('rows').replaceChildren(...rows.map(row => tableRow(row, end, reference)));
+    ui('rows').replaceChildren(...rows.map(row => tableRow(row, end, reference, limit)));
+    updateToggle();
     const official = ui<HTMLAnchorElement>('official');
     const url = race.url?.startsWith('https://vote.cec.gov.tw/') ? race.url : null;
     official.href = url ?? 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html';
@@ -235,18 +263,32 @@ function setup(archive: Archive) {
     }
     render();
   });
-  for (const button of document.querySelectorAll<HTMLButtonElement>('.presets button')) {
+  for (const button of presets) {
     button.addEventListener('click', () => {
       threshold.value = button.value;
       threshold.dispatchEvent(new Event('input', { bubbles: true }));
     });
   }
+  ui('toggle-gaps').addEventListener('click', () => {
+    const details = [...ui('rows').querySelectorAll('details')];
+    const open = details.some(detail => !detail.open);
+    for (const detail of details) detail.open = open;
+    updateToggle();
+  });
+  function updateToggle() {
+    const button = ui('toggle-gaps');
+    const details = ui('rows').querySelectorAll('details');
+    button.hidden = !details.length;
+    button.textContent = [...details].some(detail => !detail.open) ? '展開所有缺漏' : '收合所有缺漏';
+  }
+  ui('rows').addEventListener('toggle', updateToggle, true);
   ui('share').addEventListener('click', async () => {
     const link = shareUrl.value;
     try {
       await navigator.clipboard.writeText(link);
       if (link === shareUrl.value) ui('message').textContent = '已複製目前比較條件的連結。';
     } catch {
+      if (link !== shareUrl.value) return;
       ui('message').textContent = '請複製以下網址分享目前的比較條件。';
       shareUrl.hidden = false;
       shareUrl.select();
@@ -264,7 +306,13 @@ try {
 } catch (error) {
   console.error(error);
   ui('results').hidden = true;
-  const retry = element('a', '重新載入');
-  retry.href = location.href;
-  ui('loading').replaceChildren('無法讀取縣市長快照。請稍後', retry, '，或從下方取得公開資料。');
+  const retry = element('button', '重新載入');
+  retry.type = 'button';
+  retry.addEventListener('click', () => location.reload());
+  ui('loading').hidden = false;
+  ui('filters').hidden = true;
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('#method a[href="#filters"], #method a[href$="/mayors.json"]')) link.hidden = true;
+  const board = element('a', '查看目前開票看板 →');
+  board.href = '/#live';
+  ui('loading').replaceChildren('縣市長快照暫時無法取得。', retry, ' 或 ', board);
 }

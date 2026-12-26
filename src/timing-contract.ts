@@ -14,5 +14,6 @@ export type TimingRow = {
   gaps: [number, number][]; // inclusive missing minutes between first and last
   hit: number | null; votes: number | null; previous: number | null; // previous valid minute before hit
   delta: number | null; // CEC hit minus this hit, positive = earlier
+  peak: number | null; // highest valid reading, including zero
   drops: number; // number of observed decreases
 };

@@ -52,12 +52,16 @@ main{width:min(40rem,calc(100% - 2rem));margin:clamp(2rem,8vw,5rem) auto}
 p{margin:0}.kicker{color:#933d2b;font-size:.78rem;letter-spacing:.09em;font-weight:800}
 h1{font-family:"Noto Serif TC","Noto Serif CJK TC","Songti TC",serif;font-weight:800;line-height:1.22;font-size:clamp(1.65rem,5vw,2.5rem);margin:.3rem 0 .8rem}
 main p:not(.kicker){color:#605850}a{color:#933d2b;text-underline-offset:.2em;font-weight:700}
+nav{margin-top:1.5rem;border-top:1px solid #cdc2b1;padding-top:1rem;display:flex;flex-wrap:wrap;gap:.5rem 1.4rem}
+nav a{display:inline-flex;min-height:44px;align-items:center}
+nav a:first-child{padding:.55rem 1rem;background:#101622;color:#f5ecdc;text-decoration:none}
 a:focus-visible{outline:2px solid #933d2b;outline-offset:4px}
 </style>
 </head>
 <body>
 <header><a href="/"><img src="/brand/logo-horizontal-dark.svg" alt="開票畫面觀測站"></a></header>
-<main><p class="kicker">404</p><h1>找不到這個頁面</h1><p>網址可能有誤，或頁面已移除。<a href="/">回到開票畫面觀測站首頁</a></p></main>
+<main><p class="kicker">404</p><h1>找不到這個頁面</h1><p>網址可能有誤，或頁面已移除。請確認網址，或選擇下方功能繼續查詢。</p>
+<nav aria-label="開票查詢"><a href="/">回到開票畫面觀測站首頁</a><a href="/#election-map">選舉地圖</a><a href="/archive">開票時間軸</a><a href="/timing">開票時間差</a><a href="/status">監測回放</a></nav></main>
 </body>
 </html>
 `;
@@ -101,7 +105,7 @@ createServer(async (request, response) => {
     });
     response.end(request.method === 'HEAD' ? undefined : body);
   } catch (error) {
-    const missing = (optional.has(file) || Boolean(research ?? shot ?? geography ?? roster ?? logo ?? brand ?? script ?? candidate)) && (error as NodeJS.ErrnoException).code === 'ENOENT';
+    const missing = (optional.has(file) || Boolean(timeline ?? research ?? shot ?? geography ?? roster ?? logo ?? brand ?? script ?? candidate)) && (error as NodeJS.ErrnoException).code === 'ENOENT';
     if (missing) notFound(request, response);
     else response.writeHead(500).end('Build assets unavailable');
   }

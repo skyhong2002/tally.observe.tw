@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { cadenceCoverage, frameScreenshot, groupCadence } from '../src/cadence.ts';
+import { cadenceCoverage, clockDrift, frameScreenshot, groupCadence, nearestReading } from '../src/cadence.ts';
 import type { CadenceFrame } from '../src/cadence.ts';
 
 test('cadence keeps actual times and district coverage apart per source', () => {
@@ -30,4 +30,27 @@ test('a screenshot resolves only to the exact archived video timestamp', () => {
   assert.equal(frameScreenshot('https://www.youtube.com/watch?v=mBxCcwCju1M&t=2440s', images), './frames/mBxCcwCju1M/2440.webp');
   assert.equal(frameScreenshot('https://www.youtube.com/watch?v=mBxCcwCju1M&t=2435s', images), undefined);
   assert.equal(frameScreenshot('https://example.org/?v=mBxCcwCju1M&t=2440s', images), undefined);
+});
+
+test('readings use the selected minute, preserve exact timestamps and never interpolate missing samples', () => {
+  const minute = 17 * 60 + 5;
+  const earlier = { second: minute * 60 - 1, votes: 0 };
+  const exact = { second: minute * 60 + 38, votes: 198764 };
+  const later = { second: minute * 60 + 60, votes: 202000 };
+  assert.equal(nearestReading([earlier, exact, later], minute), exact);
+  assert.equal(nearestReading([earlier, later], minute), earlier);
+  assert.equal(nearestReading([exact, later], minute + 15), later);
+});
+
+test('clock differences keep the precision of the archived clock', () => {
+  const minute = 17 * 60 + 5;
+  assert.equal(clockDrift('17:05', minute), '同一分');
+  assert.equal(clockDrift('17:04', minute), '早 1 分');
+  assert.equal(clockDrift('17:18', minute), '晚 13 分');
+  assert.equal(clockDrift('17:05:00', minute), '相差 0 秒');
+  assert.equal(clockDrift('17:05:38', minute), '晚 38 秒');
+  assert.equal(clockDrift('17:04:59', minute), '早 1 秒');
+  assert.equal(clockDrift('17:02:14', minute), '早 2 分 46 秒');
+  assert.equal(clockDrift('17:10:00', minute), '晚 5 分');
+  assert.equal(clockDrift('17:10:22', minute), '晚 5 分 22 秒');
 });

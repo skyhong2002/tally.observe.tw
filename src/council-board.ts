@@ -1,22 +1,16 @@
 // Live board for the 2026 city/county council races: one card per district for the selected city.
 import type * as Board from './live-board.ts';
-import type { CandidateRow, RaceSummary } from './live-board.ts';
 import type { LiveSnapshot } from './live-snapshot.ts';
-import type { MediaSnapshot } from './media-official.ts';
+import { feeds } from './live-feeds.ts';
 import type { OfficialRace, OfficialSnapshot } from './cec-official.ts';
+import { COUNCIL_CITIES } from './map-2026.ts';
 import type { RosterFile, RosterRace } from './map-2026.ts';
 
 /** Per district, from the CEC result page: seats (應選人數), page URL, and each candidate's ballot number and party. */
 export type CouncilMeta = { seats: number; url: string; candidates: Record<string, { no: number; party: string }> };
 export type CouncilMetaFile = Record<string, CouncilMeta>;
 
-/** Six municipalities first, then the other counties; codes name the roster files. */
-export const COUNCIL_CITIES: readonly [city: string, code: string][] = [
-  ['臺北市', '63000'], ['新北市', '65000'], ['桃園市', '68000'], ['臺中市', '66000'], ['臺南市', '67000'], ['高雄市', '64000'],
-  ['基隆市', '10017'], ['新竹市', '10018'], ['新竹縣', '10004'], ['苗栗縣', '10005'], ['彰化縣', '10007'], ['南投縣', '10008'],
-  ['雲林縣', '10009'], ['嘉義市', '10020'], ['嘉義縣', '10010'], ['屏東縣', '10013'], ['宜蘭縣', '10002'], ['花蓮縣', '10015'],
-  ['臺東縣', '10014'], ['澎湖縣', '10016'], ['金門縣', '09020'], ['連江縣', '09007'],
-];
+export { COUNCIL_CITIES } from './map-2026.ts';
 export const DEFAULT_CITY = '臺北市';
 export const COUNCIL_POLL_MS = 15_000;
 const STORAGE_KEY = 'tally.council-city';
@@ -50,16 +44,7 @@ export function districtLabel(id: string, meta?: Pick<CouncilMeta, 'url'>): stri
   return `第${districtNumber(id)}選舉區${kind}`;
 }
 
-export type CouncilRow = CandidateRow & { elected: boolean };
-
-/**
- * Mark the top `seats` candidates (by median votes, as `summarizeRace` sorted them) as inside the winning line.
- * Nobody is marked before any votes are shown, or when seats are unknown.
- */
-export function markWinners(rows: readonly CandidateRow[], seats: number): CouncilRow[] {
-  const counting = rows.some(row => (row.votes ?? 0) > 0);
-  return rows.map((row, index) => ({ ...row, elected: counting && seats > 0 && index < seats && (row.votes ?? 0) > 0 }));
-}
+export { markWinners, type CouncilRow } from './council-seats.ts';
 
 /** Ballot number and party; a name spelled differently on the CEC page (e.g. indigenous names) falls back to the ballot number. */
 export function candidateInfo(race: Pick<RosterRace, 'c' | 'n'>, name: string, meta?: Pick<CouncilMeta, 'candidates'>): { no?: number; party?: string } | undefined {
@@ -86,20 +71,6 @@ export function councilBook(race: RosterRace, meta?: CouncilMeta): Board.Candida
   return book;
 }
 
-/** The mayor board's card, plus the seats in its head and a gold marker on rows inside the winning line. */
-function renderCard(board: typeof Board, race: RosterRace, summary: RaceSummary, meta?: CouncilMeta, official?: OfficialRace): HTMLElement {
-  const card = board.renderRaceCard(summary, { book: councilBook(race, meta), official, officialUrl: meta?.url });
-  if (meta?.seats) card.querySelector('.lb-city')?.after(el('span', 'cb-seats', `應選 ${meta.seats} 席`));
-  const marked = markWinners(summary.rows, meta?.seats ?? 0);
-  const items = [...card.querySelectorAll<HTMLElement>('.lb-row')];
-  const lastIn = marked.reduce((last, row, index) => row.elected ? index : last, -1);
-  marked.forEach((row, index) => {
-    if (row.elected) items[index]?.classList.add('cb-in');
-    if (index === lastIn && index < items.length - 1) items[index]?.classList.add('cb-line');
-  });
-  return card;
-}
-
 function readCity(): string {
   try {
     const saved = localStorage.getItem(STORAGE_KEY);
@@ -118,71 +89,182 @@ function loadBoard(): Promise<typeof Board> {
   return import(tag?.src ?? './live-board.js') as Promise<typeof Board>;
 }
 
-export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
-  const board = await loadBoard();
-  const switcher = root.querySelector<HTMLElement>('[data-council-cities]') ?? root.appendChild(el('div', 'cb-cities'));
-  const grid = root.querySelector<HTMLElement>('[data-council-grid]') ?? root.appendChild(el('ol', 'lb-grid cb-grid'));
-  let city = readCity();
-  let snapshot: LiveSnapshot | undefined;
-  let media: MediaSnapshot | undefined;
-  let official: OfficialSnapshot | undefined;
-  let metaFile: CouncilMetaFile = {};
+// Share in-flight requests, but allow a retry after an HTTP or network failure.
+export function createRosterLoader(request = fetch) {
   const rosters = new Map<string, Promise<RosterFile | undefined>>();
-  const rosterOf = (code: string) => {
-    if (!rosters.has(code)) rosters.set(code, fetch(`/roster-2026/${code}.json`).then(reply => reply.ok ? reply.json() as Promise<RosterFile> : undefined).catch(() => {
+  return (code: string) => {
+    if (!rosters.has(code)) rosters.set(code, request(`/roster-2026/${code}.json`).then(reply => {
+      if (!reply.ok) throw new Error(String(reply.status));
+      return reply.json() as Promise<RosterFile>;
+    }).catch(() => {
       rosters.delete(code);
       return undefined;
     }));
     return rosters.get(code)!;
   };
+}
+
+export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
+  const board = await loadBoard();
+  const switcher = root.querySelector<HTMLElement>('[data-council-cities]') ?? root.appendChild(el('div', 'cb-cities'));
+  const grid = root.querySelector<HTMLElement>('[data-council-grid]') ?? root.appendChild(el('ol', 'lb-grid cb-grid'));
+  // A shared link names the city and ward. Otherwise start from this browser's last city.
+  const linked = new URL(location.href).searchParams;
+  let linkedWard = linked.get('ward');
+  let city = COUNCIL_CITIES.find(([, code]) => code === linked.get('council'))?.[0] ?? readCity();
+  const share = () => {
+    const url = new URL(location.href);
+    url.searchParams.set('council', COUNCIL_CITIES.find(([name]) => name === city)?.[1] ?? '');
+    const ward = district.value || linkedWard;
+    if (ward) url.searchParams.set('ward', ward);
+    else url.searchParams.delete('ward');
+    history.replaceState(history.state, '', url);
+  };
+  // Newsroom data covers mayors only, so these two files are all the council cards use.
+  const liveFeed = feeds.get<LiveSnapshot>('/live-monitor.json');
+  const cecFeed = feeds.get<OfficialSnapshot>('/cec-council.json');
+  let metaFile: CouncilMetaFile = {};
+  const rosterOf = createRosterLoader();
+  const cityPicker = root.querySelector<HTMLSelectElement>('#council-city')!;
+  const district = root.querySelector<HTMLSelectElement>('#council-district')!;
+  cityPicker.replaceChildren(...COUNCIL_CITIES.map(([name]) => new Option(name, name)));
+  const pickCity = (name: string) => {
+    if (city === name) return;
+    city = name;
+    saveCity(city);
+    linkedWard = null;
+    district.value = '';
+    chosen = true;
+    share();
+    void render(true);
+  };
+  cityPicker.addEventListener('change', () => pickCity(cityPicker.value));
+  // The map adds history entries on this page. After going back, the address must still name the ward on screen.
+  let chosen = linked.has('council');
+  addEventListener('popstate', () => { if (chosen) share(); });
+  district.addEventListener('change', () => {
+    linkedWard = null;
+    chosen = true;
+    share();
+    void render();
+  });
   const buttons = COUNCIL_CITIES.map(([name]) => {
     const button = el('button', 'cb-city', name);
     button.type = 'button';
-    button.addEventListener('click', () => {
-      if (city === name) return;
-      city = name;
-      saveCity(city);
-      void render(true);
-    });
+    button.addEventListener('click', () => pickCity(name));
     return button;
   });
   switcher.replaceChildren(...buttons);
+  const paused = el('p', 'lb-meta', '查看卡片時暫停更新，離開卡片後顯示新資料。');
+  paused.setAttribute('role', 'status');
+  paused.hidden = true;
   const render = async (force = false) => {
     for (const button of buttons) button.setAttribute('aria-pressed', String(button.textContent === city));
     const code = COUNCIL_CITIES.find(([name]) => name === city)?.[1];
+    const requested = city;
+    if (force) {
+      cityPicker.value = city;
+      district.disabled = true;
+      district.replaceChildren(new Option('讀取中', ''));
+      paused.hidden = true;
+      grid.replaceChildren(el('li', 'lb-meta', `讀取${city}議員名冊中…`));
+    }
     const roster = code ? await rosterOf(code) : undefined;
+    if (city !== requested) return;
     if (!roster) {
-      grid.replaceChildren(el('li', 'lb-meta', '載入中…'));
+      district.replaceChildren(new Option('未取得名冊', ''));
+      const notice = el('li', 'lb-meta', `${city}議員名冊暫時無法載入。`);
+      notice.setAttribute('role', 'status');
+      const retry = el('button', 'cb-city', '重試');
+      retry.type = 'button';
+      retry.addEventListener('click', () => void render(true));
+      notice.append(retry);
+      grid.replaceChildren(notice);
       return;
     }
-    // Do not pull the distribution popover out from under the reader; refresh on the next poll instead.
-    if (!force && grid.querySelector('.lb-box:hover, .lb-box:focus')) return;
+    // Keep the displayed snapshot stable and labelled while a reader is inspecting it.
+    const reading = !force && grid.querySelector('.lb-box:hover, .lb-dist:hover, :focus');
+    paused.hidden = !reading;
+    if (reading) return;
     const races = councilRacesOf(roster, city);
-    const data = snapshot ?? { contests: [], latest: [], samples: [] };
-    grid.replaceChildren(...races.map(race => {
-      const cec = official?.races.find(item => item.raceId === race.id);
-      return renderCard(board, race, board.summarizeRace(data, { id: race.id, city: districtLabel(race.id, metaFile[race.id]), choices: race.c }, cec), metaFile[race.id], cec);
+    const options = [new Option('全部選區', ''), ...races.map(race => new Option(districtLabel(race.id, metaFile[race.id]), race.id))];
+    if (district.length !== options.length || options.some((option, i) => option.text !== district.options[i].text || option.value !== district.options[i].value)) {
+      const selected = district.value || linkedWard;
+      linkedWard = null;
+      district.replaceChildren(...options);
+      if (selected && races.some(race => race.id === selected)) district.value = selected;
+    }
+    district.disabled = !races.length;
+    if (!races.length) {
+      grid.replaceChildren(el('li', 'lb-meta', `${city}目前沒有議員選區名冊。`));
+      return;
+    }
+    const data = board.voteSnapshot(liveFeed.data) ?? { contests: [], latest: [], samples: [] };
+    if (liveFeed.data) board.useSourceNames(liveFeed.data);
+    const unknown = liveFeed.data ? undefined : board.feedTrouble(liveFeed) ? '各台讀值暫時無法取得' : '讀取中';
+    const open = board.openBoxes(grid);
+    grid.replaceChildren(...races.filter(race => !district.value || district.value === race.id).map(race => {
+      const cec = cecFeed.data?.races.find(item => item.raceId === race.id);
+      const meta = metaFile[race.id];
+      const summary = board.summarizeRace(data, { id: race.id, city: districtLabel(race.id, meta), choices: race.c, n: race.n }, cec);
+      return board.renderRaceCard(summary, { book: councilBook(race, meta), seats: meta?.seats, official: cec, officialUrl: meta?.url, unknown });
     }));
+    board.reopenBoxes(grid, open);
   };
-  void fetch('/council-meta-2026.json').then(reply => reply.ok ? reply.json() as Promise<CouncilMetaFile> : {}).then(data => {
-    metaFile = data;
-    void render(true);
-  }).catch(() => undefined);
-  const poll = async () => {
-    if (document.hidden) return;
+  // Seats come from this file. Without it nothing can be marked as inside the winning line, so say so and try again.
+  const explain = root.querySelector<HTMLElement>('.lb-explain');
+  let metaLoaded = false, metaPending = false, seatsMissing = false;
+  // Runs beside the vote requests and never delays them.
+  const loadMeta = async () => {
+    if (metaLoaded || metaPending) return;
+    metaPending = true;
     try {
-      const reply = await fetch('/live-monitor.json', { cache: 'no-store' });
+      const reply = await fetch('/council-meta-2026.json', { signal: AbortSignal.timeout(10_000) });
       if (!reply.ok) throw new Error(String(reply.status));
-      const [live, mediaReply] = await Promise.all([reply.json() as Promise<LiveSnapshot>,
-        fetch('/media-official.json', { cache: 'no-store' }).then(next => next.ok ? next.json() as Promise<MediaSnapshot> : media).catch(() => media)]);
-      media = mediaReply;
-      official = await fetch('/cec-council.json', { cache: 'no-store' })
-        .then(next => next.ok ? next.json() as Promise<OfficialSnapshot> : official).catch(() => official);
-      snapshot = board.withMediaReadings(live, media);
-      board.useSourceNames(snapshot);
-    } catch { /* keep the last snapshot */ }
+      metaFile = await reply.json() as CouncilMetaFile;
+      metaLoaded = true;
+    } catch { /* The next poll tries again. */ }
+    metaPending = false;
+    seatsMissing = !metaLoaded;
+    if (explain) explain.hidden = seatsMissing;
+    tell();
     await render();
   };
+  const notice = el('p', 'lb-meta');
+  notice.setAttribute('role', 'status');
+  const retry = el('button', 'cb-city', '重新取得議員票數');
+  retry.type = 'button';
+  notice.hidden = retry.hidden = true;
+  grid.before(notice, retry, paused);
+  const resume = () => {
+    if (!paused.hidden) requestAnimationFrame(() => { if (!paused.hidden) void render(); });
+  };
+  grid.addEventListener('focusout', resume);
+  grid.addEventListener('pointerout', resume);
+  const tell = () => {
+    const live = liveFeed.data, late = liveFeed.late;
+    const problems = [board.feedNote('中選會議員票數', cecFeed, '快照'),
+      !board.feedTrouble(liveFeed) ? '' : live ? `議員票數${late ? '尚未回應' : '更新失敗'}，保留 ${board.taipeiClock(live.generatedAt)} 的資料`
+        : `${late ? '各台議員票數尚未回應' : '暫時無法取得各台議員票數'}${cecFeed.data ? '，仍可查看中選會快照' : ''}`].filter(Boolean).map(text => `${text}。`);
+    const all = [...problems, ...(seatsMissing ? ['應選席次暫時無法取得，先不標示應選名次。'] : [])];
+    if (!all.length && document.activeElement === retry) {
+      const active = cityPicker.offsetWidth ? cityPicker : switcher.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
+      active?.focus({ preventScroll: true });
+    }
+    notice.hidden = retry.hidden = !all.length;
+    const text = all.length ? all.join('') + '每 15 秒自動重試。' : '';
+    if (notice.textContent !== text) notice.textContent = text;
+  };
+  const refresh = feeds.watch(() => ['/live-monitor.json', '/cec-council.json'], () => {
+    tell();
+    void render();
+  });
+  const poll = () => {
+    if (document.hidden) return;
+    void loadMeta();
+    void refresh();
+  };
+  retry.addEventListener('click', poll);
   void render(true);
   void poll();
   setInterval(() => void poll(), COUNCIL_POLL_MS);
