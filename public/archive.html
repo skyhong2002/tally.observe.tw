@@ -321,15 +321,35 @@
 
     // ---- values at a minute ----
     const cecAt = (race, name, m) => { const i = at(race.cec, m); return i >= 0 ? race.cec.votes[name]?.[i] : undefined; };
-    const medianAt = (race, name, m) => {
+    // <median> Same five-minute window and median as the cleaning script. Also returns which samples went into it.
+    const medianReading = (race, name, m) => {
+      const i = race.median ? at(race.median, m) : -1;
       // After capture ended the last median stands; during the night a source older than 5 minutes no longer counts.
-      if (race.median) { const i = at(race.median, m); return i >= 0 && (m - race.median.t[i] <= 5 || m > captureEnd) ? race.median.votes[name]?.[i] : undefined; }
-      const values = Object.values(race.channels).flatMap(series => { const i = at(series, m); const v = i >= 0 && m - series.t[i] <= 5 ? series.votes[name]?.[i] : -1; return v >= 0 ? [v] : []; })
-        .sort((a, b) => a - b);
-      if (!values.length) return undefined;
-      const mid = values.length >> 1;
-      return values.length % 2 ? values[mid] : Math.round((values[mid - 1] + values[mid]) / 2);
+      if (race.median && !(i >= 0 && (m - race.median.t[i] <= 5 || m > captureEnd))) return undefined;
+      const minute = race.median ? race.median.t[i] : m;
+      const samples = Object.values(race.channels ?? {}).flatMap(series => {
+        const k = at(series, minute);
+        const v = k >= 0 && minute - series.t[k] <= 5 ? series.votes[name]?.[k] : -1;
+        return v >= 0 ? [{ t: series.t[k], v }] : [];
+      }).sort((a, b) => a.v - b.v);
+      const mid = samples.length >> 1;
+      const value = race.median ? race.median.votes[name]?.[i]
+        : samples.length % 2 ? samples[mid].v : samples.length ? Math.round((samples[mid - 1].v + samples[mid].v) / 2) : undefined;
+      if (!(value >= 0)) return undefined;
+      const times = samples.length ? samples.map(sample => sample.t) : [minute];
+      return { value, minute, from: Math.min(...times), to: Math.max(...times) };
     };
+    /** When the samples behind some medians were taken, unless all of them are from the minute on screen. */
+    const sampledNote = (found, m) => {
+      const used = found.filter(Boolean);
+      if (!used.length) return '';
+      const from = Math.min(...used.map(item => item.from)), to = Math.max(...used.map(item => item.to));
+      if (from === m && to === m) return '';
+      return from === to ? `（沿用 ${clock(from)}）` : `（取樣 ${clock(from)}–${clock(to)}）`;
+    };
+    // </median>
+    const medianAt = (race, name, m) => medianReading(race, name, m)?.value;
+    const medianNote = (race, names, m) => sampledNote(names.map(name => medianReading(race, name, m)), m);
     const progress = (race, m) => { const i = at(race.cec, m); return i >= 0 && race.stationsTotal ? race.cec.stations[i] / race.stationsTotal * 100 : undefined; };
 
     function carried(series, m) {
@@ -356,7 +376,7 @@
           `<i style="background:${color(c.party)}"></i><span class="name">${c.no ? `${c.no}號 ` : ''}<b>${c.name}</b></span>` +
           `<span class="cec">${fmt(c.cec)}</span><span class="med">${fmt(c.med)}</span></div>`).join('');
       if (tied || tieAtCut) button.append(tieAtCut ? '末席同票待定' : '首位同票');
-      const carriedMedian = list.some(c => c.med >= 0) ? carried(race.median, minute) : '';
+      const carriedMedian = medianNote(race, list.map(c => c.name), minute);
       const carriedCec = carried(race.cec, minute);
       if (carriedMedian || carriedCec) {
         const note = document.createElement('p');
@@ -532,7 +552,7 @@
         const med = medianAt(race, subject.name, minute);
         const cec = cecAt(race, subject.name, minute);
         const channel = isChannel && channelIds.includes(source) ? `・${nameOf(source)} ${fmt(channelAt(source, minute))}` : '';
-        root.querySelector('.ar-trace').textContent = `${clock(minute)}・${subject.name}${target}${channel}・中選會 ${fmt(cec)}${cec >= 0 ? carried(race.cec, minute) : ''}・各台中位數 ${fmt(med)}${med >= 0 ? carried(race.median, minute) : ''}`;
+        root.querySelector('.ar-trace').textContent = `${clock(minute)}・${subject.name}${target}${channel}・中選會 ${fmt(cec)}${cec >= 0 ? carried(race.cec, minute) : ''}・各台中位數 ${fmt(med)}${medianNote(race, [subject.name], minute)}`;
         if (target) {
           // Mark an observation only at its recorded minute. Never plot a carried value as a new sample.
           const series = isChannel ? race.channels[source] : source === 'cec' ? race.cec : medianSeries;
@@ -551,7 +571,7 @@
         }
         root.querySelector('.ar-values div').replaceChildren(...ranked.map(c => {
           const line = document.createElement('p');
-          line.textContent = `${c.name}・中選會 ${fmt(cecAt(race, c.name, minute))}・各台中位數 ${fmt(medianAt(race, c.name, minute))}`;
+          line.textContent = `${c.name}・中選會 ${fmt(cecAt(race, c.name, minute))}${cecAt(race, c.name, minute) >= 0 ? carried(race.cec, minute) : ''}・各台中位數 ${fmt(medianAt(race, c.name, minute))}${medianNote(race, [c.name], minute)}`;
           return line;
         }));
         root.querySelector('.ar-reading').textContent = `${clock(minute)} · ${subject.name} 各台讀值${chips.length ? '（票）' : '：無來源'}`;
@@ -597,7 +617,7 @@
         if (next !== hovered) { hovered = next; paint(); if (next) trackOnce(`line:${title}:${next}`, 'channel_identify', { channel: nameOf(next), race: title }); }
         const ranking = channelIds.map(id => ({ id, v: channelAt(id, m) })).filter(item => item.v !== undefined).sort((a, b) => b.v - a.v);
         tip.innerHTML = `<b>${clock(m)}</b>` + (hovered ? `<br><b style="color:var(--gold)">${nameOf(hovered)}：${subject.name} ${fmt(channelAt(hovered, m))}</b>` : '') +
-          plotted.map(c => `<br>${c.name}：中選會 ${fmt(cecAt(race, c.name, m))}・各台 ${fmt(medianAt(race, c.name, m))}`).join('') +
+          plotted.map(c => `<br>${c.name}：中選會 ${fmt(cecAt(race, c.name, m))}・各台 ${fmt(medianAt(race, c.name, m))}${medianNote(race, [c.name], m)}`).join('') +
           (ranking.length ? `<br><span style="color:var(--dark-muted)">各台 ${subject.name}：</span>` + ranking.slice(0, 12).map(item => `<br><span style="color:${item.id === hovered ? 'var(--gold)' : 'var(--dark-muted)'}">${nameOf(item.id)} ${fmt(item.v)}</span>`).join('') : '');
         tip.style.display = 'block';
         tip.style.left = `${Math.max(0, Math.min(root.clientWidth - tip.offsetWidth, event.clientX - r.left + 14))}px`;
@@ -777,10 +797,9 @@
       if (!view) return;
       view.setRegions(atlas.counties, area => { const race = mayors.races.find(r => r.city === area.name); return race ? leanAt(race, minute) : '#b5b7af'; },
         map.boundsOf(atlas.counties), '', refit, INSETS);
-      const times = mayors.races.map(race => basis === 'cec' ? race.cec : race.median)
-        .filter(Boolean).map(series => series.t[at(series, minute)])
-        .filter(t => t < minute && (basis === 'cec' || minute > captureEnd || minute - t <= 5));
-      const note = !times.length ? '' : Math.min(...times) === Math.max(...times) ? `・部分沿用 ${clock(times[0])}` : '・部分沿用較早讀值';
+      const times = mayors.races.map(race => race.cec).filter(Boolean).map(series => series.t[at(series, minute)]).filter(t => t < minute);
+      const note = basis === 'median' ? sampledNote(mayors.races.flatMap(race => race.candidates.map(c => medianReading(race, c.name, minute))), minute)
+        : !times.length ? '' : Math.min(...times) === Math.max(...times) ? `・部分沿用 ${clock(times[0])}` : '・部分沿用較早讀值';
       $('ar-mapnote').textContent = `${clock(minute)}・依${basis === 'cec' ? '中選會' : '各台中位數'}${note}`;
     }
     for (const button of document.querySelectorAll('[data-basis]')) button.addEventListener('click', () => {

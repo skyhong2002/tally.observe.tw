@@ -1,7 +1,7 @@
 // Live board for the 2026 city/county council races: one card per district for the selected city.
 import type * as Board from './live-board.ts';
 import type { LiveSnapshot } from './live-snapshot.ts';
-import type { MediaSnapshot } from './media-official.ts';
+import { feeds } from './live-feeds.ts';
 import type { OfficialRace, OfficialSnapshot } from './cec-official.ts';
 import { COUNCIL_CITIES } from './map-2026.ts';
 import type { RosterFile, RosterRace } from './map-2026.ts';
@@ -120,9 +120,9 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     else url.searchParams.delete('ward');
     history.replaceState(history.state, '', url);
   };
-  let snapshot: LiveSnapshot | undefined;
-  let media: MediaSnapshot | undefined;
-  let official: OfficialSnapshot | undefined;
+  // Newsroom data covers mayors only, so these two files are all the council cards use.
+  const liveFeed = feeds.get<LiveSnapshot>('/live-monitor.json');
+  const cecFeed = feeds.get<OfficialSnapshot>('/cec-council.json');
   let metaFile: CouncilMetaFile = {};
   const rosterOf = createRosterLoader();
   const cityPicker = root.querySelector<HTMLSelectElement>('#council-city')!;
@@ -199,13 +199,15 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
       grid.replaceChildren(el('li', 'lb-meta', `${city}目前沒有議員選區名冊。`));
       return;
     }
-    const data = snapshot ?? { contests: [], latest: [], samples: [] };
+    const data = board.voteSnapshot(liveFeed.data) ?? { contests: [], latest: [], samples: [] };
+    if (liveFeed.data) board.useSourceNames(liveFeed.data);
+    const unknown = liveFeed.data ? undefined : board.feedTrouble(liveFeed) ? '各台讀值暫時無法取得' : '讀取中';
     const open = board.openBoxes(grid);
     grid.replaceChildren(...races.filter(race => !district.value || district.value === race.id).map(race => {
-      const cec = official?.races.find(item => item.raceId === race.id);
+      const cec = cecFeed.data?.races.find(item => item.raceId === race.id);
       const meta = metaFile[race.id];
       const summary = board.summarizeRace(data, { id: race.id, city: districtLabel(race.id, meta), choices: race.c }, cec);
-      return board.renderRaceCard(summary, { book: councilBook(race, meta), seats: meta?.seats, official: cec, officialUrl: meta?.url });
+      return board.renderRaceCard(summary, { book: councilBook(race, meta), seats: meta?.seats, official: cec, officialUrl: meta?.url, unknown });
     }));
     board.reopenBoxes(grid, open);
   };
@@ -239,8 +241,11 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
   };
   grid.addEventListener('focusout', resume);
   grid.addEventListener('pointerout', resume);
-  let problems: string[] = [];
   const tell = () => {
+    const live = liveFeed.data, late = liveFeed.late;
+    const problems = [board.feedNote('中選會議員票數', cecFeed, '快照'),
+      !board.feedTrouble(liveFeed) ? '' : live ? `議員票數${late ? '尚未回應' : '更新失敗'}，保留 ${board.taipeiClock(live.generatedAt)} 的資料`
+        : `${late ? '各台議員票數尚未回應' : '暫時無法取得各台議員票數'}${cecFeed.data ? '，仍可查看中選會快照' : ''}`].filter(Boolean).map(text => `${text}。`);
     const all = [...problems, ...(seatsMissing ? ['應選席次暫時無法取得，先不標示應選名次。'] : [])];
     if (!all.length && document.activeElement === retry) {
       const active = cityPicker.offsetWidth ? cityPicker : switcher.querySelector<HTMLButtonElement>('[aria-pressed="true"]');
@@ -250,44 +255,14 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     const text = all.length ? all.join('') + '每 15 秒自動重試。' : '';
     if (notice.textContent !== text) notice.textContent = text;
   };
-  let pending = false;
-  const poll = async () => {
+  const refresh = feeds.watch(() => ['/live-monitor.json', '/cec-council.json'], () => {
+    tell();
+    void render();
+  });
+  const poll = () => {
     if (document.hidden) return;
     void loadMeta();
-    if (pending) return;
-    pending = true;
-    const failures: string[] = [];
-    // Supplemental files may be absent. Flag failures when a retained value still affects the ranking.
-    async function update<T extends { generatedAt: string }>(url: string, previous: T | undefined, label: string, required = false) {
-      try {
-        const reply = await fetch(url, { cache: 'no-store' });
-        if (!reply.ok) throw new Error(String(reply.status));
-        return await reply.json() as T;
-      } catch {
-        if (previous) failures.push(`${label}更新失敗，保留 ${board.taipeiClock(previous.generatedAt)} 的資料。`);
-        else if (required) failures.push(`未取得${label}。`);
-        return previous;
-      }
-    }
-    try {
-      const [live, news, cec] = await Promise.all([
-        update<LiveSnapshot>('/live-monitor.json', undefined, '各台議員畫面'),
-        update('/media-official.json', media, '媒體 API'),
-        update('/cec-council.json', official, '中選會議員票數', true),
-      ]);
-      media = news;
-      official = cec;
-      if (!live) throw new Error('Missing live snapshot');
-      snapshot = board.withMediaReadings(live, media);
-      board.useSourceNames(snapshot);
-    } catch {
-      failures.push(snapshot ? `議員票數更新失敗，保留 ${board.taipeiClock(snapshot.generatedAt)} 的資料。` : '暫時無法取得各台議員票數。' + (official ? '仍可查看中選會快照。' : ''));
-    } finally {
-      pending = false;
-    }
-    problems = failures;
-    tell();
-    await render();
+    void refresh();
   };
   retry.addEventListener('click', poll);
   void render(true);

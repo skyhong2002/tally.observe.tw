@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { boardStatus, boxCaption, cecViewUrl, boxLabel, isStale, latestPerSource, median, MAYOR_RACES, quartiles, raceLead, reportLine, spreadLine, summarizeBoard, summarizeRace } from '../src/live-board.ts';
+import { boardStatus, boxCaption, cecViewUrl, boxLabel, isStale, latestPerSource, median, MAYOR_RACES, quartiles, raceLead, raceMargin, feedNote, reportLine, spreadLine, summarizeBoard, summarizeRace, voteSnapshot } from '../src/live-board.ts';
 import type { LiveSnapshot } from '../src/live-snapshot.ts';
 
 const load = (name: string) => JSON.parse(readFileSync(new URL(`./fixtures/${name}`, import.meta.url), 'utf8')) as LiveSnapshot;
@@ -218,4 +218,34 @@ test('the overview names a lead only when both numbers share a basis', () => {
   assert.equal(raceLead([row('甲', 0), row('乙', 0)]).text, '尚未開出票數');
   assert.equal(raceLead([row('甲')]).text, '尚無讀值');
   assert.equal(raceLead([]).text, '尚無讀值');
+});
+
+test('newsroom data gives the same numbers with or without the screen file', () => {
+  const race = { id: 'r', city: '臺北市', choices: ['甲', '乙'] };
+  const media = { generatedAt: '2026-11-28T10:30:00Z', readings: [{ source: 'cts', via: 'udn-api', raceId: 'r', capturedAt: '2026-11-28T10:30:00Z', votes: { 甲: 300, 乙: 250 } }] };
+  const screens = { ...live, contests: [], samples: [], latest: [{ source: 'cts', raceId: 'r', capturedAt: '2026-11-28T10:30:00Z', votes: { 甲: 900, 乙: 800 } }] };
+  const votes = (snapshot: Parameters<typeof summarizeRace>[0]) => summarizeRace(snapshot, race).rows.map(row => row.votes);
+  assert.deepEqual(votes(voteSnapshot(undefined, media)!), [300, 250]);
+  assert.deepEqual(votes(voteSnapshot(screens, media)!), [300, 250]);
+  assert.deepEqual(votes(voteSnapshot(screens)!), [900, 800]);
+  assert.equal(voteSnapshot(), undefined);
+});
+
+test('the map measures a lead only where the overview does', () => {
+  const row = (votes?: number, fromOfficial = false) => ({ votes, fromOfficial });
+  assert.equal(raceMargin([row(600), row(300), row(100)]), .3);
+  assert.equal(raceMargin([row(600, true), row(300)]), undefined);
+  assert.equal(raceMargin([row(600), row()]), undefined);
+  assert.equal(raceMargin([row(0), row(0)]), undefined);
+  assert.equal(raceMargin([row(600)]), 1);
+});
+
+test('feed notices keep the age of a retained copy and stay quiet about a file never published', () => {
+  const data = { generatedAt: '2026-11-28T10:30:00Z' };
+  assert.equal(feedNote('媒體 API', { data, state: 'failed', late: false }, '讀值', true), '媒體 API 更新失敗，沿用 18:30 讀值');
+  assert.equal(feedNote('媒體 API', { data, state: 'ready', late: true }, '讀值', true), '媒體 API 尚未回應，沿用 18:30 讀值');
+  assert.equal(feedNote('媒體 API', { state: 'missing', late: false }, '讀值', true), '');
+  assert.equal(feedNote('媒體 API', { state: 'failed', late: false }, '讀值', true), '未取得媒體 API');
+  assert.equal(feedNote('中選會', { state: 'missing', late: false }, '快照'), '未取得中選會快照');
+  assert.equal(feedNote('中選會', { data, state: 'ready', late: false }, '快照'), '');
 });
