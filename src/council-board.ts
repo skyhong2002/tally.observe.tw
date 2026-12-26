@@ -206,7 +206,7 @@ export async function mountCouncilBoard(root: HTMLElement): Promise<void> {
     grid.replaceChildren(...races.filter(race => !district.value || district.value === race.id).map(race => {
       const cec = cecFeed.data?.races.find(item => item.raceId === race.id);
       const meta = metaFile[race.id];
-      const summary = board.summarizeRace(data, { id: race.id, city: districtLabel(race.id, meta), choices: race.c }, cec);
+      const summary = board.summarizeRace(data, { id: race.id, city: districtLabel(race.id, meta), choices: race.c, n: race.n }, cec);
       return board.renderRaceCard(summary, { book: councilBook(race, meta), seats: meta?.seats, official: cec, officialUrl: meta?.url, unknown });
     }));
     board.reopenBoxes(grid, open);

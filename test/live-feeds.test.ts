@@ -77,3 +77,20 @@ test('every view hears that a file is late, and a known failure keeps its notice
   assert.equal(other, 'failed false');
   await wait(60);
 });
+
+test('a slow success with an unchanged timestamp clears the late warning in every view', async () => {
+  let finish!: (reply: Response) => void;
+  const delayed = new Promise<Response>(resolve => { finish = resolve; });
+  let slow = false;
+  const { get, watch, load } = site(() => slow ? delayed : reply({ generatedAt: 'same' }));
+  const seen: boolean[] = [];
+  watch(() => ['/media'], () => seen.push(get('/media').late));
+  const refresh = watch(() => ['/media'], () => undefined);
+  await refresh();
+  slow = true;
+  await refresh();
+  const pending = load('/media');
+  finish(reply({ generatedAt: 'same' }));
+  await pending;
+  assert.deepEqual(seen, [false, true, false]);
+});

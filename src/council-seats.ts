@@ -14,7 +14,7 @@ export function markWinners(rows: readonly CandidateRow[], seats: number): Counc
 
 /** Count clear seats in a tied district. Leave the area neutral if the unresolved seats could erase the lead. */
 export function councilPartyLead(districts: {
-  rows: readonly CandidateRow[]; seats: number; candidates: Record<string, { party: string }>;
+  rows: readonly CandidateRow[]; seats: number; candidates: Record<string, { party: string; no?: number }>;
 }[]) {
   const counts = new Map<string, number>();
   let total = 0, unresolved = 0;
@@ -24,7 +24,8 @@ export function councilPartyLead(districts: {
     total += seats;
     unresolved += seats - winners.length;
     for (const row of winners) {
-      const party = candidates[row.name]?.party ?? '';
+      const party = row.officialParty ?? candidates[row.name]?.party
+        ?? Object.values(candidates).find(candidate => row.no !== undefined && candidate.no === row.no)?.party ?? '';
       counts.set(party, (counts.get(party) ?? 0) + 1);
     }
   }

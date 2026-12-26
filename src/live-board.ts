@@ -20,7 +20,7 @@ export const POLL_MS = 10_000;
 export const RECENT_WINDOW_MS = 5 * 60_000;
 export const FOOTNOTE = '票數為各電視台與中選會直播畫面上顯示的數字，經畫面辨識取得，非官方結果。';
 
-export type CandidateRow = { name: string;
+export type CandidateRow = { name: string; no?: number; officialParty?: string;
   /** Shown number: the channels' median, or the CEC's published count when that is higher (see `fromOfficial`). */
   votes?: number;
   /** Median across channels (the box-plot tick). */
@@ -94,7 +94,7 @@ export function quartiles(values: readonly number[]): { q1: number; q3: number }
  * Median of the channels per candidate. With `official` (the CEC result page), a candidate whose median is below the
  * CEC's published count shows the CEC count instead: the CEC number is a floor no channel should trail.
  */
-export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest' | 'samples'>, race: (typeof MAYOR_RACES)[number], official?: OfficialRace): RaceSummary {
+export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest' | 'samples'>, race: (typeof MAYOR_RACES)[number] & { n?: number[] }, official?: OfficialRace): RaceSummary {
   const contest = snapshot.contests?.find(item => item.id === race.id);
   const choices = contest?.choices?.length ? contest.choices : race.choices;
   const all = latestPerSource([...(snapshot.samples ?? []), ...(snapshot.latest ?? [])], race.id);
@@ -112,13 +112,19 @@ export function summarizeRace(snapshot: Pick<LiveSnapshot, 'contests' | 'latest'
     source: reading.source,
     reason: !recent.includes(reading) ? '距最新取樣超過 5 分鐘' : !candidates.includes(reading) ? '全為零票' : '合計低於各台合計中位數的四分之一',
   }));
-  const rows: CandidateRow[] = choices.map(name => {
+  // Council rosters are in ballot order. The CEC may spell the same name with a different separator.
+  const council = /^2026-T[12]-/.test(race.id);
+  const rows: CandidateRow[] = choices.map((name, index) => {
     const values = readings.map(reading => reading.votes[name]).filter((value): value is number => Number.isFinite(value));
     const quarter = quartiles(values);
     const middle = median(values);
-    const cec = official?.candidates.find(candidate => candidate.name === name)?.votes;
+    const rosterIndex = council ? race.choices.indexOf(name) : -1;
+    const ballotIndex = rosterIndex < 0 ? index : rosterIndex;
+    const no = council ? race.n?.[ballotIndex] ?? ballotIndex + 1 : undefined;
+    const candidate = official?.candidates.find(item => no === undefined ? item.name === name : item.no === no);
+    const cec = candidate?.votes;
     const fromOfficial = cec !== undefined && cec > 0 && (middle === undefined || cec > middle);
-    return { name, votes: fromOfficial ? cec : middle, median: middle, ...(cec !== undefined ? { official: cec } : {}), ...(fromOfficial ? { fromOfficial } : {}), min: values.length ? Math.min(...values) : undefined, q1: quarter?.q1, q3: quarter?.q3,
+    return { name, ...(no ? { no } : {}), ...(candidate?.party ? { officialParty: candidate.party } : {}), votes: fromOfficial ? cec : middle, median: middle, ...(cec !== undefined ? { official: cec } : {}), ...(fromOfficial ? { fromOfficial } : {}), min: values.length ? Math.min(...values) : undefined, q1: quarter?.q1, q3: quarter?.q3,
       max: values.length ? Math.max(...values) : undefined, reported: values.length, leader: false,
       bySource: readings.flatMap(reading => Number.isFinite(reading.votes[name]) ? [{ source: reading.source, votes: reading.votes[name], capturedAt: reading.capturedAt }] : [])
         .sort((a, b) => b.votes - a.votes) };
@@ -278,10 +284,19 @@ function renderPace(board: PaceBoard): HTMLElement[] {
  */
 export function withMediaReadings(snapshot: LiveSnapshot, media?: MediaSnapshot): LiveSnapshot {
   if (!media?.readings?.length) return snapshot;
-  const replaced = new Set(media.readings.map(reading => `${reading.source}|${reading.raceId}`));
+  const key = (reading: LiveReading) => `${reading.source}|${reading.raceId}`;
+  const newest = new Map<string, number>();
   const videoBySource = new Map<string, string>();
-  for (const reading of [...(snapshot.samples ?? []), ...(snapshot.latest ?? [])]) if (reading.videoId) videoBySource.set(reading.source, reading.videoId);
-  const keep = (reading: LiveReading) => !replaced.has(`${reading.source}|${reading.raceId}`);
+  for (const reading of [...(snapshot.samples ?? []), ...(snapshot.latest ?? []), ...media.readings]) {
+    const at = time(reading.capturedAt);
+    if (at > (newest.get(reading.raceId) ?? -Infinity)) newest.set(reading.raceId, at);
+    if ('videoId' in reading && reading.videoId) videoBySource.set(reading.source, reading.videoId);
+  }
+  const current = media.readings.filter(reading => (newest.get(reading.raceId) ?? -Infinity) - time(reading.capturedAt) <= RECENT_WINDOW_MS);
+  const replaced = new Set(current.map(key));
+  const keep = (reading: LiveReading) => !replaced.has(key(reading));
+  // Keep older API panels for the exclusion list and the 15-minute pace comparison.
+  // latestPerSource picks a newer screen for that channel if one exists.
   const added: LiveReading[] = media.readings.map(reading => ({ source: reading.source, raceId: reading.raceId, capturedAt: reading.capturedAt,
     votes: reading.votes, ...(videoBySource.get(reading.source) ? { videoId: videoBySource.get(reading.source) } : {}) }));
   return { ...snapshot, latest: [...(snapshot.latest ?? []).filter(keep), ...added], samples: (snapshot.samples ?? []).filter(keep) };
@@ -537,7 +552,8 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
   const head = el('div', 'lb-head');
   const title = el('h3', 'lb-city', summary.city);
   title.id = `lb-card-${++cardSerial}`;
-  const tied = summary.rows[0]?.votes && summary.rows[0].votes === summary.rows[1]?.votes;
+  const [first, second] = summary.rows;
+  const tied = first?.votes && first.votes === second?.votes && comparable(first, second);
   head.append(title, el('p', 'lb-meta', reportLine(summary) + (tied ? '・首位同票' : '')));
   // Every card links to its CEC result page.
   const cecUrl = (official?.url ?? summary.official?.url ?? officialUrl) && (cecViewUrl(summary.id) ?? 'https://vote.cec.gov.tw/2026-local/zh-TW/indexP.html');
@@ -560,10 +576,11 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
   const scale = Math.max(0, ...summary.rows.map(row => Math.max(row.max ?? 0, row.official ?? 0)));
   for (const row of summary.rows) {
     const item = el('li', row.leader ? 'lb-row is-leader' : 'lb-row');
-    const officialParty = official?.candidates.find(candidate => candidate.name === row.name)?.party;
-    const number = book[row.name]?.no ?? numbers?.[row.name];
-    const info: CandidateInfo | undefined = book[row.name]
-      ? { ...book[row.name], ...(officialParty ? { party: officialParty } : {}) }
+    const officialParty = row.officialParty;
+    const entry = book[row.name]?.race === summary.id ? book[row.name] : undefined;
+    const number = entry?.no ?? numbers?.[row.name];
+    const info: CandidateInfo | undefined = entry
+      ? { ...entry, ...(officialParty ? { party: officialParty } : {}) }
       : number !== undefined || officialParty ? { race: summary.id, no: number ?? 0, party: officialParty ?? null } : undefined;
     const style = partyStyle(info?.party);
     item.style.setProperty('--party', style.mark);
@@ -618,24 +635,45 @@ function renderCard(summary: RaceSummary, book: CandidateBook = {}, official?: O
   return card;
 }
 
+type GapRow = Pick<CandidateRow, 'votes' | 'fromOfficial' | 'bySource'>;
+
+/** Two medians with different reporting panels are not a like-for-like vote gap. */
+export function comparable(first: GapRow, second: GapRow): boolean {
+  if (first.fromOfficial || second.fromOfficial) return Boolean(first.fromOfficial && second.fromOfficial);
+  const a = first.bySource ?? [], b = second.bySource ?? [];
+  return a.length === b.length && a.every(item => b.some(other => item.source === other.source));
+}
+
 /** The leader and the lead for one race. Votes counted on different bases are never subtracted from each other. */
-export function raceLead(rows: readonly Pick<CandidateRow, 'name' | 'votes' | 'fromOfficial'>[]) {
+export function raceLead(rows: readonly (GapRow & { name: string })[]) {
   const [first, second] = rows;
   if (first?.votes === undefined) return { text: '尚無讀值' };
   if (!first.votes) return { votes: 0, text: '尚未開出票數' };
   const basis = first.fromOfficial ? '中選會' : '各台中位數';
   if (second?.votes === undefined) return { leader: first, basis, text: '其他人尚無讀值' };
-  if (first.votes === second.votes) return { basis, votes: first.votes, text: '首位同票' };
-  if (Boolean(first.fromOfficial) !== Boolean(second.fromOfficial)) return { leader: first, basis, text: '前兩名來源不同，不計差距' };
+  if (first.votes === second.votes) return comparable(first, second)
+    ? { basis, votes: first.votes, text: '首位同票' }
+    : { votes: first.votes, text: '前兩名來源不同，不計差距' };
+  if (!comparable(first, second)) return { leader: first, basis, text: '前兩名來源不同，不計差距' };
   return { leader: first, basis, text: `領先 ${formatVotes(first.votes - second.votes)}` };
 }
 
 /** The first two as a share of all shown votes. Undefined when `raceLead` would not subtract them either. */
-export function raceMargin(rows: readonly Pick<CandidateRow, 'votes' | 'fromOfficial'>[]): number | undefined {
+export function raceMargin(rows: readonly GapRow[]): number | undefined {
   const [first, second] = rows;
   if (!first?.votes) return undefined;
-  if (rows.length > 1 && (second.votes === undefined || Boolean(first.fromOfficial) !== Boolean(second.fromOfficial))) return undefined;
+  if (rows.length > 1 && (second.votes === undefined || !comparable(first, second))) return undefined;
   return (first.votes - (second?.votes ?? 0)) / rows.reduce((sum, row) => sum + (row.votes ?? 0), 0);
+}
+
+let catalog: Promise<CandidateBook> | undefined;
+export function mayorBook(): Promise<CandidateBook> {
+  return catalog ??= fetch('/candidates/2026-mayors.json').then(response => response.ok ? response.json() : {}).catch(() => ({}));
+}
+
+export function mayorParty(row: Pick<CandidateRow, 'name' | 'officialParty'>, id: string, book: CandidateBook) {
+  const entry = book[row.name];
+  return row.officialParty ?? (entry?.race === id ? entry.party ?? undefined : undefined);
 }
 
 export function mountLiveBoard(root: HTMLElement): void {
@@ -671,7 +709,7 @@ export function mountLiveBoard(root: HTMLElement): void {
       const { city, id, rows } = summaries[index];
       const { leader, votes = leader?.votes, basis, text } = raceLead(rows);
       const cec = officialFor(id);
-      const party = leader && partyStyle(cec?.candidates.find(({ name }) => name === leader.name)?.party ?? book[leader.name]?.party);
+      const party = leader && partyStyle(mayorParty(rows[0], id, book));
       const who = el('span', 'lb-lead-who', leader?.name ?? '—');
       if (party?.short) who.append(' ', el('span', 'lb-party', party.short));
       button.style.setProperty('--party', party?.mark ?? 'var(--dark-line)');
@@ -688,10 +726,10 @@ export function mountLiveBoard(root: HTMLElement): void {
   const cecFeed = feeds.get<OfficialSnapshot>('/cec-official.json');
   let book: CandidateBook = {};
   const officialFor = (id: string) => cecFeed.data?.races.find(race => race.raceId === id);
-  void fetch('/candidates/2026-mayors.json').then(response => response.ok ? response.json() : {}).then((data: CandidateBook) => {
+  void mayorBook().then(data => {
     book = data;
     render();
-  }).catch(() => undefined);
+  });
   let lastStatus = '';
   const setStatus = (text: string) => { if (text !== lastStatus) status.textContent = lastStatus = text; };
   const render = () => {

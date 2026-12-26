@@ -208,22 +208,23 @@ function loadBoard(): Promise<typeof Board> {
   return import(tag?.src ?? './live-board.js') as Promise<typeof Board>;
 }
 
-function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: Parameters<typeof Board.summarizeRace>[0] | undefined, compact: boolean, official?: OfficialRace, officialUrl?: string, seats?: number, unknown?: string) {
+function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: Parameters<typeof Board.summarizeRace>[0] | undefined, compact: boolean, official?: OfficialRace, officialUrl?: string, seats?: number, unknown?: string, book?: Board.CandidateBook) {
   const details = document.createElement('details');
   details.className = 'm26-race';
   details.dataset.race = race.id;
-  const summary = board.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id: race.id, city: race.t, choices: race.c }, official);
+  const summary = board.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id: race.id, city: race.t, choices: race.c, n: race.n }, official);
   const head = document.createElement('summary');
   const title = text('span', compact ? race.t.split(' ')[0] : race.t);
   title.className = 'm26-title';
   const leader = summary.rows.find(row => row.leader);
   const clock = summary.latestClock || (summary.latestAt ? board.taipeiClock(summary.latestAt) : '');
-  const top = leader ? `${leader.name} ${board.formatVotes(leader.votes!)} 票` : summary.rows[0]?.votes ? '首位同票' : '';
+  const [first, second] = summary.rows;
+  const sameBasis = second?.votes !== undefined && board.comparable(first, second);
+  const top = leader ? `${leader.name} ${board.formatVotes(leader.votes!)} 票` : first?.votes && sameBasis ? '首位同票' : '';
   const source = summary.sources.length
     ? `${summary.sources.length} 台回報${clock ? `・最新 ${clock}` : ''}`
     : official ? '中選會快照' : unknown ?? '尚無各台讀值';
-  const [first, second] = summary.rows;
-  const mixed = !seats && first?.votes && second?.votes && Boolean(first.fromOfficial) !== Boolean(second.fromOfficial) ? '・前兩名來源不同，不計差距' : '';
+  const mixed = !seats && first?.votes && second?.votes !== undefined && !sameBasis ? '・前兩名來源不同，不計差距' : '';
   const meta = text('small', `${top || `${race.c.length} 位候選人`}・${leader?.fromOfficial && summary.sources.length ? '中選會快照・' : ''}${source}${mixed}`);
   meta.className = top || summary.sources.length ? 'm26-meta m26-on' : 'm26-meta';
   head.append(title, meta);
@@ -237,7 +238,7 @@ function makeLiveRace(board: typeof Board, race: RosterRace, snapshot: Parameter
     const no = ballotNumber(race, name);
     return no === undefined ? [] : [[name, no]];
   }));
-  grid.append(board.renderRaceCard({ ...summary, city: compact ? race.t.split(' ')[0] : race.t }, { numbers, official, officialUrl, seats, unknown }));
+  grid.append(board.renderRaceCard({ ...summary, city: compact ? race.t.split(' ')[0] : race.t }, { numbers, official, officialUrl, seats, unknown, book }));
   scope.append(grid);
   details.append(scope);
   return details;
@@ -294,6 +295,12 @@ async function start() {
     return request;
   };
   const board = loadBoard();
+  let mayors: Board.CandidateBook = {};
+  void board.then(live => live.mayorBook()).then(book => {
+    // Map cards use ballot details only. Keep portraits on the main board.
+    mayors = Object.fromEntries(Object.entries(book).map(([name, { race, no, party }]) => [name, { race, no, party }]));
+    show(true);
+  });
   const liveFeed = feeds.get<LiveSnapshot>('/live-monitor.json');
   const mediaFeed = feeds.get<MediaSnapshot>('/media-official.json');
   const referendumFeed = feeds.get<ReferendumSnapshot>('/cec-referendum.json');
@@ -436,7 +443,7 @@ async function start() {
       const summary = live.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id: race.id, city: countyName, choices: race.c }, cec);
       const [first, second] = summary.rows;
       if (!first?.votes || first.votes === second?.votes) return undefined;
-      const party = cec?.candidates.find(candidate => candidate.name === first.name)?.party;
+      const party = live.mayorParty(first, race.id, mayors);
       // Without a comparable second number there is a leader but no measurable lead: always the lightest tone.
       return leanColor(party, live.raceMargin(summary.rows) ?? 0);
     };
@@ -447,11 +454,12 @@ async function start() {
         const meta = councilMeta?.[id];
         if (!meta?.seats || !available.has(id)) continue;
         const cec = official?.races.find(item => item.raceId === id);
-        const summary = live.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id, city: id, choices: Object.keys(meta.candidates) }, cec);
-        // The same party the card shows: the CEC result page first, then the roster.
-        const candidates = Object.fromEntries(Object.entries(meta.candidates).map(([name, info]) =>
-          [name, { party: cec?.candidates.find(candidate => candidate.name === name)?.party ?? info.party }]));
-        districts.push({ rows: summary.rows, seats: meta.seats, candidates });
+        const district = roster.find(item => item.id === id);
+        const ballot = Object.entries(meta.candidates).sort((a, b) => a[1].no - b[1].no);
+        const choices = district?.c ?? ballot.map(([name]) => name);
+        const n = district ? district.n : ballot.map(([, info]) => info.no);
+        const summary = live.summarizeRace(snapshot ?? { contests: [], latest: [], samples: [] }, { id, city: id, choices, n }, cec);
+        districts.push({ rows: summary.rows, seats: meta.seats, candidates: meta.candidates });
       }
       const lead = councilPartyLead(districts);
       return lead && leanColor(lead.party, lead.margin);
@@ -588,7 +596,7 @@ async function start() {
     }
     if (referendumResult) live2026.append(makeReferendum2026(referendumResult, referendum?.question));
     for (const [index, race] of (referendumResult ? [] : races).entries()) {
-      const card = makeLiveRace(live, race, snapshot, !county && selection.mode === 'mayor', official?.races.find(item => item.raceId === race.id), councilMeta?.[race.id]?.url, councilMeta?.[race.id]?.seats, unknown);
+      const card = makeLiveRace(live, race, snapshot, !county && selection.mode === 'mayor', official?.races.find(item => item.raceId === race.id), councilMeta?.[race.id]?.url, councilMeta?.[race.id]?.seats, unknown, /^2026-C[12]-/.test(race.id) ? mayors : undefined);
       card.open = opened.get(race.id) ?? (index === 0 && Boolean(county));
       live2026.append(card);
     }

@@ -85,3 +85,18 @@ test('an unresolved final seat does not discard clear seats or imply a party lea
   assert.equal(councilPartyLead([tied, other, district([100], 1, '甲')])?.party, '甲');
   assert.equal(councilPartyLead([other])?.margin, .5);
 });
+
+test('council cards and party shading agree by ballot number despite different name separators', () => {
+  const id = '2026-T2-示例縣-13';
+  const official = { raceId: id, city: '', url: '', stationsReported: 1, stationsTotal: 1, candidates: [
+    { name: '乙', no: 5, votes: 100, share: 10, party: '乙黨' },
+    { name: '甲･甲', no: 3, votes: 900, share: 90, party: '甲黨' },
+  ] };
+  const race = { id, city: '', choices: ['甲．甲', '乙'], n: [3, 5] };
+  const candidates = { '甲･甲': { no: 3, party: '舊黨' }, 乙: { no: 5, party: '乙黨' } };
+  for (const contests of [[], [{ id, label: '', choices: race.choices }]]) {
+    const { rows } = summarizeRace({ contests, samples: [], latest: [] }, race, official);
+    assert.deepEqual(markWinners(rows, 1).map(row => [row.votes, row.elected]), [[900, true], [100, false]]);
+    assert.equal(councilPartyLead([{ rows, seats: 1, candidates }])?.party, '甲黨');
+  }
+});

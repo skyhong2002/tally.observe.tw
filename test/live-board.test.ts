@@ -249,3 +249,52 @@ test('feed notices keep the age of a retained copy and stay quiet about a file n
   assert.equal(feedNote('中選會', { state: 'missing', late: false }, '快照'), '未取得中選會快照');
   assert.equal(feedNote('中選會', { data, state: 'ready', late: false }, '快照'), '');
 });
+
+test('a screen replaces stale newsroom data outside the five-minute window, never counting the channel twice', () => {
+  const screen = { source: 'cts', raceId: 'r', capturedAt: '2026-11-28T08:12:00Z', votes: { 甲: 1000, 乙: 800 } };
+  const snapshot = { ...live, contests: [], latest: [], samples: [screen] };
+  const votes = (capturedAt: string) => summarizeRace(voteSnapshot(snapshot, { generatedAt: capturedAt,
+    readings: [{ ...screen, via: 'udn-api', capturedAt, votes: { 甲: 100, 乙: 80 } }] })!,
+    { id: 'r', city: '', choices: ['甲', '乙'] }).rows.map(row => [row.votes, row.reported]);
+  assert.deepEqual(votes('2026-11-28T08:00:00Z'), [[1000, 1], [800, 1]]);
+  assert.deepEqual(votes('2026-11-28T08:07:00Z'), [[100, 1], [80, 1]]);
+});
+
+test('a gap requires the same channels, independent of their vote order', () => {
+  const reading = (source: string, votes: Record<string, number>) => ({ source, raceId: 'r', capturedAt: '2026-11-28T08:12:00Z', votes });
+  const rows = (a: Record<string, number>, b: Record<string, number>) => summarizeRace({
+    contests: [], samples: [], latest: [reading('a', a), reading('b', b)],
+  }, { id: 'r', city: '', choices: ['甲', '乙'] }).rows;
+  for (const partial of [rows({ 甲: 600 }, { 乙: 300 }), rows({ 甲: 600, 乙: 300 }, { 甲: 500 })]) {
+    assert.equal(raceLead(partial).text, '前兩名來源不同，不計差距');
+    assert.equal(raceMargin(partial), undefined);
+  }
+  const tied = rows({ 甲: 500 }, { 乙: 500 });
+  assert.equal(raceLead(tied).text, '前兩名來源不同，不計差距');
+  assert.equal(raceLead(tied).leader, undefined);
+  assert.equal(raceMargin(tied), undefined);
+  const full = rows({ 甲: 610, 乙: 290 }, { 甲: 590, 乙: 310 });
+  assert.equal(raceLead(full).text, '領先 300');
+  assert.equal(raceMargin(full), 1 / 3);
+});
+
+test('mayor party falls back to the catalog only for the same race', async () => {
+  const { mayorParty } = await import('../src/live-board.ts');
+  const book = { 甲: { no: 1, race: 'r', party: '甲黨' } };
+  assert.equal(mayorParty({ name: '甲' }, 'r', book), '甲黨');
+  assert.equal(mayorParty({ name: '甲', officialParty: '乙黨' }, 'r', book), '乙黨');
+  assert.equal(mayorParty({ name: '甲' }, 'other', book), undefined);
+});
+
+test('the mayor fallback catalog covers every ballot on the national roster', () => {
+  const roster = JSON.parse(readFileSync(new URL('../data/roster-2026/national.json', import.meta.url), 'utf8'));
+  const book = JSON.parse(readFileSync(new URL('../public/candidates/2026-mayors.json', import.meta.url), 'utf8'));
+  for (const race of roster.races) {
+    if (!/^2026-C[12]-/.test(race.id)) continue;
+    for (const [i, name] of race.c.entries()) {
+      assert.equal(book[name]?.race, race.id);
+      assert.equal(book[name].no, i + 1);
+      assert.ok(book[name].party);
+    }
+  }
+});

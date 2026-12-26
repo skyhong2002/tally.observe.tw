@@ -29,7 +29,8 @@ export function createFeeds({ request = (...args) => fetch(...args), timeoutMs =
 
   async function fetchFeed(path: string) {
     const feed = get<{ generatedAt?: string }>(path);
-    const before = `${feed.state}/${feed.late}/${feed.data?.generatedAt}`;
+    const before = feed.state, stamp = feed.data?.generatedAt;
+    let wasLate = false;
     const abort = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
@@ -46,10 +47,11 @@ export function createFeeds({ request = (...args) => fetch(...args), timeoutMs =
       abort.abort();
     } finally {
       clearTimeout(timer);
+      wasLate = feed.late;
       feed.late = false;
       pending.delete(path);
     }
-    if (before !== `${feed.state}/${feed.late}/${feed.data?.generatedAt}`) announce(path);
+    if (wasLate || before !== feed.state || stamp !== feed.data?.generatedAt) announce(path);
   }
 
   /** Join a request already on its way instead of sending another. */
